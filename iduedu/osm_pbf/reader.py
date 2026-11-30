@@ -278,7 +278,9 @@ class PbfSource:
     def _id_array(ids) -> np.ndarray:
         return np.fromiter((int(i) for i in ids), dtype=np.int64)
 
-    def _read_relations(self, store: _Store, *, ids=None, tag_pairs=None, contains_nodes=None) -> list[int]:
+    def _read_relations(
+        self, store: _Store, *, ids=None, tag_pairs=None, any_of=None, contains_nodes=None
+    ) -> list[int]:
         """Read relations into ``store``; returns the ids read (in file order)."""
         if ids is not None:
             ids = self._id_array(ids)
@@ -289,7 +291,10 @@ class PbfSource:
             if contains_nodes.size == 0:
                 return []
         rel_ids, offsets, types, refs, roles, tags = self._file.relations(
-            ids=ids, tags=list(tag_pairs) if tag_pairs else None, contains_nodes=contains_nodes
+            ids=ids,
+            tags=list(tag_pairs) if tag_pairs else None,
+            any_of=any_of,
+            contains_nodes=contains_nodes,
         )
         kinds, refs, offsets = _MEMBER_CHARS[types].tolist(), refs.tolist(), offsets.tolist()
         read = rel_ids.tolist()
@@ -421,6 +426,43 @@ class PbfSource:
                 "tags": tags,
             }
         )
+
+    def features(self, polygon: Polygon | MultiPolygon, any_of: list[list[tuple]]) -> list[dict]:
+        """Nodes, ways and relations whose tags match ``any_of`` inside a polygon.
+
+        Equivalent to one ``nwr[...](poly:"..."); out geom;`` statement per group of ``any_of``: a group is a
+        list of ``(key, op, value, ignore_case)`` clauses that must all hold (``op`` one of ``exists``,
+        ``absent``, ``=``, ``!=``, ``~``, ``!~``), and an element is kept when any group holds. Returns Overpass
+        ``out geom`` elements: nodes with ``lat``/``lon``, ways with ``geometry``, relations with members.
+        """
+        if not any_of:
+            return []
+        poly = _selection_polygon(polygon)
+        bboxes = [poly.bounds]
+        store = _Store()
+        out = []
+
+        nids, lon, lat, tags = self._file.tagged_nodes(any_of, bboxes=bboxes)
+        inside = shapely.intersects_xy(poly, lon, lat) if len(nids) else np.zeros(0, dtype=bool)
+        for nid, x, y, node_tags, hit in zip(nids.tolist(), lon.tolist(), lat.tolist(), tags, inside.tolist()):
+            if hit:
+                out.append(_with_tags({"type": "node", "id": nid, "lat": y, "lon": x}, node_tags))
+
+        wids, ref_offsets, refs, coord_offsets, wlon, wlat, wtags = self._file.ways(any_of=any_of, bboxes=bboxes)
+        xy = np.column_stack([wlon, wlat])
+        xy.flags.writeable = False
+        refs, ref_offsets, coord_offsets = refs.tolist(), ref_offsets.tolist(), coord_offsets.tolist()
+        coords = [xy[coord_offsets[i] : coord_offsets[i + 1]] for i in range(len(wids))]
+        for i, (wid, hit) in enumerate(zip(wids.tolist(), coords_intersect(poly, coords).tolist())):
+            if hit:
+                store.ways[wid] = (tuple(refs[ref_offsets[i] : ref_offsets[i + 1]]), coords[i], wtags[i])
+                out.append(store.geom_way(wid))
+
+        relation_ids = self._read_relations(store, any_of=any_of)
+        self._read_members(store, relation_ids)
+        out.extend(store.geom_relation(rid) for rid in self._selected_relations(store, poly, relation_ids))
+        logger.debug(f"Read {len(out)} features from {self.path.name}")
+        return out
 
     def routes_by_poly(self, polygon: Polygon, public_transport_types: list[str]) -> list[dict]:
         """Public-transport route elements in a polygon, shaped as ``get_routes_by_poly`` returns them.

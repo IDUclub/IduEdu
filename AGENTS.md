@@ -169,6 +169,7 @@ iduedu/
     downloaders.py   — Overpass HTTP requests with retry/rate-limit; dispatch to osm_pbf in pbf mode
     parsers.py       — JSON → GeoDataFrame (nodes/edges); routes parsed by the Rust kernel (pt_routes.rs)
     cache.py         — file-based JSON cache for Overpass responses
+    features.py      — get_osm_features(): any tagged nodes/ways/relations as a GeoDataFrame (Overpass or pbf)
   constants/
     transport_specs.py — TransportSpec, TransportRegistry, DEFAULT_REGISTRY
     highway_enums.py   — HighwayType enum

@@ -32,6 +32,7 @@ Building graphs
     TransportSpec
     TransportRegistry
     get_4326_boundary
+    get_osm_features
     use_pbf
     download_osm_pbf
     download_geofabrik_region
