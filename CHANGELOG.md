@@ -2,6 +2,29 @@
 
 <!-- version list -->
 
+## v3.5.0 (2026-12-01)
+
+### Features
+
+- Get_osm_features, OSM features from Overpass or pbf; GTFS default window fix
+  ([#43](https://github.com/IDUclub/IduEdu/pull/43),
+  [`4e12336`](https://github.com/IDUclub/IduEdu/commit/4e123367d10b313434dc640e7fcb46a8fa23473c))
+
+get_osm_features loads arbitrary OSM objects (points of interest, buildings, land use, ...) by their
+  tags from Overpass or a local .pbf file, with the same result from both. Tags follow the OSMnx
+  convention or Overpass filters; the Rust pbf reader gains tagged_nodes and clause groups (any_of)
+  for ways and relations. A MultiPolygon territory is searched part by part, and reading features
+  from a file cut by split_by_polygons or download_osm_pbf logs a warning. Docs page
+  building/features.
+
+fix: the GTFS default service window is centred on the busiest week by trips instead of starting at
+  the oldest calendar date, warns when it keeps less than half of the trips, and calendar rows that
+  end before they start no longer stretch the calendar. On the Moscow feed the default graph grows
+  from 346 to 55 705 nodes.
+
+Co-authored-by: DDonnyy <63115678+DDonnyy@users.noreply.github.com>
+
+
 ## v3.4.0 (2026-11-24)
 
 ### Features
