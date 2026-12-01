@@ -796,7 +796,10 @@ mod tests {
         ];
         assert!(matches_any(&groups, &[("building", "yes")]));
         assert!(matches_any(&groups, &[("amenity", "cafe")]));
-        assert!(!matches_any(&groups, &[("amenity", "cafe"), ("cuisine", "coffee")]));
+        assert!(!matches_any(
+            &groups,
+            &[("amenity", "cafe"), ("cuisine", "coffee")]
+        ));
         assert!(!matches_any(&groups, &[("amenity", "bar")]));
         assert!(!matches_any(&[], &[("building", "yes")]));
         let bboxes = [[30.0, 59.0, 31.0, 60.0]];

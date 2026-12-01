@@ -47,6 +47,12 @@ msgstr ":py:obj:`boundary <iduedu.PbfSource.boundary>`"
 msgid "The relation ``osm_id`` as ``relation(<osm_id>); out geom;`` returns it (empty list when absent)."
 msgstr "Отношение ``osm_id`` в том виде, в каком его возвращает ``relation(<osm_id>); out geom;`` (пустой список, если его нет)."
 
+msgid ":py:obj:`features <iduedu.PbfSource.features>`"
+msgstr ":py:obj:`features <iduedu.PbfSource.features>`"
+
+msgid "Nodes, ways and relations whose tags match ``any_of`` inside a polygon."
+msgstr "Точки, линии и отношения внутри полигона, теги которых подходят под ``any_of``."
+
 msgid ":py:obj:`member_elements <iduedu.PbfSource.member_elements>`"
 msgstr ":py:obj:`member_elements <iduedu.PbfSource.member_elements>`"
 
@@ -127,3 +133,5 @@ msgstr "Одно отличие в форме: путь-участник отн�
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`dict\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`dict\\``"
 
+msgid "Equivalent to one ``nwr[...](poly:\"...\"); out geom;`` statement per group of ``any_of``: a group is a list of ``(key, op, value, ignore_case)`` clauses that must all hold (``op`` one of ``exists``, ``absent``, ``=``, ``!=``, ``~``, ``!~``), and an element is kept when any group holds. Returns Overpass ``out geom`` elements: nodes with ``lat``/``lon``, ways with ``geometry``, relations with members."
+msgstr "Равносильно одному оператору ``nwr[...](poly:\"...\"); out geom;`` на каждую группу ``any_of``: группа — это список условий ``(key, op, value, ignore_case)``, которые должны выполняться все (``op`` — одно из ``exists``, ``absent``, ``=``, ``!=``, ``~``, ``!~``), а элемент сохраняется, если выполняется любая группа. Возвращает элементы Overpass ``out geom``: узлы с ``lat``/``lon``, линии с ``geometry``, отношения с участниками."
