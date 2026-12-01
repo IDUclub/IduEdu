@@ -108,6 +108,9 @@ msgstr "Столбцы ``type`` (``\"way\"``), ``id``, ``nodes`` (список �
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\``"
 
+msgid "Equivalent to one ``nwr[...](poly:\"...\"); out geom;`` statement per group of ``any_of``: a group is a list of ``(key, op, value, ignore_case)`` clauses that must all hold (``op`` one of ``exists``, ``absent``, ``=``, ``!=``, ``~``, ``!~``), and an element is kept when any group holds. Returns Overpass ``out geom`` elements: nodes with ``lat``/``lon``, ways with ``geometry``, relations with members."
+msgstr "Равносильно одному оператору ``nwr[...](poly:\"...\"); out geom;`` на каждую группу ``any_of``: группа — это список условий ``(key, op, value, ignore_case)``, которые должны выполняться все (``op`` — одно из ``exists``, ``absent``, ``=``, ``!=``, ``~``, ``!~``), а элемент сохраняется, если выполняется любая группа. Возвращает элементы Overpass ``out geom``: узлы с ``lat``/``lon``, линии с ``geometry``, отношения с участниками."
+
 # | msgid "Reproduces, statement by statement and in the same order, the
 # | Overpass query of :func:`iduedu.overpass.downloaders.get_routes_by_poly`:
 # | tags of the member ways of ground routes (``out tags``), the ground route
@@ -133,5 +136,3 @@ msgstr "Одно отличие в форме: путь-участник отн�
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`dict\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`dict\\``"
 
-msgid "Equivalent to one ``nwr[...](poly:\"...\"); out geom;`` statement per group of ``any_of``: a group is a list of ``(key, op, value, ignore_case)`` clauses that must all hold (``op`` one of ``exists``, ``absent``, ``=``, ``!=``, ``~``, ``!~``), and an element is kept when any group holds. Returns Overpass ``out geom`` elements: nodes with ``lat``/``lon``, ways with ``geometry``, relations with members."
-msgstr "Равносильно одному оператору ``nwr[...](poly:\"...\"); out geom;`` на каждую группу ``any_of``: группа — это список условий ``(key, op, value, ignore_case)``, которые должны выполняться все (``op`` — одно из ``exists``, ``absent``, ``=``, ``!=``, ``~``, ``!~``), а элемент сохраняется, если выполняется любая группа. Возвращает элементы Overpass ``out geom``: узлы с ``lat``/``lon``, линии с ``geometry``, отношения с участниками."

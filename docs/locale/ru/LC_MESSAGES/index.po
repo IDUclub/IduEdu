@@ -83,6 +83,17 @@ msgstr "Данные OSM из Overpass API или из локального фа
 msgid ":func:`~iduedu.use_pbf`, :func:`~iduedu.download_osm_pbf`, :func:`~iduedu.split_by_polygons`"
 msgstr ":func:`~iduedu.use_pbf`, :func:`~iduedu.download_osm_pbf`, :func:`~iduedu.split_by_polygons`"
 
+# | msgid ":doc:`building/streets`"
+msgid ":doc:`building/features`"
+msgstr ":doc:`building/features`"
+
+msgid "Points of interest, buildings, land use and other OSM objects by their tags, as a GeoDataFrame"
+msgstr "Точки интереса, здания, землепользование и другие объекты OSM по их тегам в виде GeoDataFrame"
+
+# | msgid ":func:`~iduedu.assign_flows`"
+msgid ":func:`~iduedu.get_osm_features`"
+msgstr ":func:`~iduedu.get_osm_features`"
+
 msgid ":doc:`building/streets`"
 msgstr ":doc:`building/streets`"
 

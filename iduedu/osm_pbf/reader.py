@@ -44,6 +44,8 @@ _TYPE_NAMES = {"n": "node", "w": "way", "r": "relation"}
 _TYPE_CHARS = {"node": "n", "way": "w", "relation": "r"}
 _TYPE_ORDER = {"n": 0, "w": 1, "r": 2}
 _MEMBER_CHARS = np.array(["n", "w", "r"])
+#: ``writing_program`` in the header of the files :func:`~iduedu.osm_pbf.split_by_polygons` writes.
+SPLIT_WRITING_PROGRAM = "iduedu split_by_polygons"
 
 
 def open_pbf(path: str | os.PathLike) -> _rust.PbfFile:
@@ -437,6 +439,12 @@ class PbfSource:
         """
         if not any_of:
             return []
+        if self._file.header().get("writing_program") == SPLIT_WRITING_PROGRAM:
+            logger.warning(
+                f"{self.path.name} was cut by split_by_polygons (or download_osm_pbf): it holds street ways and "
+                "transport routes only, so other features are missing. Read them from a regional extract "
+                "(download_geofabrik_region)."
+            )
         poly = _selection_polygon(polygon)
         bboxes = [poly.bounds]
         store = _Store()

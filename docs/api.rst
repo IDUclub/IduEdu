@@ -9,7 +9,7 @@ page of each function; the topic pages explain how they work.
 Building graphs
 ---------------
 
-:doc:`building/sources`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`,
+:doc:`building/sources`, :doc:`building/features`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`,
 :doc:`building/intermodal`
 
 .. autosummary::

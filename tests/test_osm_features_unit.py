@@ -5,9 +5,10 @@ Every OSM file here is synthetic and written into ``tmp_path``; Overpass is mock
 """
 
 import pytest
-from shapely import LineString, MultiLineString, Point, Polygon, box
+from shapely import LineString, MultiLineString, MultiPolygon, Point, Polygon, box
 
 from iduedu import _rust, config, get_osm_features
+from iduedu.osm_pbf.reader import SPLIT_WRITING_PROGRAM
 from iduedu.overpass import downloaders, features
 from iduedu.overpass.features import elements_to_gdf, overpass_features_query, tags_to_any_of
 
@@ -55,9 +56,20 @@ def test_nothing_requested():
         get_osm_features(territory=POLY, tags={"building": False})
 
 
+def test_numbers_are_compared_as_text():
+    assert tags_to_any_of({"building:levels": 5}) == [[("building:levels", "=", "5", False)]]
+
+
 # ---------------------------------------------------------------------------
 # Overpass query
 # ---------------------------------------------------------------------------
+
+
+def test_multipolygon_is_searched_part_by_part():
+    far = box(30.400, 59.930, 30.410, 59.940)
+    query = overpass_features_query(MultiPolygon([POLY, far]), [[("shop", "exists", None, False)]])
+    parts = [downloaders._poly_to_overpass(part) for part in (POLY, far)]
+    assert query.endswith("".join(f'nwr["shop"](poly:"{p}");' for p in parts) + ");\nout geom;")
 
 
 def test_overpass_query_has_one_nwr_statement_per_group():
@@ -205,6 +217,7 @@ def features_pbf(tmp_path):
     return path
 
 
+@pytest.mark.rust
 def test_get_osm_features_from_pbf(features_pbf, monkeypatch):
     def _fail(*args, **kwargs):
         raise AssertionError("Overpass must not be used in pbf mode")
@@ -222,3 +235,18 @@ def test_get_osm_features_from_pbf(features_pbf, monkeypatch):
 
     cafes = get_osm_features(territory=POLY, filters='["amenity"~"^caf"]')
     assert list(zip(cafes.osm_type, cafes.osm_id)) == [("node", 2)]
+
+
+@pytest.mark.rust
+def test_a_file_cut_by_split_by_polygons_logs_a_warning(tmp_path, monkeypatch):
+    path = tmp_path / "cut.osm.pbf"
+    _rust.write_pbf(path, [(1, 30.305, 59.935, [("shop", "bakery")])], [], [], writing_program=SPLIT_WRITING_PROGRAM)
+    messages = []
+    handler = config.logger.add(messages.append, level="WARNING")
+    try:
+        config.set_osm_source("pbf", path=path)
+        got = get_osm_features(territory=POLY, tags={"shop": True})
+    finally:
+        config.logger.remove(handler)
+    assert len(got) == 1
+    assert any("split_by_polygons" in str(m) for m in messages)

@@ -17,11 +17,11 @@ from iduedu import config
 from iduedu.osm_pbf.filters import parse_way_filter
 from iduedu.overpass import downloaders
 from iduedu.overpass.cache import cache_load, cache_save_async
-from iduedu.overpass.downloaders import _poly_to_overpass, get_4326_boundary
+from iduedu.overpass.downloaders import _poly_to_overpass, _territory_4326
 
 logger = config.logger
 
-Clause = tuple[str, str, "str | None", bool]
+Clause = tuple[str, str, str | None, bool]
 
 #: Keys whose closed ways are areas (unless tagged ``area=no``).
 AREA_KEYS = frozenset(
@@ -55,8 +55,8 @@ def tags_to_any_of(
     """Turn tag requests into groups of clauses: a feature matches when it matches every clause of any group.
 
     ``tags`` follows the OSMnx convention: ``{"building": True}`` selects every feature with the key,
-    ``{"amenity": "school"}`` one value and ``{"amenity": ["school", "kindergarten"]}`` any of several values;
-    the keys are alternatives. ``filters`` are Overpass tag filters such as ``'["shop"]["name"~"^A"]'``, each one a
+    ``{"amenity": "school"}`` one value (numbers are compared as text, ``{"levels": 5}``) and
+    ``{"amenity": ["school", "kindergarten"]}`` any of several values; the keys are alternatives. ``filters`` are Overpass tag filters such as ``'["shop"]["name"~"^A"]'``, each one a
     group of its own.
     """
     groups: list[list[Clause]] = []
@@ -65,8 +65,8 @@ def tags_to_any_of(
             groups.append([(key, "exists", None, False)])
         elif value is False or value is None:
             continue
-        elif isinstance(value, str):
-            groups.append([(key, "=", value, False)])
+        elif isinstance(value, (str, int, float)):
+            groups.append([(key, "=", str(value), False)])
         else:
             groups.extend([(key, "=", str(one), False)] for one in value)
     for text in [filters] if isinstance(filters, str) else list(filters or []):
@@ -89,11 +89,16 @@ def _clause_to_overpass(clause: Clause) -> str:
     return f"[{_quote(key)}{op}{_quote(value or '')}{suffix}]"
 
 
-def overpass_features_query(polygon: Polygon, any_of: list[list[Clause]]) -> str:
-    """Overpass QL query for the nodes, ways and relations matching ``any_of`` inside ``polygon``."""
-    poly = _poly_to_overpass(polygon)
+def overpass_features_query(polygon: Polygon | MultiPolygon, any_of: list[list[Clause]]) -> str:
+    """Overpass QL query for the nodes, ways and relations matching ``any_of`` inside ``polygon``.
+
+    A MultiPolygon gets one statement per part and group, so the gaps between the parts are not searched.
+    """
+    parts = list(polygon.geoms) if isinstance(polygon, MultiPolygon) else [polygon]
     statements = "".join(
-        "nwr" + "".join(_clause_to_overpass(c) for c in group) + f'(poly:"{poly}");' for group in any_of
+        "nwr" + "".join(_clause_to_overpass(c) for c in group) + f'(poly:"{_poly_to_overpass(part)}");'
+        for group in any_of
+        for part in parts
     )
     return f"{config.overpass_header}\n({statements});\nout geom;"
 
@@ -174,7 +179,7 @@ def elements_to_gdf(elements: list[dict]) -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(frame, geometry=geometries, crs=4326)
 
 
-def _overpass_elements(polygon: Polygon, any_of: list[list[Clause]]) -> list[dict]:
+def _overpass_elements(polygon: Polygon | MultiPolygon, any_of: list[list[Clause]]) -> list[dict]:
     query = overpass_features_query(polygon, any_of)
     cache_key_src = f"{config.overpass_url}\nPOST\n{query}"
     json_root = cache_load("features", cache_key_src)
@@ -200,21 +205,24 @@ def get_osm_features(
     """Download OSM features (points of interest, buildings, land use, ...) of a territory by their tags.
 
     Nodes, ways and relations that match the tags and intersect the territory are returned whole, not clipped.
-    In pbf mode (``config.set_osm_source("pbf", ...)``) they are read from the local file instead of Overpass,
-    with the same result.
+    A territory of several parts is searched part by part, not as its convex hull. In pbf mode
+    (``config.set_osm_source("pbf", ...)``) they are read from the local file instead of Overpass, with the same
+    result when the file holds them: use a regional extract (:func:`download_geofabrik_region`). Files cut by
+    :func:`download_osm_pbf` or :func:`split_by_polygons` keep only street ways and transport routes; reading
+    features from them logs a warning.
 
     Parameters:
         osm_id (int | None): OSM relation id of the territory.
-        territory (Polygon | MultiPolygon | gpd.GeoDataFrame | gpd.GeoSeries | None): The territory itself;
-            normalised by ``get_4326_boundary``.
-        tags (Mapping | None): Wanted tags: ``True`` for any value of a key, a string for one value, a list for
-            any of several; the keys are alternatives.
+        territory (Polygon | MultiPolygon | gpd.GeoDataFrame | gpd.GeoSeries | None): The territory itself in
+            EPSG:4326, or a GeoDataFrame/GeoSeries in any CRS.
+        tags (Mapping | None): Wanted tags: ``True`` for any value of a key, a string or number for one value, a
+            list for any of several; the keys are alternatives.
         filters (str | list[str] | None): Overpass tag filters such as ``'["shop"]["name"~"^A"]'``; a feature
             matching any of them is returned too.
 
     Returns:
-        (gpd.GeoDataFrame): One row per feature in EPSG:4326, with the columns ``osm_type``, ``osm_id``, one per
-            tag key and ``geometry``.
+        (gpd.GeoDataFrame): One row per feature in EPSG:4326, with the columns ``osm_type``, ``osm_id``, one
+        per tag key and ``geometry``.
 
     Examples:
         >>> schools = get_osm_features(osm_id=1114252, tags={"amenity": ["school", "kindergarten"]})
@@ -224,7 +232,7 @@ def get_osm_features(
     any_of = tags_to_any_of(tags, filters)
     if not any_of:
         raise ValueError("Specify the wanted features with tags or filters")
-    polygon = get_4326_boundary(osm_id=osm_id, territory=territory)
+    polygon = _territory_4326(osm_id=osm_id, territory=territory)
     if downloaders.using_pbf():
         logger.debug(f"Reading OSM features from {downloaders.osm_source_label()} ...")
         elements = downloaders._pbf_source().features(polygon, any_of)  # pylint: disable=protected-access

@@ -23,8 +23,11 @@ msgstr "Каждое публичное имя импортируется из �
 msgid "Building graphs"
 msgstr "Построение графов"
 
-msgid ":doc:`building/sources`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`, :doc:`building/intermodal`"
-msgstr ":doc:`building/sources`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`, :doc:`building/intermodal`"
+# | msgid ":doc:`building/sources`, :doc:`building/streets`,
+# | :doc:`building/public_transport`, :doc:`building/gtfs`,
+# | :doc:`building/intermodal`"
+msgid ":doc:`building/sources`, :doc:`building/features`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`, :doc:`building/intermodal`"
+msgstr ":doc:`building/sources`, :doc:`building/features`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`, :doc:`building/intermodal`"
 
 msgid ":py:obj:`get_drive_graph <iduedu.get_drive_graph>`"
 msgstr ":py:obj:`get_drive_graph <iduedu.get_drive_graph>`"

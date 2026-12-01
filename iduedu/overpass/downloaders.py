@@ -334,6 +334,16 @@ def get_4326_boundary(
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html
     """
+    territory = _territory_4326(osm_id=osm_id, territory=territory)
+    if isinstance(territory, MultiPolygon):
+        return Polygon(territory.convex_hull)
+    return territory
+
+
+def _territory_4326(
+    *, osm_id: int | None = None, territory: Polygon | MultiPolygon | gpd.GeoDataFrame | gpd.GeoSeries | None = None
+) -> Polygon | MultiPolygon:
+    """The territory as one Polygon or MultiPolygon in EPSG:4326, parts kept (see :func:`get_4326_boundary`)."""
     if osm_id is not None:
         territory = get_boundary_by_osm_id(osm_id)
 
@@ -344,12 +354,8 @@ def get_4326_boundary(
         obj = territory.to_crs(4326)
         territory = obj.union_all() if isinstance(obj, gpd.GeoSeries) else obj.geometry.union_all()
 
-    # Shapely geometries
-    if isinstance(territory, Polygon):
+    if isinstance(territory, (Polygon, MultiPolygon)):
         return territory
-
-    if isinstance(territory, MultiPolygon):
-        return Polygon(territory.convex_hull)
 
     raise TypeError("territory must be one of: Polygon, MultiPolygon, GeoDataFrame, GeoSeries (or provide osm_id)")
 
