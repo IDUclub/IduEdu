@@ -7,6 +7,7 @@ The graphs are built for Vasilyevsky Island, Saint Petersburg (OSM relation 1114
 extract of the Northwestern Federal District (downloaded once, about 650 MB) and cached in
 ``.iduedu_cache/figures``. The PNG files are written to ``docs/figures/out``; the pages link them from
 ``https://raw.githubusercontent.com/IDUclub/IduEdu/assets/<name>.png``.
+The performance figures read the median tables in ``docs/figures/benchmarks``.
 """
 
 import heapq
@@ -15,6 +16,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import matplotlib
+import pandas as pd
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  pylint: disable=wrong-import-position
@@ -29,6 +31,7 @@ from iduedu.graph.routing import (  # noqa: E402  pylint: disable=wrong-import-p
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "out"
+BENCHMARKS = Path(__file__).resolve().parent / "benchmarks"
 CACHE = ROOT / ".iduedu_cache" / "figures"
 OSM_ID = 1114252
 REGION = "northwestern-fed-district"
@@ -869,6 +872,321 @@ def graph_operations():
     save(fig, "graph_operations")
 
 
+# --- performance ------------------------------------------------------------------------------------------------
+
+BENCHMARK_CITIES = ["Helsinki", "Saint Petersburg", "Moscow", "London", "Seoul", "New York"]
+DARK_BLUE = "#104281"  # IduEdu reading a local .osm.pbf, next to BLUE for IduEdu on Overpass
+
+
+def _benchmark_axes(ax, grid_axis):
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_axisbelow(True)
+    ax.grid(axis=grid_axis, color=STREETS, alpha=0.65, linewidth=0.6)
+    ax.tick_params(colors=INK_2, labelsize=9)
+
+
+def _benchmark_bars(ax, values, series, counterparts, suffix=""):
+    values = values.reindex([city for city in BENCHMARK_CITIES if city in values.index])
+    rows = np.arange(len(values))
+    offsets = (np.arange(len(series)) - (len(series) - 1) / 2) * 0.21
+    for (library, label, colour), offset in zip(series, offsets):
+        bars = values[library]
+        available = bars.notna()
+        ax.barh(rows[available] + offset, bars[available], height=0.17, color=colour, label=label)
+        for row in rows[~available]:
+            ax.text(
+                0.025,
+                row + offset,
+                f"{label}: n/a",
+                transform=ax.get_yaxis_transform(),
+                va="center",
+                fontsize=8,
+                color=INK_2,
+            )
+        if library in counterparts:
+            ratios = values[counterparts[library]] / bars
+            for row, width, ratio in zip(rows, bars, ratios):
+                if pd.notna(ratio):
+                    ax.annotate(
+                        f"{ratio:.1f}×{suffix}",
+                        (width, row + offset),
+                        xytext=(4, 0),
+                        textcoords="offset points",
+                        va="center",
+                        fontsize=8,
+                        color=INK,
+                    )
+    ax.set_yticks(rows, values.index)
+    ax.set_ylim(len(values) - 0.5, -0.5)
+    ax.tick_params(axis="y", length=0, pad=6)
+    _benchmark_axes(ax, "x")
+
+
+def _benchmark_bar_legend(fig, ax, title, columns):
+    handles, labels = ax.get_legend_handles_labels()
+    fig.suptitle(title, y=0.98, fontsize=15, fontweight="semibold")
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.91), ncol=columns, fontsize=10)
+    fig.subplots_adjust(left=0.13, right=0.98, bottom=0.12, top=0.78, wspace=0.32)
+
+
+def _street_performance(simplify, metric, title, xlabel, figure, suffix=""):  # pylint: disable=too-many-arguments
+    data = pd.read_csv(BENCHMARKS / "build.csv", keep_default_na=False, dtype={"simplify": str})
+    data = data[data["simplify"].eq(str(simplify)) | data["simplify"].eq("NA")]
+    series = [
+        ("osmnx", "OSMnx", ORANGE),
+        ("iduedu", "IduEdu (Overpass)", BLUE),
+        ("pyrosm", "Pyrosm (unsimplified)" if simplify else "Pyrosm", AQUA),
+        ("iduedu_pbf", "IduEdu (PBF)", DARK_BLUE),
+    ]
+    counterparts = {"iduedu": "osmnx", "iduedu_pbf": "pyrosm"}
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 5.4))
+    for ax, network in zip(axes, ("walk", "drive")):
+        values = data[data["network"].eq(network)].pivot(index="area", columns="library", values=metric)
+        _benchmark_bars(ax, values, series, counterparts, suffix)
+        ax.set_title(f"{network.capitalize()} graphs")
+        ax.set_xlabel(xlabel)
+    for ax in axes:
+        ax.set_xlim(0, ax.get_xlim()[1] * 1.08)  # room for the ratio labels
+    _benchmark_bar_legend(fig, axes[0], title, len(series))
+    save(fig, figure)
+
+
+def performance_build():
+    """Compare graph construction times with simplification where available."""
+    _street_performance(True, "time_sec", "Street graph construction", "Time (s)", "performance_build")
+
+
+def performance_memory():
+    """Compare the sizes of unsimplified street graphs."""
+    _street_performance(
+        False,
+        "size_mb",
+        "Unsimplified street graph size",
+        "Graph size (MB)",
+        "performance_memory",
+        suffix=" smaller",
+    )
+
+
+def _od_line(ax, rows, label, colour, marker):
+    ok = rows[rows["status"].eq("ok")]
+    ax.plot(ok["n_origins"], ok["time_sec"], color=colour, marker=marker, markersize=3.5, linewidth=1.6, label=label)
+
+
+def _od_axes(ax, sizes, title, xlabel):
+    ax.set_xscale("log", base=2)
+    # Label every other power of two so large matrix sizes fit at the same font size.
+    ax.set_xticks(sizes[::2], [thousands(size) for size in sizes[::2]])
+    ax.set_xlim(sizes[0] / 1.25, sizes[-1] * 1.25)
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    _benchmark_axes(ax, "both")
+
+
+CUTOFF_BLUES = {5: "#b7d3f6", 15: "#8dbcf0", 30: "#6da7ec", 60: "#4a90e2"}  # lighter for shorter cutoffs
+
+
+def _cutoff_lines(ax, rows, top):
+    """Thin lines of IduEdu with cutoffs, labelled at their right ends and spread apart where they meet."""
+    ends = []
+    for cutoff, colour in CUTOFF_BLUES.items():
+        line = rows[rows["cutoff_min"].eq(cutoff) & rows["status"].eq("ok")]
+        ax.plot(line["n_origins"], line["time_sec"], color=colour, linewidth=1.1, zorder=2)
+        ends.append([line["time_sec"].iloc[-1], line["n_origins"].iloc[-1], line["time_sec"].iloc[-1], cutoff])
+    gap = top * 0.035
+    ends.sort()
+    for _ in range(50):
+        for k in range(1, len(ends)):
+            overlap = ends[k - 1][0] + gap - ends[k][0]
+            if overlap > 0:
+                ends[k - 1][0] -= overlap / 2
+                ends[k][0] += overlap / 2
+    low = min(end[0] for end in ends)
+    if low < gap / 2:  # keep the lowest label above the axis
+        for end in ends:
+            end[0] += gap / 2 - low
+    for y, n, t, cutoff in ends:
+        ax.annotate(
+            f"{cutoff} min",
+            xy=(n, t),
+            xytext=(n * 1.3, y),
+            va="center",
+            fontsize=8,
+            color=INK_2,
+            arrowprops={"arrowstyle": "-", "color": CUTOFF_BLUES[cutoff], "linewidth": 0.6, "shrinkA": 0, "shrinkB": 1},
+        )
+
+
+def performance_od():
+    """Compare OD matrix runtimes, with the IduEdu cutoffs drawn as thin lines on the same panels."""
+    data = pd.read_csv(BENCHMARKS / "od.csv").sort_values("n_origins")
+    methods = [
+        ("iduedu_auto", 12, "IduEdu (12 threads)", BLUE, "o", 8),
+        ("networkit_spsp", 12, "NetworKit (12 threads)", ORANGE, "s", 8),
+        ("igraph", 1, "igraph (1 thread)", AQUA, "^", 5),
+        ("rustworkx", 1, "rustworkx (1 thread)", INK_2, "D", 10),
+    ]
+    limit, top = 120, 132
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 5.4), sharey=True)
+    for ax, mode, title, xlabel in (
+        (axes[0], "rect", "Rectangular matrices: buildings × 911 schools", "Origins"),
+        (axes[1], "square", "Square matrices: buildings × buildings", "Origins and destinations"),
+    ):
+        subset = data[data["mode"].eq(mode)]
+        plain = subset[subset["cutoff_min"].eq(0)]
+        ax.axhline(limit, color=INK_2, linewidth=0.9, linestyle="--")
+        ax.annotate(
+            "120 s limit",
+            (0.025, limit),
+            xycoords=("axes fraction", "data"),
+            xytext=(0, 4),
+            textcoords="offset points",
+            fontsize=8,
+            color=INK_2,
+        )
+        _cutoff_lines(ax, subset[subset["method"].eq("iduedu_auto") & subset["cutoff_min"].gt(0)], top)
+        for method, threads, label, colour, marker, failure_size in methods:
+            rows = plain[plain["method"].eq(method) & plain["threads"].eq(threads)]
+            _od_line(ax, rows, label, colour, marker)
+            failed = rows[rows["status"].ne("ok")]
+            if not failed.empty:
+                # Different marker sizes and draw order keep coincident failures visible.
+                ax.plot(
+                    failed["n_origins"].iloc[0],
+                    limit,
+                    marker="x",
+                    color=colour,
+                    markersize=failure_size,
+                    markeredgewidth=1.6,
+                    zorder=20 - failure_size,
+                )
+        sizes = plain["n_origins"].unique()
+        _od_axes(ax, sizes, title, xlabel)
+        ax.set_xlim(sizes[0] / 1.25, sizes[-1] * 2.6)
+    axes[0].set_ylabel("Time of the whole call (s)")
+    axes[0].set_ylim(0, top)
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    handles.append(matplotlib.lines.Line2D([], [], color=CUTOFF_BLUES[30], linewidth=1.1))
+    labels.append("IduEdu with a cutoff")
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=5, fontsize=9)
+    fig.suptitle("OD matrices on the Saint Petersburg intermodal graph", y=0.98, fontsize=15, fontweight="semibold")
+    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.17, top=0.8, wspace=0.08)
+    fig.text(
+        0.5,
+        0.035,
+        "× First failed size. IduEdu reached the memory limit at 32 768 × 32 768, including with cutoffs.",
+        ha="center",
+        fontsize=9,
+        color=INK_2,
+    )
+    save(fig, "performance_od")
+
+
+def performance_gtfs():
+    """Compare GTFS construction time and peak memory for the same scheduled trips."""
+    data = pd.read_csv(BENCHMARKS / "gtfs.csv")
+    data["peak_rss_gb"] = data["peak_rss_mb"] / 1024
+    series = [("peartree", "peartree", ORANGE), ("iduedu", "IduEdu", BLUE)]
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.8))
+    for ax, metric, title, xlabel in (
+        (axes[0], "time_sec", "Construction time", "Time (s)"),
+        (axes[1], "peak_rss_gb", "Peak memory", "Peak memory (GB)"),
+    ):
+        values = data.pivot(index="area", columns="library", values=metric)
+        _benchmark_bars(ax, values, series, {"iduedu": "peartree"})
+        ax.set_title(title)
+        ax.set_xlabel(xlabel)
+    _benchmark_bar_legend(fig, axes[0], "GTFS graphs on the busiest day, 07:00–09:00", len(series))
+    save(fig, "performance_gtfs")
+
+
+def _summary_bars(ax, values, series, ylabel, title):
+    """Vertical grouped bars, one group per city, linear scale from zero."""
+    values = values.reindex([city for city in BENCHMARK_CITIES if city in values.index])
+    width = 0.8 / len(series)
+    cities = np.arange(len(values))
+    for k, (column, label, colour) in enumerate(series):
+        offset = (k - (len(series) - 1) / 2) * width
+        bars = values[column]
+        ax.bar(cities + offset, bars.fillna(0), width * 0.88, color=colour, label=label)
+    ax.set_xticks(cities, [city.replace("Saint ", "St ") for city in values.index], rotation=30, ha="right")
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title, fontsize=12)
+    _benchmark_axes(ax, "y")
+
+
+def performance_summary():
+    """One overview of the benchmarks for the README: street graphs, graph size, OD matrices and GTFS."""
+    build = pd.read_csv(BENCHMARKS / "build.csv", keep_default_na=False, dtype={"simplify": str})
+    walk = build[build["network"].eq("walk")]
+    street = [
+        ("osmnx", "OSMnx", ORANGE),
+        ("pyrosm", "Pyrosm", AQUA),
+        ("iduedu", "IduEdu", BLUE),
+        ("iduedu_pbf", "IduEdu (PBF)", DARK_BLUE),
+    ]
+    fig, axes = plt.subplots(2, 2, figsize=(11.8, 8.6))
+    simplified = walk[walk["simplify"].isin(["True", "NA"])].pivot(index="area", columns="library", values="time_sec")
+    _summary_bars(axes[0, 0], simplified, street, "Time (s)", "Walk graph construction")
+    raw = walk[walk["simplify"].isin(["False", "NA"])].pivot(index="area", columns="library", values="size_mb")
+    _summary_bars(axes[0, 1], raw / 1024, street, "Size (GB)", "Walk graph size in memory")
+
+    od = pd.read_csv(BENCHMARKS / "od.csv").sort_values("n_origins")
+    od = od[od["mode"].eq("rect") & od["cutoff_min"].eq(0) & od["status"].eq("ok")]
+    ax = axes[1, 0]
+    for method, label, colour, marker in (
+        ("iduedu_auto", "IduEdu", BLUE, "o"),
+        ("networkit_spsp", "NetworKit", ORANGE, "s"),
+        ("igraph", "igraph", AQUA, "^"),
+        ("rustworkx", "rustworkx", INK_2, "D"),
+    ):
+        rows = od[od["method"].eq(method)]
+        ax.plot(rows["n_origins"], rows["time_sec"], color=colour, marker=marker, markersize=3.5, linewidth=1.6)
+        last = rows.iloc[-1]
+        ax.annotate(
+            label,
+            (last["n_origins"], last["time_sec"]),
+            xytext=(5, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=9,
+            color=INK,
+        )
+    sizes = od["n_origins"].unique()
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(sizes[::2], [thousands(size) for size in sizes[::2]])
+    ax.set_xlim(sizes[0] / 1.3, sizes[-1] * 3)
+    ax.set_ylim(0, 125)
+    ax.set_xlabel("Origins (911 destinations)")
+    ax.set_ylabel("Time (s)")
+    ax.set_title("Origin-destination matrices", fontsize=12)
+    _benchmark_axes(ax, "both")
+
+    gtfs = pd.read_csv(BENCHMARKS / "gtfs.csv").pivot(index="area", columns="library", values="time_sec")
+    _summary_bars(
+        axes[1, 1],
+        gtfs,
+        [("peartree", "peartree", ORANGE), ("iduedu", "IduEdu", BLUE)],
+        "Time (s)",
+        "Public transport graph from GTFS",
+    )
+    for ax in (axes[0, 0], axes[0, 1], axes[1, 1]):
+        ax.legend(loc="upper left", fontsize=9, frameon=False)
+    fig.suptitle("IduEdu against common Python tools", y=0.99, fontsize=15, fontweight="semibold")
+    fig.text(
+        0.5,
+        0.01,
+        "Medians of three runs on the same input data; OD matrices on the Saint Petersburg intermodal graph.",
+        ha="center",
+        fontsize=9,
+        color=INK_2,
+    )
+    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.1, top=0.92, hspace=0.5, wspace=0.18)
+    save(fig, "performance_summary")
+
+
 FIGURES = {
     "routing_search": routing_search,
     "routing_alternatives": routing_alternatives,
@@ -882,6 +1200,11 @@ FIGURES = {
     "building_public_transport": building_public_transport,
     "building_intermodal": building_intermodal,
     "graph_operations": graph_operations,
+    "performance_build": performance_build,
+    "performance_memory": performance_memory,
+    "performance_od": performance_od,
+    "performance_gtfs": performance_gtfs,
+    "performance_summary": performance_summary,
 }
 
 if __name__ == "__main__":

@@ -17,22 +17,460 @@ msgstr ""
 msgid "Performance"
 msgstr "Производительность"
 
-msgid "This page is being rewritten for IduEdu 3.0 and will hold new measurements."
-msgstr "Эта страница переписывается для IduEdu 3.0, здесь будут новые замеры."
+msgid "IduEdu 3 runs its graph kernels in a compiled Rust extension, ``iduedu._rust``: Dijkstra searches on a cached compressed sparse row matrix, parallel searches over sources, reading and writing ``.osm.pbf`` files, merging street segments into junction-to-junction edges, and the network measures. The wheel ships the compiled extension, so a new process needs no just-in-time compilation and no ``numba`` or ``llvmlite``."
+msgstr "В IduEdu 3 графовые ядра работают в скомпилированном расширении на Rust, ``iduedu._rust``: поиск Дейкстры по кэшированной разреженной матрице в формате CSR, параллельные поиски из многих источников, чтение и запись файлов ``.osm.pbf``, слияние уличных сегментов в рёбра от перекрёстка до перекрёстка и сетевые метрики. Колесо (wheel) содержит скомпилированное расширение, поэтому новому процессу не нужна JIT-компиляция, а ``numba`` и ``llvmlite`` не нужны вовсе."
 
-msgid "IduEdu 3.0 replaces the Numba kernels of the 2.x series with a compiled Rust extension, ``iduedu._rust``. The extension is built once into the wheel, so a new process starts without the just-in-time compilation that Numba needed on its first call, and the ``numba`` and ``llvmlite`` dependencies (about 130 MB) are no longer installed. The changes cover the whole pipeline:"
-msgstr "IduEdu 3.0 заменяет ядра Numba из версий 2.x скомпилированным расширением на Rust, ``iduedu._rust``. Расширение собирается один раз в колесо (wheel), поэтому новый процесс запускается без JIT-компиляции, которая нужна была Numba при первом вызове, а зависимости ``numba`` и ``llvmlite`` (около 130 МБ) больше не устанавливаются. Изменения касаются всего конвейера:"
+msgid "This page compares IduEdu 3.4.0 with the libraries commonly used for the same tasks: building street graphs (OSMnx, Pyrosm), origin-destination matrices (NetworKit, igraph, rustworkx) and public-transport graphs from GTFS (peartree). Every figure shows the median of three runs."
+msgstr "На этой странице IduEdu 3.4.0 сравнивается с библиотеками, которые обычно используют для тех же задач: построение уличных графов (OSMnx, Pyrosm), матрицы корреспонденций (NetworKit, igraph, rustworkx) и графы общественного транспорта из GTFS (peartree). Каждое значение — медиана трёх запусков."
 
-#, python-brace-format
-msgid "**Routing**: Dijkstra searches on a cached compressed sparse row matrix, parallel searches over sources, shared searches for objects on the same node, point-to-point searches (bidirectional, A*, ALT; see {doc}`routing/point_to_point`)."
-msgstr "**Маршруты**: поиски Дейкстры по кэшированной матрице в сжатом строчном формате, параллельные поиски по источникам, общие поиски для объектов в одном узле, поиски между двумя точками (двунаправленный, A*, ALT; см. {doc}`routing/point_to_point`)."
+msgid "Setup"
+msgstr "Условия измерений"
 
-msgid "**Graph construction**: OpenStreetMap ``.osm.pbf`` files are read and written by the extension, with parallel block decoding; street segments are merged into junction-to-junction edges in the extension."
-msgstr "**Построение графов**: файлы OpenStreetMap ``.osm.pbf`` читаются и записываются расширением с параллельным декодированием блоков; отрезки улиц сливаются в рёбра от перекрёстка до перекрёстка в расширении."
+msgid "Machine"
+msgstr "Компьютер"
 
-msgid "**Network analysis**: sums of node values within a travel cost, nearest objects, betweenness and the other centralities run in the extension in parallel threads."
-msgstr "**Анализ сети**: суммы значений узлов в пределах стоимости пути, ближайшие объекты, посредничество и другие центральности считаются в расширении в параллельных потоках."
+msgid "Intel Core i7-12700F (12 cores, 20 threads), Windows 11"
+msgstr "Intel Core i7-12700F (12 ядер, 20 потоков), Windows 11"
 
-msgid "The measurements of IduEdu 2.x, made with the Numba kernels, are kept in the [repository history](https://github.com/IDUclub/IduEdu/blob/v2.4.2/docs/benchmarks.md)."
-msgstr "Замеры IduEdu 2.x, сделанные с ядрами Numba, сохранены в [истории репозитория](https://github.com/IDUclub/IduEdu/blob/v2.4.2/docs/benchmarks.md)."
+msgid "Python"
+msgstr "Python"
+
+msgid "3.14.10; peartree in its own environment on Python 3.11.9"
+msgstr "3.14.10; peartree в отдельном окружении на Python 3.11.9"
+
+msgid "Libraries"
+msgstr "Библиотеки"
+
+msgid "IduEdu 3.4.0, OSMnx 2.2.0, Pyrosm 0.29.1, NetworkX 3.7, NetworKit 11.3, igraph 1.0.0, rustworkx 0.18.1, peartree 0.6.4"
+msgstr "IduEdu 3.4.0, OSMnx 2.2.0, Pyrosm 0.29.1, NetworkX 3.7, NetworKit 11.3, igraph 1.0.0, rustworkx 0.18.1, peartree 0.6.4"
+
+msgid "OSM data"
+msgstr "Данные OSM"
+
+msgid "Overpass responses of 26 November 2026, cached by each library after a warm-up call; Geofabrik extracts for the ``.osm.pbf`` runs"
+msgstr "Ответы Overpass от 26 ноября 2026 года, которые каждая библиотека кэширует после пробного вызова; выгрузки Geofabrik для запусков с ``.osm.pbf``"
+
+msgid "Runs"
+msgstr "Запуски"
+
+msgid "25–29 November 2026, three attempts per measurement, medians shown"
+msgstr "25–29 ноября 2026 года, три попытки на измерение, показаны медианы"
+
+msgid "Street graphs"
+msgstr "Уличные графы"
+
+msgid "Walk and drive graphs of six cities: Helsinki, Saint Petersburg, Moscow, London, Seoul and New York, each a bounding box of the urban core. IduEdu and OSMnx read the same cached Overpass responses; IduEdu in pbf mode and Pyrosm read the same local extract, and IduEdu reads the file anew in every attempt, as Pyrosm does. Both IduEdu and OSMnx keep the largest connected component. Pyrosm does not simplify, so its graph is compared with the simplified graph of IduEdu."
+msgstr "Пешеходные и автомобильные графы шести городов: Хельсинки, Санкт-Петербурга, Москвы, Лондона, Сеула и Нью-Йорка, в каждом — прямоугольник центральной части. IduEdu и OSMnx читают одни и те же кэшированные ответы Overpass; IduEdu в режиме pbf и Pyrosm читают одну и ту же локальную выгрузку, причём IduEdu, как и Pyrosm, читает файл заново в каждой попытке. И IduEdu, и OSMnx оставляют наибольшую компоненту связности. Pyrosm не упрощает граф, поэтому его граф сравнивается с упрощённым графом IduEdu."
+
+msgid "![Street graph construction time](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_build.png)"
+msgstr "![Время построения уличных графов](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_build.png)"
+
+msgid "Street graph construction time"
+msgstr "Время построения уличных графов"
+
+msgid "Simplified graphs are built **4.7–16 times faster than with OSMnx** and **1.9–19 times faster than with Pyrosm**; the gain is largest for walking networks, which have the most segments to merge."
+msgstr "Упрощённые графы строятся **в 4,7–16 раз быстрее, чем в OSMnx**, и **в 1,9–19 раз быстрее, чем в Pyrosm**; выигрыш больше всего для пешеходных сетей, где больше всего сегментов для слияния."
+
+msgid "City"
+msgstr "Город"
+
+msgid "Network"
+msgstr "Сеть"
+
+msgid "OSMnx, s"
+msgstr "OSMnx, с"
+
+msgid "IduEdu, s"
+msgstr "IduEdu, с"
+
+msgid "Pyrosm, s"
+msgstr "Pyrosm, с"
+
+msgid "IduEdu pbf, s"
+msgstr "IduEdu pbf, с"
+
+msgid "Helsinki"
+msgstr "Хельсинки"
+
+msgid "walk"
+msgstr "пешеходная"
+
+msgid "99.3"
+msgstr "99,3"
+
+msgid "7.1"
+msgstr "7,1"
+
+msgid "85.1"
+msgstr "85,1"
+
+msgid "4.4"
+msgstr "4,4"
+
+msgid "drive"
+msgstr "автомобильная"
+
+msgid "20.7"
+msgstr "20,7"
+
+msgid "3.0"
+msgstr "3,0"
+
+msgid "13.6"
+msgstr "13,6"
+
+msgid "2.6"
+msgstr "2,6"
+
+msgid "Saint Petersburg"
+msgstr "Санкт-Петербург"
+
+msgid "103.3"
+msgstr "103,3"
+
+msgid "7.5"
+msgstr "7,5"
+
+msgid "37.7"
+msgstr "37,7"
+
+msgid "4.5"
+msgstr "4,5"
+
+msgid "10.1"
+msgstr "10,1"
+
+msgid "1.8"
+msgstr "1,8"
+
+msgid "4.7"
+msgstr "4,7"
+
+msgid "1.6"
+msgstr "1,6"
+
+msgid "Moscow"
+msgstr "Москва"
+
+msgid "164.4"
+msgstr "164,4"
+
+msgid "11.9"
+msgstr "11,9"
+
+msgid "64.2"
+msgstr "64,2"
+
+msgid "7.2"
+msgstr "7,2"
+
+msgid "20.1"
+msgstr "20,1"
+
+msgid "9.3"
+msgstr "9,3"
+
+msgid "2.9"
+msgstr "2,9"
+
+msgid "London"
+msgstr "Лондон"
+
+msgid "282.5"
+msgstr "282,5"
+
+msgid "19.4"
+msgstr "19,4"
+
+msgid "149.3"
+msgstr "149,3"
+
+msgid "12.2"
+msgstr "12,2"
+
+msgid "106.3"
+msgstr "106,3"
+
+msgid "16.0"
+msgstr "16,0"
+
+msgid "48.7"
+msgstr "48,7"
+
+msgid "14.7"
+msgstr "14,7"
+
+msgid "Seoul"
+msgstr "Сеул"
+
+msgid "137.7"
+msgstr "137,7"
+
+msgid "8.6"
+msgstr "8,6"
+
+msgid "51.7"
+msgstr "51,7"
+
+msgid "5.1"
+msgstr "5,1"
+
+msgid "52.0"
+msgstr "52,0"
+
+msgid "11.1"
+msgstr "11,1"
+
+msgid "18.8"
+msgstr "18,8"
+
+msgid "10.0"
+msgstr "10,0"
+
+msgid "New York"
+msgstr "Нью-Йорк"
+
+msgid "208.4"
+msgstr "208,4"
+
+msgid "13.8"
+msgstr "13,8"
+
+msgid "94.8"
+msgstr "94,8"
+
+msgid "10.8"
+msgstr "10,8"
+
+msgid "75.6"
+msgstr "75,6"
+
+msgid "14.3"
+msgstr "14,3"
+
+msgid "32.2"
+msgstr "32,2"
+
+msgid "12.6"
+msgstr "12,6"
+
+msgid "The memory a graph takes is measured on the unsimplified graphs, where the libraries hold the same streets: the deep size of the node and edge tables of an ``UrbanGraph`` with their geometry buffers, and of the NetworkX graph with its attributes and geometries. An ``UrbanGraph`` is **7.3–11 times smaller than the OSMnx graph** and **11–24 times smaller than the Pyrosm graph**: its tables keep one row per street segment, with a flag for two-way edges, and store numbers in columns instead of Python objects."
+msgstr "Память графа измеряется на неупрощённых графах, где библиотеки хранят одни и те же улицы: это полный размер таблиц узлов и рёбер ``UrbanGraph`` вместе с буферами геометрий и полный размер графа NetworkX с атрибутами и геометриями. ``UrbanGraph`` **в 7,3–11 раз меньше графа OSMnx** и **в 11–24 раза меньше графа Pyrosm**: в его таблицах одна строка на уличный сегмент с признаком двустороннего ребра, а числа хранятся в столбцах, а не в объектах Python."
+
+msgid "![Graph size in memory](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_memory.png)"
+msgstr "![Размер графа в памяти](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_memory.png)"
+
+msgid "Graph size in memory"
+msgstr "Размер графа в памяти"
+
+msgid "Origin-destination matrices"
+msgstr "Матрицы корреспонденций"
+
+msgid "Travel times on the intermodal graph of Saint Petersburg (walking and public transport, 438,441 nodes and 623,313 directed edges, weight ``time_min``). The origins are buildings drawn at random (seed 42) and the destinations are the 911 schools of the city (rectangular matrices), or the same buildings on both sides (square matrices). Every library gets the same nodes. The time covers the whole call: matching the objects to nodes and, for the other libraries, converting the graph into their own structure (1.4–1.6 s); the IduEdu matrix is built once beforehand (0.15 s). IduEdu and NetworKit run on 12 threads, igraph and rustworkx on one. A call is stopped after 120 s. The matrices of all libraries agree to 0.0002 minutes."
+msgstr "Время в пути по интермодальному графу Санкт-Петербурга (пешком и на общественном транспорте, 438 441 узел и 623 313 направленных рёбер, вес ``time_min``). Источники — случайно выбранные здания (seed 42), назначения — 911 школ города (прямоугольные матрицы) или те же здания с обеих сторон (квадратные матрицы). Все библиотеки получают одни и те же узлы. Время охватывает весь вызов: привязку объектов к узлам и, для остальных библиотек, перевод графа в их собственную структуру (1,4–1,6 с); матрица IduEdu строится заранее один раз (0,15 с). IduEdu и NetworKit работают в 12 потоках, igraph и rustworkx — в одном. Вызов останавливается через 120 с. Матрицы всех библиотек совпадают с точностью до 0,0002 минуты."
+
+msgid "![Origin-destination matrices](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_od.png)"
+msgstr "![Матрицы корреспонденций](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_od.png)"
+
+msgid "Origins × destinations"
+msgstr "Источники × назначения"
+
+msgid "NetworKit, s"
+msgstr "NetworKit, с"
+
+msgid "igraph, s"
+msgstr "igraph, с"
+
+msgid "rustworkx, s"
+msgstr "rustworkx, с"
+
+msgid "512 × 911"
+msgstr "512 × 911"
+
+msgid "1.7"
+msgstr "1,7"
+
+msgid "5.9"
+msgstr "5,9"
+
+msgid "39.4"
+msgstr "39,4"
+
+msgid "59.2"
+msgstr "59,2"
+
+msgid "2,048 × 911"
+msgstr "2 048 × 911"
+
+msgid "4.0"
+msgstr "4,0"
+
+msgid "18.1"
+msgstr "18,1"
+
+msgid "> 120"
+msgstr "> 120"
+
+msgid "16,384 × 911"
+msgstr "16 384 × 911"
+
+msgid "118.0"
+msgstr "118,0"
+
+msgid "131,072 × 911"
+msgstr "131 072 × 911"
+
+msgid "> 120 at 32,768"
+msgstr "> 120 при 32 768"
+
+msgid "512 × 512"
+msgstr "512 × 512"
+
+msgid "5.8"
+msgstr "5,8"
+
+msgid "40.5"
+msgstr "40,5"
+
+msgid "60.7"
+msgstr "60,7"
+
+msgid "4,096 × 4,096"
+msgstr "4 096 × 4 096"
+
+msgid "12.3"
+msgstr "12,3"
+
+msgid "33.9"
+msgstr "33,9"
+
+msgid "16,384 × 16,384"
+msgstr "16 384 × 16 384"
+
+msgid "56.8"
+msgstr "56,8"
+
+msgid "**Rectangular matrices.** IduEdu is 3.2–25 times faster than NetworKit. With many more origins than destinations it searches backwards from the destinations (``od_matrix`` chooses the direction), so the time grows with the number of destinations, not of origins: 131,072 origins take 11 s."
+msgstr "**Прямоугольные матрицы.** IduEdu в 3,2–25 раз быстрее NetworKit. Когда источников намного больше, чем назначений, поиск идёт в обратную сторону от назначений (направление выбирает ``od_matrix``), поэтому время растёт с числом назначений, а не источников: 131 072 источника обрабатываются за 11 с."
+
+msgid "**Square matrices.** IduEdu is 2.6–5.7 times faster than NetworKit up to 16,384 × 16,384; 32,768 × 32,768 stops at the memory limit of the run."
+msgstr "**Квадратные матрицы.** IduEdu в 2,6–5,7 раза быстрее NetworKit вплоть до 16 384 × 16 384; на 32 768 × 32 768 запуск упирается в предел памяти."
+
+# | msgid "**Cutoffs.** A ``cutoff`` stops every search at the given travel
+# | time. On the square matrices a 5-minute cutoff makes the search 49–256
+# times
+# | faster, a 60-minute cutoff 2.4–3.6 times faster (panel c, search time
+# | alone)."
+msgid "**Cutoffs.** A ``cutoff`` stops every search at the given travel time (thin lines). On the square matrices a 5-minute cutoff makes the call 44–146 times faster and a 60-minute cutoff 2.4–3.6 times faster; on the rectangular ones 4.7–130 and 1.7–3.2 times faster."
+msgstr "**Отсечки.** Параметр ``cutoff`` останавливает каждый поиск на заданном времени в пути (тонкие линии). На квадратных матрицах отсечка в 5 минут ускоряет вызов в 44–146 раз, отсечка в 60 минут — в 2,4–3,6 раза; на прямоугольных — в 4,7–130 и 1,7–3,2 раза."
+
+msgid "Public transport from GTFS"
+msgstr "Общественный транспорт из GTFS"
+
+msgid "The public-transport graph of the busiest service day between 07:00 and 09:00, built from the same trips by IduEdu and by peartree: Helsinki (HSL), Saint Petersburg, Moscow and London. The time covers reading the feed and building the graph; peak memory is that of the whole process. New York, nine feeds merged by IduEdu, is shown alone: peartree does not read several feeds."
+msgstr "Граф общественного транспорта на самый загруженный день обслуживания с 07:00 до 09:00, построенный из одних и тех же рейсов в IduEdu и в peartree: Хельсинки (HSL), Санкт-Петербург, Москва и Лондон. Время включает чтение фида и построение графа; пиковая память — память всего процесса. Нью-Йорк, девять фидов, объединённых IduEdu, показан отдельно: peartree не читает несколько фидов."
+
+msgid "![GTFS graph construction](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_gtfs.png)"
+msgstr "![Построение графов из GTFS](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_gtfs.png)"
+
+msgid "GTFS graph construction"
+msgstr "Построение графов из GTFS"
+
+msgid "Trips"
+msgstr "Рейсы"
+
+msgid "peartree, s"
+msgstr "peartree, с"
+
+msgid "IduEdu, GB"
+msgstr "IduEdu, ГБ"
+
+msgid "peartree, GB"
+msgstr "peartree, ГБ"
+
+msgid "4,077"
+msgstr "4 077"
+
+msgid "22.1"
+msgstr "22,1"
+
+msgid "77.1"
+msgstr "77,1"
+
+msgid "4.6"
+msgstr "4,6"
+
+msgid "9.0"
+msgstr "9,0"
+
+msgid "11,284"
+msgstr "11 284"
+
+msgid "12.4"
+msgstr "12,4"
+
+msgid "66.5"
+msgstr "66,5"
+
+msgid "0.9"
+msgstr "0,9"
+
+msgid "1.4"
+msgstr "1,4"
+
+msgid "19,861"
+msgstr "19 861"
+
+msgid "19.9"
+msgstr "19,9"
+
+msgid "134.4"
+msgstr "134,4"
+
+msgid "2.5"
+msgstr "2,5"
+
+msgid "6.7"
+msgstr "6,7"
+
+msgid "20,642"
+msgstr "20 642"
+
+msgid "35.9"
+msgstr "35,9"
+
+msgid "219.4"
+msgstr "219,4"
+
+msgid "13.4"
+msgstr "13,4"
+
+msgid "12,473"
+msgstr "12 473"
+
+msgid "26.5"
+msgstr "26,5"
+
+msgid "—"
+msgstr "—"
+
+msgid "IduEdu builds the graphs 3.5–6.8 times faster with 1.6–2.7 times less peak memory. Its graph has more nodes and edges: platforms, route patterns and boarding edges, where peartree keeps one node per stop."
+msgstr "IduEdu строит графы в 3,5–6,8 раза быстрее при в 1,6–2,7 раза меньшей пиковой памяти. В его графе больше узлов и рёбер: платформы, варианты маршрутов и рёбра посадки, тогда как peartree хранит один узел на остановку."
+
+msgid "Reading the numbers"
+msgstr "Как читать эти числа"
+
+msgid "The comparisons measure whole calls as a user makes them, with the defaults of each library, not single algorithms. Graph models differ: an ``UrbanGraph`` keeps tables, NetworkX graphs keep Python objects."
+msgstr "Сравнения измеряют целые вызовы в том виде, в каком их делает пользователь, с настройками по умолчанию каждой библиотеки, а не отдельные алгоритмы. Модели графа различаются: ``UrbanGraph`` хранит таблицы, графы NetworkX — объекты Python."
+
+msgid "Overpass downloads are outside the street timings: every library reads cached responses."
+msgstr "Загрузки из Overpass не входят во время построения уличных графов: все библиотеки читают кэшированные ответы."
+
+# | msgid "The measurements of IduEdu 2.x, made with the Numba kernels, are
+# kept
+# | in the [repository
+# |
+# history](https://github.com/IDUclub/IduEdu/blob/v2.4.2/docs/benchmarks.md)."
+msgid "The measurements of IduEdu 2.x, made with its Numba kernels, are kept in the [repository history](https://github.com/IDUclub/IduEdu/blob/v2.4.2/docs/benchmarks.md)."
+msgstr "Измерения IduEdu 2.x с его ядрами на Numba сохранены в [истории репозитория](https://github.com/IDUclub/IduEdu/blob/v2.4.2/docs/benchmarks.md)."
 
