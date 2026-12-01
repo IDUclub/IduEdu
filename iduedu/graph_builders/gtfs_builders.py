@@ -18,6 +18,7 @@ from iduedu.graph.urban_graph import UrbanGraph
 from iduedu.gtfs.merge import merge_gtfs_feeds
 from iduedu.gtfs.reader import GTFSFeed, read_gtfs_feed
 from iduedu.gtfs.service_days import day_types as _day_types
+from iduedu.gtfs.service_days import default_period as _default_period
 from iduedu.gtfs.validation import GTFSValidationError, validate_gtfs_feed
 
 logger = config.logger
@@ -1019,7 +1020,7 @@ def get_gtfs_public_transport_graph(
     A gap is a gap between departures of the same day. With ``service_date`` the
     graph is that day's timetable. Without it each pattern-stop gets the **average
     day's** wait: the wait of every service day of ``service_period`` -- or of the
-    feed's own calendar, at most 366 days from its start -- computed
+    feed's own calendar, at most the 366 days around its busiest week -- computed
     on that day's trips alone, then averaged with every calendar day weighing the same,
     over the days the pattern-stop runs. Trips running on none of those days are left
     out. A feed without ``calendar``/``calendar_dates`` is taken as a single day.
@@ -1093,7 +1094,12 @@ def get_gtfs_public_transport_graph(
     trips = _prepare_trips(source, parsed_date)
     day_types = None
     if parsed_date is None and not trips.empty:
-        day_types = _day_types(source, trips, period, dates)
+        window = period
+        if period is None and dates is None:
+            window = _default_period(source, trips)
+            if window is not None:
+                logger.info(f"Averaging boarding waits over {window[0]}..{window[1]}, around the busiest week")
+        day_types = _day_types(source, trips, window, dates)
         if day_types == [] and period is None and dates is None:
             # a calendar that switches every day off (all weekday flags 0, no exceptions)
             # describes no day at all; its trips are kept as one day rather than dropped
@@ -1105,7 +1111,13 @@ def get_gtfs_public_transport_graph(
             logger.warning("The feed has no calendar; all its trips are taken as one service day")
         else:
             running = set().union(*(services for services, _ in day_types))
-            trips = trips.loc[trips["service_id"].astype(str).isin(running)].copy()
+            kept = trips["service_id"].astype(str).isin(running)
+            if window is not None and period is None and kept.mean() < 0.5:
+                logger.warning(
+                    f"The default service window {window[0]}..{window[1]} keeps {int(kept.sum())} of {len(trips)} "
+                    "trips; pass service_period or service_dates to choose the days"
+                )
+            trips = trips.loc[kept].copy()
     if trips.empty:
         logger.warning("No GTFS trips match the requested service date or period")
         return _empty_gtfs_graph(crs)

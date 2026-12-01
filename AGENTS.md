@@ -169,6 +169,7 @@ iduedu/
     downloaders.py   — Overpass HTTP requests with retry/rate-limit; dispatch to osm_pbf in pbf mode
     parsers.py       — JSON → GeoDataFrame (nodes/edges); routes parsed by the Rust kernel (pt_routes.rs)
     cache.py         — file-based JSON cache for Overpass responses
+    features.py      — get_osm_features(): any tagged nodes/ways/relations as a GeoDataFrame (Overpass or pbf)
   constants/
     transport_specs.py — TransportSpec, TransportRegistry, DEFAULT_REGISTRY
     highway_enums.py   — HighwayType enum
@@ -192,7 +193,8 @@ rust/                — Rust core, compiled into iduedu._rust (see rust/README.
   src/pt_routes.rs   — public-transport routes (ground and subway), all at once: ways stitched into paths,
                        stops paired with platforms, stop/platform nodes, travel and boarding edges (geometry as
                        GEOS computes it)
-  src/pbf.rs         — .pbf reading (osmpbf, parallel, block index): ways by tag filter, nodes, relations, header
+  src/pbf.rs         — .pbf reading (osmpbf, parallel, block index): ways by tag filter, nodes, relations, header;
+                       tagged nodes, ways and relations by groups of filter clauses (get_osm_features)
   src/pbf_write.rs   — .pbf writing: per-territory extracts (osm_pbf/extract.py) and files from element lists
   src/lib.rs         — PyO3 bindings: CsrGraph, build_csr, reconstruct_paths, *_components, PbfFile, write_pbf,
                        merge_oriented_chains, split_edges, parse_pt_routes

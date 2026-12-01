@@ -23,8 +23,11 @@ msgstr "Каждое публичное имя импортируется из �
 msgid "Building graphs"
 msgstr "Построение графов"
 
-msgid ":doc:`building/sources`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`, :doc:`building/intermodal`"
-msgstr ":doc:`building/sources`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`, :doc:`building/intermodal`"
+# | msgid ":doc:`building/sources`, :doc:`building/streets`,
+# | :doc:`building/public_transport`, :doc:`building/gtfs`,
+# | :doc:`building/intermodal`"
+msgid ":doc:`building/sources`, :doc:`building/features`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`, :doc:`building/intermodal`"
+msgstr ":doc:`building/sources`, :doc:`building/features`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`, :doc:`building/intermodal`"
 
 msgid ":py:obj:`get_drive_graph <iduedu.get_drive_graph>`"
 msgstr ":py:obj:`get_drive_graph <iduedu.get_drive_graph>`"
@@ -136,6 +139,12 @@ msgstr ":py:obj:`get_4326_boundary <iduedu.get_4326_boundary>`"
 
 msgid "Normalize a territory boundary to a single EPSG:4326 Polygon."
 msgstr "Приводит границу территории к одному полигону Polygon в EPSG:4326."
+
+msgid ":py:obj:`get_osm_features <iduedu.get_osm_features>`"
+msgstr ":py:obj:`get_osm_features <iduedu.get_osm_features>`"
+
+msgid "Download OSM features (points of interest, buildings, land use, ...) of a territory by their tags."
+msgstr "Загружает объекты OSM (точки интереса, здания, землепользование, ...) территории по их тегам."
 
 msgid ":py:obj:`use_pbf <iduedu.use_pbf>`"
 msgstr ":py:obj:`use_pbf <iduedu.use_pbf>`"

@@ -182,6 +182,7 @@ Ids = npt.NDArray[np.int64]
 Tags = list[dict[str, str]]
 Ways = tuple[Ids, Ids, Ids, Ids, npt.NDArray[np.float64], npt.NDArray[np.float64], Tags]
 Relations = tuple[Ids, Ids, npt.NDArray[np.uint8], Ids, list[str], Tags]
+Clause = tuple[str, str, str | None, bool]
 
 class PbfFile:
     """An OpenStreetMap ``.pbf`` file; queries reuse the block index of the first pass."""
@@ -195,17 +196,25 @@ class PbfFile:
         clauses: list[tuple[str, str, str | None, bool]] = ...,
         *,
         any_keys: list[str] | None = None,
+        any_of: list[list[Clause]] | None = None,
         ids: Ids | None = None,
         bboxes: list[tuple[float, float, float, float]] | None = None,
         locations: bool = True,
         tags: bool = True,
     ) -> Ways: ...
     def nodes(self, ids: Ids) -> tuple[Ids, npt.NDArray[np.float64], npt.NDArray[np.float64], Tags]: ...
+    def tagged_nodes(
+        self,
+        any_of: list[list[Clause]],
+        *,
+        bboxes: list[tuple[float, float, float, float]] | None = None,
+    ) -> tuple[Ids, npt.NDArray[np.float64], npt.NDArray[np.float64], Tags]: ...
     def relations(
         self,
         *,
         ids: Ids | None = None,
         tags: list[tuple[str, str]] | None = None,
+        any_of: list[list[Clause]] | None = None,
         contains_nodes: Ids | None = None,
     ) -> Relations: ...
     def extract(

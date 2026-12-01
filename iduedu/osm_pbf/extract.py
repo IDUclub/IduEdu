@@ -33,7 +33,7 @@ from shapely import MultiPolygon, Polygon, STRtree
 
 from iduedu import config
 from iduedu.constants.transport_specs import DEFAULT_REGISTRY_W_TRAIN, osm_route_values
-from iduedu.osm_pbf.reader import _MEMBER_CHARS, _selection_polygon, open_pbf
+from iduedu.osm_pbf.reader import _MEMBER_CHARS, SPLIT_WRITING_PROGRAM, _selection_polygon, open_pbf
 
 logger = config.logger
 
@@ -164,7 +164,7 @@ def split_by_polygons(
     logger.info(f"Writing {len(cities)} city file(s) from {region_pbf.name} ...")
     file.extract(
         [(c.path, *c.ids(), c.polygon.bounds) for c in cities],
-        "iduedu split_by_polygons",
+        SPLIT_WRITING_PROGRAM,
     )
     return {c.name: c.path for c in cities}
 

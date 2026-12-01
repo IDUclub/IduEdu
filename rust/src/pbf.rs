@@ -78,6 +78,21 @@ impl Clause {
     }
 }
 
+/// Whether `tags` pass every clause of one of `groups` (an OR of AND-groups, one per Overpass query).
+fn matches_any(groups: &[Vec<Clause>], tags: &[(&str, &str)]) -> bool {
+    groups
+        .iter()
+        .any(|group| group.iter().all(|clause| clause.matches(tags)))
+}
+
+/// Whether a location in 10⁻⁷ degrees lies in one of `bboxes` (`[minx, miny, maxx, maxy]` in degrees).
+fn in_bboxes(bboxes: &[[f64; 4]], lon: i32, lat: i32) -> bool {
+    let (x, y) = (f64::from(lon) / 1e7, f64::from(lat) / 1e7);
+    bboxes
+        .iter()
+        .any(|b| b[0] <= x && x <= b[2] && b[1] <= y && y <= b[3])
+}
+
 /// Element type, also the member type code of relations (`0` node, `1` way, `2` relation).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -267,20 +282,31 @@ impl Relations {
 }
 
 /// Which ways [`PbfFile::ways`] returns: those passing every clause, carrying one of `any_keys` (when
-/// given) and with an id in the sorted `ids` (when given).
+/// given), passing every clause of one of the `any_of` groups (when given) and with an id in the sorted
+/// `ids` (when given).
 pub struct WayQuery<'a> {
     pub clauses: &'a [Clause],
     pub any_keys: Option<&'a [String]>,
+    pub any_of: Option<&'a [Vec<Clause>]>,
     pub ids: Option<&'a [i64]>,
     pub tags: bool,
 }
 
+/// Which nodes [`PbfFile::tagged_nodes`] returns: tagged nodes passing every clause of one of the
+/// `any_of` groups and lying in one of `bboxes` (when given).
+pub struct NodeQuery<'a> {
+    pub any_of: &'a [Vec<Clause>],
+    pub bboxes: Option<&'a [[f64; 4]]>,
+}
+
 /// Which relations [`PbfFile::relations`] returns: those with an id in the sorted `ids`, carrying one of
-/// the `tags` pairs and having a node member in the sorted `contains_nodes`, each condition when given.
+/// the `tags` pairs, passing every clause of one of the `any_of` groups and having a node member in the
+/// sorted `contains_nodes`, each condition when given.
 #[derive(Default)]
 pub struct RelationQuery<'a> {
     pub ids: Option<&'a [i64]>,
     pub tags: Option<&'a [(String, String)]>,
+    pub any_of: Option<&'a [Vec<Clause>]>,
     pub contains_nodes: Option<&'a [i64]>,
 }
 
@@ -443,6 +469,11 @@ impl PbfFile {
                     if !query.clauses.iter().all(|clause| clause.matches(&tags)) {
                         continue;
                     }
+                    if let Some(groups) = query.any_of {
+                        if !matches_any(groups, &tags) {
+                            continue;
+                        }
+                    }
                     found.ids.push(way.id());
                     found.refs.extend(way.refs());
                     found.ref_offsets.push(found.refs.len() as i64);
@@ -537,6 +568,52 @@ impl PbfFile {
         Ok(nodes)
     }
 
+    /// Tagged nodes matching `query`, with their tags, in file order.
+    pub fn tagged_nodes(&self, query: &NodeQuery) -> Result<Nodes, String> {
+        if query.any_of.is_empty() {
+            return Ok(Nodes::default());
+        }
+        let blocks = self.collect(Kind::Node, None, |block| {
+            let mut found = Nodes::default();
+            let mut tags: Vec<(&str, &str)> = Vec::new();
+            let mut keep = |id: i64, lon: i32, lat: i32, tags: &[(&str, &str)]| {
+                if tags.is_empty() || !matches_any(query.any_of, tags) {
+                    return;
+                }
+                if let Some(bboxes) = query.bboxes {
+                    if !in_bboxes(bboxes, lon, lat) {
+                        return;
+                    }
+                }
+                found.ids.push(id);
+                found.lon.push(lon);
+                found.lat.push(lat);
+                found.tags.push(owned(tags));
+            };
+            for group in block.groups() {
+                for node in group.dense_nodes() {
+                    tags.clear();
+                    tags.extend(node.tags());
+                    keep(node.id(), node.decimicro_lon(), node.decimicro_lat(), &tags);
+                }
+                for node in group.nodes() {
+                    tags.clear();
+                    tags.extend(node.tags());
+                    keep(node.id(), node.decimicro_lon(), node.decimicro_lat(), &tags);
+                }
+            }
+            found
+        })?;
+        let mut nodes = Nodes::default();
+        for block in blocks {
+            nodes.ids.extend(block.ids);
+            nodes.lon.extend(block.lon);
+            nodes.lat.extend(block.lat);
+            nodes.tags.extend(block.tags);
+        }
+        Ok(nodes)
+    }
+
     /// Relations matching `query`, in file order.
     pub fn relations(&self, query: &RelationQuery) -> Result<Relations, String> {
         let blocks = self.collect(Kind::Relation, query.ids, |block| {
@@ -556,6 +633,11 @@ impl PbfFile {
                             .iter()
                             .any(|(k, v)| pairs.iter().any(|(pk, pv)| pk == k && pv == v))
                         {
+                            continue;
+                        }
+                    }
+                    if let Some(groups) = query.any_of {
+                        if !matches_any(groups, &tags) {
                             continue;
                         }
                     }
@@ -698,6 +780,31 @@ mod tests {
         assert!(!clause("access", "!~", Some("private"), true).matches(&tags));
         assert!(!clause("highway", "!~", Some("foot"), false).matches(&tags));
         assert!(Clause::new("k".into(), "~", Some("(".into()), false).is_err());
+    }
+
+    #[test]
+    fn clause_groups_are_or_of_and() {
+        let clause = |key: &str, op: &str, value: Option<&str>| {
+            Clause::new(key.into(), op, value.map(String::from), false).unwrap()
+        };
+        let groups = vec![
+            vec![clause("building", "exists", None)],
+            vec![
+                clause("amenity", "=", Some("cafe")),
+                clause("cuisine", "absent", None),
+            ],
+        ];
+        assert!(matches_any(&groups, &[("building", "yes")]));
+        assert!(matches_any(&groups, &[("amenity", "cafe")]));
+        assert!(!matches_any(
+            &groups,
+            &[("amenity", "cafe"), ("cuisine", "coffee")]
+        ));
+        assert!(!matches_any(&groups, &[("amenity", "bar")]));
+        assert!(!matches_any(&[], &[("building", "yes")]));
+        let bboxes = [[30.0, 59.0, 31.0, 60.0]];
+        assert!(in_bboxes(&bboxes, 305_000_000, 595_000_000));
+        assert!(!in_bboxes(&bboxes, 315_000_000, 595_000_000));
     }
 
     #[test]

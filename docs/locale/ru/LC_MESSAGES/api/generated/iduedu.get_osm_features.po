@@ -1,0 +1,58 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-11-06 16:55+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.get\\_osm\\_features"
+msgstr "iduedu.get\\_osm\\_features"
+
+msgid "Download OSM features (points of interest, buildings, land use, ...) of a territory by their tags."
+msgstr "Загружает объекты OSM (точки интереса, здания, землепользование, ...) территории по их тегам."
+
+msgid "Nodes, ways and relations that match the tags and intersect the territory are returned whole, not clipped. A territory of several parts is searched part by part, not as its convex hull. In pbf mode (``config.set_osm_source(\"pbf\", ...)``) they are read from the local file instead of Overpass, with the same result when the file holds them: use a regional extract (:func:`download_geofabrik_region`). Files cut by :func:`download_osm_pbf` or :func:`split_by_polygons` keep only street ways and transport routes; reading features from them logs a warning."
+msgstr "Точки, линии и отношения, подходящие под теги и пересекающие территорию, возвращаются целиком, без обрезки. Территория из нескольких частей просматривается по частям, а не по выпуклой оболочке. В режиме pbf (``config.set_osm_source(\"pbf\", ...)``) объекты читаются из локального файла вместо Overpass с тем же результатом, если файл их содержит: используйте региональную выгрузку (:func:`download_geofabrik_region`). Файлы, вырезанные :func:`download_osm_pbf` или :func:`split_by_polygons`, хранят только улицы и маршруты транспорта; при чтении объектов из них выдаётся предупреждение."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "OSM relation id of the territory."
+msgstr "Идентификатор отношения OSM для территории."
+
+msgid "The territory itself in EPSG:4326, or a GeoDataFrame/GeoSeries in any CRS."
+msgstr "Сама территория в EPSG:4326 или GeoDataFrame/GeoSeries в любой CRS."
+
+# | msgid "Wanted tags: ``True`` for any value of a key, a string for one
+# value,
+# | a list for any of several; the keys are alternatives."
+msgid "Wanted tags: ``True`` for any value of a key, a string or number for one value, a list for any of several; the keys are alternatives."
+msgstr "Нужные теги: ``True`` для любого значения ключа, строка или число для одного значения, список для любого из нескольких; ключи являются альтернативами."
+
+msgid "Overpass tag filters such as ``'[\"shop\"][\"name\"~\"^A\"]'``; a feature matching any of them is returned too."
+msgstr "Фильтры тегов Overpass, например ``'[\"shop\"][\"name\"~\"^A\"]'``; объект, подходящий под любой из них, тоже возвращается."
+
+msgid "Returns"
+msgstr "Результат"
+
+# | msgid "One row per feature in EPSG:4326, with the columns ``osm_type``,
+# | ``osm_id``, one per tag key and ``geometry``."
+# | ``osm_id``, one per     tag key and ``geometry``."
+msgid "One row per feature in EPSG:4326, with the columns ``osm_type``, ``osm_id``, one per tag key and ``geometry``."
+msgstr "По одной строке на объект в EPSG:4326, со столбцами ``osm_type``, ``osm_id``, по одному на каждый ключ тега и ``geometry``."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid "Examples"
+msgstr "Примеры"
+

@@ -4,6 +4,7 @@
     :maxdepth: 1
 
     building/sources
+    building/features
     building/streets
     building/public_transport
     building/gtfs
@@ -104,6 +105,9 @@ the method, the parameters and outputs with their units, figures and the limitat
      - OSM data from the Overpass API or from a local ``.osm.pbf`` file, downloaded from Geofabrik and cut to
        the territory
      - :func:`~iduedu.use_pbf`, :func:`~iduedu.download_osm_pbf`, :func:`~iduedu.split_by_polygons`
+   * - :doc:`building/features`
+     - Points of interest, buildings, land use and other OSM objects by their tags, as a GeoDataFrame
+     - :func:`~iduedu.get_osm_features`
    * - :doc:`building/streets`
      - Walk, drive and bike graphs with travel times, kept OSM tags, bridges and tunnels, cycling stress levels
      - :func:`~iduedu.get_walk_graph`, :func:`~iduedu.get_drive_graph`, :func:`~iduedu.get_bike_graph`

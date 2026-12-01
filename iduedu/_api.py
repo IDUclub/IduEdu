@@ -86,6 +86,7 @@ from .osm_pbf import (
     split_by_polygons,
 )
 from .overpass.downloaders import get_4326_boundary
+from .overpass.features import get_osm_features
 
 
 def _missing_optional_function(name: str, import_error: ModuleNotFoundError):

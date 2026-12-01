@@ -9,7 +9,7 @@ page of each function; the topic pages explain how they work.
 Building graphs
 ---------------
 
-:doc:`building/sources`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`,
+:doc:`building/sources`, :doc:`building/features`, :doc:`building/streets`, :doc:`building/public_transport`, :doc:`building/gtfs`,
 :doc:`building/intermodal`
 
 .. autosummary::
@@ -32,6 +32,7 @@ Building graphs
     TransportSpec
     TransportRegistry
     get_4326_boundary
+    get_osm_features
     use_pbf
     download_osm_pbf
     download_geofabrik_region

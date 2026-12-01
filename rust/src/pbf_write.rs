@@ -554,6 +554,7 @@ mod tests {
         let query = WayQuery {
             clauses: &[],
             any_keys: None,
+            any_of: None,
             ids: None,
             tags: true,
         };

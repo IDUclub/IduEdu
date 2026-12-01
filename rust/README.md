@@ -37,7 +37,8 @@ building IduEdu from source builds it.
   edges. Its geometry repeats GEOS (`project`, `interpolate`, point-to-line distance, line centroid) operation for
   operation, so it gives what shapely gave.
 - `src/pbf.rs`: reading OSM `.pbf` files (`osmpbf` crate): ways by Overpass tag filter with their node locations,
-  nodes and relations by id, tag or member, the header. Blocks are decoded in parallel; the first pass records a
+  nodes and relations by id, tag or member, tagged nodes, ways and relations by groups of filter clauses (any group
+  matching, for `get_osm_features`), the header. Blocks are decoded in parallel; the first pass records a
   block index (offsets and id ranges) so later queries read only the blocks they need. Backs `PbfSource`.
 - `src/pbf_write.rs`: writing `.pbf` files (zlib blocks, dense nodes, no metadata): per-territory extracts of a
   larger file in one pass (`split_by_polygons`) and small files from element lists.

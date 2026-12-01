@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from shapely import LineString, Point
 
-from iduedu import get_gtfs_public_transport_graph
+from iduedu import config, get_gtfs_public_transport_graph
 from iduedu.graph.urban_graph import UrbanGraph
 from iduedu.graph_builders.gtfs_builders import _transport_type
 from iduedu.graph_builders.intermodal_builders import join_pt_walk_graph
@@ -859,3 +859,71 @@ def test_different_routes_never_share_a_wait(tmp_path):
     graph = get_gtfs_public_transport_graph(_line_feed(tmp_path, rows), service_period=WEEK, crs=CRS)
 
     assert {t for (s, _), t in _boarding_by_stop(graph).items() if s == "A"} == {10.0}
+
+
+def _years_feed(tmp_path: Path, calendar_rows: list[str], departures: dict[str, list[str]]) -> Path:
+    calendar = "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
+    trips, times = _trips(departures)
+    return _daily_feed(
+        tmp_path,
+        {
+            "calendar.txt": calendar + "".join(row + "\n" for row in calendar_rows),
+            "routes.txt": "route_id,route_type\nR,3\n",
+            "trips.txt": trips,
+            "stop_times.txt": times,
+        },
+    )
+
+
+def _warnings(run) -> tuple[UrbanGraph, list[str]]:
+    messages: list[str] = []
+    sink = config.logger.add(messages.append, level="WARNING")
+    try:
+        graph = run()
+    finally:
+        config.logger.remove(sink)
+    return graph, [str(message) for message in messages]
+
+
+def test_the_default_window_follows_the_busiest_week_not_the_oldest_calendar(tmp_path):
+    # an old timetable of 2022 every 20 minutes and the current one of 2026, busier, every 10
+    feed = _years_feed(
+        tmp_path,
+        ["old,1,1,1,1,1,1,1,20220101,20221231", "new,1,1,1,1,1,1,1,20260101,20261231"],
+        {"old": ["08:00", "08:20"], "new": ["08:05", "08:15", "08:25"]},
+    )
+
+    graph, messages = _warnings(lambda: get_gtfs_public_transport_graph(feed, crs=CRS))
+
+    assert _waits(graph) == {5.0}
+    assert not any("default service window" in message for message in messages)
+
+
+def test_a_default_window_that_drops_most_trips_warns(tmp_path):
+    feed = _years_feed(
+        tmp_path,
+        [
+            "a,1,1,1,1,1,1,1,20200101,20201231",
+            "b,1,1,1,1,1,1,1,20230101,20231231",
+            "c,1,1,1,1,1,1,1,20260101,20261231",
+        ],
+        {"a": ["08:00", "08:20"], "b": ["08:00", "08:20"], "c": ["08:00", "08:20", "08:40"]},
+    )
+
+    graph, messages = _warnings(lambda: get_gtfs_public_transport_graph(feed, crs=CRS))
+
+    assert _waits(graph) == {10.0}
+    assert any("default service window" in message and "keeps 3 of 7 trips" in message for message in messages)
+
+
+def test_calendar_rows_that_end_before_they_start_do_not_stretch_the_calendar(tmp_path):
+    feed = _years_feed(
+        tmp_path,
+        ["wk,1,1,1,1,1,1,1,20261012,20261018", "bad,1,1,1,1,1,1,1,20120311,20100101"],
+        {"wk": ["08:00", "08:20"], "bad": ["08:05"]},
+    )
+
+    graph, messages = _warnings(lambda: get_gtfs_public_transport_graph(feed, crs=CRS))
+
+    assert _waits(graph) == {10.0}
+    assert any("start_date is after end_date" in message for message in messages)

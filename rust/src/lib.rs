@@ -1254,6 +1254,27 @@ fn read_error(e: String) -> PyErr {
     pyo3::exceptions::PyOSError::new_err(e)
 }
 
+/// A clause ``(key, op, value, ignore_case)`` of an Overpass tag filter.
+type ClauseIn = (String, String, Option<String>, bool);
+
+fn clauses_of(clauses: Vec<ClauseIn>) -> PyResult<Vec<pbf::Clause>> {
+    clauses
+        .into_iter()
+        .map(|(key, op, value, ignore_case)| pbf::Clause::new(key, &op, value, ignore_case))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(PyValueError::new_err)
+}
+
+fn clause_groups(groups: Option<Vec<Vec<ClauseIn>>>) -> PyResult<Option<Vec<Vec<pbf::Clause>>>> {
+    groups
+        .map(|groups| groups.into_iter().map(clauses_of).collect())
+        .transpose()
+}
+
+fn bboxes_of(bboxes: Option<Vec<(f64, f64, f64, f64)>>) -> Option<Vec<[f64; 4]>> {
+    bboxes.map(|b| b.into_iter().map(|(a, b, c, d)| [a, b, c, d]).collect())
+}
+
 /// Ways: ids, node-ref offsets, node refs, coordinate offsets, lon, lat, tags.
 type WaysPy<'py> = (
     Bound<'py, PyArray1<i64>>,
@@ -1336,37 +1357,36 @@ impl PbfFile {
     }
 
     /// Ways whose tags pass every clause ``(key, op, value, ignore_case)`` of an Overpass filter, carry one
-    /// of ``any_keys`` and have an id in ``ids`` (each when given). Way ``i`` has refs
+    /// of ``any_keys``, pass every clause of one of the ``any_of`` clause groups and have an id in ``ids``
+    /// (each when given). Way ``i`` has refs
     /// ``refs[ref_offsets[i]:ref_offsets[i + 1]]`` and, with ``locations``, coordinates
     /// ``lon/lat[coord_offsets[i]:coord_offsets[i + 1]]`` of its nodes found in the file. ``bboxes``
     /// (``(minx, miny, maxx, maxy)`` in degrees, needs ``locations``) keeps the ways whose coordinate box
     /// meets one of them. Without ``tags`` the tag list is empty.
-    #[pyo3(signature = (clauses=Vec::new(), *, any_keys=None, ids=None, bboxes=None, locations=true, tags=true))]
+    #[pyo3(signature = (clauses=Vec::new(), *, any_keys=None, any_of=None, ids=None, bboxes=None, locations=true, tags=true))]
     #[allow(clippy::too_many_arguments)]
     fn ways<'py>(
         &self,
         py: Python<'py>,
-        clauses: Vec<(String, String, Option<String>, bool)>,
+        clauses: Vec<ClauseIn>,
         any_keys: Option<Vec<String>>,
+        any_of: Option<Vec<Vec<ClauseIn>>>,
         ids: Option<PyReadonlyArray1<'py, i64>>,
         bboxes: Option<Vec<(f64, f64, f64, f64)>>,
         locations: bool,
         tags: bool,
     ) -> PyResult<WaysPy<'py>> {
-        let clauses = clauses
-            .into_iter()
-            .map(|(key, op, value, ignore_case)| pbf::Clause::new(key, &op, value, ignore_case))
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(PyValueError::new_err)?;
+        let clauses = clauses_of(clauses)?;
+        let any_of = clause_groups(any_of)?;
         let ids = sorted_ids(ids);
-        let bboxes: Option<Vec<[f64; 4]>> =
-            bboxes.map(|b| b.into_iter().map(|(a, b, c, d)| [a, b, c, d]).collect());
+        let bboxes = bboxes_of(bboxes);
         if bboxes.is_some() && !locations {
             return Err(PyValueError::new_err("bboxes needs locations=True"));
         }
         let query = pbf::WayQuery {
             clauses: &clauses,
             any_keys: any_keys.as_deref(),
+            any_of: any_of.as_deref(),
             ids: ids.as_deref(),
             tags,
         };
@@ -1411,22 +1431,51 @@ impl PbfFile {
         ))
     }
 
-    /// Relations with an id in ``ids``, carrying one of the ``tags`` pairs and with a node member in
-    /// ``contains_nodes``, each condition when given. Relation ``i`` has the members
-    /// ``member_*[member_offsets[i]:member_offsets[i + 1]]``.
-    #[pyo3(signature = (*, ids=None, tags=None, contains_nodes=None))]
+    /// Tagged nodes passing every clause of one of the ``any_of`` clause groups and lying in one of
+    /// ``bboxes`` (``(minx, miny, maxx, maxy)`` in degrees, when given), with locations and tags.
+    #[pyo3(signature = (any_of, *, bboxes=None))]
+    fn tagged_nodes<'py>(
+        &self,
+        py: Python<'py>,
+        any_of: Vec<Vec<ClauseIn>>,
+        bboxes: Option<Vec<(f64, f64, f64, f64)>>,
+    ) -> PyResult<NodesPy<'py>> {
+        let any_of = clause_groups(Some(any_of))?.unwrap_or_default();
+        let bboxes = bboxes_of(bboxes);
+        let query = pbf::NodeQuery {
+            any_of: &any_of,
+            bboxes: bboxes.as_deref(),
+        };
+        let nodes = py
+            .detach(|| self.inner.tagged_nodes(&query))
+            .map_err(read_error)?;
+        Ok((
+            nodes.ids.into_pyarray(py),
+            degrees(nodes.lon).into_pyarray(py),
+            degrees(nodes.lat).into_pyarray(py),
+            tags_py(py, nodes.tags)?,
+        ))
+    }
+
+    /// Relations with an id in ``ids``, carrying one of the ``tags`` pairs, passing every clause of one
+    /// of the ``any_of`` clause groups and with a node member in ``contains_nodes``, each condition when
+    /// given. Relation ``i`` has the members ``member_*[member_offsets[i]:member_offsets[i + 1]]``.
+    #[pyo3(signature = (*, ids=None, tags=None, any_of=None, contains_nodes=None))]
     fn relations<'py>(
         &self,
         py: Python<'py>,
         ids: Option<PyReadonlyArray1<'py, i64>>,
         tags: Option<Vec<(String, String)>>,
+        any_of: Option<Vec<Vec<ClauseIn>>>,
         contains_nodes: Option<PyReadonlyArray1<'py, i64>>,
     ) -> PyResult<RelationsPy<'py>> {
         let ids = sorted_ids(ids);
+        let any_of = clause_groups(any_of)?;
         let contains_nodes = sorted_ids(contains_nodes);
         let query = pbf::RelationQuery {
             ids: ids.as_deref(),
             tags: tags.as_deref(),
+            any_of: any_of.as_deref(),
             contains_nodes: contains_nodes.as_deref(),
         };
         let relations = py
