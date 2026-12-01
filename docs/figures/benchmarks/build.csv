@@ -1,0 +1,85 @@
+area,network,library,simplify,time_sec,n_nodes,n_edges,size_mb,runs
+Helsinki,walk,pyrosm,NA,85.139,1110211.0,2488232.0,3457.32,3
+Helsinki,walk,iduedu_pbf,True,4.431,320341.0,393043.0,68.35,3
+Helsinki,walk,iduedu_pbf,False,6.564,852325.0,925027.0,144.46,3
+Helsinki,drive,pyrosm,NA,13.613,221390.0,390096.0,603.75,3
+Helsinki,drive,iduedu_pbf,True,2.581,32693.0,40955.0,10.56,3
+Helsinki,drive,iduedu_pbf,False,10.627,222500.0,230762.0,44.38,3
+Saint Petersburg,walk,pyrosm,NA,37.716,868515.0,2020510.0,2798.9,3
+Saint Petersburg,walk,iduedu_pbf,True,4.543,406891.0,548952.0,89.12,3
+Saint Petersburg,walk,iduedu_pbf,False,6.2,869455.0,1011516.0,154.58,3
+Saint Petersburg,drive,pyrosm,NA,4.684,121795.0,174339.0,291.08,3
+Saint Petersburg,drive,iduedu_pbf,True,1.602,18214.0,25780.0,6.78,3
+Saint Petersburg,drive,iduedu_pbf,False,6.114,122170.0,129736.0,26.89,3
+Moscow,walk,pyrosm,NA,64.176,1342883.0,3175322.0,4310.9,3
+Moscow,walk,iduedu_pbf,True,7.217,595357.0,839485.0,137.74,3
+Moscow,walk,iduedu_pbf,False,9.848,1342548.0,1586676.0,245.15,3
+Moscow,drive,pyrosm,NA,9.338,224674.0,345702.0,566.22,3
+Moscow,drive,iduedu_pbf,True,2.868,32315.0,43361.0,11.67,3
+Moscow,drive,iduedu_pbf,False,11.102,226077.0,237123.0,49.1,3
+London,walk,pyrosm,NA,149.249,2681995.0,5820530.0,8117.82,3
+London,walk,iduedu_pbf,True,12.146,797970.0,998164.0,182.27,3
+London,walk,iduedu_pbf,False,19.75,2527324.0,2727518.0,435.59,3
+London,drive,pyrosm,NA,48.653,1071520.0,2019949.0,2987.33,3
+London,drive,iduedu_pbf,True,14.743,208240.0,255326.0,61.29,3
+London,drive,iduedu_pbf,False,51.398,1075780.0,1122866.0,216.23,3
+Seoul,walk,pyrosm,NA,51.721,1365373.0,3054912.0,4223.35,3
+Seoul,walk,iduedu_pbf,True,5.117,389900.0,543661.0,98.86,3
+Seoul,walk,iduedu_pbf,False,8.544,1336846.0,1490607.0,237.06,3
+Seoul,drive,pyrosm,NA,18.766,527428.0,1016493.0,1493.94,3
+Seoul,drive,iduedu_pbf,True,10.014,139642.0,201389.0,42.97,3
+Seoul,drive,iduedu_pbf,False,26.546,530219.0,591966.0,111.82,3
+New York,walk,pyrosm,NA,94.815,2052180.0,4760634.0,6560.52,3
+New York,walk,iduedu_pbf,True,10.84,614560.0,914463.0,156.32,3
+New York,walk,iduedu_pbf,False,16.731,1819267.0,2119170.0,330.95,3
+New York,drive,pyrosm,NA,32.172,815652.0,1390109.0,2166.1,3
+New York,drive,iduedu_pbf,True,12.577,156797.0,230460.0,52.74,3
+New York,drive,iduedu_pbf,False,40.675,816892.0,890555.0,170.98,3
+Helsinki,walk,iduedu,False,10.638,852991.0,925746.0,144.578,3
+Helsinki,walk,osmnx,False,86.833,849500.0,1844354.0,1609.296,3
+Helsinki,walk,iduedu,True,7.105,321030.0,393785.0,68.468,3
+Helsinki,walk,osmnx,True,99.298,294741.0,734852.0,682.517,3
+Saint Petersburg,walk,iduedu,False,9.454,869515.0,1011626.0,154.599,3
+Saint Petersburg,walk,osmnx,False,88.911,864795.0,2013092.0,1633.451,3
+Saint Petersburg,walk,iduedu,True,7.497,407049.0,549160.0,89.147,3
+Saint Petersburg,walk,osmnx,True,103.266,369434.0,1022392.0,879.693,3
+Moscow,walk,iduedu,False,15.161,1344107.0,1588535.0,245.432,3
+Moscow,walk,osmnx,False,142.155,1334489.0,3156466.0,2507.572,3
+Moscow,walk,iduedu,True,11.858,596096.0,840524.0,137.906,3
+Moscow,walk,osmnx,True,164.374,548091.0,1583728.0,1328.032,3
+Seoul,walk,iduedu,False,12.325,1339758.0,1493616.0,237.68,3
+Seoul,walk,osmnx,False,123.265,1326820.0,2960734.0,2460.029,3
+Seoul,walk,iduedu,True,8.546,390466.0,544324.0,99.027,3
+Seoul,walk,osmnx,True,137.682,359260.0,1025648.0,927.719,3
+New York,walk,iduedu,False,22.738,1819733.0,2119648.0,331.021,3
+New York,walk,osmnx,False,184.52,1810815.0,4220860.0,3508.423,3
+New York,walk,iduedu,True,13.759,614695.0,914610.0,156.346,3
+New York,walk,osmnx,True,208.421,588015.0,1775280.0,1537.585,3
+London,walk,iduedu,False,29.9,2528759.0,2729082.0,435.846,3
+London,walk,osmnx,False,250.507,2518295.0,5436180.0,4623.8,3
+London,walk,iduedu,True,19.371,798519.0,998842.0,182.395,3
+London,walk,osmnx,True,282.485,719845.0,1839292.0,1782.903,3
+Helsinki,drive,iduedu,False,10.817,222613.0,230875.0,44.401,3
+Helsinki,drive,osmnx,False,20.244,222317.0,390517.0,393.503,3
+Helsinki,drive,iduedu,True,3.021,32710.0,40972.0,10.567,3
+Helsinki,drive,osmnx,True,20.708,25073.0,52919.0,64.943,3
+Saint Petersburg,drive,iduedu,False,5.994,122247.0,129818.0,26.907,3
+Saint Petersburg,drive,osmnx,False,10.349,123324.0,175540.0,196.995,3
+Saint Petersburg,drive,iduedu,True,1.83,18218.0,25789.0,6.779,3
+Saint Petersburg,drive,osmnx,True,10.085,13198.0,27305.0,33.794,3
+Moscow,drive,iduedu,False,11.205,226221.0,237270.0,49.131,3
+Moscow,drive,osmnx,False,20.329,228300.0,349753.0,377.317,3
+Moscow,drive,iduedu,True,3.0,32349.0,43398.0,11.679,3
+Moscow,drive,osmnx,True,20.109,22588.0,46778.0,59.399,3
+London,drive,iduedu,False,53.048,1076140.0,1123229.0,216.303,3
+London,drive,osmnx,False,101.094,1077780.0,2026050.0,1942.306,3
+London,drive,iduedu,True,15.994,208326.0,255415.0,61.314,3
+London,drive,osmnx,True,106.248,185971.0,425445.0,464.327,3
+Seoul,drive,iduedu,False,28.152,530601.0,592371.0,111.903,3
+Seoul,drive,osmnx,False,47.085,531807.0,1018674.0,951.234,3
+Seoul,drive,iduedu,True,11.09,139715.0,201485.0,42.996,3
+Seoul,drive,osmnx,True,51.96,124411.0,333876.0,314.069,3
+New York,drive,iduedu,False,41.892,817213.0,890885.0,171.049,3
+New York,drive,osmnx,False,71.195,817711.0,1388115.0,1428.614,3
+New York,drive,iduedu,True,14.343,156826.0,230498.0,52.751,3
+New York,drive,osmnx,True,75.558,134477.0,346400.0,347.039,3
