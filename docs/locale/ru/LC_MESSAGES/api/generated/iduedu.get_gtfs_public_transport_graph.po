@@ -23,8 +23,17 @@ msgstr "Строит статический ``UrbanGraph`` общественн�
 msgid "Boarding weights use the first-iteration half-headway heuristic. Scheduled services use half the mean gap between consecutive departures of the same route pattern at the same stop. ``frequencies.txt`` uses ``headway_secs / 120``."
 msgstr "Веса посадки рассчитываются эвристикой половины интервала первой итерации. Для движения по расписанию берётся половина среднего интервала между соседними отправлениями одного варианта маршрута с одной остановки. Для ``frequencies.txt`` — ``headway_secs / 120``."
 
-msgid "A gap is a gap between departures of the same day. With ``service_date`` the graph is that day's timetable. Without it each pattern-stop gets the **average day's** wait: the wait of every service day of ``service_period`` -- or of the feed's own calendar, at most 366 days from its start -- computed on that day's trips alone, then averaged with every calendar day weighing the same, over the days the pattern-stop runs. Trips running on none of those days are left out. A feed without ``calendar``/``calendar_dates`` is taken as a single day."
-msgstr "Интервал — это промежуток между отправлениями одного дня. С ``service_date`` граф описывает расписание этого дня. Без него каждая остановка варианта маршрута получает ожидание **среднего дня**: ожидание каждого дня обслуживания из ``service_period`` — или из собственного календаря фида, не более 366 дней от его начала, — рассчитанное только по рейсам этого дня и затем усреднённое с одинаковым весом каждого календарного дня по дням, в которые эта остановка обслуживается. Рейсы, не выполняемые ни в один из этих дней, не учитываются. Фид без ``calendar``/``calendar_dates`` считается одним днём."
+# | msgid "A gap is a gap between departures of the same day. With
+# | ``service_date`` the graph is that day's timetable. Without it each
+# | pattern-stop gets the **average day's** wait: the wait of every service
+# day
+# | of ``service_period`` -- or of the feed's own calendar, at most 366 days
+# | from its start -- computed on that day's trips alone, then averaged with
+# | every calendar day weighing the same, over the days the pattern-stop runs.
+# | Trips running on none of those days are left out. A feed without
+# | ``calendar``/``calendar_dates`` is taken as a single day."
+msgid "A gap is a gap between departures of the same day. With ``service_date`` the graph is that day's timetable. Without it each pattern-stop gets the **average day's** wait: the wait of every service day of ``service_period`` -- or of the feed's own calendar, at most the 366 days around its busiest week -- computed on that day's trips alone, then averaged with every calendar day weighing the same, over the days the pattern-stop runs. Trips running on none of those days are left out. A feed without ``calendar``/``calendar_dates`` is taken as a single day."
+msgstr "Интервал считается только между отправлениями одного дня. С ``service_date`` граф строится по расписанию этого дня. Без него каждая пара «шаблон — остановка» получает ожидание **среднего дня**: ожидание каждого дня обслуживания из ``service_period`` (или из собственного календаря фида, не больше 366 дней вокруг самой загруженной недели) считается только по рейсам этого дня, а затем усредняется по дням, в которые ходит шаблон, с одинаковым весом каждого календарного дня. Рейсы, которые не ходят ни в один из этих дней, отбрасываются. Фид без ``calendar``/``calendar_dates`` считается одним днём."
 
 msgid "``start_time``/``end_time`` bound the departures within each day; ``None`` means unbounded."
 msgstr "``start_time``/``end_time`` ограничивают отправления внутри каждого дня; ``None`` означает отсутствие ограничения."
