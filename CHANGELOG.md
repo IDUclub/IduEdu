@@ -2,6 +2,42 @@
 
 <!-- version list -->
 
+## v3.6.0 (2026-12-09)
+
+### Documentation
+
+- Performance of 3.x with figures, README rewritten
+  ([#44](https://github.com/IDUclub/IduEdu/pull/44),
+  [`f422d3b`](https://github.com/IDUclub/IduEdu/commit/f422d3bd2139d5d8c84885c846185717a6b62b8a))
+
+The performance page compares IduEdu 3.4.0 with OSMnx and Pyrosm (street graphs), NetworKit, igraph
+  and rustworkx (OD matrices) and peartree (GTFS): setup, tables per city and four figures drawn
+  from the median tables in docs/figures/benchmarks. The README is condensed: a table of tasks
+  linking the guides, the performance summary with one overview figure, installation and a short
+  quickstart.
+
+### Features
+
+- Routing on timetables, OSM headway model ([#45](https://github.com/IDUclub/IduEdu/pull/45),
+  [`a8ef149`](https://github.com/IDUclub/IduEdu/commit/a8ef149bfe10cfc64ca32d3d2a4f7cdaa67276b0))
+
+* feat: routing on timetables, OSM headway model; get_osm_features repairs broken areas
+
+- Timetable routing: earliest arrival and travel-time windows over trips in the Rust core
+  (rust/src/timetable.rs, timetable_paths.rs; iduedu/graph/timetable.py, timetable_routing.py). -
+  generate_timetable(): regular trips for OSM routes; headway from headway_min, the interval tag,
+  the headway model (default) or the registry constant; graph.routes records the value and its
+  source. - Headway model fitted on OSM routes with GTFS headways. For buses it uses the route
+  number, its rank among bus routes within 10 km and the share of stops tagged shelter=yes; it
+  estimates the 0.4 quantile. Held-out cities, bus: 1.72x (registry constant 2.00x), 1.48x (1.73x)
+  on routes every 20 min or more often. - OSM routes tables get shelter_share, computed from the
+  route relation members. - get_osm_features: invalid areas are repaired with make_valid; elements
+  that still fail are skipped with one warning instead of failing the whole request. - Docs page
+  routing/timetable with the Russian translation.
+
+* docs: timetable routing notebook and figure, README and AGENTS.md for 3.6.0
+
+
 ## v3.5.0 (2026-12-01)
 
 ### Features
