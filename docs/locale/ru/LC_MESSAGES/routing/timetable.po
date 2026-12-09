@@ -147,6 +147,15 @@ msgstr "Создаёт расписание рейсов на один серв�
 msgid "The routing functions of :doc:`shortest_paths` and :doc:`point_to_point` and the analysis functions :func:`nearest_objects`, :func:`aggregate_objects`, :func:`diversity`, :func:`centrality`, :func:`edge_betweenness` and :func:`assign_flows` take ``departure_time``, ``max_transfers``, ``min_transfer_min`` and, where it applies, ``arrival_time`` and ``stat``."
 msgstr "Функции маршрутизации из :doc:`shortest_paths` и :doc:`point_to_point` и функции анализа :func:`nearest_objects`, :func:`aggregate_objects`, :func:`diversity`, :func:`centrality`, :func:`edge_betweenness` и :func:`assign_flows` принимают ``departure_time``, ``max_transfers``, ``min_transfer_min`` и, где это применимо, ``arrival_time`` и ``stat``."
 
+msgid "Figures"
+msgstr "Рисунки"
+
+msgid "Static and mean timetable travel times from Primorskaya, and their difference"
+msgstr "Время в пути от Приморской по статической модели и в среднем по расписанию, а также разница между ними"
+
+msgid "Travel times from Primorskaya (black dot) to walking nodes on Vasilyevsky Island. The first two panels show the static average-wait model and the mean over departures from 08:00 to 09:00 on the generated OSM timetable. The difference is timetable minus static: blue means a shorter trip on the timetable, orange a longer one."
+msgstr "Время в пути от Приморской (чёрная точка) до узлов пешеходной сети на Васильевском острове. На первых двух картах показаны расчёт по статической модели со средним ожиданием и среднее время в пути для отправлений с 08:00 до 09:00 по расписанию, построенному из OSM. На третьей карте из времени по расписанию вычтено время по статической модели. Синий цвет означает, что по расписанию поездка короче, оранжевый — что она дольше."
+
 msgid "Limitations"
 msgstr "Ограничения"
 
@@ -165,9 +174,18 @@ msgstr "Расписания, построенные для OSM, имеют по
 msgid "Model headways are typical values for a route like this one, not its schedule: a single route may be off by a factor of two or more, and rush hours and evenings are not told apart."
 msgstr "Интервалы модели — типичные значения для похожего маршрута, а не его расписание: для отдельного маршрута оценка может отличаться в два раза и больше, а часы пик и вечер не различаются."
 
+msgid "With generated OSM timetables, travel times can differ from GTFS more than headways do because the OSM network can be faster or slower than the schedule (in Saint Petersburg, the OSM graph is faster than GTFS even with the registry constant)."
+msgstr "При расчёте по расписанию, построенному из OSM, время в пути может отличаться от GTFS сильнее, чем интервалы, поскольку движение по сети OSM может быть быстрее или медленнее, чем по реальному расписанию (в Санкт-Петербурге граф OSM даёт меньшее время в пути даже с интервалами из реестра)."
+
 msgid "References"
 msgstr "Литература"
 
 msgid "Delling, D., Pajor, T. and Werneck, R. F. (2015). Round-based public transit routing. *Transportation Science*, 49(3), 591–604."
 msgstr "Delling, D., Pajor, T. and Werneck, R. F. (2015). Round-based public transit routing. *Transportation Science*, 49(3), 591–604."
+
+msgid "Example notebook"
+msgstr "Пример в блокноте"
+
+msgid ":doc:`../examples/timetable_routing`"
+msgstr ":doc:`../examples/timetable_routing`"
 

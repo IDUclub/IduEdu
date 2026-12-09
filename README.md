@@ -34,6 +34,7 @@ Documentation: <https://iduclub.github.io/IduEdu/>
 | Clipping, joins, components, scenario edits, objects projected onto edges | `clip_urban_graph`, `apply_urban_graph_changes` | [Graph operations](https://iduclub.github.io/IduEdu/graph/operations.html) |
 | Costs and routes from many sources, origin-destination matrices | `od_matrix`, `single_source_dijkstra` | [Shortest paths](https://iduclub.github.io/IduEdu/routing/shortest_paths.html) |
 | One route by bidirectional search, A* or ALT; alternatives; k shortest routes | `shortest_path`, `k_shortest_paths` | [Point to point](https://iduclub.github.io/IduEdu/routing/point_to_point.html) |
+| Routing by timetable on GTFS or OSM; depart at a time, arrive by a deadline, or average over a window | `generate_timetable`, `departure_time` / `arrival_time` in routing functions | [Timetable routing](https://iduclub.github.io/IduEdu/routing/timetable.html) |
 | Length, density, junctions and directness by area or zone | `graph_stats`, `local_stats` | [Statistics](https://iduclub.github.io/IduEdu/analysis/statistics.html) |
 | Nearest objects, sums and diversity of objects within a travel cost | `aggregate_objects`, `nearest_objects` | [Objects](https://iduclub.github.io/IduEdu/analysis/objects.html) |
 | Reach, closeness, gravity and betweenness | `centrality`, `edge_betweenness` | [Centrality](https://iduclub.github.io/IduEdu/analysis/centrality.html) |

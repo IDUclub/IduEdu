@@ -160,6 +160,18 @@ The routing functions of :doc:`shortest_paths` and :doc:`point_to_point` and the
 and :func:`assign_flows` take ``departure_time``, ``max_transfers``, ``min_transfer_min`` and, where it applies,
 ``arrival_time`` and ``stat``.
 
+Figures
+-------
+
+.. figure:: https://raw.githubusercontent.com/IDUclub/IduEdu/assets/timetable_travel_time.png
+   :alt: Static and mean timetable travel times from Primorskaya, and their difference
+   :align: center
+   :width: 100%
+
+   Travel times from Primorskaya (black dot) to walking nodes on Vasilyevsky Island. The first two panels show
+   the static average-wait model and the mean over departures from 08:00 to 09:00 on the generated OSM timetable.
+   The difference is timetable minus static: blue means a shorter trip on the timetable, orange a longer one.
+
 Limitations
 -----------
 
@@ -170,9 +182,17 @@ Limitations
 - Generated OSM timetables are regular and their phases random; read their results as averages over a window.
 - Model headways are typical values for a route like this one, not its schedule: a single route may be off by a
   factor of two or more, and rush hours and evenings are not told apart.
+- With generated OSM timetables, travel times can differ from GTFS more than headways do because the OSM network
+  can be faster or slower than the schedule (in Saint Petersburg, the OSM graph is faster than GTFS even with
+  the registry constant).
 
 References
 ----------
 
 Delling, D., Pajor, T. and Werneck, R. F. (2015). Round-based public transit routing. *Transportation Science*,
 49(3), 591–604.
+
+Example notebook
+----------------
+
+:doc:`../examples/timetable_routing`

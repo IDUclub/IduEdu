@@ -68,6 +68,12 @@ msgstr ":doc:`routing_methods`"
 msgid "Bidirectional search, A* and ALT compared; alternative routes and k shortest routes"
 msgstr "Сравнение двунаправленного поиска, A* и ALT; альтернативные маршруты и k кратчайших маршрутов"
 
+msgid ":doc:`timetable_routing`"
+msgstr ":doc:`timetable_routing`"
+
+msgid "Generate an OSM timetable; route by departure or arrival time, average over a window and limit transfers"
+msgstr "Построение расписания по OSM, поиск по времени отправления или прибытия, усреднение по временному окну и ограничение числа пересадок"
+
 msgid ":doc:`network_analysis`"
 msgstr ":doc:`network_analysis`"
 

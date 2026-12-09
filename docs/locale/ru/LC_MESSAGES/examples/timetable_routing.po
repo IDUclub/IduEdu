@@ -1,0 +1,55 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-09 15:18+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Routing by timetable"
+msgstr "Маршрутизация по расписанию"
+
+msgid "Build a walking and public transport graph for Vasilyevsky Island in Saint Petersburg. Generate regular trips from OpenStreetMap routes and compare their travel times with the graph's static average waits."
+msgstr "Построим граф пешеходной сети и общественного транспорта для Васильевского острова в Санкт-Петербурге. Сгенерируем рейсы через равные интервалы для маршрутов OpenStreetMap и сравним время в пути по расписанию и по статическому графу со средним ожиданием."
+
+msgid "Build the graph and generate trips"
+msgstr "Построение графа и генерация рейсов"
+
+msgid "Use the local PBF extract for OSM relation 1114252. Set `pbf` to your own file if it is stored elsewhere. To prepare the district extract, see [OSM data sources](../building/sources.rst)."
+msgstr "Используем локальную выгрузку PBF для отношения OSM 1114252. Если файл хранится в другом месте, укажите путь к нему в `pbf`. Подготовка выгрузки района описана на странице [Источники данных OSM](../building/sources.rst)."
+
+msgid "The headway comes from a `headway_min` override, the OSM `interval` tag, the default headway model or the registry, in that order. The seed fixes the random first departure of each pattern. Clipping can split an OSM route into several patterns or leave it without any travel edges."
+msgstr "Интервал берётся из первого доступного источника в таком порядке: явно заданное значение `headway_min`, тег OSM `interval`, модель интервалов или реестр. Начальное значение генератора фиксирует случайное время первого отправления для каждой последовательности остановок. При обрезке графа маршрут OSM может распасться на несколько таких последовательностей или остаться без рёбер движения."
+
+msgid "Compare travel times"
+msgstr "Сравнение времени в пути"
+
+msgid "Use street nodes near Primorskaya, Vasileostrovskaya, Gorny Institut and Sevkabel Port. Each column is a destination from Primorskaya. The first row uses the static graph, the second leaves at 08:05, and the third averages travel times over departures at every minute from 08:00 up to 09:00. Average over a window when using generated trips because their departure phases are random."
+msgstr "Возьмём уличные узлы у Приморской, Василеостровской, Горного института и Севкабель Порта. В каждом столбце — время в пути от Приморской до одной точки назначения. В первой строке расчёт по статическому графу, во второй — отправление в 08:05, в третьей — среднее для отправлений каждую минуту с 08:00 до 09:00. Для сгенерированных рейсов используйте среднее по временному окну, поскольку время первого отправления выбирается случайно."
+
+msgid "Arrive by a deadline and limit transfers"
+msgstr "Прибытие к заданному времени и ограничение пересадок"
+
+msgid "With `arrival_time`, subtract each result from 09:00 to get the latest departure for that destination. In the departure-time query, `max_transfers=0` still allows one boarding. Use `min_transfer_min` to require a buffer before each boarding after the first."
+msgstr "В запросе с `arrival_time` вычтите каждое полученное значение из 09:00, чтобы узнать самое позднее время отправления до соответствующей точки. В запросе по времени отправления `max_transfers=0` разрешает одну посадку. Параметр `min_transfer_min` задаёт минимальный запас времени перед каждой посадкой после первой."
+
+msgid "Follow a route and inspect its trips"
+msgstr "Маршрут и рейсы"
+
+msgid "`shortest_path` returns the travel time and the nodes of the route. Draw the edges with `path_to_edges`. To identify the trips in this generated timetable, follow the clock along the route: at boarding, take the next departure for the pattern and stop position, then read the arrival of that trip at the alighting stop. Trips of the same generated pattern have equal run times."
+msgstr "Функция `shortest_path` возвращает время в пути и узлы маршрута. Для отрисовки рёбер используйте `path_to_edges`. Чтобы определить рейсы в сгенерированном расписании, отслеживайте время вдоль маршрута. При посадке выберите ближайшее отправление для данной последовательности остановок и позиции в ней, затем найдите время прибытия этого рейса на остановку высадки. У рейсов с одной и той же последовательностью остановок время движения одинаковое."
+
+msgid "Your own area"
+msgstr "Своя территория"
+
+msgid "Use a local PBF for a different OSM boundary relation or pass a study polygon as `territory=`. For GTFS, the builder attaches the timetable automatically when you select one service day and keep `timetable=True`. See [GTFS public transport](../building/gtfs.rst) and the [timetable routing guide](../routing/timetable.rst)."
+msgstr "Используйте локальный PBF для другого отношения границы OSM или передайте полигон исследуемой территории через `territory=`. При построении графа из GTFS расписание добавляется автоматически, если выбран один день обслуживания и задано `timetable=True`. См. [Общественный транспорт из GTFS](../building/gtfs.rst) и [Маршрутизация по расписанию](../routing/timetable.rst)."
+
