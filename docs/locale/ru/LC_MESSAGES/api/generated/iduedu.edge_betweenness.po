@@ -47,6 +47,18 @@ msgstr "Начальное значение генератора для выбо
 msgid "Number of threads; ``None`` uses all cores."
 msgstr "Число потоков; ``None`` использует все ядра."
 
+msgid "Leave every source at this time and follow ``urban_graph.timetable`` (``weight=\"time_min\"``), as in :func:`centrality`."
+msgstr "Время отправления каждого источника; поиск учитывает ``urban_graph.timetable`` (``weight=\"time_min\"``), как в :func:`centrality`."
+
+msgid "With a time, the most transfers between vehicles (None: any)."
+msgstr "При заданном времени — наибольшее число пересадок между транспортными средствами (None — любое)."
+
+msgid "Minimum transfer time as in :func:`iduedu.single_source_dijkstra`."
+msgstr "Минимальное время пересадки, как в :func:`iduedu.single_source_dijkstra`."
+
+msgid "Reduce the values over a departure window as in :func:`iduedu.single_source_dijkstra`."
+msgstr "Сводит значения по окну отправления по правилам :func:`iduedu.single_source_dijkstra`."
+
 msgid "Return type"
 msgstr "Тип результата"
 

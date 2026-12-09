@@ -172,6 +172,7 @@ def simplify_graph(
         crs=graph.crs,
         graph_type=graph.type,
         routes=graph.routes,
+        timetable=graph.timetable,
     )
 
 

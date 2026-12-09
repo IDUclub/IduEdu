@@ -53,6 +53,24 @@ msgstr "Тип возвращаемых расстояний. Арифметик
 msgid "``\"frame\"`` (default) returns a pandas Series for distances. With ``output=\"distances\"`` or ``\"both\"``, ``\"dense\"`` uses a one-dimensional NumPy array in target order with ``np.inf`` for unreachable or out-of-cutoff nodes. With ``target_nodes=None``, it covers all nodes in ``nodes_gdf`` order. With ``\"both\"``, the path Series follows the same order and keeps the node labels. ``\"sparse\"`` is available only for matrix results."
 msgstr "Формат ``\"frame\"`` по умолчанию возвращает расстояния в виде pandas Series. При ``output=\"distances\"`` или ``\"both\"`` формат ``\"dense\"`` использует одномерный массив NumPy в порядке целевых узлов со значением ``np.inf`` для недостижимых узлов и узлов за пределами порога. При ``target_nodes=None`` массив охватывает все узлы в порядке ``nodes_gdf``. При ``\"both\"`` Series с путями следует тому же порядку и сохраняет метки узлов. Формат ``\"sparse\"`` доступен только для матриц."
 
+msgid "Leave the sources at this time of the service day (``\"08:00\"``, ``\"25:10:00\"``, a ``datetime.time`` or minutes after midnight) and follow ``urban_graph.timetable``: a travel edge is taken by the next trip, and costs are minutes after the departure. Needs ``weight=\"time_min\"``, a directed graph with a timetable and ``reverse=False``. None (default) uses the static weights."
+msgstr "Время отправления из источников в пределах сервисного дня (``\"08:00\"``, ``\"25:10:00\"``, значение ``datetime.time`` или минуты после полуночи). При поиске по ``urban_graph.timetable`` по ребру движения едут ближайшим рейсом, а стоимость выражается в минутах с момента отправления. Требуются ``weight=\"time_min\"``, ориентированный граф с расписанием и ``reverse=False``. При None (по умолчанию) используются статические веса."
+
+# | msgid "With ``departure_time`` or ``arrival_time``, the most transfers a
+# | route may make (None: any). Costs are those of the best routes within that
+# | limit; routes are not returned with a limit yet."
+msgid "With ``departure_time`` or ``arrival_time``, the most transfers a route may make (None: any)."
+msgstr "При ``departure_time`` или ``arrival_time`` задаёт максимальное число пересадок на маршруте (None — без ограничения)."
+
+msgid "Minimum minutes (non-negative) from reaching the platform to boarding each subsequent vehicle. The first boarding is exempt. Requires ``departure_time`` or ``arrival_time``."
+msgstr "Минимальное число минут (неотрицательное) от прихода на платформу до посадки в каждое следующее транспортное средство. На первую посадку не распространяется. Требует ``departure_time`` или ``arrival_time``."
+
+msgid "Arrive at the sources by this time instead (same formats as ``departure_time``; needs ``reverse=True``): the search runs back along the timetable, and the cost of a node is the minutes between the latest departure from it that still arrives in time and ``arrival_time``."
+msgstr "Время, к которому нужно прибыть к источникам (те же форматы, что у ``departure_time``, требуется ``reverse=True``). Поиск идёт по расписанию в обратном направлении. Стоимость для узла — число минут между самым поздним отправлением из него, при котором ещё можно прибыть вовремя, и ``arrival_time``."
+
+msgid "Statistic for a ``departure_time`` or ``arrival_time`` window. Pass ``(start, end)`` or ``(start, end, step)`` to sample from start up to but excluding end. The positive step is in minutes (default 1). Windows require ``output=\"distances\"``. Choose ``\"mean\"`` (default), ``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile from 0 to 100. Unreachable samples count as infinity. An implicit target is included in a Series if it is reachable at any sampled time."
+msgstr "Статистика для окна ``departure_time`` или ``arrival_time``. Передайте ``(start, end)`` или ``(start, end, step)``, чтобы взять моменты от начала включительно до конца исключительно. Шаг должен быть положительным и задаётся в минутах (по умолчанию 1). Для окон требуется ``output=\"distances\"``. Выберите ``\"mean\"`` (по умолчанию), ``\"median\"``, ``\"min\"``, ``\"max\"`` или процентиль от 0 до 100. Если в какой-то момент цель недостижима, стоимость для этого момента считается бесконечной. Если цели явно не заданы, в Series попадают узлы, достижимые хотя бы в один из выбранных моментов."
+
 msgid "Return type"
 msgstr "Тип результата"
 

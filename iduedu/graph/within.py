@@ -9,7 +9,7 @@ from typing import Iterable
 import numpy as np
 from scipy import sparse
 
-from iduedu.graph.routing import _prepare_graph
+from iduedu.graph.routing import _search_graph
 from iduedu.graph.urban_graph import UrbanGraph
 
 DECAYS = ("flat", "linear", "exp", "inverse")
@@ -96,13 +96,15 @@ def sum_within(
     reverse: bool = False,
     skip_source: bool = False,
     max_workers: int | None = None,
+    clock: dict | None = None,
 ) -> np.ndarray:
     """``out[i, band, col]``: decayed sum of the node values of column ``col`` within ``bands[band]`` of source ``i``.
 
     ``sources`` are node positions in the adjacency matrix, ``values`` sparse rows per node from
-    :func:`value_rows`. With ``reverse`` costs are measured towards the source (directed graphs).
+    :func:`value_rows`. With ``reverse`` costs are measured towards the source (directed graphs). ``clock``
+    holds the time and transfer options of a timetable search.
     """
-    csr = _prepare_graph(urban_graph, weight=weight, cutoff=None, reverse=reverse)
+    csr = _search_graph(urban_graph, weight=weight, cutoff=None, reverse=reverse, **(clock or {}))
     if betas is None:
         betas = band_betas(bands, decay, None)
     return csr.aggregate(
@@ -131,14 +133,16 @@ def spread_within(
     betas: np.ndarray | None = None,
     reverse: bool = False,
     max_workers: int | None = None,
+    clock: dict | None = None,
 ) -> np.ndarray:
     """The sums of :func:`sum_within` computed from the side of the values.
 
     Source ``i`` carries row ``i`` of ``values`` and adds it to every node around it that has a slot
     (``slots[node] >= 0``); the result is ``(n_slots, bands, n_cols)``. Cheaper than :func:`sum_within` when
-    the values sit on fewer nodes than there are places to sum at.
+    the values sit on fewer nodes than there are places to sum at. With ``clock`` every source leaves (or,
+    with ``arrival_time``, arrives) at the time given.
     """
-    csr = _prepare_graph(urban_graph, weight=weight, cutoff=None, reverse=reverse)
+    csr = _search_graph(urban_graph, weight=weight, cutoff=None, reverse=reverse, **(clock or {}))
     if betas is None:
         betas = band_betas(bands, decay, None)
     return csr.aggregate_scatter(

@@ -18,6 +18,8 @@ pub mod pbf_write;
 pub mod penalty;
 pub mod pt_routes;
 mod split;
+pub mod timetable;
+mod timetable_paths;
 pub mod yen;
 
 use std::collections::HashMap;
@@ -28,13 +30,14 @@ use numpy::ndarray::{Array2, Array3};
 use numpy::{IntoPyArray, PyArray1, PyArray2, PyArray3, PyReadonlyArray1, PyReadonlyArray2};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use pyo3::types::PyDict;
+use pyo3::types::{PyDict, PyTuple};
 use rayon::prelude::*;
 
 use astar::AStarScratch;
 use bidirectional::BiScratch;
 use csr::{Csr, Reduce};
 use dijkstra::{Compact, Scratch};
+use timetable::{ClockOptions, PairOptions, TdScratch, Timetable};
 
 /// Settled nodes, costs, parents (empty without predecessors) and owning sources of one search.
 type CompactPy<'py> = (
@@ -261,6 +264,177 @@ fn add_into(mut a: Vec<f64>, b: Vec<f64>) -> Vec<f64> {
         *x += y;
     }
     a
+}
+
+/// Lends a [`analysis::Walk`] over pooled search buffers to its argument.
+type WithWalk<'s> = dyn Fn(&mut dyn FnMut(&mut dyn analysis::Walk)) + Sync + 's;
+
+/// Sources, sparse value rows (`indptr`, `cols`, `data`), `n_cols`, band cutoffs, decays and betas of the
+/// aggregation bindings.
+type AggregateArgs<'py> = (
+    PyReadonlyArray1<'py, i32>,
+    PyReadonlyArray1<'py, i64>,
+    PyReadonlyArray1<'py, i32>,
+    PyReadonlyArray1<'py, f32>,
+    usize,
+    PyReadonlyArray1<'py, f32>,
+    Vec<String>,
+    PyReadonlyArray1<'py, f32>,
+);
+
+/// `aggregate` of [`CsrGraph`] and [`TimetableGraph`]: one walk per source, in parallel.
+fn aggregate_py<'py>(
+    py: Python<'py>,
+    n: usize,
+    args: AggregateArgs<'py>,
+    skip_source: bool,
+    n_threads: Option<usize>,
+    with_walk: &WithWalk,
+) -> PyResult<Bound<'py, PyArray3<f64>>> {
+    let (sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas) = args;
+    let s = sources.as_slice()?;
+    check_nodes(s, n, "sources")?;
+    let values = analysis::Values {
+        indptr: val_indptr.as_slice()?,
+        cols: val_cols.as_slice()?,
+        data: val_data.as_slice()?,
+    };
+    values.validate(n, n_cols).map_err(PyValueError::new_err)?;
+    let (cutoffs, betas) = (cutoffs.as_slice()?, betas.as_slice()?);
+    let decays = decays_of(&decay, n_cols)?;
+    let bands = bands_of(cutoffs, betas, &decays)?;
+    let width = cutoffs.len() * n_cols;
+    let mut out = vec![0.0f64; s.len() * width];
+    if width > 0 {
+        py.detach(|| {
+            in_pool(n_threads, || {
+                out.par_chunks_mut(width)
+                    .zip(s.par_iter())
+                    .for_each(|(row, &src)| {
+                        with_walk(&mut |w| {
+                            analysis::gather(w, src, values, n_cols, bands, skip_source, row)
+                        })
+                    })
+            })
+        })?;
+    }
+    let arr = Array3::from_shape_vec((s.len(), cutoffs.len(), n_cols), out)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok(arr.into_pyarray(py))
+}
+
+/// `aggregate_scatter` of [`CsrGraph`] and [`TimetableGraph`]: each worker keeps one walk and one
+/// accumulator; the accumulators are summed at the end.
+fn aggregate_scatter_py<'py>(
+    py: Python<'py>,
+    n: usize,
+    args: AggregateArgs<'py>,
+    slots: PyReadonlyArray1<'py, i32>,
+    n_slots: usize,
+    n_threads: Option<usize>,
+    with_walk: &WithWalk,
+) -> PyResult<Bound<'py, PyArray3<f64>>> {
+    let (sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas) = args;
+    let s = sources.as_slice()?;
+    check_nodes(s, n, "sources")?;
+    let values = analysis::Values {
+        indptr: val_indptr.as_slice()?,
+        cols: val_cols.as_slice()?,
+        data: val_data.as_slice()?,
+    };
+    values
+        .validate(s.len(), n_cols)
+        .map_err(PyValueError::new_err)?;
+    let slots = slots.as_slice()?;
+    if slots.len() != n || slots.iter().any(|&x| x >= n_slots as i32) {
+        return Err(PyValueError::new_err(
+            "slots must give a slot below n_slots or -1 for every node",
+        ));
+    }
+    let (cutoffs, betas) = (cutoffs.as_slice()?, betas.as_slice()?);
+    let decays = decays_of(&decay, n_cols)?;
+    let bands = bands_of(cutoffs, betas, &decays)?;
+    let size = n_slots * cutoffs.len() * n_cols;
+    let out = py.detach(|| {
+        in_pool(n_threads, || {
+            let next = AtomicUsize::new(0);
+            let workers = rayon::current_num_threads().min(s.len());
+            (0..workers)
+                .into_par_iter()
+                .map(|_| {
+                    let mut acc = vec![0.0f64; size];
+                    with_walk(&mut |w| loop {
+                        let i = next.fetch_add(1, Ordering::Relaxed);
+                        if i >= s.len() {
+                            break;
+                        }
+                        let (a, b) = (values.indptr[i] as usize, values.indptr[i + 1] as usize);
+                        analysis::scatter(
+                            w,
+                            s[i],
+                            &values.cols[a..b],
+                            &values.data[a..b],
+                            n_cols,
+                            slots,
+                            bands,
+                            &mut acc,
+                        );
+                    });
+                    acc
+                })
+                .reduce_with(add_into)
+                .unwrap_or_else(|| vec![0.0f64; size])
+        })
+    })?;
+    let arr = Array3::from_shape_vec((n_slots, cutoffs.len(), n_cols), out)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok(arr.into_pyarray(py))
+}
+
+/// `nearest` of [`CsrGraph`] and [`TimetableGraph`].
+#[allow(clippy::too_many_arguments)]
+fn nearest_py<'py>(
+    py: Python<'py>,
+    n: usize,
+    sources: PyReadonlyArray1<'py, i32>,
+    counts: PyReadonlyArray1<'py, i32>,
+    k: i64,
+    cutoff: f32,
+    n_threads: Option<usize>,
+    with_walk: &WithWalk,
+) -> PyResult<NearestPy<'py>> {
+    let s = sources.as_slice()?;
+    check_nodes(s, n, "sources")?;
+    let counts = counts.as_slice()?;
+    if counts.len() != n {
+        return Err(PyValueError::new_err("counts must have one entry per node"));
+    }
+    let found: Vec<(Vec<i32>, Vec<f32>)> = py.detach(|| {
+        in_pool(n_threads, || {
+            s.par_iter()
+                .map(|&src| {
+                    let (mut nodes, mut costs) = (Vec::new(), Vec::new());
+                    with_walk(&mut |w| {
+                        analysis::nearest(w, src, counts, k, cutoff, &mut nodes, &mut costs)
+                    });
+                    (nodes, costs)
+                })
+                .collect()
+        })
+    })?;
+    let mut offsets = Vec::with_capacity(s.len() + 1);
+    offsets.push(0i64);
+    let (mut nodes, mut costs) = (Vec::new(), Vec::new());
+    for (n, c) in found {
+        nodes.extend(n);
+        costs.extend(c);
+        offsets.push(nodes.len() as i64);
+    }
+    Ok((
+        nodes.into_pyarray(py),
+        costs.into_pyarray(py),
+        offsets.into_pyarray(py),
+    ))
 }
 
 /// A weighted graph owned by Rust: the CSR arrays (validated once) and a pool of search buffers, so
@@ -689,22 +863,7 @@ impl CsrGraph {
                 )
             })
         });
-        let mut costs = Vec::with_capacity(found.len());
-        let mut overlaps = Vec::with_capacity(found.len());
-        let mut flat = Vec::new();
-        let mut offsets = vec![0i64];
-        for (cost, overlap, route) in found {
-            costs.push(cost);
-            overlaps.push(overlap);
-            flat.extend_from_slice(&route);
-            offsets.push(flat.len() as i64);
-        }
-        Ok((
-            costs.into_pyarray(py),
-            overlaps.into_pyarray(py),
-            flat.into_pyarray(py),
-            offsets.into_pyarray(py),
-        ))
+        Ok(alternatives_py(py, found))
     }
 
     /// Up to ``k`` shortest loopless routes from ``source`` to ``target`` (Yen), cheapest first:
@@ -729,15 +888,7 @@ impl CsrGraph {
                 yen::k_shortest(g, r, source, target, k, cutoff, &self.bi_scratch)
             })
         })?;
-        let mut costs = Vec::with_capacity(found.len());
-        let mut flat = Vec::new();
-        let mut offsets = vec![0i64];
-        for (cost, route) in found {
-            costs.push(cost);
-            flat.extend_from_slice(&route);
-            offsets.push(flat.len() as i64);
-        }
-        Ok(pairs_py(py, (costs, flat, offsets)))
+        Ok(ranked_pairs_py(py, found))
     }
 
     /// Dense ``(len(sources), len(targets))`` float32 cost matrix, infinity where a target is not
@@ -796,47 +947,16 @@ impl CsrGraph {
         n_threads: Option<usize>,
     ) -> PyResult<Bound<'py, PyArray3<f64>>> {
         let g = self.view();
-        let s = sources.as_slice()?;
-        check_nodes(s, g.n(), "sources")?;
-        let values = analysis::Values {
-            indptr: val_indptr.as_slice()?,
-            cols: val_cols.as_slice()?,
-            data: val_data.as_slice()?,
+        let with_walk = |f: &mut dyn FnMut(&mut dyn analysis::Walk)| {
+            self.with_scratch(|sc| {
+                let sc = sc.get_or_insert_with(|| Scratch::new(g.n()));
+                f(&mut analysis::StaticWalk { g, sc })
+            })
         };
-        values
-            .validate(g.n(), n_cols)
-            .map_err(PyValueError::new_err)?;
-        let (cutoffs, betas) = (cutoffs.as_slice()?, betas.as_slice()?);
-        let decays = decays_of(&decay, n_cols)?;
-        let bands = bands_of(cutoffs, betas, &decays)?;
-        let width = cutoffs.len() * n_cols;
-        let mut out = vec![0.0f64; s.len() * width];
-        if width > 0 {
-            py.detach(|| {
-                in_pool(n_threads, || {
-                    out.par_chunks_mut(width)
-                        .zip(s.par_iter())
-                        .for_each(|(row, &src)| {
-                            self.with_scratch(|sc| {
-                                let sc = sc.get_or_insert_with(|| Scratch::new(g.n()));
-                                analysis::gather(
-                                    g,
-                                    sc,
-                                    src,
-                                    values,
-                                    n_cols,
-                                    bands,
-                                    skip_source,
-                                    row,
-                                )
-                            })
-                        })
-                })
-            })?;
-        }
-        let arr = Array3::from_shape_vec((s.len(), cutoffs.len(), n_cols), out)
-            .map_err(|e| PyValueError::new_err(e.to_string()))?;
-        Ok(arr.into_pyarray(py))
+        let args = (
+            sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas,
+        );
+        aggregate_py(py, g.n(), args, skip_source, n_threads, &with_walk)
     }
 
     /// The same sums as :meth:`aggregate`, computed from the side of the values: source ``i`` carries the
@@ -860,53 +980,16 @@ impl CsrGraph {
         n_threads: Option<usize>,
     ) -> PyResult<Bound<'py, PyArray3<f64>>> {
         let g = self.view();
-        let s = sources.as_slice()?;
-        check_nodes(s, g.n(), "sources")?;
-        let values = analysis::Values {
-            indptr: val_indptr.as_slice()?,
-            cols: val_cols.as_slice()?,
-            data: val_data.as_slice()?,
-        };
-        values
-            .validate(s.len(), n_cols)
-            .map_err(PyValueError::new_err)?;
-        let slots = slots.as_slice()?;
-        if slots.len() != g.n() || slots.iter().any(|&x| x >= n_slots as i32) {
-            return Err(PyValueError::new_err(
-                "slots must give a slot below n_slots or -1 for every node",
-            ));
-        }
-        let (cutoffs, betas) = (cutoffs.as_slice()?, betas.as_slice()?);
-        let decays = decays_of(&decay, n_cols)?;
-        let bands = bands_of(cutoffs, betas, &decays)?;
-        let size = n_slots * cutoffs.len() * n_cols;
-        let out = py.detach(|| {
-            in_pool(n_threads, || {
-                self.fold_sources(
-                    s.len(),
-                    || vec![0.0f64; size],
-                    |acc, i, sc| {
-                        let (a, b) = (values.indptr[i] as usize, values.indptr[i + 1] as usize);
-                        analysis::scatter(
-                            g,
-                            sc,
-                            s[i],
-                            &values.cols[a..b],
-                            &values.data[a..b],
-                            n_cols,
-                            slots,
-                            bands,
-                            acc,
-                        )
-                    },
-                    add_into,
-                )
-                .unwrap_or_else(|| vec![0.0f64; size])
+        let with_walk = |f: &mut dyn FnMut(&mut dyn analysis::Walk)| {
+            self.with_scratch(|sc| {
+                let sc = sc.get_or_insert_with(|| Scratch::new(g.n()));
+                f(&mut analysis::StaticWalk { g, sc })
             })
-        })?;
-        let arr = Array3::from_shape_vec((n_slots, cutoffs.len(), n_cols), out)
-            .map_err(|e| PyValueError::new_err(e.to_string()))?;
-        Ok(arr.into_pyarray(py))
+        };
+        let args = (
+            sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas,
+        );
+        aggregate_scatter_py(py, g.n(), args, slots, n_slots, n_threads, &with_walk)
     }
 
     /// For every source the nearest nodes that hold objects (``counts[node] > 0``), nearest first, until
@@ -923,41 +1006,13 @@ impl CsrGraph {
         n_threads: Option<usize>,
     ) -> PyResult<NearestPy<'py>> {
         let g = self.view();
-        let s = sources.as_slice()?;
-        check_nodes(s, g.n(), "sources")?;
-        let counts = counts.as_slice()?;
-        if counts.len() != g.n() {
-            return Err(PyValueError::new_err("counts must have one entry per node"));
-        }
-        let found: Vec<(Vec<i32>, Vec<f32>)> = py.detach(|| {
-            in_pool(n_threads, || {
-                s.par_iter()
-                    .map(|&src| {
-                        self.with_scratch(|sc| {
-                            let sc = sc.get_or_insert_with(|| Scratch::new(g.n()));
-                            let (mut nodes, mut costs) = (Vec::new(), Vec::new());
-                            analysis::nearest(
-                                g, sc, src, counts, k, cutoff, &mut nodes, &mut costs,
-                            );
-                            (nodes, costs)
-                        })
-                    })
-                    .collect()
+        let with_walk = |f: &mut dyn FnMut(&mut dyn analysis::Walk)| {
+            self.with_scratch(|sc| {
+                let sc = sc.get_or_insert_with(|| Scratch::new(g.n()));
+                f(&mut analysis::StaticWalk { g, sc })
             })
-        })?;
-        let mut offsets = Vec::with_capacity(s.len() + 1);
-        offsets.push(0i64);
-        let (mut nodes, mut costs) = (Vec::new(), Vec::new());
-        for (n, c) in found {
-            nodes.extend(n);
-            costs.extend(c);
-            offsets.push(nodes.len() as i64);
-        }
-        Ok((
-            nodes.into_pyarray(py),
-            costs.into_pyarray(py),
-            offsets.into_pyarray(py),
-        ))
+        };
+        nearest_py(py, g.n(), sources, counts, k, cutoff, n_threads, &with_walk)
     }
 
     /// Betweenness sums over the shortest paths that start at ``sources``, once per cutoff band:
@@ -978,18 +1033,7 @@ impl CsrGraph {
         check_nodes(s, g.n(), "sources")?;
         let cutoffs = cutoffs.as_slice()?;
         check_cutoffs(cutoffs)?;
-        let weights = match &weights {
-            Some(w) => {
-                let w = w.as_slice()?;
-                if w.len() != g.n() || w.iter().any(|x| !x.is_finite() || *x < 0.0) {
-                    return Err(PyValueError::new_err(
-                        "weights must hold one finite non-negative value per node",
-                    ));
-                }
-                Some(w)
-            }
-            None => None,
-        };
+        let weights = betweenness_weights(&weights, g.n())?;
         let (n, m, bands) = (g.n(), g.indices.len(), cutoffs.len());
         let arcs = if edges { m * bands } else { 0 };
         let (nodes_out, arcs_out) = py.detach(|| {
@@ -1020,18 +1064,7 @@ impl CsrGraph {
                 .unwrap_or_else(|| (vec![0.0f64; n * bands], vec![0.0f64; arcs]))
             })
         })?;
-        let nodes_arr = Array2::from_shape_vec((n, bands), nodes_out)
-            .map_err(|e| PyValueError::new_err(e.to_string()))?;
-        let arcs_arr = if edges {
-            Some(
-                Array2::from_shape_vec((m, bands), arcs_out)
-                    .map_err(|e| PyValueError::new_err(e.to_string()))?
-                    .into_pyarray(py),
-            )
-        } else {
-            None
-        };
-        Ok((nodes_arr.into_pyarray(py), arcs_arr))
+        betweenness_out(py, (n, m, bands), nodes_out, arcs_out, edges)
     }
 
     /// Flows assigned along the shortest-path forest of every cluster of ``sources`` (one value per arc
@@ -1057,55 +1090,20 @@ impl CsrGraph {
         n_threads: Option<usize>,
     ) -> PyResult<Bound<'py, PyArray1<f64>>> {
         let g = self.view();
-        let s = sources.as_slice()?;
-        check_nodes(s, g.n(), "sources")?;
-        let flows = source_flows.as_slice()?;
-        if flows.len() != s.len() || flows.iter().any(|f| !f.is_finite() || *f < 0.0) {
-            return Err(PyValueError::new_err(
-                "source_flows must hold one finite non-negative value per source",
-            ));
-        }
-        let offsets = cluster_offsets.as_slice()?;
-        check_offsets(offsets, s.len(), "cluster_offsets")?;
-        let w = node_weights.as_slice()?;
-        if w.len() != g.n() || w.iter().any(|x| !x.is_finite() || *x < 0.0) {
-            return Err(PyValueError::new_err(
-                "node_weights must hold one finite non-negative value per node",
-            ));
-        }
-        let decay = match (decay, mean, std, beta) {
-            ("flat", _, _, _) => flows::FlowDecay::Flat,
-            ("exp", _, _, Some(beta)) if beta.is_finite() && beta >= 0.0 => {
-                flows::FlowDecay::Exp { beta }
-            }
-            ("gaussian", Some(mean), Some(std), _)
-                if mean.is_finite() && std.is_finite() && std > 0.0 =>
-            {
-                flows::FlowDecay::Gaussian { mean, std }
-            }
-            ("exp", ..) => {
-                return Err(PyValueError::new_err(
-                    "decay='exp' needs a finite non-negative beta",
-                ))
-            }
-            ("gaussian", ..) => {
-                return Err(PyValueError::new_err(
-                    "decay='gaussian' needs a finite mean and a finite positive std",
-                ))
-            }
-            (other, ..) => {
-                return Err(PyValueError::new_err(format!(
-                    "decay must be 'gaussian', 'exp' or 'flat', got {other:?}"
-                )))
-            }
-        };
-        let cutoff = cutoff.unwrap_or(f32::INFINITY);
-        if cutoff.is_nan() || cutoff < 0.0 {
-            return Err(PyValueError::new_err("cutoff must be non-negative"));
-        }
-        if !min_flow.is_finite() {
-            return Err(PyValueError::new_err("min_flow must be finite"));
-        }
+        let (s, flows, offsets, w) = (
+            sources.as_slice()?,
+            source_flows.as_slice()?,
+            cluster_offsets.as_slice()?,
+            node_weights.as_slice()?,
+        );
+        let (decay, cutoff) = flow_args(
+            g.n(),
+            (s, flows, offsets, w),
+            decay,
+            (mean, std, beta),
+            cutoff,
+            min_flow,
+        )?;
         let out = py.detach(|| {
             in_pool(n_threads, || {
                 flows::assign_flows(g, s, flows, offsets, w, decay, cutoff, min_flow)
@@ -1702,6 +1700,105 @@ fn split_edges<'py>(
     ))
 }
 
+/// Shared checks of the flow bindings: the decay of a destination weight and the cutoff.
+#[allow(clippy::type_complexity)]
+fn flow_args(
+    n: usize,
+    (s, flows, offsets, w): (&[i32], &[f64], &[i64], &[f64]),
+    decay: &str,
+    (mean, std, beta): (Option<f64>, Option<f64>, Option<f64>),
+    cutoff: Option<f32>,
+    min_flow: f64,
+) -> PyResult<(flows::FlowDecay, f32)> {
+    check_nodes(s, n, "sources")?;
+    if flows.len() != s.len() || flows.iter().any(|f| !f.is_finite() || *f < 0.0) {
+        return Err(PyValueError::new_err(
+            "source_flows must hold one finite non-negative value per source",
+        ));
+    }
+    check_offsets(offsets, s.len(), "cluster_offsets")?;
+    if w.len() != n || w.iter().any(|x| !x.is_finite() || *x < 0.0) {
+        return Err(PyValueError::new_err(
+            "node_weights must hold one finite non-negative value per node",
+        ));
+    }
+    let decay = match (decay, mean, std, beta) {
+        ("flat", _, _, _) => flows::FlowDecay::Flat,
+        ("exp", _, _, Some(beta)) if beta.is_finite() && beta >= 0.0 => {
+            flows::FlowDecay::Exp { beta }
+        }
+        ("gaussian", Some(mean), Some(std), _)
+            if mean.is_finite() && std.is_finite() && std > 0.0 =>
+        {
+            flows::FlowDecay::Gaussian { mean, std }
+        }
+        ("exp", ..) => {
+            return Err(PyValueError::new_err(
+                "decay='exp' needs a finite non-negative beta",
+            ))
+        }
+        ("gaussian", ..) => {
+            return Err(PyValueError::new_err(
+                "decay='gaussian' needs a finite mean and a finite positive std",
+            ))
+        }
+        (other, ..) => {
+            return Err(PyValueError::new_err(format!(
+                "decay must be 'gaussian', 'exp' or 'flat', got {other:?}"
+            )))
+        }
+    };
+    let cutoff = cutoff.unwrap_or(f32::INFINITY);
+    if cutoff.is_nan() || cutoff < 0.0 {
+        return Err(PyValueError::new_err("cutoff must be non-negative"));
+    }
+    if !min_flow.is_finite() {
+        return Err(PyValueError::new_err("min_flow must be finite"));
+    }
+    Ok((decay, cutoff))
+}
+
+/// Shared check of betweenness end weights: one finite non-negative value per node.
+fn betweenness_weights<'a>(
+    weights: &'a Option<PyReadonlyArray1<'_, f32>>,
+    n: usize,
+) -> PyResult<Option<&'a [f32]>> {
+    match weights {
+        Some(w) => {
+            let w = w.as_slice()?;
+            if w.len() != n || w.iter().any(|x| !x.is_finite() || *x < 0.0) {
+                return Err(PyValueError::new_err(
+                    "weights must hold one finite non-negative value per node",
+                ));
+            }
+            Ok(Some(w))
+        }
+        None => Ok(None),
+    }
+}
+
+/// Betweenness sums as ``(n_nodes, bands)`` and, with ``edges``, ``(n_arcs, bands)`` arrays.
+fn betweenness_out(
+    py: Python<'_>,
+    (n, m, bands): (usize, usize, usize),
+    nodes_out: Vec<f64>,
+    arcs_out: Vec<f64>,
+    edges: bool,
+) -> PyResult<BetweennessPy<'_>> {
+    let nodes_arr = Array2::from_shape_vec((n, bands), nodes_out)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    let arcs_arr = if edges {
+        Some(
+            Array2::from_shape_vec((m, bands), arcs_out)
+                .map_err(|e| PyValueError::new_err(e.to_string()))?
+                .into_pyarray(py),
+        )
+    } else {
+        None
+    };
+    Ok((nodes_arr.into_pyarray(py), arcs_arr))
+}
+
 /// Check that `offsets` run from 0 to `len` without going back.
 fn check_offsets(offsets: &[i64], len: usize, name: &str) -> PyResult<()> {
     let ok = offsets.first() == Some(&0)
@@ -1899,10 +1996,663 @@ fn parse_pt_routes<'py>(
     ))
 }
 
+fn alternatives_py(py: Python<'_>, found: Vec<penalty::Alternative>) -> AlternativesPy<'_> {
+    let mut costs = Vec::with_capacity(found.len());
+    let mut overlaps = Vec::with_capacity(found.len());
+    let mut flat = Vec::new();
+    let mut offsets = vec![0i64];
+    for (cost, overlap, route) in found {
+        costs.push(cost);
+        overlaps.push(overlap);
+        flat.extend(route);
+        offsets.push(flat.len() as i64);
+    }
+    (
+        costs.into_pyarray(py),
+        overlaps.into_pyarray(py),
+        flat.into_pyarray(py),
+        offsets.into_pyarray(py),
+    )
+}
+
+fn ranked_pairs_py(py: Python<'_>, found: Vec<(f32, Vec<i32>)>) -> PairsPy<'_> {
+    let mut costs = Vec::with_capacity(found.len());
+    let mut flat = Vec::new();
+    let mut offsets = vec![0i64];
+    for (cost, route) in found {
+        costs.push(cost);
+        flat.extend(route);
+        offsets.push(flat.len() as i64);
+    }
+    pairs_py(py, (costs, flat, offsets))
+}
+
+/// A ``CsrGraph`` with a timetable: earliest-arrival searches that leave at a given time.
+///
+/// ``edge_u``/``edge_v`` are arcs of ``graph`` (node positions) of kind ``edge_kind``: ``-2`` boarding,
+/// ``s >= 0`` travel along segment ``s``. Segment ``s`` has the trips ``seg_off[s]:seg_off[s + 1]`` of
+/// ``deps`` (departures from its first stop) and ``arrs`` (arrivals at its second stop), in minutes after
+/// midnight of the service day. Every other arc keeps its weight.
+#[pyclass(frozen, module = "iduedu._rust")]
+struct TimetableGraph {
+    graph: Py<CsrGraph>,
+    timetable: Timetable,
+    scratch: Mutex<Vec<TdScratch>>,
+    lower_weights: OnceLock<Vec<f32>>,
+    landmarks: OnceLock<alt::Landmarks>,
+}
+
+impl TimetableGraph {
+    fn lower_graph<'a>(&'a self, g: Csr<'a>) -> Csr<'a> {
+        Csr {
+            data: self
+                .lower_weights
+                .get_or_init(|| self.timetable.lower_weights(g)),
+            ..g
+        }
+    }
+
+    fn with_scratch<T>(&self, n: usize, f: impl FnOnce(&mut Option<TdScratch>) -> T) -> T {
+        let mut sc = self.scratch.lock().unwrap().pop();
+        if sc.is_none() {
+            sc = Some(TdScratch::new(n));
+        }
+        let out = f(&mut sc);
+        if let Some(sc) = sc {
+            self.scratch.lock().unwrap().push(sc);
+        }
+        out
+    }
+
+    /// Lend a [`timetable::ClockWalk`] leaving at `departure` over a pooled buffer to `f`.
+    fn with_walk(&self, g: Csr, clock: ClockOptions, f: &mut dyn FnMut(&mut dyn analysis::Walk)) {
+        self.with_scratch(g.n(), |sc| {
+            let sc = sc.get_or_insert_with(|| TdScratch::new(g.n()));
+            f(&mut timetable::ClockWalk {
+                g,
+                tt: &self.timetable,
+                sc,
+                clock,
+            })
+        })
+    }
+}
+
+fn clock_options(
+    departure: f32,
+    max_boardings: Option<u32>,
+    min_transfer_min: f32,
+) -> PyResult<ClockOptions> {
+    if !(departure.is_finite() && departure >= 0.0) {
+        return Err(PyValueError::new_err(
+            "departure must be a finite number of minutes after midnight",
+        ));
+    }
+    if min_transfer_min.is_nan() || min_transfer_min < 0.0 {
+        return Err(PyValueError::new_err(
+            "min_transfer_min must be non-negative",
+        ));
+    }
+    Ok(ClockOptions {
+        departure,
+        max_boardings,
+        min_transfer_min,
+    })
+}
+
+fn timetable_compact_py(
+    py: Python<'_>,
+    (compact, routes): timetable::SearchResult,
+) -> PyResult<Bound<'_, PyTuple>> {
+    let (nodes, dist, parents, owners) = compact_py(py, compact);
+    if let Some((flat, offsets)) = routes {
+        (
+            nodes,
+            dist,
+            parents,
+            owners,
+            (flat.into_pyarray(py), offsets.into_pyarray(py)),
+        )
+            .into_pyobject(py)
+    } else {
+        (nodes, dist, parents, owners).into_pyobject(py)
+    }
+}
+
+#[pymethods]
+impl TimetableGraph {
+    #[new]
+    #[allow(clippy::too_many_arguments)]
+    fn new(
+        graph: Py<CsrGraph>,
+        edge_u: PyReadonlyArray1<'_, i32>,
+        edge_v: PyReadonlyArray1<'_, i32>,
+        edge_kind: PyReadonlyArray1<'_, i32>,
+        seg_off: PyReadonlyArray1<'_, i64>,
+        deps: PyReadonlyArray1<'_, f32>,
+        arrs: PyReadonlyArray1<'_, f32>,
+    ) -> PyResult<Self> {
+        let timetable = Timetable::build(
+            graph.get().view(),
+            edge_u.as_slice()?,
+            edge_v.as_slice()?,
+            edge_kind.as_slice()?,
+            seg_off.as_slice()?,
+            deps.as_slice()?,
+            arrs.as_slice()?,
+        )
+        .map_err(PyValueError::new_err)?;
+        Ok(TimetableGraph {
+            graph,
+            timetable,
+            scratch: Mutex::new(Vec::new()),
+            lower_weights: OnceLock::new(),
+            landmarks: OnceLock::new(),
+        })
+    }
+
+    /// Number of nodes.
+    #[getter]
+    fn n_nodes(&self) -> usize {
+        self.graph.get().view().n()
+    }
+
+    /// Number of timetable segments.
+    #[getter]
+    fn n_segments(&self) -> usize {
+        self.timetable.n_segments()
+    }
+
+    /// One clock route, optionally guided by coordinates (A*) or timetable landmarks (ALT).
+    #[pyo3(signature = (source, target, cutoff, departure, max_boardings=None, *, min_transfer_min=0.0, coordinates=None, landmarks=0))]
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    fn shortest_pair(
+        &self,
+        py: Python<'_>,
+        source: i32,
+        target: i32,
+        cutoff: f32,
+        departure: f32,
+        max_boardings: Option<u32>,
+        min_transfer_min: f32,
+        coordinates: Option<(PyReadonlyArray1<'_, f64>, PyReadonlyArray1<'_, f64>)>,
+        landmarks: usize,
+    ) -> PyResult<(f32, Vec<i32>)> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        check_nodes(&[source, target], g.n(), "source and target")?;
+        let coords = coordinates
+            .as_ref()
+            .map(|(xs, ys)| -> PyResult<_> {
+                let (xs, ys) = (xs.as_slice()?, ys.as_slice()?);
+                if xs.len() != g.n()
+                    || ys.len() != g.n()
+                    || xs.iter().chain(ys).any(|v| !v.is_finite())
+                {
+                    return Err(PyValueError::new_err(
+                        "coordinates must contain finite x and y for every node",
+                    ));
+                }
+                Ok((xs, ys))
+            })
+            .transpose()?;
+        let target_index = target as usize;
+        Ok(py.detach(|| {
+            let geometric = coords.map(|(xs, ys)| {
+                let h = astar::Heuristic::of(self.lower_graph(g), xs, ys);
+                move |v: usize| {
+                    let length = (xs[v] - xs[target_index]).hypot(ys[v] - ys[target_index]);
+                    (h.scale * length - f64::from(h.slack)).max(0.0)
+                }
+            });
+            let alt = (landmarks > 0 && coords.is_none()).then(|| {
+                let table = self.landmarks.get_or_init(|| {
+                    let lower = self.lower_graph(g);
+                    let (ip, ix, data) = csr::transpose(lower);
+                    let reverse = Csr {
+                        indptr: &ip,
+                        indices: &ix,
+                        data: &data,
+                    };
+                    alt::Landmarks::build(lower, Some(reverse), landmarks)
+                });
+                move |v: usize| table.clock_estimate(v, target_index)
+            });
+            let options = PairOptions {
+                estimate: geometric
+                    .as_ref()
+                    .map(|h| h as _)
+                    .or_else(|| alt.as_ref().map(|h| h as _)),
+                ..PairOptions::default()
+            };
+            self.with_scratch(g.n(), |sc| {
+                timetable::shortest_pair(
+                    g,
+                    &self.timetable,
+                    source,
+                    target,
+                    cutoff,
+                    clock,
+                    &options,
+                    sc.as_mut().unwrap(),
+                )
+            })
+        }))
+    }
+
+    #[pyo3(signature = (source, target, k, cutoff, departure, max_boardings=None, n_threads=None, *, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn k_shortest<'py>(
+        &self,
+        py: Python<'py>,
+        source: i32,
+        target: i32,
+        k: usize,
+        cutoff: f32,
+        departure: f32,
+        max_boardings: Option<u32>,
+        n_threads: Option<usize>,
+        min_transfer_min: f32,
+    ) -> PyResult<PairsPy<'py>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        check_nodes(&[source, target], g.n(), "source and target")?;
+        let found = py.detach(|| {
+            in_pool(n_threads, || {
+                timetable_paths::k_shortest(
+                    g,
+                    &self.timetable,
+                    source,
+                    k,
+                    cutoff,
+                    clock,
+                    |spur, options| {
+                        self.with_scratch(g.n(), |sc| {
+                            timetable::shortest_pair(
+                                g,
+                                &self.timetable,
+                                spur,
+                                target,
+                                cutoff,
+                                clock,
+                                options,
+                                sc.as_mut().unwrap(),
+                            )
+                        })
+                    },
+                )
+            })
+        })?;
+        Ok(ranked_pairs_py(py, found))
+    }
+
+    #[pyo3(signature = (source, target, k, penalty, max_overlap, max_cost_ratio, cutoff, departure, max_boardings=None, *, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn alternatives<'py>(
+        &self,
+        py: Python<'py>,
+        source: i32,
+        target: i32,
+        k: usize,
+        penalty: f32,
+        max_overlap: f32,
+        max_cost_ratio: f32,
+        cutoff: f32,
+        departure: f32,
+        max_boardings: Option<u32>,
+        min_transfer_min: f32,
+    ) -> PyResult<AlternativesPy<'py>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        check_nodes(&[source, target], g.n(), "source and target")?;
+        let found = py.detach(|| {
+            self.with_scratch(g.n(), |sc| {
+                timetable_paths::alternatives(
+                    g,
+                    &self.timetable,
+                    self.lower_graph(g).data,
+                    source,
+                    target,
+                    k,
+                    penalty,
+                    max_overlap,
+                    max_cost_ratio,
+                    cutoff,
+                    clock,
+                    sc.as_mut().unwrap(),
+                )
+            })
+        });
+        Ok(alternatives_py(py, found))
+    }
+
+    /// One search from all ``sources`` at once, leaving at ``departure``; costs are minutes after it.
+    #[pyo3(signature = (sources, targets, cutoff, store_predecessors, departure, max_boardings=None, *, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn search<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        targets: PyReadonlyArray1<'py, i32>,
+        cutoff: f32,
+        store_predecessors: bool,
+        departure: f32,
+        max_boardings: Option<u32>,
+        min_transfer_min: f32,
+    ) -> PyResult<Bound<'py, PyTuple>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        let (s, t) = (sources.as_slice()?, targets.as_slice()?);
+        check_nodes(s, g.n(), "sources")?;
+        check_nodes(t, g.n(), "targets")?;
+        let tt = &self.timetable;
+        let c = py.detach(|| {
+            self.with_scratch(g.n(), |sc| {
+                timetable::search(g, tt, s, t, cutoff, clock, store_predecessors, sc)
+            })
+        });
+        timetable_compact_py(py, c)
+    }
+
+    /// One search per source, in parallel, all leaving at ``departure``. Source ``i`` looks for
+    /// ``targets[target_starts[i]:target_ends[i]]`` (an empty slice: every reachable node).
+    #[pyo3(signature = (sources, targets, target_starts, target_ends, cutoff, store_predecessors, departure, max_boardings=None, n_threads=None, *, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn search_many<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        targets: PyReadonlyArray1<'py, i32>,
+        target_starts: PyReadonlyArray1<'py, i64>,
+        target_ends: PyReadonlyArray1<'py, i64>,
+        cutoff: f32,
+        store_predecessors: bool,
+        departure: f32,
+        max_boardings: Option<u32>,
+        n_threads: Option<usize>,
+        min_transfer_min: f32,
+    ) -> PyResult<Vec<Bound<'py, PyTuple>>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        let (s, t) = (sources.as_slice()?, targets.as_slice()?);
+        let (starts, ends) = (target_starts.as_slice()?, target_ends.as_slice()?);
+        check_nodes(s, g.n(), "sources")?;
+        check_nodes(t, g.n(), "targets")?;
+        if starts.len() != s.len() || ends.len() != s.len() {
+            return Err(PyValueError::new_err(
+                "target_starts and target_ends must match sources",
+            ));
+        }
+        if starts
+            .iter()
+            .zip(ends)
+            .any(|(&a, &b)| a < 0 || b < a || b as usize > t.len())
+        {
+            return Err(PyValueError::new_err("target slice out of range"));
+        }
+        let tt = &self.timetable;
+        let results = py.detach(|| {
+            in_pool(n_threads, || {
+                (0..s.len())
+                    .into_par_iter()
+                    .map(|i| {
+                        let targets = &t[starts[i] as usize..ends[i] as usize];
+                        self.with_scratch(g.n(), |sc| {
+                            timetable::search(
+                                g,
+                                tt,
+                                &s[i..i + 1],
+                                targets,
+                                cutoff,
+                                clock,
+                                store_predecessors,
+                                sc,
+                            )
+                        })
+                    })
+                    .collect::<Vec<_>>()
+            })
+        })?;
+        results
+            .into_iter()
+            .map(|c| timetable_compact_py(py, c))
+            .collect()
+    }
+    /// :meth:`CsrGraph.aggregate` along the timetable: every search leaves at ``departure``.
+    #[pyo3(signature = (sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas, skip_source, departure, max_boardings=None, n_threads=None, *, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn aggregate<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        val_indptr: PyReadonlyArray1<'py, i64>,
+        val_cols: PyReadonlyArray1<'py, i32>,
+        val_data: PyReadonlyArray1<'py, f32>,
+        n_cols: usize,
+        cutoffs: PyReadonlyArray1<'py, f32>,
+        decay: Vec<String>,
+        betas: PyReadonlyArray1<'py, f32>,
+        skip_source: bool,
+        departure: f32,
+        max_boardings: Option<u32>,
+        n_threads: Option<usize>,
+        min_transfer_min: f32,
+    ) -> PyResult<Bound<'py, PyArray3<f64>>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        let with_walk = |f: &mut dyn FnMut(&mut dyn analysis::Walk)| self.with_walk(g, clock, f);
+        let args = (
+            sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas,
+        );
+        aggregate_py(py, g.n(), args, skip_source, n_threads, &with_walk)
+    }
+
+    /// :meth:`CsrGraph.aggregate_scatter` along the timetable: every search leaves at ``departure``.
+    #[pyo3(signature = (sources, val_indptr, val_cols, val_data, n_cols, slots, n_slots, cutoffs, decay, betas, departure, max_boardings=None, n_threads=None, *, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn aggregate_scatter<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        val_indptr: PyReadonlyArray1<'py, i64>,
+        val_cols: PyReadonlyArray1<'py, i32>,
+        val_data: PyReadonlyArray1<'py, f32>,
+        n_cols: usize,
+        slots: PyReadonlyArray1<'py, i32>,
+        n_slots: usize,
+        cutoffs: PyReadonlyArray1<'py, f32>,
+        decay: Vec<String>,
+        betas: PyReadonlyArray1<'py, f32>,
+        departure: f32,
+        max_boardings: Option<u32>,
+        n_threads: Option<usize>,
+        min_transfer_min: f32,
+    ) -> PyResult<Bound<'py, PyArray3<f64>>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        let with_walk = |f: &mut dyn FnMut(&mut dyn analysis::Walk)| self.with_walk(g, clock, f);
+        let args = (
+            sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas,
+        );
+        aggregate_scatter_py(py, g.n(), args, slots, n_slots, n_threads, &with_walk)
+    }
+
+    /// :meth:`CsrGraph.betweenness` along the timetable: every source leaves at ``departure`` and the
+    /// paths are earliest-arrival routes; equally early ones share their weight unless boardings are limited.
+    #[pyo3(signature = (sources, cutoffs, weights, edges, n_threads, departure, max_boardings=None, *, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn betweenness<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        cutoffs: PyReadonlyArray1<'py, f32>,
+        weights: Option<PyReadonlyArray1<'py, f32>>,
+        edges: bool,
+        n_threads: Option<usize>,
+        departure: f32,
+        max_boardings: Option<u32>,
+        min_transfer_min: f32,
+    ) -> PyResult<BetweennessPy<'py>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        let s = sources.as_slice()?;
+        check_nodes(s, g.n(), "sources")?;
+        let cutoffs = cutoffs.as_slice()?;
+        check_cutoffs(cutoffs)?;
+        let weights = betweenness_weights(&weights, g.n())?;
+        let (n, m, bands) = (g.n(), g.indices.len(), cutoffs.len());
+        let arcs = if edges { m * bands } else { 0 };
+        let tt = &self.timetable;
+        let (nodes_out, arcs_out) = py.detach(|| {
+            in_pool(n_threads, || {
+                let rev = analysis::ReverseArcs::new(g);
+                let next = AtomicUsize::new(0);
+                let workers = rayon::current_num_threads().min(s.len()).max(1);
+                (0..workers)
+                    .into_par_iter()
+                    .map(|_| {
+                        let mut nodes = vec![0.0f64; n * bands];
+                        let mut arc_sums = vec![0.0f64; arcs];
+                        let mut sc = TdScratch::new(n);
+                        let analysis::Brandes { sigma, delta, rank } =
+                            &mut analysis::Brandes::new(n);
+                        let mut forest = timetable::ClockForest {
+                            g,
+                            tt,
+                            sc: &mut sc,
+                            clock,
+                            rev: Some(&rev),
+                            rank,
+                            order: Vec::new(),
+                        };
+                        loop {
+                            let i = next.fetch_add(1, Ordering::Relaxed);
+                            if i >= s.len() {
+                                break;
+                            }
+                            let edge_acc = if edges { Some(&mut arc_sums[..]) } else { None };
+                            analysis::accumulate(
+                                &mut forest,
+                                sigma,
+                                delta,
+                                s[i],
+                                cutoffs,
+                                weights,
+                                &mut nodes,
+                                edge_acc,
+                            );
+                        }
+                        (nodes, arc_sums)
+                    })
+                    .reduce_with(|a, b| (add_into(a.0, b.0), add_into(a.1, b.1)))
+                    .unwrap_or_else(|| (vec![0.0f64; n * bands], vec![0.0f64; arcs]))
+            })
+        })?;
+        betweenness_out(py, (n, m, bands), nodes_out, arcs_out, edges)
+    }
+
+    /// :meth:`CsrGraph.assign_flows` along the timetable: every cluster leaves at ``departure`` and its
+    /// trips follow the earliest-arrival forest; costs are minutes after ``departure``.
+    #[pyo3(signature = (sources, source_flows, cluster_offsets, node_weights, decay="gaussian", mean=None, std=None, beta=None, cutoff=None, min_flow=0.0, n_threads=None, *, departure, max_boardings=None, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn assign_flows<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        source_flows: PyReadonlyArray1<'py, f64>,
+        cluster_offsets: PyReadonlyArray1<'py, i64>,
+        node_weights: PyReadonlyArray1<'py, f64>,
+        decay: &str,
+        mean: Option<f64>,
+        std: Option<f64>,
+        beta: Option<f64>,
+        cutoff: Option<f32>,
+        min_flow: f64,
+        n_threads: Option<usize>,
+        departure: f32,
+        max_boardings: Option<u32>,
+        min_transfer_min: f32,
+    ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        let (s, flows, offsets, w) = (
+            sources.as_slice()?,
+            source_flows.as_slice()?,
+            cluster_offsets.as_slice()?,
+            node_weights.as_slice()?,
+        );
+        let (decay, cutoff) = flow_args(
+            g.n(),
+            (s, flows, offsets, w),
+            decay,
+            (mean, std, beta),
+            cutoff,
+            min_flow,
+        )?;
+        let (n, tt) = (g.n(), &self.timetable);
+        let out = py.detach(|| {
+            in_pool(n_threads, || {
+                flows::sum_clusters(
+                    g.indices.len(),
+                    s,
+                    flows,
+                    offsets,
+                    || (TdScratch::new(n), analysis::new_ranks(n), Vec::new()),
+                    |(sc, rank, branch), cluster, cluster_flows, out| {
+                        let mut forest = timetable::ClockForest {
+                            g,
+                            tt,
+                            sc,
+                            clock,
+                            rev: None,
+                            rank,
+                            order: Vec::new(),
+                        };
+                        flows::cluster_flows(
+                            &mut forest,
+                            branch,
+                            cluster,
+                            cluster_flows,
+                            w,
+                            decay,
+                            cutoff,
+                            min_flow,
+                            out,
+                        );
+                    },
+                )
+            })
+        })?;
+        Ok(out.into_pyarray(py))
+    }
+
+    /// :meth:`CsrGraph.nearest` along the timetable: every search leaves at ``departure``.
+    #[pyo3(signature = (sources, counts, k, cutoff, departure, max_boardings=None, n_threads=None, *, min_transfer_min=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn nearest<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        counts: PyReadonlyArray1<'py, i32>,
+        k: i64,
+        cutoff: f32,
+        departure: f32,
+        max_boardings: Option<u32>,
+        n_threads: Option<usize>,
+        min_transfer_min: f32,
+    ) -> PyResult<NearestPy<'py>> {
+        let clock = clock_options(departure, max_boardings, min_transfer_min)?;
+        let g = self.graph.get().view();
+        let with_walk = |f: &mut dyn FnMut(&mut dyn analysis::Walk)| self.with_walk(g, clock, f);
+        nearest_py(py, g.n(), sources, counts, k, cutoff, n_threads, &with_walk)
+    }
+}
+
 #[pymodule(name = "_rust")]
 fn iduedu_rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<CsrGraph>()?;
     m.add_class::<LandmarkTable>()?;
+    m.add_class::<TimetableGraph>()?;
     m.add_function(wrap_pyfunction!(reconstruct_paths, m)?)?;
     m.add_function(wrap_pyfunction!(build_csr, m)?)?;
     m.add_function(wrap_pyfunction!(connected_components, m)?)?;

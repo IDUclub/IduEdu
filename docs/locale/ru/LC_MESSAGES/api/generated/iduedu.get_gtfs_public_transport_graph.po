@@ -71,6 +71,9 @@ msgstr "Скорость по умолчанию для переходов бе�
 msgid "Name of the feed in its route keys (``gtfs:<feed_id>:<route_id>:<direction_id>:<hash>``). Defaults to the file or directory name of the feed without ``.zip`` (the names of merged sources joined by ``+``). Give each feed its own, stable name when keys from several feeds are stored together."
 msgstr "Имя фида в ключах его маршрутов (``gtfs:<feed_id>:<route_id>:<direction_id>:<hash>``). По умолчанию — имя файла или каталога фида без ``.zip`` (у объединённого фида имена источников через ``+``). Дайте каждому фиду своё постоянное имя, если ключи нескольких фидов хранятся вместе."
 
+msgid "Attach trip arrivals and departures when exactly one service day is resolved. The timetable covers that whole day independently of ``start_time`` and ``end_time``, including expanded frequency-based departures."
+msgstr "Добавляет время прибытия и отправления рейсов, если выбран ровно один сервисный день. Расписание охватывает весь этот день независимо от ``start_time`` и ``end_time`` и включает отдельные отправления, рассчитанные по интервалам движения."
+
 msgid "Return type"
 msgstr "Тип результата"
 

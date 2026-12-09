@@ -25,6 +25,8 @@ Jupyter.
      - Costs and routes from one or many sources, OD matrices, lazy paths, matrices in blocks
    * - :doc:`routing_methods`
      - Bidirectional search, A* and ALT compared; alternative routes and k shortest routes
+   * - :doc:`timetable_routing`
+     - Generate an OSM timetable; route by departure or arrival time, average over a window and limit transfers
    * - :doc:`network_analysis`
      - Network statistics by zone and around nodes, residents within a walking time, nearest objects, diversity,
        centralities
@@ -46,6 +48,7 @@ Jupyter.
     objects_and_nearest_nodes
     shortest_paths
     routing_methods
+    timetable_routing
     network_analysis
     elevation
     transport_registry

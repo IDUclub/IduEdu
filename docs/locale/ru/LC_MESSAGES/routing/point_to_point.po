@@ -38,8 +38,9 @@ msgstr "``\"dijkstra\"``"
 msgid "One search from the source that settles nodes in order of their cost and stops at the target. It visits every node that is cheaper to reach than the target, in all directions."
 msgstr "Один поиск от источника, который фиксирует узлы в порядке их стоимости и останавливается на цели. Он просматривает все узлы, до которых дешевле добраться, чем до цели, во всех направлениях."
 
-msgid "``\"bidirectional\"`` (default)"
-msgstr "``\"bidirectional\"`` (по умолчанию)"
+# | msgid "``\"bidirectional\"`` (default)"
+msgid "``\"bidirectional\"`` (default on static costs)"
+msgstr "``\"bidirectional\"`` (по умолчанию при статических стоимостях)"
 
 msgid "A search from the source over the graph and a search from the target over the reversed graph run at the same time; each step settles a node on the side whose next cost is smaller. Every edge scanned from a settled node that reaches a node already seen by the other side gives a candidate route. The search stops once the next costs of the two sides add up to at least the cost of the best candidate (bidirectional search, Pohl, 1971). Each side covers about half of the route cost, so on the walk graph of Saint Petersburg a query runs 1.2 to 3.4 times faster than one search from the source, the more so the closer the target. The method needs nothing beyond the graph and works with any weight."
 msgstr "Поиск от источника по графу и поиск от цели по развёрнутому графу идут одновременно; на каждом шаге фиксируется узел той стороны, у которой следующая стоимость меньше. Каждое ребро, просмотренное из зафиксированного узла и ведущее в узел, уже найденный другой стороной, даёт маршрут-кандидат. Поиск останавливается, когда следующие стоимости двух сторон в сумме не меньше стоимости лучшего кандидата (двунаправленный поиск, Pohl, 1971). Каждая сторона покрывает примерно половину стоимости маршрута, поэтому на пешеходном графе Санкт-Петербурга запрос выполняется в 1,2–3,4 раза быстрее, чем один поиск от источника, и тем быстрее, чем ближе цель. Методу не нужно ничего, кроме графа, и он работает с любым весом."
@@ -158,8 +159,20 @@ msgstr "23,7"
 msgid "5.1"
 msgstr "5,1"
 
-msgid "The bidirectional search is the default: it needs no preparation, works on any graph and weight, and is faster than Dijkstra on every graph of the table. On random pairs across a city it gains less, because a search from one end of the city is already cut off by the city border. ALT is the fastest on the street graphs once its tables exist; on the intermodal graph it is as fast as the bidirectional search on pairs 10 km apart and 1.4 times faster on random pairs. A* is worth its coordinates on walk and drive graphs measured by length."
-msgstr "Двунаправленный поиск используется по умолчанию: он не требует подготовки, работает на любом графе с любым весом и быстрее алгоритма Дейкстры на каждом графе таблицы. На случайных парах по всему городу он выигрывает меньше, потому что поиск с одного края города и так упирается в границу города. ALT — самый быстрый на уличных графах, когда его таблицы построены; на интермодальном графе он так же быстр, как двунаправленный поиск, на парах в 10 км друг от друга и в 1,4 раза быстрее на случайных парах. A* оправдывает свои координаты на пешеходных и автомобильных графах при весе по длине."
+# | msgid "The bidirectional search is the default: it needs no preparation,
+# | works on any graph and weight, and is faster than Dijkstra on every graph
+# of
+# | the table. On random pairs across a city it gains less, because a search
+# | from one end of the city is already cut off by the city border. ALT is the
+# | fastest on the street graphs once its tables exist; on the intermodal
+# graph
+# | it is as fast as the bidirectional search on pairs 10 km apart and 1.4
+# times
+# | faster on random pairs. A* is worth its coordinates on walk and drive
+# graphs
+# | measured by length."
+msgid "The default ``method=\"auto\"`` runs the bidirectional search on static costs and Dijkstra with a departure or arrival time (see :doc:`timetable`). The bidirectional search needs no preparation, works on any graph and weight, and is faster than Dijkstra on every graph of the table. On random pairs across a city it gains less, because a search from one end of the city is already cut off by the city border. ALT is the fastest on the street graphs once its tables exist; on the intermodal graph it is as fast as the bidirectional search on pairs 10 km apart and 1.4 times faster on random pairs. A* is worth its coordinates on walk and drive graphs measured by length."
+msgstr "По умолчанию ``method=\"auto\"`` запускает двунаправленный поиск при статических стоимостях и алгоритм Дейкстры при заданном времени отправления или прибытия (см. :doc:`timetable`). Двунаправленный поиск не требует подготовки, работает на любом графе с любым весом и быстрее алгоритма Дейкстры на каждом графе таблицы. На случайных парах по всему городу он выигрывает меньше, потому что поиск с одного края города и так упирается в границу города. ALT — самый быстрый на уличных графах, когда его таблицы построены; на интермодальном графе он так же быстр, как двунаправленный поиск, на парах в 10 км друг от друга и в 1,4 раза быстрее на случайных парах. A* оправдывает свои координаты на пешеходных и автомобильных графах при весе по длине."
 
 msgid "Pairwise tables"
 msgstr "Попарные таблицы"

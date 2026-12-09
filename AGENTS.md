@@ -130,6 +130,8 @@ iduedu/
                        routes_in_area
     routing.py       — Dijkstra wrappers (single/multi-source, parallel, OD matrix; distances, paths or both) and
                        the point-to-point kernels behind them (bidirectional, A*, ALT landmarks cached per matrix)
+    timetable.py     — normalize, prune and combine trip times by pattern, trip and stop position
+    timetable_routing.py — compile trips onto CSR arcs for departure and arrive-by searches; reduce time windows
     point_to_point.py — shortest_path (bidirectional, A*, ALT, Dijkstra), alternative_paths (penalty method),
                        k_shortest_paths (Yen)
     routing_result.py — ShortestPathResult: distances with eager or lazy (predecessor-tree) paths
@@ -155,6 +157,8 @@ iduedu/
     public_transport_builders.py — get_public_transport_graph()
     gtfs_builders.py            — get_gtfs_public_transport_graph()
     intermodal_builders.py      — get_intermodal_graph(), join_pt_walk_graph()
+    osm_timetable.py            — generate_timetable(): regular trips from OSM run times and route headways
+    headway_model.py            — estimate route headways from OSM route, stop and neighbourhood features
   gtfs/
     reader.py        — local GTFS directory/ZIP loading
     validation.py    — GTFS table and reference validation
@@ -172,11 +176,14 @@ iduedu/
     features.py      — get_osm_features(): any tagged nodes/ways/relations as a GeoDataFrame (Overpass or pbf)
   constants/
     transport_specs.py — TransportSpec, TransportRegistry, DEFAULT_REGISTRY
+    headway_models.json — fitted headway model parameters by transport mode
     highway_enums.py   — HighwayType enum
     network_enums.py   — network type enums
 rust/                — Rust core, compiled into iduedu._rust (see rust/README.md)
   src/csr.rs         — CSR view and validation, edge list → CSR (parallel arcs merged by min/max), transpose
   src/dijkstra.rs    — Dijkstra (multi-source, cutoff, early exit, predecessors, nearest source), route rebuild
+  src/timetable.rs   — timetable searches with a clock, boarding limits and minimum transfer times
+  src/timetable_paths.rs — Yen and penalty routes with timetable costs
   src/bidirectional.rs — bidirectional Dijkstra for point-to-point queries (optionally avoiding nodes and arcs)
   src/astar.rs       — A* with a straight-distance estimate scaled by the graph's own cheapest cost per metre
   src/yen.rs         — Yen's k shortest loopless routes
@@ -272,8 +279,8 @@ their outputs (`nb_execution_mode = "off"`).
 - NetworkX is an **optional** dependency — always soft-import it inside `try/except ModuleNotFoundError` and check
   `exc.name == "networkx"` before re-raising
 - Compiled kernels live in the Rust crate `rust/` (`csr.rs`, `dijkstra.rs`, `components.rs`, bindings in `lib.rs`)
-  and are called only through the `graph/` layer (`adjacency.py`, `routing.py`, `components.py`, `within.py`,
-  `centrality.py`, `flows.py`, `simplify.py`, `editors.py`), `osm_pbf/` (`reader.py`, `extract.py`), the edge merging of
-  `drive_walk_builders.py` and the route parser of `overpass/parsers.py`, never directly
-  from builders or the public API. Keep `iduedu/_rust.pyi` in sync with the bindings. Kernels release the GIL and
-  run parallel work on rayon; `max_workers` maps to the number of rayon threads
+  and are called only through the `graph/` layer (`adjacency.py`, `routing.py`, `timetable_routing.py`,
+  `components.py`, `within.py`, `centrality.py`, `flows.py`, `simplify.py`, `editors.py`), `osm_pbf/` (`reader.py`,
+  `extract.py`), the edge merging of `drive_walk_builders.py` and the route parser of `overpass/parsers.py`, never
+  directly from builders or the public API. Keep `iduedu/_rust.pyi` in sync with the bindings. Kernels release the GIL
+  and run parallel work on rayon; `max_workers` maps to the number of rayon threads

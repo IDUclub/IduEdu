@@ -14,6 +14,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use rayon::prelude::*;
 
+use crate::analysis::{new_ranks, Forest, StaticForest};
 use crate::csr::Csr;
 use crate::dijkstra::Scratch;
 
@@ -42,91 +43,91 @@ impl FlowDecay {
     }
 }
 
-/// Position of the cheapest arc `u -> v` (the first of equally cheap ones, the arc the search relaxed).
-fn tree_arc(g: Csr, u: usize, v: usize) -> usize {
-    let (cols, weights) = g.row(u);
-    let mut best = (usize::MAX, f32::INFINITY);
-    for (i, (&c, &w)) in cols.iter().zip(weights).enumerate() {
-        if c as usize == v && (best.0 == usize::MAX || w < best.1) {
-            best = (i, w);
+/// Flows of the cluster of `sources` added to `out` (one value per arc in CSR order), along the forest `f`
+/// grown from them. Destinations are the entries that end at their node, other than the sources.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn cluster_flows<F: Forest>(
+    f: &mut F,
+    branch: &mut Vec<f64>,
+    sources: &[i32],
+    flows: &[f64],
+    node_weights: &[f64],
+    decay: FlowDecay,
+    cutoff: f32,
+    min_flow: f64,
+    out: &mut [f64],
+) {
+    f.grow(sources, cutoff);
+    let len = f.len();
+    let cluster_flow: f64 = flows.iter().sum();
+    let mut score_sum = 0.0f64;
+    branch.clear();
+    branch.resize(len, 0.0);
+    for (e, b) in branch.iter_mut().enumerate() {
+        if f.parent(e).is_none() || !f.ends(e) {
+            continue;
+        }
+        let score = node_weights[f.node(e)] * decay.weight(f.cost(e) as f64);
+        if score > 0.0 {
+            *b = score;
+            score_sum += score;
         }
     }
-    g.indptr[u] as usize + best.0
-}
-
-/// Per-thread buffers: the search scratch, tree positions and branch flows.
-struct FlowScratch {
-    search: Scratch,
-    tree_pos: Vec<u32>,
-    branch: Vec<f64>,
-}
-
-impl FlowScratch {
-    fn new(n: usize) -> Self {
-        FlowScratch {
-            search: Scratch::new(n),
-            tree_pos: vec![0; n],
-            branch: Vec::new(),
+    if score_sum > 0.0 && cluster_flow > 0.0 {
+        for b in branch.iter_mut() {
+            *b = cluster_flow * *b / score_sum;
         }
-    }
-
-    /// Flows of one cluster added to `out` (one value per arc in CSR order).
-    #[allow(clippy::too_many_arguments)]
-    fn cluster(
-        &mut self,
-        g: Csr,
-        sources: &[i32],
-        flows: &[f64],
-        node_weights: &[f64],
-        decay: FlowDecay,
-        cutoff: f32,
-        min_flow: f64,
-        out: &mut [f64],
-    ) {
-        let FlowScratch {
-            search,
-            tree_pos,
-            branch,
-        } = self;
-        search.run_tree(g, sources, cutoff);
-        let order = search.settled_order();
-        let cluster_flow: f64 = flows.iter().sum();
-        let mut score_sum = 0.0f64;
-        branch.clear();
-        branch.resize(order.len(), 0.0);
-        for (k, &node) in order.iter().enumerate() {
-            let node = node as usize;
-            tree_pos[node] = k as u32;
-            if search.parent(node) < 0 {
+        for e in (0..len).rev() {
+            let Some(parent) = f.parent(e) else {
                 continue;
-            }
-            let score = node_weights[node] * decay.weight(search.cost(node) as f64);
-            if score > 0.0 {
-                branch[k] = score;
-                score_sum += score;
+            };
+            let flow = branch[e];
+            branch[parent] += flow;
+            let from_source = f.parent(parent).is_none();
+            if flow > min_flow || (from_source && flow > 0.0) {
+                out[f.arc(e)] += flow;
             }
         }
-        if score_sum > 0.0 && cluster_flow > 0.0 {
-            for b in branch.iter_mut() {
-                *b = cluster_flow * *b / score_sum;
-            }
-            for k in (0..order.len()).rev() {
-                let node = order[k] as usize;
-                let parent = search.parent(node);
-                if parent < 0 {
+    }
+    f.clear();
+}
+
+/// Run `cluster` over the clusters in parallel, each worker with its own buffers from `init`, and sum the
+/// flows of `m` arcs. `cluster_offsets` slice `sources` and `source_flows`.
+pub(crate) fn sum_clusters<W>(
+    m: usize,
+    sources: &[i32],
+    source_flows: &[f64],
+    cluster_offsets: &[i64],
+    init: impl Fn() -> W + Sync,
+    cluster: impl Fn(&mut W, &[i32], &[f64], &mut [f64]) + Sync,
+) -> Vec<f64> {
+    let clusters = cluster_offsets.len().saturating_sub(1);
+    let next = AtomicUsize::new(0);
+    let workers = rayon::current_num_threads().min(clusters).max(1);
+    (0..workers)
+        .into_par_iter()
+        .map(|_| {
+            let mut out = vec![0.0f64; m];
+            let mut work = init();
+            loop {
+                let c = next.fetch_add(1, Ordering::Relaxed);
+                if c >= clusters {
+                    break;
+                }
+                let (a, b) = (cluster_offsets[c] as usize, cluster_offsets[c + 1] as usize);
+                if a == b {
                     continue;
                 }
-                let parent = parent as usize;
-                let flow = branch[k];
-                branch[tree_pos[parent] as usize] += flow;
-                let from_source = search.parent(parent) < 0;
-                if flow > min_flow || (from_source && flow > 0.0) {
-                    out[tree_arc(g, parent, node)] += flow;
-                }
+                cluster(&mut work, &sources[a..b], &source_flows[a..b], &mut out);
             }
-        }
-        search.clear();
-    }
+            out
+        })
+        .reduce_with(|mut a, b| {
+            a.iter_mut().zip(b).for_each(|(x, y)| *x += y);
+            a
+        })
+        .unwrap_or_else(|| vec![0.0f64; m])
 }
 
 /// Summed flows per arc of all clusters; `cluster_offsets` slice `sources` and `source_flows`.
@@ -141,42 +142,34 @@ pub fn assign_flows(
     cutoff: f32,
     min_flow: f64,
 ) -> Vec<f64> {
-    let (n, m) = (g.n(), g.indices.len());
-    let clusters = cluster_offsets.len().saturating_sub(1);
-    let next = AtomicUsize::new(0);
-    let workers = rayon::current_num_threads().min(clusters).max(1);
-    (0..workers)
-        .into_par_iter()
-        .map(|_| {
-            let mut out = vec![0.0f64; m];
-            let mut sc = FlowScratch::new(n);
-            loop {
-                let c = next.fetch_add(1, Ordering::Relaxed);
-                if c >= clusters {
-                    break;
-                }
-                let (a, b) = (cluster_offsets[c] as usize, cluster_offsets[c + 1] as usize);
-                if a == b {
-                    continue;
-                }
-                sc.cluster(
-                    g,
-                    &sources[a..b],
-                    &source_flows[a..b],
-                    node_weights,
-                    decay,
-                    cutoff,
-                    min_flow,
-                    &mut out,
-                );
-            }
-            out
-        })
-        .reduce_with(|mut a, b| {
-            a.iter_mut().zip(b).for_each(|(x, y)| *x += y);
-            a
-        })
-        .unwrap_or_else(|| vec![0.0f64; m])
+    let n = g.n();
+    sum_clusters(
+        g.indices.len(),
+        sources,
+        source_flows,
+        cluster_offsets,
+        || (Scratch::new(n), new_ranks(n), Vec::new()),
+        |(sc, rank, branch), s, flows, out| {
+            let mut forest = StaticForest {
+                g,
+                rev: None,
+                sc,
+                rank,
+                tree: true,
+            };
+            cluster_flows(
+                &mut forest,
+                branch,
+                s,
+                flows,
+                node_weights,
+                decay,
+                cutoff,
+                min_flow,
+                out,
+            );
+        },
+    )
 }
 
 #[cfg(test)]

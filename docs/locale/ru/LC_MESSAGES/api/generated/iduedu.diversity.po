@@ -68,6 +68,21 @@ msgstr "Столбец таблиц объектов с идентификато
 msgid "Number of threads; ``None`` uses all cores."
 msgstr "Число потоков; ``None`` использует все ядра."
 
+msgid "Leave at this time of the service day (``\"08:00\"``, a ``datetime.time`` or minutes after midnight) and follow ``urban_graph.timetable`` (see :func:`iduedu.single_source_dijkstra`). Needs ``weight=\"time_min\"``. None (default) uses the static weights."
+msgstr "Время отправления в пределах сервисного дня (``\"08:00\"``, значение ``datetime.time`` или минуты после полуночи). Поиск учитывает ``urban_graph.timetable`` (см. :func:`iduedu.single_source_dijkstra`). Требуется ``weight=\"time_min\"``. При None (по умолчанию) используются статические веса."
+
+msgid "Arrive by this time instead; the search runs back along the timetable."
+msgstr "Время, к которому нужно прибыть. Поиск идёт по расписанию в обратном направлении."
+
+msgid "Reduce per-time category sums over a window as in :func:`single_source_dijkstra`, then compute richness, Shannon entropy and Hill numbers from the reduced sums."
+msgstr "Сводит суммы по категориям для отдельных моментов окна по правилам :func:`single_source_dijkstra`, затем вычисляет число категорий, энтропию Шеннона и числа Хилла по полученным суммам."
+
+msgid "With ``departure_time`` or ``arrival_time``, the most transfers between vehicles (None: any)."
+msgstr "При ``departure_time`` или ``arrival_time`` задаёт максимальное число пересадок между транспортными средствами (None — без ограничения)."
+
+msgid "Minimum transfer time as in :func:`iduedu.single_source_dijkstra`."
+msgstr "Минимальное время пересадки, как в :func:`iduedu.single_source_dijkstra`."
+
 msgid "Returns"
 msgstr "Результат"
 

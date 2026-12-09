@@ -182,6 +182,27 @@ class _PathTree:
 
 
 @dataclass
+class _ExplicitPaths:
+    """One route per settled target of a search with label-specific parents."""
+
+    nodes: np.ndarray
+    flat: np.ndarray
+    offsets: np.ndarray
+
+    def reconstruct(self, target: int, node_ids: np.ndarray, reverse: bool) -> list[Any] | None:
+        position = np.searchsorted(self.nodes, target)
+        if position == len(self.nodes) or self.nodes[position] != target:
+            return None
+        start, end = self.offsets[position : position + 2]
+        route = node_ids[self.flat[start:end]].tolist()
+        return route[::-1] if reverse else route
+
+    def reconstruct_many(self, targets: np.ndarray, node_ids: np.ndarray, reverse: bool) -> list[list[Any] | None]:
+        """Map only the requested routes to public node IDs."""
+        return [self.reconstruct(target, node_ids, reverse) for target in targets]
+
+
+@dataclass
 class _Route:
     """One ready route of a point-to-point query, standing in for a search tree."""
 
@@ -217,7 +238,7 @@ class _PathStore:
     # The store explicitly records both search orientation and public layout.
     # pylint: disable=too-many-instance-attributes
 
-    trees: list[_PathTree] | _RouteList
+    trees: list[_PathTree | _ExplicitPaths] | _RouteList
     node_ids: np.ndarray
     tree_indices: np.ndarray
     origins: np.ndarray
@@ -281,7 +302,7 @@ class ShortestPathResult:
     arrays. Accessing ``paths`` creates and caches the path table. With
     ``path_storage="lazy"``, use ``get_path`` to reconstruct individual routes without materializing that
     table or rerunning Dijkstra. Results retain a snapshot of node ids and
-    predecessors, so later graph edits do not change the saved routes.
+    predecessors or explicit timetable routes, so later graph edits do not change the saved routes.
 
     For single-source and nearest-source results, call ``get_path(target)``.
     For matrices and pairwise results, call ``get_path(origin, destination)``
@@ -367,7 +388,10 @@ def _store(
     attrs=None,
 ):
     return _PathStore(
-        [_PathTree(search[0], search[2]) for search in searches],
+        [
+            _ExplicitPaths(search[0], *search[4]) if len(search) == 5 else _PathTree(search[0], search[2])
+            for search in searches
+        ],
         node_ids,
         tree_indices,
         origins,

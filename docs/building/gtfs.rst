@@ -104,6 +104,17 @@ Boarding edges carry the expected wait:
 Boarding and alighting edges have ``length_meter = 0``, and alighting also ``time_min = 0``. GTFS waits come from
 the feed and do not use the averages of :class:`TransportRegistry`.
 
+Timetable
+~~~~~~~~~
+
+With one service day (``service_date``, or a period or list that resolves to one day) and ``timetable=True``, the
+default, the graph also carries ``graph.timetable``: the arrival and departure of every trip of that day at every
+stop of its pattern, over the whole day rather than the ``start_time``–``end_time`` window, with
+``frequencies.txt`` trips expanded into one trip per departure. Travel edges then have ``stop_position`` and
+``timetable_base_min``, and a pattern stop with departures that day but none in the window keeps its boarding edge
+with an infinite static wait: only searches by timetable use it. The routing and analysis functions follow the
+timetable when given ``departure_time`` or ``arrival_time`` (see :doc:`../routing/timetable`).
+
 Geometry and distance
 ~~~~~~~~~~~~~~~~~~~~~
 
@@ -233,8 +244,9 @@ Functions
 Limitations
 -----------
 
-- The graph is static: a wait is an average over the selected days and hours, and routes are found without the
-  times of individual departures. ``transfers.txt`` and timed transfers are not used.
+- The static weights are averages over the selected days and hours; the times of individual departures are used
+  only by searches with a time (:doc:`../routing/timetable`), and only for one service day. ``transfers.txt`` and
+  timed transfers are not used.
 - Segments without ``shapes.txt`` get an estimated length and a straight geometry.
 - Real-time feeds (GTFS Realtime) are not read.
 

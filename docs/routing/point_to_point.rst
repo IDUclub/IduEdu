@@ -32,7 +32,7 @@ several routes have the same cost, different methods can return different ones.
    One search from the source that settles nodes in order of their cost and stops at the target. It visits every
    node that is cheaper to reach than the target, in all directions.
 
-``"bidirectional"`` (default)
+``"bidirectional"`` (default on static costs)
    A search from the source over the graph and a search from the target over the reversed graph run at the same
    time; each step settles a node on the side whose next cost is smaller. Every edge scanned from a settled node
    that reaches a node already seen by the other side gives a candidate route. The search stops once the next costs
@@ -116,9 +116,10 @@ distance).
      - 23.7
      - 5.1
 
-The bidirectional search is the default: it needs no preparation, works on any graph and weight, and is faster than
-Dijkstra on every graph of the table. On random pairs across a city it gains less, because a search from one end of
-the city is already cut off by the city border. ALT is the fastest on the street graphs once its tables exist; on
+The default ``method="auto"`` runs the bidirectional search on static costs and Dijkstra with a departure or
+arrival time (see :doc:`timetable`). The bidirectional search needs no preparation, works on any graph and weight,
+and is faster than Dijkstra on every graph of the table. On random pairs across a city it gains less, because a
+search from one end of the city is already cut off by the city border. ALT is the fastest on the street graphs once its tables exist; on
 the intermodal graph it is as fast as the bidirectional search on pairs 10 km apart and 1.4 times faster on random
 pairs. A* is worth its coordinates on walk and drive graphs measured by length.
 

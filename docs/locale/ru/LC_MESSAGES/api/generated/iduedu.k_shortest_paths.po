@@ -23,6 +23,9 @@ msgstr "Вернуть до k кратчайших путей без цикло�
 msgid "Every next path leaves an earlier one at some node and takes the shortest way on from there that repeats no node of the shared part and no way taken before. The paths are often small variations of one another (another sidewalk, the other side of a square); for routes along other streets use :func:`alternative_paths`."
 msgstr "Каждый следующий путь отходит от одного из предыдущих в каком-то узле и идёт дальше кратчайшей дорогой, которая не повторяет ни одного узла общей части и ни одного уже пройденного продолжения. Такие пути часто лишь немного отличаются друг от друга (другой тротуар, другая сторона площади); для маршрутов по другим улицам используйте :func:`alternative_paths`."
 
+msgid "With a timetable, each detour starts with the time and boarding state reached along the shared part. The clock options are the same as for :func:`shortest_path`."
+msgstr "С расписанием каждый объезд начинается со временем и числом посадок, достигнутыми на общей части маршрута. Параметры времени те же, что у :func:`shortest_path`."
+
 msgid "Parameters"
 msgstr "Параметры"
 

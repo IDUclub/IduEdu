@@ -425,6 +425,44 @@ def colour_bar(fig, ax, mappable, label):
     cbar.outline.set_visible(False)
 
 
+def routing_timetable():
+    """Compare static and mean timetable travel times from Primorskaya to walking nodes."""
+    graph = _build(iduedu.get_intermodal_graph)
+    scheduled = iduedu.generate_timetable(graph, start_time="07:00", end_time="11:00", seed=1)
+    origin = gpd.GeoDataFrame(geometry=gpd.points_from_xy([30.23450], [59.94860]), crs=4326)
+    source = graph.nearest_nodes(origin).iloc[0]
+    walk_edges = graph.edges_gdf.loc[graph.edges_gdf["type"].eq("walk")]
+    walk_nodes = pd.Index(walk_edges["u"]).union(walk_edges["v"]).unique()
+    times = pd.DataFrame(
+        {
+            "Static average wait": graph.single_source_dijkstra(source, output="distances").sparse.to_dense(),
+            "Timetable mean, 08:00–09:00": scheduled.single_source_dijkstra(
+                source, departure_time=("08:00", "09:00"), stat="mean", output="distances"
+            ).sparse.to_dense(),
+        }
+    ).reindex(walk_nodes)
+    times = times.loc[np.isfinite(times).all(axis=1)]
+    times["Timetable minus static"] = times.iloc[:, 1] - times.iloc[:, 0]
+    points = graph.nodes_gdf.loc[times.index].geometry
+    origin = graph.nodes_gdf.geometry.loc[source]
+    max_time = times.iloc[:, :2].max().max()
+    max_diff = times.iloc[:, 2].abs().max()
+    difference = matplotlib.colors.LinearSegmentedColormap.from_list("difference", [BLUE, SURFACE, ORANGE])
+
+    fig, axes = plt.subplots(1, 3, figsize=(19, 6.5))
+    scales = [(BLUES.reversed(), 0, max_time)] * 2 + [(difference, -max_diff, max_diff)]
+    for ax, (title, costs), (palette, vmin, vmax) in zip(axes, times.items(), scales):
+        frame(ax, graph, edges=walk_edges)
+        scatter = ax.scatter(
+            points.x, points.y, c=costs, cmap=palette, vmin=vmin, vmax=vmax, s=4, linewidths=0, zorder=3
+        )
+        ax.scatter(origin.x, origin.y, s=80, color=INK, edgecolor=SURFACE, zorder=6)
+        ax.set_title(title)
+        colour_bar(fig, ax, scatter, "minutes")
+    fig.tight_layout()
+    save(fig, "timetable_travel_time")
+
+
 def square_grid(graph, size):
     """Squares of ``size`` metres over the district, clipped to its boundary."""
     from shapely.geometry import box  # pylint: disable=import-outside-toplevel
@@ -1191,6 +1229,7 @@ FIGURES = {
     "routing_search": routing_search,
     "routing_alternatives": routing_alternatives,
     "routing_single_source": routing_single_source,
+    "routing_timetable": routing_timetable,
     "analysis_statistics": analysis_statistics,
     "analysis_objects": analysis_objects,
     "analysis_centrality": analysis_centrality,

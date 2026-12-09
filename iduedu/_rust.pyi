@@ -10,6 +10,8 @@ __version__: str
 
 Compact = tuple[npt.NDArray[np.int32], npt.NDArray[np.float32], npt.NDArray[np.int32], npt.NDArray[np.int32]]
 
+TimetableCompact = tuple[*Compact, tuple[npt.NDArray[np.int32], npt.NDArray[np.int64]]]
+
 class LandmarkTable:
     """Landmarks of a graph with the costs from and to every node, for ALT searches."""
 
@@ -158,6 +160,168 @@ class CsrGraph:
         cutoff: float | None = None,
         min_flow: float = 0.0,
         n_threads: int | None = None,
+    ) -> npt.NDArray[np.float64]: ...
+
+class TimetableGraph:
+    """A ``CsrGraph`` whose boarding and travel arcs follow a timetable (see ``rust/src/timetable.rs``)."""
+
+    def __init__(
+        self,
+        graph: CsrGraph,
+        edge_u: npt.NDArray[np.int32],
+        edge_v: npt.NDArray[np.int32],
+        edge_kind: npt.NDArray[np.int32],
+        seg_off: npt.NDArray[np.int64],
+        deps: npt.NDArray[np.float32],
+        arrs: npt.NDArray[np.float32],
+    ) -> None: ...
+    @property
+    def n_nodes(self) -> int: ...
+    @property
+    def n_segments(self) -> int: ...
+    # These signatures are implemented by the Rust extension.
+    # pylint: disable=unused-argument
+    def shortest_pair(
+        self,
+        source: int,
+        target: int,
+        cutoff: float,
+        departure: float,
+        max_boardings: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,
+        coordinates: tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]] | None = None,
+        landmarks: int = 0,
+    ) -> tuple[float, list[int]]: ...
+    def k_shortest(
+        self,
+        source: int,
+        target: int,
+        k: int,
+        cutoff: float,
+        departure: float,
+        max_boardings: int | None = None,
+        n_threads: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,
+    ) -> tuple[npt.NDArray[np.float32], npt.NDArray[np.int32], npt.NDArray[np.int64]]: ...
+    def alternatives(
+        self,
+        source: int,
+        target: int,
+        k: int,
+        penalty: float,
+        max_overlap: float,
+        max_cost_ratio: float,
+        cutoff: float,
+        departure: float,
+        max_boardings: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,
+    ) -> tuple[npt.NDArray[np.float32], npt.NDArray[np.float32], npt.NDArray[np.int32], npt.NDArray[np.int64]]: ...
+    # pylint: enable=unused-argument
+
+    def search(
+        self,
+        sources: npt.NDArray[np.int32],
+        targets: npt.NDArray[np.int32],
+        cutoff: float,
+        store_predecessors: bool,
+        departure: float,
+        max_boardings: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,  # pylint: disable=unused-argument
+    ) -> Compact | TimetableCompact: ...
+    def search_many(
+        self,
+        sources: npt.NDArray[np.int32],
+        targets: npt.NDArray[np.int32],
+        target_starts: npt.NDArray[np.int64],
+        target_ends: npt.NDArray[np.int64],
+        cutoff: float,
+        store_predecessors: bool,
+        departure: float,
+        max_boardings: int | None = None,
+        n_threads: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,  # pylint: disable=unused-argument
+    ) -> list[Compact | TimetableCompact]: ...
+    def aggregate(
+        self,
+        sources: npt.NDArray[np.int32],
+        val_indptr: npt.NDArray[np.int64],
+        val_cols: npt.NDArray[np.int32],
+        val_data: npt.NDArray[np.float32],
+        n_cols: int,
+        cutoffs: npt.NDArray[np.float32],
+        decay: list[str],
+        betas: npt.NDArray[np.float32],
+        skip_source: bool,
+        departure: float,
+        max_boardings: int | None = None,
+        n_threads: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,  # pylint: disable=unused-argument
+    ) -> npt.NDArray[np.float64]: ...
+    def aggregate_scatter(
+        self,
+        sources: npt.NDArray[np.int32],
+        val_indptr: npt.NDArray[np.int64],
+        val_cols: npt.NDArray[np.int32],
+        val_data: npt.NDArray[np.float32],
+        n_cols: int,
+        slots: npt.NDArray[np.int32],
+        n_slots: int,
+        cutoffs: npt.NDArray[np.float32],
+        decay: list[str],
+        betas: npt.NDArray[np.float32],
+        departure: float,
+        max_boardings: int | None = None,
+        n_threads: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,  # pylint: disable=unused-argument
+    ) -> npt.NDArray[np.float64]: ...
+    def nearest(
+        self,
+        sources: npt.NDArray[np.int32],
+        counts: npt.NDArray[np.int32],
+        k: int,
+        cutoff: float,
+        departure: float,
+        max_boardings: int | None = None,
+        n_threads: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,  # pylint: disable=unused-argument
+    ) -> tuple[npt.NDArray[np.int32], npt.NDArray[np.float32], npt.NDArray[np.int64]]: ...
+    def betweenness(
+        self,
+        sources: npt.NDArray[np.int32],
+        cutoffs: npt.NDArray[np.float32],
+        weights: npt.NDArray[np.float32] | None,
+        edges: bool,
+        n_threads: int | None,
+        departure: float,
+        max_boardings: int | None = None,
+        *,
+        min_transfer_min: float = 0.0,  # pylint: disable=unused-argument
+    ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64] | None]: ...
+    def assign_flows(
+        self,
+        sources: npt.NDArray[np.int32],
+        source_flows: npt.NDArray[np.float64],
+        cluster_offsets: npt.NDArray[np.int64],
+        node_weights: npt.NDArray[np.float64],
+        decay: str = "gaussian",
+        mean: float | None = None,
+        std: float | None = None,
+        beta: float | None = None,
+        cutoff: float | None = None,
+        min_flow: float = 0.0,
+        n_threads: int | None = None,
+        *,
+        departure: float,
+        max_boardings: int | None = None,
+        min_transfer_min: float = 0.0,  # pylint: disable=unused-argument
     ) -> npt.NDArray[np.float64]: ...
 
 def reconstruct_paths(

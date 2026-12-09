@@ -13,6 +13,7 @@ from shapely.ops import substring
 
 from iduedu import _rust
 from iduedu.graph.routes import join_routes
+from iduedu.graph.timetable import concat_timetables
 from iduedu.graph.urban_graph import UrbanGraph
 from iduedu.graph.validation import (
     matching_edge_positions,
@@ -355,7 +356,7 @@ def clip_urban_graph(graph_gdf: UrbanGraph, polygon: BaseGeometry | gpd.GeoSerie
         edges = edges.loc[edges["u"].isin(node_ids) & edges["v"].isin(node_ids)].copy()
         edges = edges.reset_index(drop=True)
 
-    clipped_graph = UrbanGraph(
+    return UrbanGraph(
         nodes_gdf=nodes,
         edges_gdf=edges,
         is_multigraph=graph_gdf.is_multigraph,
@@ -365,8 +366,8 @@ def clip_urban_graph(graph_gdf: UrbanGraph, polygon: BaseGeometry | gpd.GeoSerie
         crs=graph_gdf.crs,
         graph_type=graph_gdf.type,
         routes=graph_gdf.routes,
+        timetable=graph_gdf.timetable,
     )
-    return clipped_graph
 
 
 def join_urban_graphs(
@@ -405,9 +406,7 @@ def join_urban_graphs(
     key_cols = ["u", "v", "k"] if left.is_multigraph else ["u", "v"]
 
     def _edge_keys(graph: UrbanGraph) -> pd.DataFrame:
-        if graph.edges_gdf.empty:
-            return pd.DataFrame(columns=key_cols)
-        return graph.edges_gdf[key_cols].copy()
+        return pd.DataFrame(columns=key_cols) if graph.edges_gdf.empty else graph.edges_gdf[key_cols].copy()
 
     edge_keys = pd.concat([_edge_keys(left), _edge_keys(right)], ignore_index=True)
     duplicated_edge_keys = edge_keys[edge_keys.duplicated(keep=False)]
@@ -429,6 +428,7 @@ def join_urban_graphs(
         crs=left.crs,
         graph_type=graph_type if graph_type is not None else left.type,
         routes=join_routes(left.routes, right.routes),
+        timetable=concat_timetables(left.timetable, right.timetable),
     )
 
 

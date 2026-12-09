@@ -140,6 +140,19 @@ impl Landmarks {
         }
         h
     }
+
+    /// A conservative bound for the clock search, which exits at the first target label.
+    pub(crate) fn clock_estimate(&self, v: usize, t: usize) -> f64 {
+        let h = f64::from(self.estimate(v, t));
+        let error = (self.n() as f64 + 1.0) * f32::EPSILON as f64;
+        if !h.is_finite() || error >= 0.5 {
+            return 0.0;
+        }
+        // A table entry sums at most n-1 arcs in float32. Allow rounding in both
+        // entries of a difference, and in their subtraction.
+        let largest = f64::from(self.slack) * 100_001.0;
+        (h - 2.0 * largest * error / (1.0 - error)).max(0.0)
+    }
 }
 
 #[cfg(test)]

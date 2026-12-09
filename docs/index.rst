@@ -25,6 +25,7 @@
 
     routing/shortest_paths
     routing/point_to_point
+    routing/timetable
 
 .. toctree::
     :hidden:
@@ -132,6 +133,9 @@ the method, the parameters and outputs with their units, figures and the limitat
    * - :doc:`routing/point_to_point`
      - One route by bidirectional search, A* or ALT; alternative routes; k shortest routes
      - :func:`~iduedu.shortest_path`, :func:`~iduedu.alternative_paths`, :func:`~iduedu.k_shortest_paths`
+   * - :doc:`routing/timetable`
+     - Leave at a time or arrive by a time along GTFS or generated trips; transfer limits; departure windows
+     - :func:`~iduedu.generate_timetable`, :func:`~iduedu.od_matrix`
    * - :doc:`analysis/statistics`
      - Length, density, junctions and directness of a network, by area or zone
      - :func:`~iduedu.graph_stats`, :func:`~iduedu.local_stats`

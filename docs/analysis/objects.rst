@@ -44,6 +44,12 @@ same units. ``direction="from"`` measures the way from the origin to the object 
 back. The two differ on directed graphs, such as a drive graph with one-way streets or an intermodal graph with
 boarding waits.
 
+On a graph with a timetable, ``departure_time`` or ``arrival_time`` (a time or a window with ``stat``) and
+``max_transfers`` make the searches follow the trips (see :doc:`../routing/timetable`). With ``direction="from"``
+the departure is from the origins and the arrival at the objects; with ``direction="to"`` the reverse. Sums over
+a window are reduced with ``stat``, so ``"mean"`` gives the time-averaged count; :func:`nearest_objects` takes a
+single time only.
+
 Method
 ------
 

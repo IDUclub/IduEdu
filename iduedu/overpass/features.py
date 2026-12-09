@@ -10,8 +10,18 @@ from typing import Mapping
 
 import geopandas as gpd
 import pandas as pd
-from shapely import LineString, MultiLineString, MultiPolygon, Point, Polygon, unary_union
-from shapely.ops import polygonize
+from shapely import (
+    GeometryCollection,
+    LineString,
+    MultiLineString,
+    MultiPolygon,
+    Point,
+    Polygon,
+    make_valid,
+    unary_union,
+)
+from shapely.errors import GEOSException
+from shapely.ops import polygonize_full
 
 from iduedu import config
 from iduedu.osm_pbf.filters import parse_way_filter
@@ -119,12 +129,35 @@ def _is_area(tags: Mapping[str, str]) -> bool:
     return any(key in tags for key in AREA_KEYS)
 
 
+def _polygonal_part(geometry) -> Polygon | MultiPolygon | None:
+    if geometry.is_empty:
+        return None
+    if isinstance(geometry, (Polygon, MultiPolygon)):
+        return geometry
+    if isinstance(geometry, GeometryCollection):
+        parts = [part for item in geometry.geoms if (part := _polygonal_part(item)) is not None]
+        if parts:
+            return parts[0] if len(parts) == 1 else unary_union(parts)
+    return None
+
+
+def _repair_area(geometry) -> Polygon | MultiPolygon | None:
+    return _polygonal_part(geometry if geometry.is_valid else make_valid(geometry))
+
+
+def _union_rings(lines: list[LineString]):
+    # Ordinary polygonize discards invalid rings, even when they enclose recoverable areas.
+    polygons, _, _, invalid_rings = polygonize_full(lines)
+    pieces = [*polygons.geoms, *(Polygon(ring.coords) for ring in invalid_rings.geoms)]
+    return unary_union([area for piece in pieces if (area := _repair_area(piece)) is not None])
+
+
 def _way_geometry(element: dict, tags: Mapping[str, str]):
     line = _line(element.get("geometry"))
     if line is None:
         return None
     if line.is_closed and len(line.coords) >= 4 and _is_area(tags):
-        return Polygon(line.coords)
+        return _repair_area(Polygon(line.coords))
     return line
 
 
@@ -136,12 +169,12 @@ def _relation_geometry(element: dict, tags: Mapping[str, str]):
             line = _line(member.get("geometry")) if member.get("type") == "way" else None
             if line is not None:
                 (inners if member.get("role") == "inner" else outers).append(line)
-        outer = unary_union(list(polygonize(outers)))
+        outer = _union_rings(outers)
         if outer.is_empty:
             return None
         if inners:
-            outer = outer.difference(unary_union(list(polygonize(inners))))
-        return outer if isinstance(outer, (Polygon, MultiPolygon)) and not outer.is_empty else None
+            outer = outer.difference(_union_rings(inners))
+        return _repair_area(outer)
     lines = [line for m in members if m.get("type") == "way" and (line := _line(m.get("geometry"))) is not None]
     return MultiLineString(lines) if lines else None
 
@@ -152,29 +185,35 @@ def elements_to_gdf(elements: list[dict]) -> gpd.GeoDataFrame:
     Nodes become points; closed ways with area tags (``building``, ``landuse``, ``amenity``, ... or ``area=yes``)
     become polygons, other ways lines; multipolygon and boundary relations become (multi)polygons of their outer
     rings less the inner ones, other relations multilines of their ways. Elements without a geometry are left out.
+    Invalid areas are repaired where possible, and elements that fail with a geometry error are left out with a warning.
     The columns are ``osm_type``, ``osm_id``, one column per tag key and ``geometry``.
     """
     rows, geometries, seen = [], [], set()
+    skipped = 0
     for element in elements:
         kind, osm_id = element.get("type"), element.get("id")
         if (kind, osm_id) in seen:
             continue
         tags = element.get("tags") or {}
-        if kind == "node":
-            if "lat" not in element or "lon" not in element:
+        try:
+            if kind == "node" and "lat" in element and "lon" in element:
+                geometry = Point(element["lon"], element["lat"])
+            elif kind == "way":
+                geometry = _way_geometry(element, tags)
+            elif kind == "relation":
+                geometry = _relation_geometry(element, tags)
+            else:
                 continue
-            geometry = Point(element["lon"], element["lat"])
-        elif kind == "way":
-            geometry = _way_geometry(element, tags)
-        elif kind == "relation":
-            geometry = _relation_geometry(element, tags)
-        else:
+        except GEOSException:
+            skipped += 1
             continue
         if geometry is None:
             continue
         seen.add((kind, osm_id))
         rows.append({"osm_type": kind, "osm_id": osm_id, **tags})
         geometries.append(geometry)
+    if skipped:
+        logger.warning("Skipped {} OSM elements due to geometry errors.", skipped)
     frame = pd.DataFrame(rows) if rows else pd.DataFrame(columns=["osm_type", "osm_id"])
     return gpd.GeoDataFrame(frame, geometry=geometries, crs=4326)
 
@@ -205,6 +244,7 @@ def get_osm_features(
     """Download OSM features (points of interest, buildings, land use, ...) of a territory by their tags.
 
     Nodes, ways and relations that match the tags and intersect the territory are returned whole, not clipped.
+    Invalid areas are repaired where possible, and elements that fail with a geometry error are left out with a warning.
     A territory of several parts is searched part by part, not as its convex hull. In pbf mode
     (``config.set_osm_source("pbf", ...)``) they are read from the local file instead of Overpass, with the same
     result when the file holds them: use a regional extract (:func:`download_geofabrik_region`). Files cut by
