@@ -2,6 +2,18 @@
 
 <!-- version list -->
 
+## v3.6.1 (2026-12-09)
+
+### Bug Fixes
+
+- Window mean and percentiles with a cutoff keep targets with one slow departure
+  ([#46](https://github.com/IDUclub/IduEdu/pull/46),
+  [`09031b7`](https://github.com/IDUclub/IduEdu/commit/09031b736a1272487fb7d808c71f74791080f994))
+
+The mean and the percentiles of a departure or arrival window run their searches without the cutoff
+  and apply it to the statistic; min and max keep cutting each search.
+
+
 ## v3.6.0 (2026-12-09)
 
 ### Documentation
