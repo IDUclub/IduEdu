@@ -2,6 +2,25 @@
 
 <!-- version list -->
 
+## v3.6.2 (2026-12-09)
+
+### Bug Fixes
+
+- One summary line instead of a warning per clipped OSM route; configure_logging keeps out of
+  application sinks ([#47](https://github.com/IDUclub/IduEdu/pull/47),
+  [`61c9289`](https://github.com/IDUclub/IduEdu/commit/61c92890daeaa9dcd46e20a0abc88ba1a3d3d1a4))
+
+generate_timetable warned once per OSM route with no travel edges or with several pieces. On a graph
+  clipped by territory both are ordinary: a route with one stop inside keeps only its boarding
+  edges, a route that leaves and re-enters keeps separate pieces (Vasilyevsky Island: nine warnings
+  for bus 10 and 191, trolleybus 7, subway line 4 and the tourist tram). Per-route messages are now
+  DEBUG with one INFO summary.
+
+configure_logging re-added a sink for other packages after the application had removed every sink
+  (ObjectNat does on import), printing their messages twice. The docstring explains that an
+  application sink without a filter also prints IduEdu messages, and how to filter them.
+
+
 ## v3.6.1 (2026-12-09)
 
 ### Bug Fixes
