@@ -114,7 +114,7 @@ class Config:
         # --- Logging ---
         self.logger = logger
         self._log_handlers: list[int] = []
-        self._replaced_default_sink = False
+        self._other_sink: int | None = None
         # The sinks of an application that set up loguru before importing IduEdu are left alone; only the bare
         # default sink of a fresh interpreter is replaced, so that IduEdu stays at LOG_LEVEL in notebooks.
         if _loguru_has_only_default_sink():
@@ -130,33 +130,42 @@ class Config:
 
         Only the sinks added by an earlier call and the default sink of loguru are replaced; sinks added by the
         application stay. When the default sink is replaced, messages of other packages keep its level and format.
+
+        A sink the application adds without a filter, such as ``logger.add(sys.stderr, level="WARNING")``, also
+        prints IduEdu messages at its own level, whatever ``level`` is here. Give that sink a filter, for example
+        ``filter=lambda record: not record["name"].startswith("iduedu")``, or call ``logger.disable("iduedu")`` to
+        silence IduEdu in every sink.
         """
+        other_sink_kept = False
         for handler_id in self._log_handlers:
             try:
                 self.logger.remove(handler_id)
+                other_sink_kept |= handler_id == self._other_sink
             except ValueError:  # already removed by the application
                 pass
         self._log_handlers = []
+        self._other_sink = None
         try:
             self.logger.remove(0)
-            self._replaced_default_sink = True
+            other_sink_kept = True
         except ValueError:
             pass
-        replaced_default = self._replaced_default_sink
+        # Messages of other packages get a sink again only in place of the default sink or of the sink that stood in
+        # for it: an application that removed that one has its own sinks, which would print them a second time.
+        replaced_default = other_sink_kept
 
         threshold = self.logger.level(level).no
         fmt = "{time:YYYY-MM-DD HH:mm:ss.SSS} | {level:<8} | {message}" if not json else "{message}"
         add = self._log_handlers.append
         add(self.logger.add(sys.stderr, level=threshold, filter=_is_iduedu, backtrace=True, diagnose=False, format=fmt))
         if replaced_default:
-            add(
-                self.logger.add(
-                    sys.stderr,
-                    level=os.getenv("LOGURU_LEVEL", "DEBUG"),
-                    filter=lambda record: not _is_iduedu(record),
-                    format=os.getenv("LOGURU_FORMAT", _LOGURU_DEFAULT_FORMAT),
-                )
+            self._other_sink = self.logger.add(
+                sys.stderr,
+                level=os.getenv("LOGURU_LEVEL", "DEBUG"),
+                filter=lambda record: not _is_iduedu(record),
+                format=os.getenv("LOGURU_FORMAT", _LOGURU_DEFAULT_FORMAT),
             )
+            add(self._other_sink)
         if to_file:
             add(
                 self.logger.add(

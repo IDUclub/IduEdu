@@ -208,14 +208,17 @@ def generate_timetable(
             edges[column] = np.nan
 
     tables, headways = [], {}
+    without_travel, split = 0, 0
     for route_key, group in osm_edges.groupby("route_key", sort=True):
         route = routes.loc[route_key]
         travel = group.loc[group["type"].eq(route["mode"])]
         chains = _chains(travel)
+        # Both are common on a clipped graph: a route with only one stop inside the territory keeps its boarding
+        # edges and no travel edge, and a route leaving and re-entering it keeps separate pieces.
         if len(chains) != 1:
-            logger.warning(
-                "OSM route {} has {} travel edges split into {} patterns", route_key, len(travel), len(chains)
-            )
+            logger.debug("OSM route {} has {} travel edges split into {} patterns", route_key, len(travel), len(chains))
+            without_travel += not chains
+            split += len(chains) > 1
         if not chains:
             continue
         headway, source = _headway(route_key, route, headway_min, registry, model_headways if headway_model else None)
@@ -226,6 +229,13 @@ def generate_timetable(
             first = start + rng.uniform(0, headway)
             run_times = travel.loc[chain, "time_min"].to_numpy(dtype=float)
             tables.append(_pattern_trips(pattern, run_times, first, end, headway))
+    if without_travel or split:
+        logger.info(
+            "Timetable: {} OSM routes have no travel edges in the graph and get no trips, {} are split into "
+            "several patterns (a clipped or broken route); per-route details at DEBUG",
+            without_travel,
+            split,
+        )
     result.timetable = concat_timetables(result.timetable, *tables)
     if headways:
         selected = pd.DataFrame.from_dict(headways, orient="index", columns=["headway_min", "headway_source"])
