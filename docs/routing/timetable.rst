@@ -93,7 +93,10 @@ Method
    ``departure_time`` searches from every origin, because the costs of a timetable are not symmetric in time and
    the reversed shortcut of static tables does not hold.
 5. A window runs the searches once per time and reduces the costs with ``stat``: ``"mean"`` (the default),
-   ``"median"``, ``"min"``, ``"max"`` or a percentile. Unreachable pairs count as infinite.
+   ``"median"``, ``"min"``, ``"max"`` or a percentile. Unreachable pairs count as infinite. With a ``cutoff``,
+   the mean and the percentiles are taken over searches without it and the cutoff applies to the statistic, so one
+   slow departure does not make a target unreachable; ``"min"`` and ``"max"`` give the same result with the cutoff
+   applied to each search, which is faster.
 6. A scenario edit of a travel edge is applied to the trips: each travel edge keeps ``timetable_base_min``, its
    ``time_min`` when the timetable was made, and the difference shifts that segment and every later stop of the
    pattern.
