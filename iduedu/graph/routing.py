@@ -421,11 +421,36 @@ def _search_many(graph, sources, targets, cutoff, output, max_workers, batch_siz
     return searches
 
 
-def _window_distances(window, samples, *, all_nodes=None, sparse_output=False):
-    """Reduce costs in their input order, aligning implicit targets by graph node order."""
+def _window_cutoffs(window, cutoff):
+    """Cutoff of each sampled search and cutoff of the reduced costs.
+
+    ``"min"`` and ``"max"`` keep their value when the samples above the cutoff are set to infinity, so their
+    searches can stop at the cutoff. The mean and the percentiles cannot: one departure beyond the cutoff makes the
+    mean infinite, and a percentile between two samples is interpolated towards the slower one. Their searches run
+    without the cutoff, which is applied to the statistic instead.
+    """
+    if cutoff is not None and window.stat not in ("min", "max"):
+        return None, float(cutoff)
+    return cutoff, None
+
+
+def _beyond(values, cutoff):
+    """Costs above ``cutoff`` set to infinity."""
+    if cutoff is None:
+        return values
+    with np.errstate(invalid="ignore"):
+        return np.where(values > cutoff, np.inf, values).astype(values.dtype, copy=False)
+
+
+def _window_distances(window, samples, *, all_nodes=None, sparse_output=False, cutoff=None):
+    """Reduce costs in their input order, aligning implicit targets by graph node order.
+
+    ``cutoff`` applies to the reduced costs (see :func:`_window_cutoffs`); an implicit target is then kept if some
+    sample reaches it within the cutoff.
+    """
     first = samples[0]
     if isinstance(first, np.ndarray):
-        values = window.reduce(samples).astype(first.dtype, copy=False)
+        values = _beyond(window.reduce(samples), cutoff).astype(first.dtype, copy=False)
         if sparse_output:
             rows, cols = np.where(np.isfinite(values))
             return sparse.csr_array((values[rows, cols], (rows, cols)), shape=values.shape)
@@ -435,10 +460,20 @@ def _window_distances(window, samples, *, all_nodes=None, sparse_output=False):
     axis = 0 if series else 1
     frame_dtype = None if series else next((sample.dtypes.iloc[0] for sample in samples if len(sample.columns)), None)
     if all_nodes is not None:
-        reached = np.concatenate([sample.axes[axis].to_numpy(dtype=object) for sample in samples])
+        if cutoff is None:
+            reached = np.concatenate([sample.axes[axis].to_numpy(dtype=object) for sample in samples])
+        else:
+            reached = np.concatenate(
+                [
+                    sample.axes[axis].to_numpy(dtype=object)[
+                        np.asarray(sample.to_numpy() <= cutoff).reshape(-1, len(sample.axes[axis])).any(axis=0)
+                    ]
+                    for sample in samples
+                ]
+            )
         labels = all_nodes[all_nodes.isin(reached)]
         samples = [sample.reindex(labels, axis=axis, fill_value=np.inf) for sample in samples]
-    values = window.reduce(sample.to_numpy() for sample in samples)
+    values = _beyond(window.reduce(sample.to_numpy() for sample in samples), cutoff)
     if series:
         return _distance_series(values, samples[0].index, first.dtype.subtype, first.attrs, name=first.name)
     result = pd.DataFrame(values, index=first.index, columns=samples[0].columns)
@@ -476,13 +511,14 @@ def _series_search(
     window=None,
 ):
     if window is not None:
+        search_cutoff, reduced_cutoff = _window_cutoffs(window, cutoff)
         search_at = partial(
             _series_search,
             graph,
             sources,
             target_nodes=None if target_nodes is None else list(target_nodes),
             weight=weight,
-            cutoff=cutoff,
+            cutoff=search_cutoff,
             reverse=reverse,
             output=output,
             path_storage=path_storage,
@@ -495,7 +531,7 @@ def _series_search(
         distances, owners = zip(*(search_at(**times) for times in window.options()))
         implicit = target_nodes is None and distance_format == "frame"
         all_nodes = pd.Index(_node_ids(graph), name="node") if implicit else None
-        reduced = _window_distances(window, distances, all_nodes=all_nodes)
+        reduced = _window_distances(window, distances, all_nodes=all_nodes, cutoff=reduced_cutoff)
         return reduced, _window_owners(graph, owners, reduced.index) if nearest else None
 
     matrix = _prepare_graph(graph, weight=weight, cutoff=cutoff, reverse=reverse)
@@ -609,7 +645,10 @@ def single_source_dijkstra(
             ``(start, end, step)`` to sample from start up to but excluding end. The positive step is in
             minutes (default 1). Windows require ``output="distances"``. Choose ``"mean"`` (default),
             ``"median"``, ``"min"``, ``"max"`` or a percentile from 0 to 100. Unreachable samples count as
-            infinity. An implicit target is included in a Series if it is reachable at any sampled time.
+            infinity. With ``cutoff``, the mean and the percentiles are taken over searches without the cutoff and
+            the cutoff applies to the statistic, so a target with one slow departure is not lost; ``"min"`` and
+            ``"max"`` stop each search at the cutoff, which gives the same result faster. An implicit target is
+            included in a Series if it is reachable within the cutoff at any sampled time.
 
     Returns:
         A sparse Series, a one-dimensional distance array, or a ShortestPathResult.
@@ -789,13 +828,14 @@ def _parallel_search(
 ):
     if window is not None:
         sparse_output = distance_format == "sparse"
+        search_cutoff, reduced_cutoff = _window_cutoffs(window, cutoff)
         search_at = partial(
             _parallel_search,
             urban_graph,
             sources,
             target_nodes=None if target_nodes is None else list(target_nodes),
             weight=weight,
-            cutoff=cutoff,
+            cutoff=search_cutoff,
             reverse=reverse,
             output=output,
             path_storage=path_storage,
@@ -809,7 +849,9 @@ def _parallel_search(
         samples = [search_at(**times) for times in window.options()]
         implicit = target_nodes is None and distance_format == "frame"
         all_nodes = pd.Index(_node_ids(urban_graph), name="node") if implicit else None
-        return _window_distances(window, samples, all_nodes=all_nodes, sparse_output=sparse_output)
+        return _window_distances(
+            window, samples, all_nodes=all_nodes, sparse_output=sparse_output, cutoff=reduced_cutoff
+        )
 
     matrix = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=reverse)
     matrix = _clock(
@@ -962,6 +1004,7 @@ def _od_resolved(
 ):
     if window is not None:
         sparse_output = distance_format == "sparse"
+        search_cutoff, reduced_cutoff = _window_cutoffs(window, cutoff)
         search_at = partial(
             _od_resolved,
             graph,
@@ -969,7 +1012,7 @@ def _od_resolved(
             destinations,
             weight=weight,
             dtype=dtype,
-            cutoff=cutoff,
+            cutoff=search_cutoff,
             max_workers=max_workers,
             batch_size=batch_size,
             output=output,
@@ -981,7 +1024,7 @@ def _od_resolved(
             min_transfer_min=min_transfer_min,
         )
         samples = [search_at(**times) for times in window.options()]
-        return _window_distances(window, samples, sparse_output=sparse_output)
+        return _window_distances(window, samples, sparse_output=sparse_output, cutoff=reduced_cutoff)
 
     if mode not in {"all_to_all", "pairwise"}:
         raise ValueError("mode must be 'all_to_all' or 'pairwise'")

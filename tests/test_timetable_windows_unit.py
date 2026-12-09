@@ -268,3 +268,36 @@ def test_departure_window_reuses_the_compiled_timetable(monkeypatch):
     graph.multi_source_dijkstra(source_nodes=[0], departure_time=WINDOW, stat="max", output="distances")
     graph.dijkstra_parallel(source_nodes=[0, 3], departure_time=WINDOW, stat="max", output="distances")
     assert len(compiled) == 1
+
+
+@pytest.mark.parametrize("stat", ["mean", "median", "max", 37])
+@pytest.mark.parametrize(
+    "search,args,options",
+    [
+        (single_source_dijkstra, (0,), {"target_nodes": [4, 5], "output": "distances", "distance_format": "dense"}),
+        (dijkstra_parallel, (), {"source_nodes": [0, 3], "target_nodes": [5, 4], "output": "distances"}),
+        (od_matrix, (), {"origins_nodes": [0, 3], "destination_nodes": [4, 5]}),
+    ],
+)
+def test_window_cutoff_applies_to_the_statistic(stat, search, args, options):
+    graph = timetable_graph()
+    uncut = np.asarray(search(graph, *args, departure_time=WINDOW, stat=stat, **options), dtype=float)
+    samples = np.stack([np.asarray(search(graph, *args, departure_time=t, **options), dtype=float) for t in TIMES])
+    finite = np.unique(samples[np.isfinite(samples)])
+    assert len(finite) > 1
+    for cutoff in (finite[:-1] + finite[1:]) / 2:
+        actual = np.asarray(search(graph, *args, departure_time=WINDOW, stat=stat, cutoff=cutoff, **options))
+        np.testing.assert_allclose(actual, np.where(uncut > cutoff, np.inf, uncut))
+
+
+def test_window_mean_keeps_a_target_with_one_slow_departure():
+    graph = timetable_graph()
+    opts = {"target_nodes": [4, 5], "output": "distances", "distance_format": "dense"}
+    samples = np.stack([single_source_dijkstra(graph, 0, departure_time=t, **opts) for t in TIMES])
+    mean = samples.mean(axis=0)
+    slow = np.isfinite(mean) & (samples.max(axis=0) > mean)
+    assert slow.any()
+    cutoff = float(np.min(samples.max(axis=0)[slow])) - 1e-6
+    cutoff = max(cutoff, float(np.max(mean[slow])))
+    actual = single_source_dijkstra(graph, 0, departure_time=WINDOW, cutoff=cutoff, **opts)
+    assert np.isfinite(actual[slow & (mean <= cutoff)]).all()
