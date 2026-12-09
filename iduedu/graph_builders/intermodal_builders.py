@@ -231,6 +231,7 @@ def join_pt_walk_graph(
         crs=walk_g.crs,
         graph_type="intermodal",
         routes=join_routes(walk_routes, pt_routes),
+        timetable=public_transport_g.timetable,
     )
 
     if keep_largest_subgraph:

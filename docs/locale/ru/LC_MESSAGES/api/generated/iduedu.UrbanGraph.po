@@ -53,6 +53,9 @@ msgstr "Необязательный смысловой тип графа, на�
 msgid "Optional table of public-transport routes, one row per route variant, indexed by ``route_key`` (see :mod:`iduedu.graph.routes`). Edges refer to it by their ``route_key`` column; rows no edge refers to are dropped, so clipping or cutting a graph drops the routes it loses. Street graphs have none (``None``)."
 msgstr "Необязательная таблица маршрутов общественного транспорта, по строке на вариант маршрута, с индексом ``route_key`` (см. :mod:`iduedu.graph.routes`). Рёбра ссылаются на неё столбцом ``route_key``; строки, на которые не ссылается ни одно ребро, отбрасываются, поэтому обрезка или выделение части графа убирает потерянные маршруты. У уличных графов её нет (``None``)."
 
+msgid "Optional table of trip arrivals and departures in minutes after midnight for one service day, keyed by ``pattern_id``, ``trip_id`` and ``stop_position``. Only patterns referenced by edges are retained."
+msgstr "Необязательная таблица времени прибытия и отправления рейсов на один сервисный день. Время указано в минутах после полуночи, ключ таблицы — ``pattern_id``, ``trip_id`` и ``stop_position``. Сохраняются только паттерны маршрутов, на которые ссылаются рёбра."
+
 msgid "Raises"
 msgstr "Исключения"
 
@@ -473,6 +476,11 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\
 msgid "Search once for distances and/or routes. See :func:`iduedu.single_source_dijkstra`."
 msgstr "Один поиск расстояний и/или маршрутов. См. :func:`iduedu.single_source_dijkstra`."
 
+# | msgid "Search once for distances and/or routes. See
+# | :func:`iduedu.single_source_dijkstra`."
+msgid "Time windows and stat follow :func:`iduedu.single_source_dijkstra`."
+msgstr "Окна времени и stat действуют так же, как в :func:`iduedu.single_source_dijkstra`."
+
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.Series\\` \\| \\:py\\:class\\:\\`\\~iduedu.graph.routing\\_result.ShortestPathResult\\` \\| \\:py\\:class\\:\\`\\~numpy.ndarray\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.Series\\` \\| \\:py\\:class\\:\\`\\~iduedu.graph.routing\\_result.ShortestPathResult\\` \\| \\:py\\:class\\:\\`\\~numpy.ndarray\\``"
 
@@ -500,11 +508,21 @@ msgstr "Вернуть до k кратчайших путей без цикло�
 msgid "Return up to k distinct routes by the penalty method. See :func:`iduedu.alternative_paths`."
 msgstr "Вернуть до k разных маршрутов методом штрафов. См. :func:`iduedu.alternative_paths`."
 
+msgid "Time windows and stat follow :func:`iduedu.multi_source_dijkstra_nearest_source`."
+msgstr "Окна времени и stat действуют так же, как в :func:`iduedu.multi_source_dijkstra_nearest_source`."
+
 msgid "https://iduclub.github.io/IduEdu/examples/shortest_paths.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/shortest_paths.html"
 
+msgid "Time windows and stat follow :func:`iduedu.od_matrix`."
+msgstr "Окна времени и stat действуют так же, как в :func:`iduedu.od_matrix`."
+
 msgid "Yield OD origin-row blocks. See :func:`iduedu.iter_od_matrix`."
 msgstr "Выдаёт блоки строк OD-матрицы по точкам отправления. См. :func:`iduedu.iter_od_matrix`."
+
+# | msgid "Yield OD origin-row blocks. See :func:`iduedu.iter_od_matrix`."
+msgid "Time windows and stat follow :func:`iduedu.iter_od_matrix`."
+msgstr "Окна времени и stat действуют так же, как в :func:`iduedu.iter_od_matrix`."
 
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~typing.Iterator\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~pandas.DataFrame\\` \\| \\:py\\:class\\:\\`\\~iduedu.graph.routing\\_result.ShortestPathResult\\` \\| \\:py\\:class\\:\\`\\~numpy.ndarray\\` \\| \\:py\\:class\\:\\`\\~scipy.sparse.\\_csr.csr\\_array\\`\\]`"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~typing.Iterator\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~pandas.DataFrame\\` \\| \\:py\\:class\\:\\`\\~iduedu.graph.routing\\_result.ShortestPathResult\\` \\| \\:py\\:class\\:\\`\\~numpy.ndarray\\` \\| \\:py\\:class\\:\\`\\~scipy.sparse.\\_csr.csr\\_array\\`\\]`"
@@ -686,11 +704,23 @@ msgstr "Функциональный аналог: :func:`iduedu.route_directnes
 msgid "Functional equivalent: :func:`iduedu.nearest_objects`."
 msgstr "Функциональный аналог: :func:`iduedu.nearest_objects`."
 
+# | msgid "Functional equivalent: :func:`iduedu.aggregate_objects`."
+msgid "Time windows and stat follow :func:`iduedu.aggregate_objects`."
+msgstr "Окна времени и stat действуют так же, как в :func:`iduedu.aggregate_objects`."
+
 msgid "Functional equivalent: :func:`iduedu.aggregate_objects`."
 msgstr "Функциональный аналог: :func:`iduedu.aggregate_objects`."
 
+# | msgid "Functional equivalent: :func:`iduedu.diversity`."
+msgid "Time windows and stat follow :func:`iduedu.diversity`."
+msgstr "Окна времени и stat действуют так же, как в :func:`iduedu.diversity`."
+
 msgid "Functional equivalent: :func:`iduedu.diversity`."
 msgstr "Функциональный аналог: :func:`iduedu.diversity`."
+
+# | msgid "Functional equivalent: :func:`iduedu.centrality`."
+msgid "Time windows and stat follow :func:`iduedu.centrality`."
+msgstr "Окна времени и stat действуют так же, как в :func:`iduedu.centrality`."
 
 msgid "Functional equivalent: :func:`iduedu.centrality`."
 msgstr "Функциональный аналог: :func:`iduedu.centrality`."

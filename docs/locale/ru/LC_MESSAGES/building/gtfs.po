@@ -80,6 +80,13 @@ msgstr "у остановки варианта маршрута с единст�
 msgid "Boarding and alighting edges have ``length_meter = 0``, and alighting also ``time_min = 0``. GTFS waits come from the feed and do not use the averages of :class:`TransportRegistry`."
 msgstr "У рёбер посадки и высадки ``length_meter = 0``, а у высадки также ``time_min = 0``. Ожидание GTFS берётся из фида и не использует средние значения :class:`TransportRegistry`."
 
+# | msgid "Tables"
+msgid "Timetable"
+msgstr "Расписание"
+
+msgid "With one service day (``service_date``, or a period or list that resolves to one day) and ``timetable=True``, the default, the graph also carries ``graph.timetable``: the arrival and departure of every trip of that day at every stop of its pattern, over the whole day rather than the ``start_time``–``end_time`` window, with ``frequencies.txt`` trips expanded into one trip per departure. Travel edges then have ``stop_position`` and ``timetable_base_min``, and a pattern stop with departures that day but none in the window keeps its boarding edge with an infinite static wait: only searches by timetable use it. The routing and analysis functions follow the timetable when given ``departure_time`` or ``arrival_time`` (see :doc:`../routing/timetable`)."
+msgstr "Если выбран один сервисный день (через ``service_date``, период или список, задающий один день) и включён параметр ``timetable=True`` (по умолчанию), граф также содержит ``graph.timetable``. В таблице указано время прибытия и отправления каждого рейса на каждой остановке его паттерна за весь день, включая время за пределами окна ``start_time``–``end_time``. По данным ``frequencies.txt`` создаётся отдельный рейс для каждого отправления. У рёбер движения появляются ``stop_position`` и ``timetable_base_min``. Если на остановке паттерна в этот день есть отправления, но все они вне окна, её ребро посадки сохраняется с бесконечным статическим ожиданием. Это ребро используется только при поиске по расписанию. Функции маршрутизации и анализа учитывают расписание, если задано ``departure_time`` или ``arrival_time`` (см. :doc:`../routing/timetable`)."
+
 msgid "Geometry and distance"
 msgstr "Геометрия и расстояние"
 
@@ -206,8 +213,12 @@ msgstr "Возникает, когда фид GTFS нельзя преобраз
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "The graph is static: a wait is an average over the selected days and hours, and routes are found without the times of individual departures. ``transfers.txt`` and timed transfers are not used."
-msgstr "Граф статичен: ожидание — среднее по выбранным дням и часам, а маршруты ищутся без времени отдельных отправлений. ``transfers.txt`` и пересадки по времени не используются."
+# | msgid "The graph is static: a wait is an average over the selected days
+# and
+# | hours, and routes are found without the times of individual departures.
+# | ``transfers.txt`` and timed transfers are not used."
+msgid "The static weights are averages over the selected days and hours; the times of individual departures are used only by searches with a time (:doc:`../routing/timetable`), and only for one service day. ``transfers.txt`` and timed transfers are not used."
+msgstr "Статические веса — средние по выбранным дням и часам. Время отдельных отправлений используется только при поиске с заданным временем (:doc:`../routing/timetable`) и только для одного сервисного дня. ``transfers.txt`` и пересадки по времени не используются."
 
 msgid "Segments without ``shapes.txt`` get an estimated length and a straight geometry."
 msgstr "Перегоны без ``shapes.txt`` получают оценённую длину и прямую геометрию."

@@ -49,7 +49,11 @@ from ``i`` to ``j`` and ``w`` the weight of ``j`` (1 without ``node_weights``).
      - How many shortest paths no longer than the threshold pass through the node (Freeman, 1977)
 
 Reach, harmonic and gravity take one cut-off search from every reported node, and several thresholds come from
-the same searches. ``direction="to"`` measures the paths towards the node on a directed graph.
+the same searches. ``direction="to"`` measures the paths towards the node on a directed graph. On a graph with a
+timetable, ``departure_time`` (with ``direction="from"``) or ``arrival_time`` (with ``direction="to"``), a time or
+a window with ``stat``, makes these searches follow the trips (see :doc:`../routing/timetable`). Betweenness and
+:func:`edge_betweenness` follow them from ``departure_time``: every source leaves at that time and the paths are
+its earliest routes.
 
 Betweenness
 ~~~~~~~~~~~

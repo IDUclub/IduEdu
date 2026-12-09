@@ -273,7 +273,8 @@ Limitations
 -----------
 
 - Travel and waiting times are averages of the mode, not of the route or the time of day. Use a GTFS feed for the
-  timetable of a city (:doc:`gtfs`).
+  timetable of a city (:doc:`gtfs`); :func:`generate_timetable` makes regular trips for searches with a departure
+  time, with a headway estimated per route (:doc:`../routing/timetable`).
 - Routes are only as complete as their relations in OpenStreetMap: a route without stops or with gaps in its ways
   gives a shorter or broken chain.
 - The subway model needs mapped stop areas; entrances without a ``depth`` tag on the station are taken at ground

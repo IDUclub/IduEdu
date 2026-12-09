@@ -393,8 +393,8 @@ msgstr "Слева: маршруты Васильевского острова �
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "Travel and waiting times are averages of the mode, not of the route or the time of day. Use a GTFS feed for the timetable of a city (:doc:`gtfs`)."
-msgstr "Время в пути и ожидания — средние по виду транспорта, а не по маршруту или времени суток. Для расписания города используйте фид GTFS (:doc:`gtfs`)."
+msgid "Travel and waiting times are averages of the mode, not of the route or the time of day. Use a GTFS feed for the timetable of a city (:doc:`gtfs`); :func:`generate_timetable` makes regular trips for searches with a departure time, with a headway estimated per route (:doc:`../routing/timetable`)."
+msgstr "Время в пути и ожидания — средние по виду транспорта, а не по маршруту или времени суток. Для расписания города используйте фид GTFS (:doc:`gtfs`). :func:`generate_timetable` строит рейсы с постоянным интервалом для поиска с заданным временем отправления, оценивая интервал для каждого маршрута (:doc:`../routing/timetable`)."
 
 msgid "Routes are only as complete as their relations in OpenStreetMap: a route without stops or with gaps in its ways gives a shorter or broken chain."
 msgstr "Маршруты полны настолько, насколько полны их отношения в OpenStreetMap: маршрут без остановок или с разрывами в линиях даёт укороченную или разорванную цепочку."

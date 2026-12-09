@@ -7,7 +7,7 @@ as wide as the largest threshold and pass the study ``area``, so only the nodes 
 the searches use the whole graph.
 """
 
-from typing import Iterable, Literal
+from typing import Any, Iterable, Literal
 
 import geopandas as gpd
 import numpy as np
@@ -17,7 +17,8 @@ from scipy import sparse
 from shapely.geometry.base import BaseGeometry
 
 from iduedu.graph.graph_inputs import area_in_crs
-from iduedu.graph.routing import _prepare_graph
+from iduedu.graph.routing import _prepare_graph, _search_graph
+from iduedu.graph.timetable_routing import WindowStat, clock_window, reduce_clock, require_clock
 from iduedu.graph.urban_graph import UrbanGraph
 from iduedu.graph.within import band_betas, band_label, cost_bands, sum_within, value_rows
 
@@ -79,6 +80,11 @@ def centrality(  # pylint: disable=too-many-locals
     sample: int | None = None,
     seed: int | None = 0,
     max_workers: int | None = None,
+    departure_time: Any = None,
+    arrival_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    stat: WindowStat | None = None,
 ) -> pd.DataFrame:
     """Centralities of the nodes of a graph within travel-cost thresholds.
 
@@ -112,6 +118,13 @@ def centrality(  # pylint: disable=too-many-locals
             nodes. ``None`` uses every node.
         seed: Seed of the sample.
         max_workers: Number of threads; ``None`` uses all cores.
+        departure_time: Leave every reported node at this time of the service day and follow
+            ``urban_graph.timetable`` (``direction="from"``, ``weight="time_min"``). Betweenness then counts
+            the earliest-arrival paths of every source leaving at this time; trips equally early share the weight.
+        arrival_time: Arrive at every reported node by this time instead (``direction="to"``; not for betweenness).
+        stat: Reduce each measure over a timetable window as in :func:`single_source_dijkstra`.
+        max_transfers: With a time, the most transfers between vehicles (None: any).
+        min_transfer_min: Minimum transfer time as in :func:`iduedu.single_source_dijkstra`.
 
     Returns:
         DataFrame indexed by node id with one column per measure and threshold, named ``<measure>_<cutoff>``
@@ -120,12 +133,25 @@ def centrality(  # pylint: disable=too-many-locals
     Raises:
         ValueError: If a measure is unknown, or ``cutoffs``, ``beta`` or ``node_weights`` are invalid.
     """
+    window = clock_window(departure_time, arrival_time, stat)
     measures = list(dict.fromkeys(measures))
     unknown = [m for m in measures if m not in MEASURES]
     if unknown or not measures:
         raise ValueError(f"measures must be chosen from {MEASURES}, got {unknown or measures}")
     if direction not in {"from", "to"}:
         raise ValueError("direction must be 'from' or 'to'")
+    clock = None
+    if require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
+        if "betweenness" in measures and arrival_time is not None:
+            raise ValueError("betweenness follows a timetable from departure_time; arrival_time is not supported")
+        if (departure_time is not None and direction != "from") or (arrival_time is not None and direction != "to"):
+            raise ValueError("use departure_time with direction='from' or arrival_time with direction='to'")
+        clock = {
+            "departure_time": departure_time,
+            "arrival_time": arrival_time,
+            "max_transfers": max_transfers,
+            "min_transfer_min": min_transfer_min,
+        }
     bands = cost_bands(cutoffs)
     weights = _node_weights(urban_graph, node_weights)
     _prepare_graph(urban_graph, weight=weight, cutoff=None, reverse=False)
@@ -146,7 +172,8 @@ def centrality(  # pylint: disable=too-many-locals
             np.tile(amount, len(local)),
             len(local),
         )
-        sums = sum_within(
+        sums = reduce_clock(
+            sum_within,
             urban_graph,
             reported,
             values,
@@ -158,13 +185,17 @@ def centrality(  # pylint: disable=too-many-locals
             reverse=direction == "to",
             skip_source=True,
             max_workers=max_workers,
+            clock=clock,
+            window=window,
         )
         for c, measure in enumerate(local):
             for b, band in enumerate(bands):
                 out[f"{measure}_{band_label(band)}"] = sums[:, b, c]
 
     if "betweenness" in measures:
-        nodes_sum, _ = _betweenness(urban_graph, bands, weight, weights, sample, seed, False, max_workers)
+        nodes_sum, _ = _betweenness(
+            urban_graph, bands, weight, weights, sample, seed, False, max_workers, clock=clock, window=window
+        )
         for b, band in enumerate(bands):
             out[f"betweenness_{band_label(band)}"] = nodes_sum[reported, b]
 
@@ -172,20 +203,50 @@ def centrality(  # pylint: disable=too-many-locals
     return pd.DataFrame(out, index=urban_graph.nodes_gdf.index[reported].rename("node"))[columns]
 
 
-def _betweenness(urban_graph, bands, weight, weights, sample, seed, edges, max_workers):
-    """Betweenness sums ``(nodes × bands, arcs × bands | None)`` in matrix order, scaled and halved as needed."""
+def _betweenness(  # pylint: disable=too-many-arguments
+    urban_graph, bands, weight, weights, sample, seed, edges, max_workers, *, clock=None, window=None
+):
+    """Betweenness sums ``(nodes × bands, arcs × bands | None)`` in matrix order, scaled and halved as needed.
+
+    With ``clock`` (the time keywords of :func:`_search_graph`) the paths follow the timetable; over a
+    ``window`` the sums of every departure time are reduced by its statistic.
+    """
     csr = _prepare_graph(urban_graph, weight=weight, cutoff=None, reverse=False)
     sources, scale = _sample(csr.n_nodes, sample, seed)
-    nodes_sum, arcs_sum = csr.betweenness(
+    args = (
         sources,
         np.ascontiguousarray(bands, dtype=np.float32),
         None if weights is None else np.ascontiguousarray(weights, dtype=np.float32),
         edges,
         max_workers,
     )
+
+    def run(times):
+        graph = _search_graph(urban_graph, weight=weight, cutoff=None, reverse=False, **(clock | times))
+        return graph.betweenness(*args)
+
+    if clock is None:
+        nodes_sum, arcs_sum = csr.betweenness(*args)
+    elif window is None:
+        nodes_sum, arcs_sum = run({})
+    else:
+        runs = [run(times) for times in window.options()]
+        nodes_sum = window.reduce(nodes for nodes, _ in runs)
+        arcs_sum = window.reduce(arcs for _, arcs in runs) if edges else None
     # An undirected graph holds both directions of every pair of nodes: count each pair once.
     scale = scale if urban_graph.is_directed else scale / 2.0
     return nodes_sum * scale, None if arcs_sum is None else arcs_sum * scale
+
+
+def _forward_clock(departure_time, arrival_time, max_transfers, min_transfer_min, stat, what):
+    """Clock keywords and window of a search that leaves at ``departure_time`` (None: static)."""
+    window = clock_window(departure_time, arrival_time, stat)
+    if not require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
+        return None, None
+    if arrival_time is not None:
+        raise ValueError(f"{what} follows a timetable from departure_time; arrival_time is not supported")
+    clock = {"departure_time": departure_time, "max_transfers": max_transfers, "min_transfer_min": min_transfer_min}
+    return clock, window
 
 
 def edge_betweenness(  # pylint: disable=too-many-locals
@@ -197,6 +258,10 @@ def edge_betweenness(  # pylint: disable=too-many-locals
     sample: int | None = None,
     seed: int | None = 0,
     max_workers: int | None = None,
+    departure_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    stat: WindowStat | None = None,
 ) -> pd.DataFrame:
     """Betweenness of the edges of a graph: how many shortest paths within a threshold run along each edge.
 
@@ -211,13 +276,21 @@ def edge_betweenness(  # pylint: disable=too-many-locals
         sample: Number of randomly chosen source nodes; the result is scaled up to all nodes.
         seed: Seed of the sample.
         max_workers: Number of threads; ``None`` uses all cores.
+        departure_time: Leave every source at this time and follow ``urban_graph.timetable``
+            (``weight="time_min"``), as in :func:`centrality`.
+        max_transfers: With a time, the most transfers between vehicles (None: any).
+        min_transfer_min: Minimum transfer time as in :func:`iduedu.single_source_dijkstra`.
+        stat: Reduce the values over a departure window as in :func:`iduedu.single_source_dijkstra`.
 
     Returns:
         DataFrame indexed like ``edges_gdf`` with one column ``betweenness_<cutoff>`` per threshold.
     """
+    clock, window = _forward_clock(departure_time, None, max_transfers, min_transfer_min, stat, "betweenness")
     bands = cost_bands(cutoffs)
     weights = _node_weights(urban_graph, node_weights)
-    _, arcs_sum = _betweenness(urban_graph, bands, weight, weights, sample, seed, True, max_workers)
+    _, arcs_sum = _betweenness(
+        urban_graph, bands, weight, weights, sample, seed, True, max_workers, clock=clock, window=window
+    )
     forward, backward = arcs_to_edges(urban_graph, weight, arcs_sum)
     values = forward + backward
     edges = urban_graph.edges_gdf

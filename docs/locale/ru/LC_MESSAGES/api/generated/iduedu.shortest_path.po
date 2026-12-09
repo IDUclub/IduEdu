@@ -38,8 +38,35 @@ msgstr "Столбец стоимости рёбер: time_min (минуты) и
 msgid "Inclusive maximum cost, or None for no limit."
 msgstr "Наибольшая стоимость включительно или None без ограничения."
 
-msgid "``bidirectional`` (default) searches from both ends at once and stops where they meet. ``astar`` searches from the start towards the straight-line direction of the end; it needs point geometries of the nodes. ``alt`` is A* with an estimate from the costs to and from a few landmark nodes; their tables are built on the first call and kept with the graph, so it pays off for many queries on one graph. ``dijkstra`` is a one-sided search that stops at the end. All return a shortest path; they differ in speed only, and a tie between paths of equal cost may be resolved differently."
-msgstr "``bidirectional`` (по умолчанию) ищет сразу с обоих концов и останавливается там, где поиски встретились. ``astar`` ищет от начала, предпочитая направление на конечную точку по прямой; ему нужны точечные геометрии узлов. ``alt`` — A* с оценкой по стоимостям до нескольких узлов-ориентиров и от них; их таблицы строятся при первом вызове и хранятся вместе с графом, поэтому метод выгоден при многих запросах к одному графу. ``dijkstra`` — поиск с одной стороны, который останавливается на конечном узле. Все методы возвращают кратчайший путь и отличаются только скоростью; из нескольких путей равной стоимости разные методы могут выбрать разные."
+# | msgid "``bidirectional`` (default) searches from both ends at once and
+# stops
+# | where they meet. ``astar`` searches from the start towards the
+# straight-line
+# | direction of the end; it needs point geometries of the nodes. ``alt`` is
+# A*
+# | with an estimate from the costs to and from a few landmark nodes; their
+# | tables are built on the first call and kept with the graph, so it pays off
+# | for many queries on one graph. ``dijkstra`` is a one-sided search that
+# | at the end. All return a shortest path; they differ in speed only, and a
+# tie
+# | between paths of equal cost may be resolved differently."
+msgid "``auto`` picks bidirectional for static costs and Dijkstra for a timetable. ``bidirectional`` searches from both ends with static costs and stops where they meet. ``astar`` searches from the start towards the straight-line direction of the end; it needs point geometries of the nodes. ``alt`` is A* with an estimate from the costs to and from a few landmark nodes; their tables are built on the first call and kept with the graph, so it pays off for many queries on one graph. ``dijkstra`` is a one-sided search that stops at the end. All return a shortest path; they differ in speed only, and a tie between paths of equal cost may be resolved differently. With a timetable, A* uses minimum run times and ALT builds its landmark tables with the same travel times and zero boarding costs."
+msgstr "``auto`` выбирает двунаправленный поиск для статических стоимостей и алгоритм Дейкстры для расписания. ``bidirectional`` ищет сразу с обоих концов по статическим стоимостям и останавливается там, где поиски встретились. ``astar`` ищет от начала, предпочитая направление на конечную точку по прямой; ему нужны точечные геометрии узлов. ``alt`` — A* с оценкой по стоимостям до нескольких узлов-ориентиров и от них; их таблицы строятся при первом вызове и хранятся вместе с графом, поэтому метод выгоден при многих запросах к одному графу. ``dijkstra`` — поиск с одной стороны, который останавливается на конечном узле. Все методы возвращают кратчайший путь и отличаются только скоростью; из нескольких путей равной стоимости разные методы могут выбрать разные. С расписанием A* использует минимальное время в пути, а ALT строит таблицы ориентиров по тем же временам в пути и с нулевой стоимостью посадки."
+
+msgid "Earliest departure on the timetable, in minutes after midnight or HH:MM[:SS]."
+msgstr "Самое раннее отправление по расписанию в минутах после полуночи или в виде HH:MM[:SS]."
+
+msgid "Latest arrival on the timetable, instead of departure_time."
+msgstr "Самое позднее прибытие по расписанию вместо departure_time."
+
+msgid "Maximum transfers after the first boarding."
+msgstr "Наибольшее число пересадок после первой посадки."
+
+msgid "Minimum time in minutes before each boarding after the first."
+msgstr "Минимальное время в минутах перед каждой посадкой после первой."
+
+msgid "Reserved for window statistics. Point-to-point searches take a single time."
+msgstr "Зарезервирован для статистики по окну. Поиск между двумя точками принимает одно время."
 
 msgid "Returns"
 msgstr "Результат"

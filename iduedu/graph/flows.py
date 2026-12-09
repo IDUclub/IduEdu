@@ -7,14 +7,15 @@ it. The result is an all-or-nothing assignment per search: equilibrium methods (
 costs updated between runs.
 """
 
-from typing import Iterable, Literal
+from typing import Any, Iterable, Literal
 
 import numpy as np
 import pandas as pd
 
-from iduedu.graph.centrality import _node_weights, arcs_to_edges
+from iduedu.graph.centrality import _forward_clock, _node_weights, arcs_to_edges
 from iduedu.graph.graph_inputs import _positions
-from iduedu.graph.routing import _prepare_graph
+from iduedu.graph.routing import _prepare_graph, _search_graph
+from iduedu.graph.timetable_routing import WindowStat
 from iduedu.graph.urban_graph import UrbanGraph
 
 
@@ -34,6 +35,10 @@ def assign_flows(  # pylint: disable=too-many-locals
     weight: Literal["length_meter", "time_min"] = "time_min",
     per: Literal["edges", "arcs"] = "edges",
     max_workers: int | None = None,
+    departure_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    stat: WindowStat | None = None,
 ) -> pd.DataFrame | np.ndarray:
     """Assign flows from sources to attractive nodes along shortest paths and sum them on the edges.
 
@@ -70,6 +75,13 @@ def assign_flows(  # pylint: disable=too-many-locals
             ``urban_graph.adjacency_matrix`` (aligned with its ``data``, after the call), where parallel edges are
             one arc.
         max_workers: Number of threads; ``None`` uses all cores.
+        departure_time: Every cluster leaves at this time of the service day and its trips follow
+            ``urban_graph.timetable`` along earliest-arrival forests (``weight="time_min"``); costs and ``cutoff``
+            are minutes after departure. A window ``(start, end[, step])`` reduces the flows of every
+            departure time by ``stat`` (the mean by default), as in :func:`iduedu.single_source_dijkstra`.
+        max_transfers: With a time, the most transfers between vehicles (None: any).
+        min_transfer_min: Minimum transfer time as in :func:`iduedu.single_source_dijkstra`.
+        stat: Statistic of a departure window.
 
     Returns:
         With ``per="arcs"``, a float64 array of the arc flows. Otherwise a DataFrame indexed like ``edges_gdf``
@@ -79,6 +91,7 @@ def assign_flows(  # pylint: disable=too-many-locals
     """
     if per not in ("edges", "arcs"):
         raise ValueError(f"per must be 'edges' or 'arcs', got {per!r}")
+    clock, window = _forward_clock(departure_time, None, max_transfers, min_transfer_min, stat, "assign_flows")
     csr = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
     nodes = np.asarray(list(source_nodes) if not isinstance(source_nodes, np.ndarray) else source_nodes)
     sources = _positions(urban_graph, nodes) if len(nodes) else np.empty(0, dtype=np.int32)
@@ -90,19 +103,32 @@ def assign_flows(  # pylint: disable=too-many-locals
     else:
         offsets = np.ascontiguousarray(np.asarray(list(cluster_offsets), dtype=np.int64))
     weights = _node_weights(urban_graph, node_weights)
-    arc_flows = csr.assign_flows(
+    args = (
         np.ascontiguousarray(sources, dtype=np.int32),
         flows,
         offsets,
         np.ascontiguousarray(weights, dtype=np.float64),
         decay,
-        mean=None if mean is None else float(mean),
-        std=None if std is None else float(std),
-        beta=None if beta is None else float(beta),
-        cutoff=None if cutoff is None else float(cutoff),
-        min_flow=float(min_flow),
-        n_threads=max_workers,
     )
+    options = {
+        "mean": None if mean is None else float(mean),
+        "std": None if std is None else float(std),
+        "beta": None if beta is None else float(beta),
+        "cutoff": None if cutoff is None else float(cutoff),
+        "min_flow": float(min_flow),
+        "n_threads": max_workers,
+    }
+
+    def run(times):
+        graph = _search_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False, **(clock | times))
+        return graph.assign_flows(*args, **options)
+
+    if clock is None:
+        arc_flows = csr.assign_flows(*args, **options)
+    elif window is None:
+        arc_flows = run({})
+    else:
+        arc_flows = window.reduce(run(times) for times in window.options())
     if per == "arcs":
         return arc_flows
     forward, backward = arcs_to_edges(urban_graph, weight, arc_flows)

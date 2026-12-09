@@ -6,6 +6,7 @@ Every OSM file here is synthetic and written into ``tmp_path``; Overpass is mock
 
 import pytest
 from shapely import LineString, MultiLineString, MultiPolygon, Point, Polygon, box
+from shapely.errors import GEOSException
 
 from iduedu import _rust, config, get_osm_features
 from iduedu.osm_pbf.reader import SPLIT_WRITING_PROGRAM
@@ -120,6 +121,7 @@ def _geom(coords):
 
 SQUARE = [(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)]
 HOLE = [(0.4, 0.4), (0.6, 0.4), (0.6, 0.6), (0.4, 0.6), (0.4, 0.4)]
+BOW_TIE = [(0, 0), (1, 1), (1, 0), (0, 1), (0, 0)]
 
 
 def test_elements_to_gdf_geometries():
@@ -166,7 +168,7 @@ def test_elements_to_gdf_geometries():
         ("relation", 101),
     ]
     assert got[("node", 1)].equals(Point(1, 2))
-    assert got[("way", 10)].equals(Polygon(SQUARE))
+    assert got[("way", 10)].equals_exact(Polygon(SQUARE), tolerance=0)
     assert got[("way", 14)].equals(Polygon(SQUARE))
     for line in [("way", 11), ("way", 12), ("way", 13)]:
         assert got[line].equals(LineString(SQUARE))
@@ -175,6 +177,64 @@ def test_elements_to_gdf_geometries():
     assert got[("relation", 101)].equals(MultiLineString([[(0, 0), (1, 1)]]))
     assert gdf.set_index("osm_id").loc[100, "landuse"] == "park"
     assert gdf.crs.to_epsg() == 4326
+
+
+@pytest.mark.parametrize("rings", [[BOW_TIE], [BOW_TIE[:3], BOW_TIE[2:]]])
+def test_elements_to_gdf_repairs_self_intersecting_relation(rings):
+    relation = {
+        "type": "relation",
+        "id": 100,
+        "tags": {"type": "multipolygon", "building": "yes"},
+        "members": [{"type": "way", "role": "outer", "geometry": _geom(ring)} for ring in rings],
+    }
+
+    got = elements_to_gdf([relation]).geometry.iloc[0]
+
+    assert isinstance(got, (Polygon, MultiPolygon))
+    assert got.is_valid and got.area == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize("coords", [BOW_TIE, [*BOW_TIE, (-1, 0), (0, 0)]])
+def test_elements_to_gdf_repairs_self_intersecting_area_way(coords):
+    way = {"type": "way", "id": 10, "geometry": _geom(coords), "tags": {"building": "yes"}}
+
+    got = elements_to_gdf([way]).geometry.iloc[0]
+
+    assert isinstance(got, (Polygon, MultiPolygon))
+    assert got.is_valid and got.area == pytest.approx(0.5)
+
+
+def test_elements_to_gdf_warns_once_for_geos_errors(monkeypatch):
+    relation = {
+        "type": "relation",
+        "id": 100,
+        "tags": {"type": "multipolygon"},
+        "members": [{"type": "way", "role": "outer", "geometry": _geom(SQUARE)}],
+    }
+    elements = [
+        relation,
+        {"type": "relation", "id": 101, "tags": {"type": "multipolygon"}, "members": []},
+        {**relation, "id": 102},
+        {"type": "way", "id": 10, "geometry": _geom(SQUARE), "tags": {"building": "yes"}},
+    ]
+    union = features.unary_union
+
+    def _fail_on_square(polygons):
+        if any(polygon.equals(Polygon(SQUARE)) for polygon in polygons):
+            raise GEOSException("TopologyException")
+        return union(polygons)
+
+    monkeypatch.setattr(features, "unary_union", _fail_on_square)
+    messages = []
+    handler = config.logger.add(messages.append, level="WARNING")
+    try:
+        got = elements_to_gdf(elements)
+    finally:
+        config.logger.remove(handler)
+
+    assert list(got.osm_id) == [10]
+    assert got.geometry.iloc[0].equals_exact(Polygon(SQUARE), tolerance=0)
+    assert [message.record["message"] for message in messages] == ["Skipped 2 OSM elements due to geometry errors."]
 
 
 def test_elements_to_gdf_empty():

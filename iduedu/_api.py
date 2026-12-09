@@ -73,6 +73,7 @@ from .graph_builders.bike_builders import get_bike_graph
 from .graph_builders.drive_walk_builders import get_drive_graph, get_walk_graph
 from .graph_builders.gtfs_builders import get_gtfs_public_transport_graph
 from .graph_builders.intermodal_builders import get_intermodal_graph, join_pt_walk_graph
+from .graph_builders.osm_timetable import generate_timetable
 from .graph_builders.public_transport_builders import get_public_transport_graph
 from .graph_builders.street_builders import get_street_graph, mode_graph
 from .gtfs.merge import deduplicate_across_feeds, merge_gtfs_feeds

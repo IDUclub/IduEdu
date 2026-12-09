@@ -74,6 +74,30 @@ msgstr "Начальное значение генератора для выбо
 msgid "Number of threads; ``None`` uses all cores."
 msgstr "Число потоков; ``None`` использует все ядра."
 
+# | msgid "Leave every reported node at this time of the service day and
+# follow
+# | ``urban_graph.timetable`` (``direction=\"from\"``,
+# ``weight=\"time_min\"``;
+# | not for betweenness)."
+msgid "Leave every reported node at this time of the service day and follow ``urban_graph.timetable`` (``direction=\"from\"``, ``weight=\"time_min\"``). Betweenness then counts the earliest-arrival paths of every source leaving at this time; trips equally early share the weight."
+msgstr "Время отправления из каждого узла, для которого рассчитываются показатели, в пределах сервисного дня. Поиск учитывает ``urban_graph.timetable`` (``direction=\"from\"``, ``weight=\"time_min\"``). Посредничество тогда считает пути самого раннего прибытия от каждого источника, отправляющегося в это время; одинаково ранние поездки делят вес."
+
+# | msgid "Arrive at every reported node by this time instead
+# | (``direction=\"to\"``)."
+msgid "Arrive at every reported node by this time instead (``direction=\"to\"``; not for betweenness)."
+msgstr "Время, к которому нужно прибыть в каждый узел, для которого рассчитываются показатели (``direction=\"to\"``; не для посредничества)."
+
+msgid "Reduce each measure over a timetable window as in :func:`single_source_dijkstra`."
+msgstr "Сводит значения каждого показателя по окну времени по правилам :func:`single_source_dijkstra`."
+
+msgid "With a time, the most transfers between vehicles (None: any)."
+msgstr "Если задано время, ограничивает число пересадок между транспортными средствами (None — без ограничения)."
+
+# | msgid "Reduce each measure over a timetable window as in
+# | :func:`single_source_dijkstra`."
+msgid "Minimum transfer time as in :func:`iduedu.single_source_dijkstra`."
+msgstr "Минимальное время пересадки, как в :func:`iduedu.single_source_dijkstra`."
+
 msgid "Return type"
 msgstr "Тип результата"
 

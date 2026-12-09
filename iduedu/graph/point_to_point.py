@@ -6,17 +6,61 @@ import numpy as np
 import pandas as pd
 
 from iduedu.graph.routing import (
+    ALT_LANDMARKS,
     PairMethod,
+    _check_pair_method,
     _csr_graph,
     _cutoff_float,
+    _node_coordinates,
     _node_ids,
     _pair_route,
     _positions,
     _prepare_graph,
     _resolve_cutoff,
+    _search_graph,
     _validate_options,
 )
+from iduedu.graph.timetable_routing import WindowStat, require_clock
 from iduedu.graph.urban_graph import UrbanGraph
+
+
+def _point_clock(
+    graph, *, weight, cutoff, departure_time, arrival_time, max_transfers, min_transfer_min, stat, method=None
+):
+    if stat is not None or isinstance(departure_time, tuple) or isinstance(arrival_time, tuple):
+        raise ValueError("point-to-point routing does not support time windows or stat")
+    if not require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
+        return None
+    if method == "bidirectional":
+        raise ValueError("method='bidirectional' cannot follow a timetable; use 'dijkstra' or 'astar'")
+    return _search_graph(
+        graph,
+        weight=weight,
+        cutoff=cutoff,
+        reverse=arrival_time is not None,
+        departure_time=departure_time,
+        arrival_time=arrival_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+    )
+
+
+def _path_positions(graph, source_node, target_node, *, backward):
+    source, target = _positions(graph, [source_node, target_node])
+    return (int(target), int(source)) if backward else (int(source), int(target))
+
+
+def _ranked_paths(graph, costs, flat, offsets, *, source_node, target_node, weight, backward, overlaps=None):
+    ids = _node_ids(graph)
+    step = -1 if backward else 1
+    paths = [ids[flat[start:end][::step]].tolist() for start, end in zip(offsets[:-1], offsets[1:])]
+    data = {"dist": costs.astype(np.float64)}
+    if overlaps is not None:
+        data["overlap"] = overlaps.astype(np.float64)
+    data["path"] = pd.Series(paths, dtype=object)
+    result = pd.DataFrame(data, index=pd.RangeIndex(len(paths), name="rank"))
+    result.attrs.update({"source_node": source_node, "target_node": target_node, "weight": weight})
+    return result
 
 
 def shortest_path(
@@ -26,7 +70,12 @@ def shortest_path(
     *,
     weight: Literal["length_meter", "time_min"] = "time_min",
     cutoff: float | None = None,
-    method: PairMethod = "bidirectional",
+    method: PairMethod | Literal["auto"] = "auto",
+    departure_time: Any = None,
+    arrival_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    stat: WindowStat | None = None,
 ) -> tuple[float, list[Any]]:
     """Return the cost and the node route of one shortest path from source_node to target_node.
 
@@ -36,7 +85,8 @@ def shortest_path(
         target_node: Graph id of the end node.
         weight: Edge cost column: time_min (minutes) or length_meter (meters).
         cutoff: Inclusive maximum cost, or None for no limit.
-        method: ``bidirectional`` (default) searches from both ends at once and
+        method: ``auto`` picks bidirectional for static costs and Dijkstra for a timetable.
+            ``bidirectional`` searches from both ends with static costs and
             stops where they meet. ``astar`` searches from the start towards the
             straight-line direction of the end; it needs point geometries of the
             nodes. ``alt`` is A* with an estimate from the costs to and from a few
@@ -45,13 +95,48 @@ def shortest_path(
             ``dijkstra`` is a one-sided search that stops at the end. All return a
             shortest path; they differ in speed only, and a tie between paths of
             equal cost may be resolved differently.
+            With a timetable, A* uses minimum run times and ALT builds its landmark
+            tables with the same travel times and zero boarding costs.
+        departure_time: Earliest departure on the timetable, in minutes after midnight or HH:MM[:SS].
+        arrival_time: Latest arrival on the timetable, instead of departure_time.
+        max_transfers: Maximum transfers after the first boarding.
+        min_transfer_min: Minimum time in minutes before each boarding after the first.
+        stat: Reserved for window statistics. Point-to-point searches take a single time.
 
     Returns:
         ``(cost, path)``: the cost in the units of ``weight`` and the node ids from
         source_node to target_node, or ``(inf, [])`` when the end is not reached
         within cutoff.
     """
-    return _pair_route(urban_graph, source_node, target_node, weight=weight, cutoff=cutoff, method=method)
+    if method != "auto":
+        _check_pair_method(method)
+    cutoff = _resolve_cutoff(cutoff)
+    clock = _point_clock(
+        urban_graph,
+        weight=weight,
+        cutoff=cutoff,
+        departure_time=departure_time,
+        arrival_time=arrival_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        stat=stat,
+        method=method,
+    )
+    if clock is None:
+        method = "bidirectional" if method == "auto" else method
+        return _pair_route(urban_graph, source_node, target_node, weight=weight, cutoff=cutoff, method=method)
+    backward = arrival_time is not None
+    source, target = _path_positions(urban_graph, source_node, target_node, backward=backward)
+    cost, route = clock.shortest_pair(
+        source,
+        target,
+        _cutoff_float(cutoff),
+        coordinates=_node_coordinates(urban_graph) if method == "astar" else None,
+        landmarks=ALT_LANDMARKS if method == "alt" else 0,
+    )
+    if backward:
+        route.reverse()
+    return cost, _node_ids(urban_graph)[route].tolist()
 
 
 def k_shortest_paths(
@@ -63,6 +148,11 @@ def k_shortest_paths(
     weight: Literal["length_meter", "time_min"] = "time_min",
     cutoff: float | None = None,
     max_workers: int | None = None,
+    departure_time: Any = None,
+    arrival_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    stat: WindowStat | None = None,
 ) -> pd.DataFrame:
     """Return up to k shortest loopless paths from source_node to target_node (Yen's algorithm).
 
@@ -71,6 +161,9 @@ def k_shortest_paths(
     before. The paths are often small variations of one another (another
     sidewalk, the other side of a square); for routes along other streets use
     :func:`alternative_paths`.
+
+    With a timetable, each detour starts with the time and boarding state reached
+    along the shared part. The clock options are the same as for :func:`shortest_path`.
 
     Args:
         urban_graph: Urban graph to search.
@@ -94,19 +187,29 @@ def k_shortest_paths(
         raise ValueError(f"k must be >= 1, got {k}")
     _validate_options("distances", "eager", max_workers)
     cutoff = _resolve_cutoff(cutoff)
-    matrix = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
-    source, target = _positions(urban_graph, [source_node, target_node])
-    costs, flat, offsets = matrix.k_shortest(
-        _csr_graph(urban_graph, reverse=True), int(source), int(target), int(k), _cutoff_float(cutoff), max_workers
+    clock = _point_clock(
+        urban_graph,
+        weight=weight,
+        cutoff=cutoff,
+        departure_time=departure_time,
+        arrival_time=arrival_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        stat=stat,
     )
-    ids = _node_ids(urban_graph)
-    paths = [ids[flat[start:end]].tolist() for start, end in zip(offsets[:-1], offsets[1:])]
-    result = pd.DataFrame(
-        {"dist": costs.astype(np.float64), "path": pd.Series(paths, dtype=object)},
-        index=pd.RangeIndex(len(paths), name="rank"),
+    backward = arrival_time is not None
+    if clock is None:
+        matrix = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
+        source, target = _path_positions(urban_graph, source_node, target_node, backward=backward)
+        found = matrix.k_shortest(
+            _csr_graph(urban_graph, reverse=True), source, target, int(k), _cutoff_float(cutoff), max_workers
+        )
+    else:
+        source, target = _path_positions(urban_graph, source_node, target_node, backward=backward)
+        found = clock.k_shortest(source, target, int(k), _cutoff_float(cutoff), max_workers)
+    return _ranked_paths(
+        urban_graph, *found, source_node=source_node, target_node=target_node, weight=weight, backward=backward
     )
-    result.attrs.update({"source_node": source_node, "target_node": target_node, "weight": weight})
-    return result
 
 
 def alternative_paths(
@@ -120,6 +223,11 @@ def alternative_paths(
     max_overlap: float = 0.7,
     max_cost_ratio: float = 1.4,
     cutoff: float | None = None,
+    departure_time: Any = None,
+    arrival_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    stat: WindowStat | None = None,
 ) -> pd.DataFrame:
     """Return up to k distinct routes from source_node to target_node by the penalty method.
 
@@ -132,6 +240,11 @@ def alternative_paths(
     :func:`k_shortest_paths`, whose routes on a street graph often differ by a
     sidewalk, the routes differ by whole streets. Streets are graph edges: on a
     walk graph the sidewalk on the other side of an avenue is another street.
+
+    With a timetable, each penalty delays the arrival along a static or scheduled
+    travel arc. Scheduled arcs use their minimum run time to size the penalty
+    and measure overlap. Returned costs use the original timetable. The clock
+    options are the same as for :func:`shortest_path`.
 
     Args:
         urban_graph: Urban graph to search.
@@ -164,27 +277,43 @@ def alternative_paths(
     if np.isnan(max_cost_ratio) or max_cost_ratio < 1:
         raise ValueError(f"max_cost_ratio must be >= 1, got {max_cost_ratio}")
     cutoff = _resolve_cutoff(cutoff)
-    matrix = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
-    source, target = _positions(urban_graph, [source_node, target_node])
-    costs, overlaps, flat, offsets = matrix.alternatives(
-        _csr_graph(urban_graph, reverse=True),
-        int(source),
-        int(target),
-        int(k),
-        float(penalty),
-        float(max_overlap),
-        float(max_cost_ratio),
-        _cutoff_float(cutoff),
+    clock = _point_clock(
+        urban_graph,
+        weight=weight,
+        cutoff=cutoff,
+        departure_time=departure_time,
+        arrival_time=arrival_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        stat=stat,
     )
-    ids = _node_ids(urban_graph)
-    paths = [ids[flat[start:end]].tolist() for start, end in zip(offsets[:-1], offsets[1:])]
-    result = pd.DataFrame(
-        {
-            "dist": costs.astype(np.float64),
-            "overlap": overlaps.astype(np.float64),
-            "path": pd.Series(paths, dtype=object),
-        },
-        index=pd.RangeIndex(len(paths), name="rank"),
+    backward = arrival_time is not None
+    if clock is None:
+        matrix = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
+        source, target = _path_positions(urban_graph, source_node, target_node, backward=backward)
+        costs, overlaps, flat, offsets = matrix.alternatives(
+            _csr_graph(urban_graph, reverse=True),
+            source,
+            target,
+            int(k),
+            float(penalty),
+            float(max_overlap),
+            float(max_cost_ratio),
+            _cutoff_float(cutoff),
+        )
+    else:
+        source, target = _path_positions(urban_graph, source_node, target_node, backward=backward)
+        costs, overlaps, flat, offsets = clock.alternatives(
+            source, target, int(k), float(penalty), float(max_overlap), float(max_cost_ratio), _cutoff_float(cutoff)
+        )
+    return _ranked_paths(
+        urban_graph,
+        costs,
+        flat,
+        offsets,
+        source_node=source_node,
+        target_node=target_node,
+        weight=weight,
+        backward=backward,
+        overlaps=overlaps,
     )
-    result.attrs.update({"source_node": source_node, "target_node": target_node, "weight": weight})
-    return result

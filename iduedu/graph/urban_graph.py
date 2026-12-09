@@ -11,6 +11,8 @@ from shapely.geometry.base import BaseGeometry
 from iduedu.graph.adjacency import build_adjacency_matrix
 from iduedu.graph.routes import normalize_routes, used_routes
 from iduedu.graph.routing_result import DistanceFormat, ShortestPathResult
+from iduedu.graph.timetable import normalize_timetable, prune_timetable
+from iduedu.graph.timetable_routing import WindowStat
 from iduedu.graph.validation import sync_graph_crs, validate_graph
 
 
@@ -46,6 +48,10 @@ class UrbanGraph:
             Edges refer to it by their ``route_key`` column; rows no edge refers
             to are dropped, so clipping or cutting a graph drops the routes it
             loses. Street graphs have none (``None``).
+        timetable: Optional table of trip arrivals and departures in minutes
+            after midnight for one service day, keyed by ``pattern_id``,
+            ``trip_id`` and ``stop_position``. Only patterns referenced by
+            edges are retained.
 
     Raises:
         TypeError: If node or edge tables use unsupported types.
@@ -68,6 +74,7 @@ class UrbanGraph:
         "node_to_adjacency_pos",
         "adjacency_weight",
         "routes",
+        "timetable",
         "_csr_cache",
     )
 
@@ -83,6 +90,7 @@ class UrbanGraph:
     node_to_adjacency_pos: dict
     adjacency_weight: str
     routes: pd.DataFrame | None
+    timetable: pd.DataFrame | None
     _csr_cache: Any
 
     def __init__(
@@ -97,6 +105,7 @@ class UrbanGraph:
         crs: Any | None = None,
         graph_type: str | None = None,
         routes: pd.DataFrame | None = None,
+        timetable: pd.DataFrame | None = None,
     ):
         """Initialize graph tables, topology flags and adjacency cache state."""
 
@@ -110,6 +119,7 @@ class UrbanGraph:
             crs,
             graph_type,
             routes,
+            timetable,
         )
         self.validate()
 
@@ -124,6 +134,7 @@ class UrbanGraph:
         crs,
         graph_type,
         routes,
+        timetable,
     ):
         self.nodes_gdf = nodes_gdf
         self.edges_gdf = edges_gdf
@@ -138,6 +149,7 @@ class UrbanGraph:
         self.adjacency_weight = adjacency_weight
         self._csr_cache = None
         self.routes = used_routes(normalize_routes(routes), edges_gdf)
+        self.timetable = prune_timetable(normalize_timetable(timetable), edges_gdf)
 
     def _with_validated_tables(self, nodes_gdf, edges_gdf) -> "UrbanGraph":
         """Create a fresh graph from derived tables with known-valid schema and topology."""
@@ -153,6 +165,7 @@ class UrbanGraph:
             self.crs,
             self.type,
             self.routes,
+            self.timetable,
         )
         sync_graph_crs(graph)
         return graph
@@ -163,6 +176,7 @@ class UrbanGraph:
 
     def __setstate__(self, state):
         self.routes = None  # graphs pickled before the routes table existed
+        self.timetable = None  # graphs pickled before the timetable existed
         for name, value in state.items():
             setattr(self, name, value)
         self._csr_cache = None
@@ -178,7 +192,9 @@ class UrbanGraph:
             f"UrbanGraph(nodes={len(self.nodes_gdf)}, edges={len(self.edges_gdf)}, "
             f"is_multigraph={self.is_multigraph}, is_directed={self.is_directed}, "
             f"edge_direction_column={self.edge_direction_column!r}, crs={crs_str!r}, type={self.type!r}"
-            + (f", routes={len(self.routes)})" if self.routes is not None else ")")
+            + (f", routes={len(self.routes)}" if self.routes is not None else "")
+            + (f", timetable={len(self.timetable)}" if self.timetable is not None else "")
+            + ")"
         )
 
     @classmethod
@@ -192,6 +208,7 @@ class UrbanGraph:
         adjacency_weight: str = "time_min",
         graph_type: str | None = None,
         routes: pd.DataFrame | None = None,
+        timetable: pd.DataFrame | None = None,
     ) -> "UrbanGraph":
         """Create an empty graph with the requested topology metadata."""
         nodes_gdf = gpd.GeoDataFrame(geometry=gpd.GeoSeries([], crs=crs), crs=crs)
@@ -213,6 +230,7 @@ class UrbanGraph:
             crs=crs,
             graph_type=graph_type,
             routes=routes,
+            timetable=timetable,
         )
 
     def _sync_crs(self) -> None:
@@ -227,6 +245,7 @@ class UrbanGraph:
         """
 
         validate_graph(self)
+        normalize_timetable(self.timetable)
 
     def copy(self) -> "UrbanGraph":
         """Return an independent copy of the graph and cached adjacency state."""
@@ -241,6 +260,7 @@ class UrbanGraph:
             crs=self.crs,
             graph_type=self.type,
             routes=None if self.routes is None else self.routes.copy(),
+            timetable=self.timetable,
         )
 
         if self.adjacency_matrix is not None:
@@ -298,6 +318,7 @@ class UrbanGraph:
         self.crs = other.crs
         self.type = other.type
         self.routes = other.routes
+        self.timetable = other.timetable
         self.validate()
         self._sync_crs()
         self.adjacency_matrix = None
@@ -490,8 +511,16 @@ class UrbanGraph:
         path_storage: Literal["eager", "lazy"] = "eager",
         dtype: np.dtype = np.float32,
         distance_format: DistanceFormat = "frame",
+        departure_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        arrival_time: Any = None,
+        stat: WindowStat | None = None,
     ) -> pd.Series | ShortestPathResult | np.ndarray:
-        """Search once for distances and/or routes. See :func:`iduedu.single_source_dijkstra`."""
+        """Search once for distances and/or routes. See :func:`iduedu.single_source_dijkstra`.
+
+        Time windows and stat follow :func:`iduedu.single_source_dijkstra`.
+        """
         from iduedu.graph.routing import single_source_dijkstra
 
         return single_source_dijkstra(
@@ -505,6 +534,11 @@ class UrbanGraph:
             path_storage=path_storage,
             dtype=dtype,
             distance_format=distance_format,
+            departure_time=departure_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            arrival_time=arrival_time,
+            stat=stat,
         )
 
     def multi_source_dijkstra(
@@ -521,8 +555,16 @@ class UrbanGraph:
         path_storage: Literal["eager", "lazy"] = "eager",
         dtype: np.dtype = np.float32,
         distance_format: DistanceFormat = "frame",
+        departure_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        arrival_time: Any = None,
+        stat: WindowStat | None = None,
     ) -> pd.Series | ShortestPathResult | np.ndarray:
-        """Search from the nearest source. See :func:`iduedu.multi_source_dijkstra`."""
+        """Search from the nearest source. See :func:`iduedu.multi_source_dijkstra`.
+
+        Time windows and stat follow :func:`iduedu.single_source_dijkstra`.
+        """
         from iduedu.graph.routing import multi_source_dijkstra
 
         return multi_source_dijkstra(
@@ -538,6 +580,11 @@ class UrbanGraph:
             path_storage=path_storage,
             dtype=dtype,
             distance_format=distance_format,
+            departure_time=departure_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            arrival_time=arrival_time,
+            stat=stat,
         )
 
     def dijkstra_parallel(
@@ -556,8 +603,16 @@ class UrbanGraph:
         max_workers: int | None = None,
         batch_size: int | None = None,
         distance_format: DistanceFormat = "frame",
+        departure_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        arrival_time: Any = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame | ShortestPathResult | np.ndarray | sparse.csr_array:
-        """Run independent source searches. See :func:`iduedu.dijkstra_parallel`."""
+        """Run independent source searches. See :func:`iduedu.dijkstra_parallel`.
+
+        Time windows and stat follow :func:`iduedu.single_source_dijkstra`.
+        """
         from iduedu.graph.routing import dijkstra_parallel
 
         return dijkstra_parallel(
@@ -575,6 +630,11 @@ class UrbanGraph:
             max_workers=max_workers,
             batch_size=batch_size,
             distance_format=distance_format,
+            departure_time=departure_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            arrival_time=arrival_time,
+            stat=stat,
         )
 
     def single_source_dijkstra_path(
@@ -606,13 +666,30 @@ class UrbanGraph:
         *,
         weight: Literal["length_meter", "time_min"] = "time_min",
         cutoff: float | None = None,
-        method: Literal["bidirectional", "astar", "alt", "dijkstra"] = "bidirectional",
+        method: Literal["auto", "bidirectional", "astar", "alt", "dijkstra"] = "auto",
+        departure_time: Any = None,
+        arrival_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        stat: WindowStat | None = None,
     ) -> tuple[float, list[Any]]:
         """Return the cost and node route of one shortest path. See :func:`iduedu.shortest_path`."""
 
         from iduedu.graph.shortest_paths import shortest_path
 
-        return shortest_path(self, source_node, target_node, weight=weight, cutoff=cutoff, method=method)
+        return shortest_path(
+            self,
+            source_node,
+            target_node,
+            weight=weight,
+            cutoff=cutoff,
+            method=method,
+            departure_time=departure_time,
+            arrival_time=arrival_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            stat=stat,
+        )
 
     def k_shortest_paths(
         self,
@@ -623,13 +700,29 @@ class UrbanGraph:
         weight: Literal["length_meter", "time_min"] = "time_min",
         cutoff: float | None = None,
         max_workers: int | None = None,
+        departure_time: Any = None,
+        arrival_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame:
         """Return up to k shortest loopless paths. See :func:`iduedu.k_shortest_paths`."""
 
         from iduedu.graph.shortest_paths import k_shortest_paths
 
         return k_shortest_paths(
-            self, source_node, target_node, k, weight=weight, cutoff=cutoff, max_workers=max_workers
+            self,
+            source_node,
+            target_node,
+            k,
+            weight=weight,
+            cutoff=cutoff,
+            max_workers=max_workers,
+            departure_time=departure_time,
+            arrival_time=arrival_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            stat=stat,
         )
 
     def alternative_paths(
@@ -643,6 +736,11 @@ class UrbanGraph:
         max_overlap: float = 0.7,
         max_cost_ratio: float = 1.4,
         cutoff: float | None = None,
+        departure_time: Any = None,
+        arrival_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame:
         """Return up to k distinct routes by the penalty method. See :func:`iduedu.alternative_paths`."""
 
@@ -658,6 +756,11 @@ class UrbanGraph:
             max_overlap=max_overlap,
             max_cost_ratio=max_cost_ratio,
             cutoff=cutoff,
+            departure_time=departure_time,
+            arrival_time=arrival_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            stat=stat,
         )
 
     def multi_source_dijkstra_nearest_source(
@@ -670,8 +773,15 @@ class UrbanGraph:
         cutoff: float | None = None,
         reverse: bool = False,
         dtype: np.dtype = np.float32,
+        departure_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        arrival_time: Any = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame:
         """Find the nearest source node and distance for each reachable graph node.
+
+        Time windows and stat follow :func:`iduedu.multi_source_dijkstra_nearest_source`.
 
         See also:
             https://iduclub.github.io/IduEdu/examples/shortest_paths.html
@@ -688,6 +798,11 @@ class UrbanGraph:
             cutoff=cutoff,
             reverse=reverse,
             dtype=dtype,
+            departure_time=departure_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            arrival_time=arrival_time,
+            stat=stat,
         )
 
     def od_matrix(
@@ -709,8 +824,15 @@ class UrbanGraph:
         batch_size: int | None = None,
         method: Literal["auto", "bidirectional", "astar", "dijkstra"] = "auto",
         distance_format: DistanceFormat = "frame",
+        departure_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        arrival_time: Any = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame | ShortestPathResult | np.ndarray | sparse.csr_array:
         """Calculate an OD matrix of shortest paths on this graph.
+
+        Time windows and stat follow :func:`iduedu.od_matrix`.
 
         See also:
             https://iduclub.github.io/IduEdu/examples/shortest_paths.html
@@ -736,6 +858,11 @@ class UrbanGraph:
             batch_size=batch_size,
             method=method,
             distance_format=distance_format,
+            departure_time=departure_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            arrival_time=arrival_time,
+            stat=stat,
         )
 
     def iter_od_matrix(
@@ -757,8 +884,16 @@ class UrbanGraph:
         batch_size: int = 256,
         method: Literal["auto", "bidirectional", "astar", "dijkstra"] = "auto",
         distance_format: DistanceFormat = "frame",
+        departure_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        arrival_time: Any = None,
+        stat: WindowStat | None = None,
     ) -> Iterator[pd.DataFrame | ShortestPathResult | np.ndarray | sparse.csr_array]:
-        """Yield OD origin-row blocks. See :func:`iduedu.iter_od_matrix`."""
+        """Yield OD origin-row blocks. See :func:`iduedu.iter_od_matrix`.
+
+        Time windows and stat follow :func:`iduedu.iter_od_matrix`.
+        """
         from iduedu.graph.routing import iter_od_matrix
 
         return iter_od_matrix(
@@ -779,6 +914,11 @@ class UrbanGraph:
             batch_size=batch_size,
             method=method,
             distance_format=distance_format,
+            departure_time=departure_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            arrival_time=arrival_time,
+            stat=stat,
         )
 
     def path_to_edges(
@@ -1270,6 +1410,10 @@ class UrbanGraph:
         direction: Literal["from", "to"] = "from",
         graph_node_column: str = "graph_node_id",
         max_workers: int | None = None,
+        departure_time: Any = None,
+        arrival_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
     ) -> pd.DataFrame:
         """Find the ``k`` nearest objects of every origin along the network.
 
@@ -1290,6 +1434,10 @@ class UrbanGraph:
             direction=direction,
             graph_node_column=graph_node_column,
             max_workers=max_workers,
+            departure_time=departure_time,
+            arrival_time=arrival_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
         )
 
     def aggregate_objects(
@@ -1307,8 +1455,15 @@ class UrbanGraph:
         direction: Literal["from", "to"] = "from",
         graph_node_column: str = "graph_node_id",
         max_workers: int | None = None,
+        departure_time: Any = None,
+        arrival_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame:
         """Count objects and sum their values within a travel cost of every origin.
+
+        Time windows and stat follow :func:`iduedu.aggregate_objects`.
 
         Functional equivalent: :func:`iduedu.aggregate_objects`.
         """
@@ -1329,6 +1484,11 @@ class UrbanGraph:
             direction=direction,
             graph_node_column=graph_node_column,
             max_workers=max_workers,
+            departure_time=departure_time,
+            arrival_time=arrival_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            stat=stat,
         )
 
     def diversity(
@@ -1347,8 +1507,15 @@ class UrbanGraph:
         direction: Literal["from", "to"] = "from",
         graph_node_column: str = "graph_node_id",
         max_workers: int | None = None,
+        departure_time: Any = None,
+        arrival_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame:
         """Diversity of object categories within a travel cost of every origin.
+
+        Time windows and stat follow :func:`iduedu.diversity`.
 
         Functional equivalent: :func:`iduedu.diversity`.
         """
@@ -1370,6 +1537,11 @@ class UrbanGraph:
             direction=direction,
             graph_node_column=graph_node_column,
             max_workers=max_workers,
+            departure_time=departure_time,
+            arrival_time=arrival_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            stat=stat,
         )
 
     def centrality(
@@ -1385,8 +1557,15 @@ class UrbanGraph:
         sample: int | None = None,
         seed: int | None = 0,
         max_workers: int | None = None,
+        departure_time: Any = None,
+        arrival_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame:
         """Centralities of the nodes within travel-cost thresholds.
+
+        Time windows and stat follow :func:`iduedu.centrality`.
 
         Functional equivalent: :func:`iduedu.centrality`.
         """
@@ -1405,6 +1584,11 @@ class UrbanGraph:
             sample=sample,
             seed=seed,
             max_workers=max_workers,
+            departure_time=departure_time,
+            arrival_time=arrival_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            stat=stat,
         )
 
     def edge_betweenness(
@@ -1416,6 +1600,10 @@ class UrbanGraph:
         sample: int | None = None,
         seed: int | None = 0,
         max_workers: int | None = None,
+        departure_time: Any = None,
+        max_transfers: int | None = None,
+        min_transfer_min: float | None = None,
+        stat: WindowStat | None = None,
     ) -> pd.DataFrame:
         """Betweenness of the edges within travel-cost thresholds.
 
@@ -1432,6 +1620,10 @@ class UrbanGraph:
             sample=sample,
             seed=seed,
             max_workers=max_workers,
+            departure_time=departure_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            stat=stat,
         )
 
     def add_elevation(

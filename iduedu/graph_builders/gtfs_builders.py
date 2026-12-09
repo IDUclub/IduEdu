@@ -315,17 +315,13 @@ def _scheduled_wait_times(
     return waits, single
 
 
-def _frequency_wait_times(
-    feed: GTFSFeed, trips: pd.DataFrame, start: float | None, end: float | None
-) -> tuple[pd.Series, set[str]]:
+def _prepare_frequencies(feed: GTFSFeed, trips: pd.DataFrame) -> pd.DataFrame:
     frequencies = feed.get("frequencies")
     if frequencies is None or frequencies.empty:
-        return pd.Series(dtype=float), set()
-    frequencies = frequencies.loc[frequencies["trip_id"].isin(trips["trip_id"])].copy()
-    if frequencies.empty:
-        return pd.Series(dtype=float), set()
-    frequency_trip_ids = set(frequencies["trip_id"])
+        return pd.DataFrame()
     frequencies = frequencies.merge(trips[["trip_id", "pattern_id"]], on="trip_id", how="inner", validate="many_to_one")
+    if frequencies.empty:
+        return frequencies
     frequencies["_start"] = _time_seconds(frequencies["start_time"], "frequencies.start_time")
     frequencies["_end"] = _time_seconds(frequencies["end_time"], "frequencies.end_time")
     frequencies["_headway"] = pd.to_numeric(frequencies["headway_secs"], errors="coerce")
@@ -338,6 +334,23 @@ def _frequency_wait_times(
     )
     if invalid.any():
         raise GTFSValidationError(f"frequencies.txt has {int(invalid.sum())} invalid rows")
+    return frequencies
+
+
+def _distinct_windows(frequencies: pd.DataFrame) -> pd.DataFrame:
+    """One frequency row per pattern and window: some feeds copy a route's row onto every timed trip."""
+    return frequencies.sort_values(["pattern_id", "_start", "trip_id"]).drop_duplicates(
+        ["pattern_id", "_start", "_end", "_headway"]
+    )
+
+
+def _frequency_wait_times(
+    feed: GTFSFeed, trips: pd.DataFrame, start: float | None, end: float | None
+) -> tuple[pd.Series, set[str]]:
+    frequencies = _prepare_frequencies(feed, trips)
+    if frequencies.empty:
+        return pd.Series(dtype=float), set()
+    frequency_trip_ids = set(frequencies["trip_id"])
 
     adjusted_end = end
     if start is not None and end is not None and end < start:
@@ -352,10 +365,55 @@ def _frequency_wait_times(
     frequencies = frequencies.loc[frequencies["_duration"].gt(0)].copy()
     if frequencies.empty:
         return pd.Series(dtype=float), frequency_trip_ids
+    frequencies = _distinct_windows(frequencies)
     frequencies["_weighted_wait"] = frequencies["_duration"] * frequencies["_headway"] / 120
     grouped = frequencies.groupby("pattern_id", sort=False)
     waits = grouped["_weighted_wait"].sum() / grouped["_duration"].sum()
     return waits, frequency_trip_ids
+
+
+def _frequency_trip_id(trip_id: str, departure: float) -> str:
+    hours, seconds = divmod(int(departure), 3600)
+    minutes, seconds = divmod(seconds, 60)
+    return f"{trip_id}@{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
+def _build_timetable(feed: GTFSFeed, trips: pd.DataFrame, stop_times: pd.DataFrame) -> pd.DataFrame:
+    """Use the full day's interpolated stop times, expanding headway-based trips.
+
+    A pattern leaves its first stop at most once per moment: frequency rows that repeat the window of another
+    trip of the same pattern (some feeds give every timed trip a copy of its route's frequency row) are expanded
+    once, and departures that still coincide keep the template that sorts first.
+    """
+    frequencies = _prepare_frequencies(feed, trips)
+    time_columns = ["arrival_seconds", "departure_seconds"]
+    positions = ["pattern_id", "trip_id", "stop_position"]
+    times = stop_times[[*positions, *time_columns]]
+    if not frequencies.empty:
+        windows = _distinct_windows(frequencies)
+        departure_rows = [
+            (pattern_id, trip_id, departure, _frequency_trip_id(trip_id, departure))
+            for pattern_id, trip_id, start, end, headway in windows[
+                ["pattern_id", "trip_id", "_start", "_end", "_headway"]
+            ].itertuples(index=False, name=None)
+            for departure in np.arange(start, end, headway)
+        ]
+        departures = pd.DataFrame(departure_rows, columns=["pattern_id", "trip_id", "_departure", "_expanded_id"])
+        departures = departures.drop_duplicates(["pattern_id", "_departure"])[["trip_id", "_departure", "_expanded_id"]]
+        is_frequency = times["trip_id"].isin(frequencies["trip_id"])
+        templates = times.loc[is_frequency]
+        origin = templates.loc[templates["stop_position"].eq(0)].set_index("trip_id")["departure_seconds"]
+        expanded = departures.merge(templates, on="trip_id", how="inner")
+        origin_times = expanded["trip_id"].map(origin)
+        for column in time_columns:
+            expanded[column] = expanded[column] - origin_times + expanded["_departure"]
+        expanded["trip_id"] = expanded["_expanded_id"]
+        times = pd.concat([times.loc[~is_frequency], expanded[times.columns]], ignore_index=True)
+
+    return times[positions].assign(
+        arrival_min=times["arrival_seconds"] / 60,
+        departure_min=times["departure_seconds"] / 60,
+    )
 
 
 def _one_day_wait_times(
@@ -433,8 +491,13 @@ def _boarding_wait_times(
     end: float | None,
     single_departure_wait_min: float | None,
     day_types: list[tuple[frozenset[str], int]] | None = None,
+    *,
+    keep_unboardable: bool = False,
 ) -> pd.Series:
     """Boarding wait per pattern-stop: of one day, or of the average day (``day_types``).
+
+    With ``keep_unboardable`` (a timetable is attached) pattern-stops without a static wait keep their
+    boarding edges with an infinite wait, so no warning is given for them.
 
     A gap is only a gap between departures of the same day. With ``day_types`` each
     distinct service day is computed on its own trips and the waits are averaged with
@@ -449,7 +512,7 @@ def _boarding_wait_times(
     if single_departure_wait_min is not None and len(single) > 0:
         fallback = pd.Series(float(single_departure_wait_min), index=single)
         waits = pd.concat([waits, fallback.loc[~fallback.index.isin(waits.index)]])
-    elif len(single) > 0:
+    elif len(single) > 0 and not keep_unboardable:
         logger.warning(
             f"Omitting boarding edges for {len(single)} pattern stops with only one departure; "
             "set single_departure_wait_min to keep them"
@@ -685,6 +748,7 @@ def _build_graph_tables(
     crs: Any | None,
     walk_speed_m_per_min: float,
     feed_id: str,
+    timetable: pd.DataFrame | None,
 ) -> UrbanGraph:
     pattern_stops = _canonical_pattern_stops(trips, stop_times)
     route_keys = _pattern_route_keys(pattern_stops, feed_id)
@@ -842,6 +906,9 @@ def _build_graph_tables(
                 "route_key": row["route_key"],
             }
             wait = waits.get(key, np.nan)
+            if pd.isna(wait) and timetable is not None:
+                # No static wait in the window, but trips of the day: boardable only by the timetable.
+                wait = np.inf
             if row["pickup_type"] != "1" and pd.notna(wait):
                 add_edge(platform_node, route_node, connector, "boarding", 0.0, float(wait), **edge_attrs)
             if row["drop_off_type"] != "1":
@@ -889,11 +956,10 @@ def _build_graph_tables(
                 str(row["type"]),
                 length_meter,
                 float(travel_time),
-                route_id=str(row["route_id"]),
-                pattern_id=int(pattern_id),
-                route=row.get("route_short_name", ""),
-                route_key=row["route_key"],
+                **edge_attrs,
             )
+            if timetable is not None:
+                edge_records[-1]["timetable_base_min"] = edge_records[-1]["time_min"]
 
     if pathways is not None and not pathways.empty:
         for _, row in pathways.iterrows():
@@ -966,8 +1032,11 @@ def _build_graph_tables(
             crs=local_crs,
             graph_type="public_transport",
             routes=routes,
+            timetable=timetable,
         )
     edges = gpd.GeoDataFrame(edge_records, geometry="geometry", crs=local_crs)
+    if timetable is not None and "timetable_base_min" not in edges:
+        edges["timetable_base_min"] = np.nan
     edges["k"] = edges.groupby(["u", "v"], sort=False).cumcount()
     ordered = ["u", "v", "k"] + [column for column in edges.columns if column not in {"u", "v", "k"}]
     edges = edges[ordered]
@@ -980,6 +1049,7 @@ def _build_graph_tables(
         crs=local_crs,
         graph_type="public_transport",
         routes=routes,
+        timetable=timetable,
     )
 
 
@@ -1009,6 +1079,7 @@ def get_gtfs_public_transport_graph(
     single_departure_wait_min: float | None = None,
     walk_speed_m_per_min: float = DEFAULT_WALK_SPEED_M_PER_MIN,
     feed_id: str | None = None,
+    timetable: bool = True,
 ) -> UrbanGraph:
     """Build a static public-transport ``UrbanGraph`` from a local GTFS feed.
 
@@ -1057,6 +1128,9 @@ def get_gtfs_public_transport_graph(
             directory name of the feed without ``.zip`` (the names of merged sources joined
             by ``+``). Give each feed its own, stable name when keys from several feeds
             are stored together.
+        timetable: Attach trip arrivals and departures when exactly one service day
+            is resolved. The timetable covers that whole day independently of
+            ``start_time`` and ``end_time``, including expanded frequency-based departures.
 
     Returns:
         Directed multigraph of type ``"public_transport"`` with a ``routes`` table, one row
@@ -1127,8 +1201,17 @@ def get_gtfs_public_transport_graph(
         return _empty_gtfs_graph(crs)
     trips, stop_times = _assign_patterns(trips, stop_times)
     segment_times = _segment_times(stop_times)
+    one_service_day = parsed_date is not None or sum(count for _, count in day_types or ()) == 1
+    with_timetable = timetable and one_service_day
     waits = _boarding_wait_times(
-        source, trips, stop_times, parsed_start, parsed_end, single_departure_wait_min, day_types
+        source,
+        trips,
+        stop_times,
+        parsed_start,
+        parsed_end,
+        single_departure_wait_min,
+        day_types,
+        keep_unboardable=with_timetable,
     )
     if feed_id is not None and (not str(feed_id) or ":" in str(feed_id)):
         raise ValueError("feed_id must be a non-empty name without ':'")
@@ -1141,4 +1224,5 @@ def get_gtfs_public_transport_graph(
         crs,
         walk_speed_m_per_min,
         feed_id=str(feed_id) if feed_id is not None else feed_id_of(source),
+        timetable=_build_timetable(source, trips, stop_times) if with_timetable else None,
     )

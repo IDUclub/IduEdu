@@ -56,6 +56,9 @@ msgstr "Точки отправления и объекты — это узлы 
 msgid "``weight`` is ``time_min`` (minutes, the default) or ``length_meter`` (metres), and ``cutoff`` is inclusive in the same units. ``direction=\"from\"`` measures the way from the origin to the object and ``direction=\"to\"`` the way back. The two differ on directed graphs, such as a drive graph with one-way streets or an intermodal graph with boarding waits."
 msgstr "``weight`` — это ``time_min`` (минуты, по умолчанию) или ``length_meter`` (метры), а ``cutoff`` включает границу и задаётся в тех же единицах. ``direction=\"from\"`` измеряет путь от точки отправления к объекту, а ``direction=\"to\"`` — обратный. Они различаются на ориентированных графах, например на автомобильном графе с односторонними улицами или на интермодальном графе с ожиданием посадки."
 
+msgid "On a graph with a timetable, ``departure_time`` or ``arrival_time`` (a time or a window with ``stat``) and ``max_transfers`` make the searches follow the trips (see :doc:`../routing/timetable`). With ``direction=\"from\"`` the departure is from the origins and the arrival at the objects; with ``direction=\"to\"`` the reverse. Sums over a window are reduced with ``stat``, so ``\"mean\"`` gives the time-averaged count; :func:`nearest_objects` takes a single time only."
+msgstr "На графе с расписанием параметры ``departure_time`` или ``arrival_time`` (одно время или окно с ``stat``) и ``max_transfers`` задают поиск с учётом рейсов (см. :doc:`../routing/timetable`). При ``direction=\"from\"`` отправляются из исходных точек и прибывают к объектам, при ``direction=\"to\"`` — наоборот. Суммы для отдельных моментов окна сводятся с помощью ``stat``, поэтому ``\"mean\"`` даёт среднее по времени число объектов. :func:`nearest_objects` принимает только одно время."
+
 msgid "Method"
 msgstr "Метод"
 

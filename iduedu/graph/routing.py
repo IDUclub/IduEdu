@@ -1,5 +1,7 @@
+# pylint: disable=too-many-lines
 """Shared Dijkstra workflows for distances, routes and origin-destination tables."""
 
+from functools import partial
 from typing import Any, Iterable, Iterator, Literal
 
 import numpy as np
@@ -22,6 +24,16 @@ from iduedu.graph.routing_result import (
     _RouteList,
     _store,
     _validate_distance_format,
+)
+from iduedu.graph.timetable_routing import (
+    ClockSearch,
+    WindowStat,
+    clock_window,
+    compile_timetable,
+    max_boardings,
+    parse_clock,
+    require_clock,
+    transfer_minutes,
 )
 from iduedu.graph.urban_graph import UrbanGraph
 
@@ -64,8 +76,9 @@ def _cutoff_float(cutoff):
 # (nodes index, edges table, weight) last validated for this matrix | None,
 # (nodes table, its geometry array, x, y) of the node coordinates in matrix order | None,
 # {landmark count: LandmarkTable} for ALT searches | None,
-# copies of the edge columns the matrix was built from (see _matrix_source) | None]
-_MATRIX, _FORWARD, _REVERSE, _NODE_IDS, _CHECKED, _COORDS, _LANDMARKS, _SOURCE = range(8)
+# copies of the edge columns the matrix was built from (see _matrix_source) | None,
+# (timetable table, edges table, {backward: (compiled TimetableGraph, horizon)}) of timetable searches | None]
+_MATRIX, _FORWARD, _REVERSE, _NODE_IDS, _CHECKED, _COORDS, _LANDMARKS, _SOURCE, _TIMETABLE = range(9)
 PAIR_METHODS = ("bidirectional", "astar", "alt", "dijkstra")
 #: Landmarks of method="alt": more make the estimate sharper and the tables larger (8 bytes per node
 #: and landmark on a directed graph, 4 on an undirected one).
@@ -85,6 +98,7 @@ def _cache(urban_graph):
         cache = urban_graph._csr_cache = [
             matrix,
             forward,
+            None,
             None,
             None,
             None,
@@ -205,6 +219,66 @@ def _prepare_graph(urban_graph, *, weight, cutoff, reverse):
     cache[_CHECKED] = (nodes_index, edges, weight)
     cache[_SOURCE] = _matrix_source(urban_graph, weight)
     return _csr_graph(urban_graph, reverse=reverse)
+
+
+def _clock(urban_graph, matrix, *, weight, reverse, departure_time, max_transfers, min_transfer_min, arrival_time=None):
+    """``matrix`` itself, or the timetable search of ``urban_graph`` leaving at ``departure_time``.
+
+    With ``arrival_time``, ``matrix`` is the transposed graph and the search runs back from the sources: costs
+    are the minutes between the latest departure that still arrives at a source by ``arrival_time`` and it.
+    """
+    if not require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
+        return matrix
+    if departure_time is not None and arrival_time is not None:
+        raise ValueError("pass departure_time or arrival_time, not both")
+    backward = arrival_time is not None
+    clock = parse_clock(arrival_time, name="arrival_time") if backward else parse_clock(departure_time)
+    boardings = max_boardings(max_transfers)
+    transfer = transfer_minutes(min_transfer_min)
+    if weight != "time_min":
+        raise ValueError(f"searches with a timetable use weight='time_min', got {weight!r}")
+    if backward and not reverse:
+        raise ValueError("searches with arrival_time run back from the sources; pass reverse=True")
+    if not backward and reverse:
+        raise ValueError("searches with departure_time run forward from the sources; reverse must be False")
+    cache = _cache(urban_graph)
+    entry = cache[_TIMETABLE]
+    timetable, edges = getattr(urban_graph, "timetable", None), urban_graph.edges_gdf
+    if entry is None or entry[0] is not timetable or entry[1] is not edges:
+        entry = cache[_TIMETABLE] = (timetable, edges, {})
+    if backward not in entry[2]:
+        entry[2][backward] = compile_timetable(urban_graph, matrix, backward=backward)
+    compiled, horizon = entry[2][backward]
+    if backward:
+        if clock > horizon:
+            raise ValueError(f"arrival_time is later than the timetable allows ({horizon:.0f} minutes)")
+        clock = horizon - clock
+    return ClockSearch(compiled, clock, boardings, transfer)
+
+
+def _search_graph(
+    urban_graph,
+    *,
+    weight,
+    cutoff,
+    reverse,
+    departure_time=None,
+    arrival_time=None,
+    max_transfers=None,
+    min_transfer_min=None,
+):
+    """The matrix searched by distance kernels: static, or the timetable leaving or arriving at a time."""
+    csr = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=reverse)
+    return _clock(
+        urban_graph,
+        csr,
+        weight=weight,
+        reverse=reverse,
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+    )
 
 
 def _node_coordinates(graph):
@@ -347,6 +421,41 @@ def _search_many(graph, sources, targets, cutoff, output, max_workers, batch_siz
     return searches
 
 
+def _window_distances(window, samples, *, all_nodes=None, sparse_output=False):
+    """Reduce costs in their input order, aligning implicit targets by graph node order."""
+    first = samples[0]
+    if isinstance(first, np.ndarray):
+        values = window.reduce(samples).astype(first.dtype, copy=False)
+        if sparse_output:
+            rows, cols = np.where(np.isfinite(values))
+            return sparse.csr_array((values[rows, cols], (rows, cols)), shape=values.shape)
+        return values
+
+    series = isinstance(first, pd.Series)
+    axis = 0 if series else 1
+    frame_dtype = None if series else next((sample.dtypes.iloc[0] for sample in samples if len(sample.columns)), None)
+    if all_nodes is not None:
+        reached = np.concatenate([sample.axes[axis].to_numpy(dtype=object) for sample in samples])
+        labels = all_nodes[all_nodes.isin(reached)]
+        samples = [sample.reindex(labels, axis=axis, fill_value=np.inf) for sample in samples]
+    values = window.reduce(sample.to_numpy() for sample in samples)
+    if series:
+        return _distance_series(values, samples[0].index, first.dtype.subtype, first.attrs, name=first.name)
+    result = pd.DataFrame(values, index=first.index, columns=samples[0].columns)
+    if frame_dtype is not None:
+        result = result.astype(frame_dtype)
+    result.attrs.update(first.attrs)
+    return result
+
+
+def _window_owners(graph, owners, index):
+    """Most frequent reachable owner, breaking ties by graph node order."""
+    node_index = graph.nodes_gdf.index
+    positions = pd.DataFrame([node_index.get_indexer(owner.reindex(index)) for owner in owners])
+    most_frequent = positions.where(positions >= 0).mode().iloc[:1].to_numpy(dtype=np.intp).ravel()
+    return pd.Series(_node_ids(graph)[most_frequent], index=index, name="source_node", dtype=object)
+
+
 def _series_search(
     graph,
     sources,
@@ -360,8 +469,46 @@ def _series_search(
     dtype,
     distance_format,
     nearest=False,
+    departure_time=None,
+    max_transfers=None,
+    min_transfer_min=None,
+    arrival_time=None,
+    window=None,
 ):
+    if window is not None:
+        search_at = partial(
+            _series_search,
+            graph,
+            sources,
+            target_nodes=None if target_nodes is None else list(target_nodes),
+            weight=weight,
+            cutoff=cutoff,
+            reverse=reverse,
+            output=output,
+            path_storage=path_storage,
+            dtype=dtype,
+            distance_format=distance_format,
+            nearest=nearest,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+        )
+        distances, owners = zip(*(search_at(**times) for times in window.options()))
+        implicit = target_nodes is None and distance_format == "frame"
+        all_nodes = pd.Index(_node_ids(graph), name="node") if implicit else None
+        reduced = _window_distances(window, distances, all_nodes=all_nodes)
+        return reduced, _window_owners(graph, owners, reduced.index) if nearest else None
+
     matrix = _prepare_graph(graph, weight=weight, cutoff=cutoff, reverse=reverse)
+    matrix = _clock(
+        graph,
+        matrix,
+        weight=weight,
+        reverse=reverse,
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+    )
     source_positions = np.unique(_positions(graph, sources.to_numpy()))
     target_positions, index = _targets(graph, target_nodes)
     search = matrix.search(source_positions, target_positions, _cutoff_float(cutoff), output != "distances")
@@ -420,6 +567,11 @@ def single_source_dijkstra(
     path_storage: PathStorage = "eager",
     dtype: np.dtype = np.float32,
     distance_format: DistanceFormat = "frame",
+    departure_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    arrival_time: Any = None,
+    stat: WindowStat | None = None,
 ) -> pd.Series | ShortestPathResult | np.ndarray:
     """Search from one node; return distances, paths, or both from one traversal.
 
@@ -442,11 +594,28 @@ def single_source_dijkstra(
             With ``target_nodes=None``, it covers all nodes in ``nodes_gdf`` order.
             With ``"both"``, the path Series follows the same order and keeps the node labels.
             ``"sparse"`` is available only for matrix results.
+        departure_time: Leave the sources at this time of the service day (``"08:00"``, ``"25:10:00"``,
+            a ``datetime.time`` or minutes after midnight) and follow ``urban_graph.timetable``: a travel edge
+            is taken by the next trip, and costs are minutes after the departure. Needs ``weight="time_min"``,
+            a directed graph with a timetable and ``reverse=False``. None (default) uses the static weights.
+        max_transfers: With ``departure_time`` or ``arrival_time``, the most transfers a route may make (None:
+            any).
+        min_transfer_min: Minimum minutes (non-negative) from reaching the platform to boarding each
+            subsequent vehicle. The first boarding is exempt. Requires ``departure_time`` or ``arrival_time``.
+        arrival_time: Arrive at the sources by this time instead (same formats as ``departure_time``; needs
+            ``reverse=True``): the search runs back along the timetable, and the cost of a node is the minutes
+            between the latest departure from it that still arrives in time and ``arrival_time``.
+        stat: Statistic for a ``departure_time`` or ``arrival_time`` window. Pass ``(start, end)`` or
+            ``(start, end, step)`` to sample from start up to but excluding end. The positive step is in
+            minutes (default 1). Windows require ``output="distances"``. Choose ``"mean"`` (default),
+            ``"median"``, ``"min"``, ``"max"`` or a percentile from 0 to 100. Unreachable samples count as
+            infinity. An implicit target is included in a Series if it is reachable at any sampled time.
 
     Returns:
         A sparse Series, a one-dimensional distance array, or a ShortestPathResult.
         Missing costs and paths are inf and None, respectively.
     """
+    window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage)
     _validate_distance_format(distance_format, output, one_dimensional="single-source results")
     sources = _sources(urban_graph, [source_node], None, "graph_node_id")
@@ -461,6 +630,11 @@ def single_source_dijkstra(
         path_storage=path_storage,
         dtype=dtype,
         distance_format=distance_format,
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+        window=window,
     )[0]
 
 
@@ -478,6 +652,11 @@ def multi_source_dijkstra(
     path_storage: PathStorage = "eager",
     dtype: np.dtype = np.float32,
     distance_format: DistanceFormat = "frame",
+    departure_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    arrival_time: Any = None,
+    stat: WindowStat | None = None,
 ) -> pd.Series | ShortestPathResult | np.ndarray:
     """Search from the nearest member of one combined source set.
 
@@ -493,7 +672,10 @@ def multi_source_dijkstra(
     one-dimensional NumPy array with ``np.inf`` for unreachable or out-of-cutoff nodes. With
     ``target_nodes=None``, it covers all nodes in ``nodes_gdf`` order. The default
     ``"frame"`` returns a Series. ``"sparse"`` is available only for matrix results.
+    Timetable options, including time windows and ``stat``, follow :func:`single_source_dijkstra`.
+    All sources leave at the same departure time.
     """
+    window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage)
     _validate_distance_format(distance_format, output, one_dimensional="multi-source results")
     sources = _sources(urban_graph, source_nodes, gdf_sources, graph_node_column)
@@ -509,6 +691,11 @@ def multi_source_dijkstra(
         dtype=dtype,
         distance_format=distance_format,
         nearest=output == "both",
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+        window=window,
     )[0]
 
 
@@ -528,6 +715,11 @@ def dijkstra_parallel(
     max_workers: int | None = None,
     batch_size: int | None = None,
     distance_format: DistanceFormat = "frame",
+    departure_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    arrival_time: Any = None,
+    stat: WindowStat | None = None,
 ) -> RoutingOutput:
     """Run independent searches, sharing work for sources mapped to the same node.
 
@@ -548,11 +740,88 @@ def dijkstra_parallel(
     ``nodes_gdf.index[j]`` in the distance array and its path table. Dense distances
     allocate one row per source across all nodes. The eager path table also
     spans all nodes, so prefer ``path_storage="lazy"`` for individual route lookups.
+    Timetable options, including time windows and ``stat``, follow :func:`single_source_dijkstra`.
     """
+    window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage, max_workers, batch_size)
     _validate_distance_format(distance_format, output)
     sources = _sources(urban_graph, source_nodes, gdf_sources, graph_node_column)
+    return _parallel_search(
+        urban_graph,
+        sources,
+        target_nodes=target_nodes,
+        weight=weight,
+        cutoff=cutoff,
+        reverse=reverse,
+        output=output,
+        path_storage=path_storage,
+        dtype=dtype,
+        max_workers=max_workers,
+        batch_size=batch_size,
+        distance_format=distance_format,
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+        window=window,
+    )
+
+
+def _parallel_search(
+    urban_graph,
+    sources,
+    *,
+    target_nodes,
+    weight,
+    cutoff,
+    reverse,
+    output,
+    path_storage,
+    dtype,
+    max_workers,
+    batch_size,
+    distance_format,
+    max_transfers,
+    min_transfer_min,
+    departure_time=None,
+    arrival_time=None,
+    window=None,
+):
+    if window is not None:
+        sparse_output = distance_format == "sparse"
+        search_at = partial(
+            _parallel_search,
+            urban_graph,
+            sources,
+            target_nodes=None if target_nodes is None else list(target_nodes),
+            weight=weight,
+            cutoff=cutoff,
+            reverse=reverse,
+            output=output,
+            path_storage=path_storage,
+            dtype=dtype,
+            max_workers=max_workers,
+            batch_size=batch_size,
+            distance_format="dense" if sparse_output else distance_format,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+        )
+        samples = [search_at(**times) for times in window.options()]
+        implicit = target_nodes is None and distance_format == "frame"
+        all_nodes = pd.Index(_node_ids(urban_graph), name="node") if implicit else None
+        return _window_distances(window, samples, all_nodes=all_nodes, sparse_output=sparse_output)
+
     matrix = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=reverse)
+    matrix = _clock(
+        urban_graph,
+        matrix,
+        weight=weight,
+        reverse=reverse,
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+    )
     source_positions = _positions(urban_graph, sources.to_numpy())
     unique_sources, inverse = np.unique(source_positions, return_inverse=True)
     target_positions, columns = _targets(urban_graph, target_nodes)
@@ -663,6 +932,13 @@ def _od_pairs(
     return _finish(output, distances, store, path_storage)
 
 
+def _clock_method(method):
+    """Pairwise method of a departure-time OD table: only per-origin searches follow the timetable."""
+    if method not in ("auto", "dijkstra"):
+        raise ValueError(f"OD tables with departure_time use method='dijkstra', got {method!r}")
+    return "dijkstra"
+
+
 def _od_resolved(
     graph,
     origins,
@@ -678,12 +954,44 @@ def _od_resolved(
     mode,
     distance_format,
     method="auto",
+    departure_time=None,
+    max_transfers=None,
+    min_transfer_min=None,
+    arrival_time=None,
+    window=None,
 ):
+    if window is not None:
+        sparse_output = distance_format == "sparse"
+        search_at = partial(
+            _od_resolved,
+            graph,
+            origins,
+            destinations,
+            weight=weight,
+            dtype=dtype,
+            cutoff=cutoff,
+            max_workers=max_workers,
+            batch_size=batch_size,
+            output=output,
+            path_storage=path_storage,
+            mode=mode,
+            distance_format="dense" if sparse_output else distance_format,
+            method=method,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+        )
+        samples = [search_at(**times) for times in window.options()]
+        return _window_distances(window, samples, sparse_output=sparse_output)
+
     if mode not in {"all_to_all", "pairwise"}:
         raise ValueError("mode must be 'all_to_all' or 'pairwise'")
     if mode == "pairwise" and len(origins) != len(destinations):
         raise ValueError("pairwise mode requires the same number of origins and destinations")
     _check_od_method(mode, method)
+    if require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
+        method = _clock_method(method)
+        if arrival_time is not None and mode == "pairwise":
+            raise ValueError("pairwise OD tables with arrival_time are not supported yet; use mode='all_to_all'")
     if mode == "pairwise" and method == "auto":
         method = _auto_pair_method(origins)
     if mode == "pairwise" and method != "dijkstra":
@@ -700,8 +1008,21 @@ def _od_resolved(
             method=method,
             distance_format=distance_format,
         )
-    transposed = mode == "all_to_all" and destinations.nunique() < origins.nunique()
+    # Searching back from the destinations answers another question once trips leave at fixed times.
+    transposed = arrival_time is not None or (
+        departure_time is None and mode == "all_to_all" and destinations.nunique() < origins.nunique()
+    )
     matrix = _prepare_graph(graph, weight=weight, cutoff=cutoff, reverse=transposed)
+    matrix = _clock(
+        graph,
+        matrix,
+        weight=weight,
+        reverse=transposed,
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+    )
     origin_positions = _positions(graph, origins.to_numpy())
     destination_positions = _positions(graph, destinations.to_numpy())
     calc_origins, calc_targets = (
@@ -780,6 +1101,11 @@ def od_matrix(
     batch_size: int | None = None,
     method: Literal["auto", "bidirectional", "astar", "dijkstra"] = "auto",
     distance_format: DistanceFormat = "frame",
+    departure_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    arrival_time: Any = None,
+    stat: WindowStat | None = None,
 ) -> RoutingOutput:
     """Compute OD distances, node routes, or both with one search per unique source.
 
@@ -815,6 +1141,18 @@ def od_matrix(
             CSR array for all-to-all mode. An absent entry means unreachable.
             Explicit zero costs are stored, so never call ``eliminate_zeros``.
             Use ``.tocoo()`` to get the ``row``, ``col`` and ``data`` arrays.
+        departure_time: Leave the origins at this time of the service day (``"08:00"``, ``"25:10:00"``,
+            a ``datetime.time`` or minutes after midnight) and follow ``urban_graph.timetable``: a travel edge
+            is taken by the next trip, and costs are minutes after the departure. Needs ``weight="time_min"``,
+            a directed graph with a timetable. None (default) uses the static weights.
+        max_transfers: With ``departure_time`` or ``arrival_time``, the most transfers a route may make (None:
+            any). With a departure time every unique origin runs its own search.
+        min_transfer_min: Minimum transfer time as in :func:`single_source_dijkstra`.
+        arrival_time: Arrive at the destinations by this time instead (same formats as ``departure_time``):
+            every unique destination runs one search back along the timetable, and a cost is the minutes from
+            the latest departure from the origin that still arrives in time to ``arrival_time``. All-to-all
+            tables only.
+        stat: Reduce a departure or arrival window as in :func:`single_source_dijkstra`.
 
     Returns:
         A sparse DataFrame, ShortestPathResult or distance array. Array axes follow
@@ -824,6 +1162,7 @@ def od_matrix(
         Searches use the smaller unique input side when possible, stop once
         requested targets settle, and restore original directed route order.
     """
+    window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage, max_workers, batch_size)
     _validate_distance_format(distance_format, output, one_dimensional="pairwise mode" if mode == "pairwise" else None)
     cutoff = _resolve_cutoff(cutoff, threshold)
@@ -845,6 +1184,11 @@ def od_matrix(
         mode=mode,
         method=method,
         distance_format=distance_format,
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+        window=window,
     )
 
 
@@ -867,6 +1211,11 @@ def iter_od_matrix(
     batch_size: int = 256,
     method: Literal["auto", "bidirectional", "astar", "dijkstra"] = "auto",
     distance_format: DistanceFormat = "frame",
+    departure_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    arrival_time: Any = None,
+    stat: WindowStat | None = None,
 ) -> Iterator[RoutingOutput]:
     """Yield OD results in origin-row blocks, using the same options as od_matrix.
 
@@ -879,7 +1228,9 @@ def iter_od_matrix(
     Each block uses the selected ``distance_format``. With ``output="both"``, blocks
     are ShortestPathResult objects with distances in that format and pandas paths.
     Pairwise mode supports ``"frame"`` and ``"dense"``.
+    Time windows and ``stat`` follow :func:`single_source_dijkstra` and apply to every block.
     """
+    window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage, max_workers, batch_size)
     _validate_distance_format(distance_format, output, one_dimensional="pairwise mode" if mode == "pairwise" else None)
     if batch_size is None:
@@ -893,6 +1244,8 @@ def iter_od_matrix(
     if mode == "pairwise" and len(origins) != len(destinations):
         raise ValueError("pairwise mode requires the same number of origins and destinations")
     _check_od_method(mode, method)
+    if require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
+        method = _clock_method(method)
     if mode == "pairwise" and method == "auto":
         method = _auto_pair_method(origins)
     for start in range(0, len(origins), batch_size):
@@ -910,6 +1263,11 @@ def iter_od_matrix(
             mode=mode,
             method=method,
             distance_format=distance_format,
+            departure_time=departure_time,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+            arrival_time=arrival_time,
+            window=window,
         )
 
 
@@ -968,13 +1326,21 @@ def multi_source_dijkstra_nearest_source(
     cutoff: float | None = None,
     reverse: bool = False,
     dtype: np.dtype = np.float32,
+    departure_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    arrival_time: Any = None,
+    stat: WindowStat | None = None,
 ) -> pd.DataFrame:
     """Return nearest source_node and dist columns for each reachable node.
 
     This pandas table includes both source identifiers and costs. Use
     :func:`multi_source_dijkstra` with ``output="distances"`` and
     ``distance_format="dense"`` for an array of nearest-source costs.
+    Time windows and ``stat`` follow :func:`single_source_dijkstra`. In a window, ``source_node`` is
+    the most frequent nearest source across reachable samples, with ties broken in graph node order.
     """
+    window = clock_window(departure_time, arrival_time, stat)
     sources = _sources(urban_graph, source_nodes, gdf_sources, graph_node_column)
     distances, owners = _series_search(
         urban_graph,
@@ -988,6 +1354,11 @@ def multi_source_dijkstra_nearest_source(
         dtype=dtype,
         distance_format="frame",
         nearest=True,
+        departure_time=departure_time,
+        max_transfers=max_transfers,
+        min_transfer_min=min_transfer_min,
+        arrival_time=arrival_time,
+        window=window,
     )
     result = pd.concat([owners, distances], axis=1)
     result.attrs.update(distances.attrs)

@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -8,6 +9,7 @@ from iduedu.overpass.parsers import (
     overpass_subway2edgenode,
     parse_maxspeed_to_m_per_min,
     parse_overpass_subway_data,
+    patch_members_roles_inplace,
     route_member_tags,
 )
 
@@ -517,6 +519,29 @@ _KNOWN = {
     ("node", 2): {"tags": {"railway": "subway_entrance"}, "__latlon__": (30.3001, 59.9001)},
     ("way", 3): {"tags": {"public_transport": "platform"}, "__center__": (30.3002, 59.9002)},
 }
+
+
+@pytest.mark.parametrize("as_array", [False, True])
+def test_patch_members_keeps_present_way_geometry_and_fills_missing_geometry(monkeypatch, as_array):
+    geometry = [{"lon": 30.3, "lat": 59.9}, {"lon": 30.4, "lat": 59.9}]
+    present = np.array(geometry, dtype=object) if as_array else geometry
+    empty = np.empty(0, dtype=object) if as_array else []
+    members = [
+        {"type": "way", "ref": 3, "role": "platform", "geometry": present},
+        {"type": "way", "ref": 4, "role": "platform", "geometry": empty},
+        {"type": "way", "ref": 5, "role": "platform", "geometry": None},
+    ]
+    stop_areas = pd.DataFrame([_stop_area_row(10, members)])
+    known = {("way", ref): {"__geometry__": geometry} for ref in (4, 5)}
+
+    def forbidden(missing):
+        pytest.fail(f"Unexpected member request: {missing}")
+
+    monkeypatch.setattr("iduedu.overpass.parsers.fetch_member_tags", forbidden)
+    patch_members_roles_inplace(stop_areas, known)
+    assert members[0]["geometry"] is present
+    assert members[1]["geometry"] is geometry
+    assert members[2]["geometry"] is geometry
 
 
 def test_known_members_need_no_second_request(monkeypatch):

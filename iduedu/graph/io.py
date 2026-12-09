@@ -24,6 +24,7 @@ EDGES_FILE = "edges.parquet"
 ADJACENCY_FILE = "adjacency.npz"
 ADJACENCY_NODELIST_FILE = "adjacency_nodelist.parquet"
 ROUTES_FILE = "routes.parquet"
+TIMETABLE_FILE = "timetable.parquet"
 
 
 def _stringify_mixed_columns(frame):
@@ -59,8 +60,8 @@ def write_urban_graph(
     """Write an ``UrbanGraph`` to an ``.urbangraph`` archive.
 
     The archive contains ``metadata.json``, ``nodes.parquet`` and
-    ``edges.parquet``, and ``routes.parquet`` when the graph has a ``routes``
-    table. If ``include_adjacency`` is true and the graph has a
+    ``edges.parquet``, plus ``routes.parquet`` and ``timetable.parquet`` for
+    the optional tables when present. If ``include_adjacency`` is true and the graph has a
     cached adjacency matrix, the cache is stored as ``adjacency.npz`` together
     with its nodelist.
 
@@ -111,6 +112,8 @@ def write_urban_graph(
             edges_to_write.to_parquet(tmp_path / EDGES_FILE, index=True)
             if routes_to_write is not None:
                 routes_to_write.to_parquet(tmp_path / ROUTES_FILE, index=True)
+            if graph.timetable is not None:
+                graph.timetable.to_parquet(tmp_path / TIMETABLE_FILE, index=False)
 
             if metadata["has_adjacency"]:
                 sparse.save_npz(tmp_path / ADJACENCY_FILE, graph.adjacency_matrix)
@@ -128,6 +131,8 @@ def write_urban_graph(
                 archive.write(tmp_path / EDGES_FILE, EDGES_FILE)
                 if routes_to_write is not None:
                     archive.write(tmp_path / ROUTES_FILE, ROUTES_FILE)
+                if graph.timetable is not None:
+                    archive.write(tmp_path / TIMETABLE_FILE, TIMETABLE_FILE)
                 if metadata["has_adjacency"]:
                     archive.write(tmp_path / ADJACENCY_FILE, ADJACENCY_FILE)
                     archive.write(tmp_path / ADJACENCY_NODELIST_FILE, ADJACENCY_NODELIST_FILE)
@@ -171,7 +176,8 @@ def read_urban_graph(path: str | Path, *, validate: bool = True) -> UrbanGraph:
             _restore_object_columns(nodes_gdf, metadata.get("nodes_object_columns", []))
             _restore_object_columns(edges_gdf, metadata.get("edges_object_columns", []))
             routes = None
-            if metadata.get("has_routes") and ROUTES_FILE in archive.namelist():
+            members = set(archive.namelist())
+            if metadata.get("has_routes") and ROUTES_FILE in members:
                 routes = _read_frame(archive, ROUTES_FILE, "dataframe")
                 _decode_object_columns(routes, metadata.get("routes_encoded_columns", []))
                 _restore_object_columns(routes, metadata.get("routes_object_columns", []))
@@ -185,9 +191,10 @@ def read_urban_graph(path: str | Path, *, validate: bool = True) -> UrbanGraph:
                 crs=metadata["crs"],
                 graph_type=metadata["graph_type"],
                 routes=routes,
+                timetable=_read_frame(archive, TIMETABLE_FILE, "dataframe") if TIMETABLE_FILE in members else None,
             )
 
-            if metadata.get("has_adjacency") and {ADJACENCY_FILE, ADJACENCY_NODELIST_FILE} <= set(archive.namelist()):
+            if metadata.get("has_adjacency") and {ADJACENCY_FILE, ADJACENCY_NODELIST_FILE} <= members:
                 graph.adjacency_matrix = sparse.load_npz(BytesIO(archive.read(ADJACENCY_FILE)))
                 adjacency_nodelist = pd.read_parquet(BytesIO(archive.read(ADJACENCY_NODELIST_FILE)))
                 graph.adjacency_nodelist = adjacency_nodelist["node"].tolist()
@@ -225,6 +232,7 @@ def _build_metadata(graph: UrbanGraph, *, include_adjacency: bool) -> dict:
         "adjacency_weight": graph.adjacency_weight,
         "has_adjacency": has_adjacency,
         "has_routes": graph.routes is not None,
+        "has_timetable": graph.timetable is not None,
     }
 
 

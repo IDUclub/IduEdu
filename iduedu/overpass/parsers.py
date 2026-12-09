@@ -716,6 +716,11 @@ def _role_unknown(member: dict) -> bool:
     return (member.get("role") or "").strip().lower() not in SUBWAY_ROLE_TYPES
 
 
+def _has_member_geometry(member: dict) -> bool:
+    geometry = member.get("geometry")
+    return geometry is not None and len(geometry) > 0
+
+
 def patch_members_roles_inplace(stop_areas_df, known_members: dict | None = None):
     """Fill missing or unknown subway stop-area member roles and missing geometry in place.
 
@@ -735,10 +740,7 @@ def patch_members_roles_inplace(stop_areas_df, known_members: dict | None = None
             role_missing = _role_unknown(m)
 
             has_latlon = "lat" in m and "lon" in m and m["lat"] is not None and m["lon"] is not None
-            has_geom = "geometry" in m and m["geometry"]
-            geo_missing = (not has_latlon) and (not has_geom)
-
-            if role_missing or geo_missing:
+            if role_missing or not (has_latlon or _has_member_geometry(m)):
                 missing.append({"type": m["type"], "ref": int(m["ref"])})
 
     if not missing:
@@ -770,8 +772,7 @@ def patch_members_roles_inplace(stop_areas_df, known_members: dict | None = None
                     lon, lat = payload["__center__"]
                     m["lon"], m["lat"] = lon, lat
 
-            has_geom = "geometry" in m and m["geometry"]
-            if not has_geom and "__geometry__" in payload:
+            if not _has_member_geometry(m) and "__geometry__" in payload:
                 m["geometry"] = payload["__geometry__"]
 
 
@@ -838,7 +839,7 @@ def parse_overpass_subway_data(
         start_idx = len(graph_nodes)
 
         for node in chain.from_iterable(all_nodes):
-            if "geometry" in node:
+            if _has_member_geometry(node):
                 new_lon, new_lat = LineString((xy["lon"], xy["lat"]) for xy in node["geometry"]).centroid.xy
                 node["lon"], node["lat"] = new_lon[0], new_lat[0]
             if "lon" not in node:

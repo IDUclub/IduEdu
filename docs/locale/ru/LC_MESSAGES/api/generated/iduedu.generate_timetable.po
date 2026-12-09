@@ -1,0 +1,90 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-04 13:20+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.generate\\_timetable"
+msgstr "iduedu.generate\\_timetable"
+
+msgid "Generate one service day of trips for the OSM routes of a public-transport or intermodal graph."
+msgstr "Создаёт расписание рейсов на один сервисный день для маршрутов OSM в графе общественного транспорта или интермодальном графе."
+
+# | msgid "Every route runs at a fixed headway. Its first departure falls at a
+# | random moment within the first headway after ``start_time``, and later
+# stops
+# | follow by the ``time_min`` of the travel edges, which already include the
+# | dwell at the stops. With the default headway (twice the average wait of
+# the
+# | mode) the wait averaged over a headway equals the static boarding wait, so
+# | results are meaningful as averages over a window of departure times. A
+# route
+# | whose travel edges do not form one chain (gaps, branches) gets one pattern
+# | per chain, each with its own phase; a closed ring starts at its smallest
+# | node id. Routes that already have a pattern, such as GTFS routes, keep
+# their
+# | trips."
+msgid "Every route runs at a fixed headway. Its first departure falls at a random moment within the first headway after ``start_time``, and later stops follow by the ``time_min`` of the travel edges, which already include the dwell at the stops. A route whose travel edges do not form one chain (gaps, branches) gets one pattern per chain, each with its own phase. A closed ring starts at its smallest node id. Routes that already have a pattern, such as GTFS routes, keep their trips."
+msgstr "На каждом маршруте интервал движения постоянен. Первый рейс отправляется в случайный момент в пределах первого интервала после ``start_time``. Время на следующих остановках рассчитывается по ``time_min`` рёбер движения, куда уже входит время стоянки. Если рёбра движения маршрута не образуют единой цепочки из-за разрывов или ответвлений, для каждой цепочки создаётся отдельный паттерн со своим сдвигом времени. Замкнутое кольцо начинается с узла с наименьшим идентификатором. Маршруты с заданным паттерном, например маршруты GTFS, сохраняют свои рейсы."
+
+msgid "The headway model uses OSM route and stop features and was trained on routes with GTFS headways. On held-out cities, the typical multiplicative error by mode was about 1.3–1.7× for the model and 1.4–2.2× for the registry constant."
+msgstr "Модель использует признаки маршрутов и остановок OSM и обучена на маршрутах с интервалами из GTFS. На отложенных городах типичная мультипликативная ошибка по видам транспорта составляла примерно 1,3–1,7 раза у модели и 1,4–2,2 раза у константы из реестра."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Graph with OSM routes (``route_key`` ``osm:r<id>`` on its edges and in ``graph.routes``)."
+msgstr "Граф с маршрутами OSM (``route_key`` вида ``osm:r<id>`` на рёбрах и в ``graph.routes``)."
+
+msgid "Start of service: ``\"HH:MM[:SS]\"``, a ``datetime.time`` or minutes after midnight."
+msgstr "Начало движения в формате ``\"HH:MM[:SS]\"``, в виде значения ``datetime.time`` или в минутах после полуночи."
+
+msgid "No trip leaves its first stop later than this; may pass 24:00. Trips may end after it."
+msgstr "Самое позднее время отправления рейса с первой остановки. Может быть позже 24:00. Рейс может закончиться позже этого времени."
+
+# | msgid "Minutes between departures: one number for every route, or a dict
+# | keyed by ``route_key`` or by mode. Routes without one use their OSM
+# | ``interval`` tag, then twice the average wait of their mode in
+# | ``registry``."
+msgid "Minutes between departures. Supply one number for all routes or a dict keyed by ``route_key`` or mode, with the route key taking priority. Without an override, the first available source is a positive finite OSM ``interval`` tag, then the headway model, then twice the average wait of the mode in ``registry``."
+msgstr "Интервал между отправлениями в минутах. Можно задать одно число для всех маршрутов или словарь с ключами ``route_key`` либо с ключами по видам транспорта. Ключ маршрута имеет приоритет. Если интервал явно не задан, берётся первый доступный источник в следующем порядке — положительное конечное значение тега OSM ``interval``, прогноз модели, удвоенное среднее ожидание для данного вида транспорта из ``registry``."
+
+msgid "Estimate missing intervals for bus, trolleybus, train, tram and subway by default. Set to ``False`` to fall back directly from the OSM tag to the registry."
+msgstr "По умолчанию оценивает недостающие интервалы для автобуса, троллейбуса, поезда, трамвая и метро. При ``False`` после тега OSM сразу используется реестр."
+
+msgid "Transport specifications; ``DEFAULT_REGISTRY_W_TRAIN`` by default."
+msgstr "Характеристики видов транспорта. По умолчанию используется ``DEFAULT_REGISTRY_W_TRAIN``."
+
+msgid "Seed of the phases; the same seed gives the same trips."
+msgstr "Начальное значение генератора случайных сдвигов времени. При одинаковом начальном значении получаются одинаковые рейсы."
+
+msgid "Return type"
+msgstr "Тип возвращаемого значения"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\``"
+
+msgid "Returns"
+msgstr "Возвращаемое значение"
+
+# | msgid "A copy of the graph with ``timetable`` and, on the edges of the new
+# | patterns, ``pattern_id``, ``stop_position`` and ``timetable_base_min``."
+msgid "A copy of the graph with ``timetable`` and, on the edges of the new patterns, ``pattern_id``, ``stop_position`` and ``timetable_base_min``. Newly scheduled routes in ``routes`` record ``headway_min`` and ``headway_source`` (``\"override\"``, ``\"interval\"``, ``\"model\"`` or ``\"registry\"``)."
+msgstr "Копия графа с ``timetable``. На рёбрах новых паттернов появляются ``pattern_id``, ``stop_position`` и ``timetable_base_min``. Для маршрутов, которым создано расписание, таблица ``routes`` хранит ``headway_min`` и ``headway_source`` (``\"override\"``, ``\"interval\"``, ``\"model\"`` или ``\"registry\"``)."
+
+msgid "Raises"
+msgstr "Исключения"
+
+msgid "If a time or a headway is invalid, or ``end_time`` is before ``start_time``."
+msgstr "Если время или интервал движения заданы неверно либо ``end_time`` раньше ``start_time``."
+

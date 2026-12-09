@@ -166,6 +166,17 @@ msgstr "Один маршрут двунаправленным поиском, A
 msgid ":func:`~iduedu.shortest_path`, :func:`~iduedu.alternative_paths`, :func:`~iduedu.k_shortest_paths`"
 msgstr ":func:`~iduedu.shortest_path`, :func:`~iduedu.alternative_paths`, :func:`~iduedu.k_shortest_paths`"
 
+# | msgid ":doc:`routing/shortest_paths`"
+msgid ":doc:`routing/timetable`"
+msgstr ":doc:`routing/timetable`"
+
+msgid "Leave at a time or arrive by a time along GTFS or generated trips; transfer limits; departure windows"
+msgstr "Отправление в заданное время или прибытие к заданному времени по расписанию GTFS или сгенерированным рейсам, ограничения на число пересадок и окна отправления"
+
+# | msgid ":func:`~iduedu.graph_stats`, :func:`~iduedu.local_stats`"
+msgid ":func:`~iduedu.generate_timetable`, :func:`~iduedu.od_matrix`"
+msgstr ":func:`~iduedu.generate_timetable`, :func:`~iduedu.od_matrix`"
+
 msgid ":doc:`analysis/statistics`"
 msgstr ":doc:`analysis/statistics`"
 

@@ -89,6 +89,18 @@ msgstr "``\"edges\"`` (по умолчанию) — таблица рёбер; `
 msgid "Number of threads; ``None`` uses all cores."
 msgstr "Число потоков; ``None`` использует все ядра."
 
+msgid "Every cluster leaves at this time of the service day and its trips follow ``urban_graph.timetable`` along earliest-arrival forests (``weight=\"time_min\"``); costs and ``cutoff`` are minutes after departure. A window ``(start, end[, step])`` reduces the flows of every departure time by ``stat`` (the mean by default), as in :func:`iduedu.single_source_dijkstra`."
+msgstr "Каждая группа отправляется в это время сервисного дня, и её поездки следуют ``urban_graph.timetable`` по лесам самого раннего прибытия (``weight=\"time_min\"``); стоимости и ``cutoff`` — минуты после отправления. Окно ``(start, end[, step])`` сводит потоки всех моментов отправления статистикой ``stat`` (по умолчанию средним), как в :func:`iduedu.single_source_dijkstra`."
+
+msgid "With a time, the most transfers between vehicles (None: any)."
+msgstr "При заданном времени — наибольшее число пересадок между транспортными средствами (None — любое)."
+
+msgid "Minimum transfer time as in :func:`iduedu.single_source_dijkstra`."
+msgstr "Минимальное время пересадки, как в :func:`iduedu.single_source_dijkstra`."
+
+msgid "Statistic of a departure window."
+msgstr "Статистика по окну отправления."
+
 msgid "Return type"
 msgstr "Тип результата"
 

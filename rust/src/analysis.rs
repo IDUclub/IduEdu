@@ -7,6 +7,25 @@
 use crate::csr::Csr;
 use crate::dijkstra::Scratch;
 
+/// A single-source search that hands every settled node and its cost to `visit`, in order of cost, up
+/// to the inclusive `cutoff`, and stops when `visit` returns `false`. Static weights
+/// ([`StaticWalk`]) and timetable searches leaving at a fixed time share the analysis kernels this way.
+pub trait Walk {
+    fn walk(&mut self, source: i32, cutoff: f32, visit: &mut dyn FnMut(usize, f32) -> bool);
+}
+
+/// [`Walk`] over the static weights of a graph.
+pub struct StaticWalk<'a, 'g> {
+    pub g: Csr<'g>,
+    pub sc: &'a mut Scratch,
+}
+
+impl Walk for StaticWalk<'_, '_> {
+    fn walk(&mut self, source: i32, cutoff: f32, visit: &mut dyn FnMut(usize, f32) -> bool) {
+        self.sc.walk(self.g, source, cutoff, visit);
+    }
+}
+
 /// How a value counts at travel cost `d` from the source, within a band of cutoff `c`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[repr(u8)]
@@ -114,8 +133,7 @@ impl<'a> Values<'a> {
 /// node. With `skip_source` the values at the source node itself do not count.
 #[allow(clippy::too_many_arguments)]
 pub fn gather(
-    g: Csr,
-    sc: &mut Scratch,
+    w: &mut dyn Walk,
     source: i32,
     values: Values,
     n_cols: usize,
@@ -125,7 +143,7 @@ pub fn gather(
 ) {
     let n_bands = bands.cutoffs.len();
     let with_exp = bands.uses_exp();
-    sc.walk(g, source, bands.max(), |node, d| {
+    w.walk(source, bands.max(), &mut |node, d| {
         if skip_source && node == source as usize {
             return true;
         }
@@ -150,8 +168,7 @@ pub fn gather(
 /// the band's cutoff. `acc` is `n_slots × bands × n_cols`.
 #[allow(clippy::too_many_arguments)]
 pub fn scatter(
-    g: Csr,
-    sc: &mut Scratch,
+    w: &mut dyn Walk,
     source: i32,
     cols: &[i32],
     data: &[f32],
@@ -165,7 +182,7 @@ pub fn scatter(
     }
     let n_bands = bands.cutoffs.len();
     let with_exp = bands.uses_exp();
-    sc.walk(g, source, bands.max(), |node, d| {
+    w.walk(source, bands.max(), &mut |node, d| {
         let slot = slots[node];
         if slot < 0 {
             return true;
@@ -187,8 +204,7 @@ pub fn scatter(
 /// `counts[node] > 0` until at least `k` objects are found or `cutoff` is passed.
 #[allow(clippy::too_many_arguments)]
 pub fn nearest(
-    g: Csr,
-    sc: &mut Scratch,
+    w: &mut dyn Walk,
     source: i32,
     counts: &[i32],
     k: i64,
@@ -197,7 +213,7 @@ pub fn nearest(
     costs: &mut Vec<f32>,
 ) {
     let mut found = 0i64;
-    sc.walk(g, source, cutoff, |node, d| {
+    w.walk(source, cutoff, &mut |node, d| {
         let c = counts[node];
         if c > 0 {
             nodes.push(node as i32);
@@ -208,11 +224,132 @@ pub fn nearest(
     });
 }
 
+/// Position of the cheapest arc `u -> v` (the first of equally cheap ones, the arc a static search relaxed).
+pub(crate) fn cheapest_arc(g: Csr, u: usize, v: usize) -> usize {
+    let (cols, weights) = g.row(u);
+    let mut best = (usize::MAX, f32::INFINITY);
+    for (i, (&c, &w)) in cols.iter().zip(weights).enumerate() {
+        if c as usize == v && (best.0 == usize::MAX || w < best.1) {
+            best = (i, w);
+        }
+    }
+    g.indptr[u] as usize + best.0
+}
+
+/// A search seen as a forest of settled entries in order of cost: the static Dijkstra settles one entry per
+/// node, a timetable search one per node or, when boardings are limited, one per label. Betweenness and flow
+/// assignment run on this forest, so they serve both kinds of search with one accumulation.
+pub trait Forest {
+    /// Grow the forest from `sources` up to the inclusive `cutoff`; the sources come first.
+    fn grow(&mut self, sources: &[i32], cutoff: f32);
+    /// Number of settled entries.
+    fn len(&self) -> usize;
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+    /// Node of an entry.
+    fn node(&self, entry: usize) -> usize;
+    /// Cost of an entry from the sources; non-decreasing along the entries.
+    fn cost(&self, entry: usize) -> f32;
+    /// Whether the entry is the one reported for its node, where the paths to the node end.
+    fn ends(&self, entry: usize) -> bool;
+    /// Parent entry on the search tree (`None` for a source).
+    fn parent(&self, entry: usize) -> Option<usize>;
+    /// Position of the arc from the parent entry to this one.
+    fn arc(&self, entry: usize) -> usize;
+    /// Every earlier entry whose arc reaches this one at its cost, with that arc: the predecessors of
+    /// Brandes' accumulation, so that equally short paths share their weight.
+    fn preds(&self, entry: usize, f: impl FnMut(usize, usize));
+    /// Reset the buffers for the next search.
+    fn clear(&mut self);
+}
+
+pub(crate) const UNRANKED: u32 = u32::MAX;
+
+/// Ranks of a graph's nodes in a settle order, all unsettled.
+pub fn new_ranks(n: usize) -> Vec<u32> {
+    vec![UNRANKED; n]
+}
+
+/// [`Forest`] of the static Dijkstra: `tree` keeps parents for flows (multi-source), `rev` lists the
+/// incoming arcs for the predecessors of betweenness.
+pub struct StaticForest<'a, 'g> {
+    pub g: Csr<'g>,
+    pub rev: Option<&'a ReverseArcs>,
+    pub sc: &'a mut Scratch,
+    pub rank: &'a mut [u32],
+    pub tree: bool,
+}
+
+impl Forest for StaticForest<'_, '_> {
+    fn grow(&mut self, sources: &[i32], cutoff: f32) {
+        if self.tree {
+            self.sc.run_tree(self.g, sources, cutoff);
+        } else {
+            self.sc.run_single(self.g, sources[0], cutoff);
+        }
+        for (i, &v) in self.sc.settled_order().iter().enumerate() {
+            self.rank[v as usize] = i as u32;
+        }
+    }
+
+    fn len(&self) -> usize {
+        self.sc.settled_order().len()
+    }
+
+    #[inline]
+    fn node(&self, entry: usize) -> usize {
+        self.sc.settled_order()[entry] as usize
+    }
+
+    #[inline]
+    fn cost(&self, entry: usize) -> f32 {
+        self.sc.cost(self.node(entry))
+    }
+
+    #[inline]
+    fn ends(&self, _entry: usize) -> bool {
+        true
+    }
+
+    #[inline]
+    fn parent(&self, entry: usize) -> Option<usize> {
+        let p = self.sc.parent(self.node(entry));
+        (p >= 0).then(|| self.rank[p as usize] as usize)
+    }
+
+    fn arc(&self, entry: usize) -> usize {
+        let v = self.node(entry);
+        cheapest_arc(self.g, self.sc.parent(v) as usize, v)
+    }
+
+    #[inline]
+    fn preds(&self, entry: usize, mut f: impl FnMut(usize, usize)) {
+        let rev = self.rev.expect("predecessors need the incoming arcs");
+        let w = self.node(entry);
+        let (rank_w, cost_w) = (self.rank[w], self.sc.cost(w));
+        for k in rev.indptr[w]..rev.indptr[w + 1] {
+            let v = rev.tail[k] as usize;
+            let arc = rev.arc[k] as usize;
+            if self.rank[v] < rank_w && self.sc.cost(v) + self.g.data[arc] == cost_w {
+                f(self.rank[v] as usize, arc);
+            }
+        }
+    }
+
+    fn clear(&mut self) {
+        for &v in self.sc.settled_order() {
+            self.rank[v as usize] = UNRANKED;
+        }
+        self.sc.clear();
+    }
+}
+
 /// Incoming arcs of every node: `(indptr, tail, arc)` where `arc` is the position of the arc in `g`.
 pub struct ReverseArcs {
-    indptr: Vec<usize>,
-    tail: Vec<u32>,
-    arc: Vec<u32>,
+    pub(crate) indptr: Vec<usize>,
+    pub(crate) tail: Vec<u32>,
+    pub(crate) arc: Vec<u32>,
 }
 
 impl ReverseArcs {
@@ -242,21 +379,19 @@ impl ReverseArcs {
     }
 }
 
-/// Per-worker buffers of the betweenness kernel.
+/// Per-worker buffers of the betweenness kernel: path counts and dependencies per entry, node ranks.
 pub struct Brandes {
-    sigma: Vec<f64>,
-    delta: Vec<f64>,
-    rank: Vec<u32>,
+    pub(crate) sigma: Vec<f64>,
+    pub(crate) delta: Vec<f64>,
+    pub(crate) rank: Vec<u32>,
 }
-
-const UNRANKED: u32 = u32::MAX;
 
 impl Brandes {
     pub fn new(n: usize) -> Brandes {
         Brandes {
-            sigma: vec![0.0; n],
-            delta: vec![0.0; n],
-            rank: vec![UNRANKED; n],
+            sigma: Vec::new(),
+            delta: Vec::new(),
+            rank: new_ranks(n),
         }
     }
 }
@@ -277,6 +412,38 @@ pub fn betweenness(
     cutoffs: &[f32],
     weights: Option<&[f32]>,
     node_acc: &mut [f64],
+    edge_acc: Option<&mut [f64]>,
+) {
+    let Brandes { sigma, delta, rank } = work;
+    let mut forest = StaticForest {
+        g,
+        rev: Some(rev),
+        sc,
+        rank,
+        tree: false,
+    };
+    accumulate(
+        &mut forest,
+        sigma,
+        delta,
+        source,
+        cutoffs,
+        weights,
+        node_acc,
+        edge_acc,
+    );
+}
+
+/// [`betweenness`] on any [`Forest`] grown from `source`; `sigma` and `delta` are per-entry buffers.
+#[allow(clippy::too_many_arguments)]
+pub fn accumulate<F: Forest>(
+    f: &mut F,
+    sigma: &mut Vec<f64>,
+    delta: &mut Vec<f64>,
+    source: i32,
+    cutoffs: &[f32],
+    weights: Option<&[f32]>,
+    node_acc: &mut [f64],
     mut edge_acc: Option<&mut [f64]>,
 ) {
     let n_bands = cutoffs.len();
@@ -284,58 +451,59 @@ pub fn betweenness(
     if source_weight == 0.0 {
         return;
     }
-    sc.run_single(g, source, cutoffs.last().copied().unwrap_or(f32::INFINITY));
-    let order = sc.settled_order();
-    for (i, &v) in order.iter().enumerate() {
-        work.rank[v as usize] = i as u32;
-    }
+    f.grow(&[source], cutoffs.last().copied().unwrap_or(f32::INFINITY));
+    let len = f.len();
+    sigma.clear();
+    sigma.resize(len, 0.0);
+    delta.clear();
+    delta.resize(len, 0.0);
     // Number of shortest paths from the source, in settling order.
-    work.sigma[source as usize] = 1.0;
-    for &w in &order[1..] {
-        let w = w as usize;
-        let mut sigma = 0.0;
-        for k in rev.indptr[w]..rev.indptr[w + 1] {
-            let v = rev.tail[k] as usize;
-            if work.rank[v] < work.rank[w] && sc.cost(v) + g.data[rev.arc[k] as usize] == sc.cost(w)
-            {
-                sigma += work.sigma[v];
-            }
-        }
-        work.sigma[w] = sigma;
+    if len > 0 {
+        sigma[0] = 1.0;
+    }
+    for e in 1..len {
+        let mut paths = 0.0;
+        f.preds(e, |p, _| paths += sigma[p]);
+        sigma[e] = paths;
     }
 
     for (band, &cutoff) in cutoffs.iter().enumerate() {
-        let reach = order.partition_point(|&v| sc.cost(v as usize) <= cutoff);
-        for &w in &order[..reach] {
-            work.delta[w as usize] = 0.0;
-        }
-        for &w in order[1..reach].iter().rev() {
-            let w = w as usize;
-            let target_weight = weights.map_or(1.0, |x| f64::from(x[w]));
-            let delta_w = work.delta[w];
-            let share = (target_weight + delta_w) / work.sigma[w];
-            for k in rev.indptr[w]..rev.indptr[w + 1] {
-                let v = rev.tail[k] as usize;
-                let arc = rev.arc[k] as usize;
-                if work.rank[v] < work.rank[w] && sc.cost(v) + g.data[arc] == sc.cost(w) {
-                    let through = work.sigma[v] * share;
-                    work.delta[v] += through;
-                    if let Some(edges) = edge_acc.as_deref_mut() {
-                        edges[arc * n_bands + band] += source_weight * through;
-                    }
+        let reach = first_beyond(len, |e| f.cost(e) > cutoff);
+        delta[..reach].fill(0.0);
+        for e in (1..reach).rev() {
+            let w = f.node(e);
+            let target_weight = if f.ends(e) {
+                weights.map_or(1.0, |x| f64::from(x[w]))
+            } else {
+                0.0
+            };
+            let delta_w = delta[e];
+            let share = (target_weight + delta_w) / sigma[e];
+            f.preds(e, |p, arc| {
+                let through = sigma[p] * share;
+                delta[p] += through;
+                if let Some(edges) = edge_acc.as_deref_mut() {
+                    edges[arc * n_bands + band] += source_weight * through;
                 }
-            }
+            });
             node_acc[w * n_bands + band] += source_weight * delta_w;
         }
     }
+    f.clear();
+}
 
-    for &v in order {
-        let v = v as usize;
-        work.rank[v] = UNRANKED;
-        work.sigma[v] = 0.0;
-        work.delta[v] = 0.0;
+/// The first position of a non-decreasing order that is `beyond` (`len` when none is).
+fn first_beyond(len: usize, beyond: impl Fn(usize) -> bool) -> usize {
+    let (mut lo, mut hi) = (0usize, len);
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if beyond(mid) {
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
     }
-    sc.clear();
+    lo
 }
 
 #[cfg(test)]
@@ -386,7 +554,15 @@ mod tests {
             decays: &[Decay::Flat],
         };
         let mut out = vec![0.0; 2];
-        gather(g, &mut sc, 1, values, 1, bands, false, &mut out);
+        gather(
+            &mut StaticWalk { g, sc: &mut sc },
+            1,
+            values,
+            1,
+            bands,
+            false,
+            &mut out,
+        );
         assert_eq!(out, vec![10.0, 11.0]);
 
         let linear = Bands {
@@ -394,7 +570,15 @@ mod tests {
             ..bands
         };
         let mut out = vec![0.0; 2];
-        gather(g, &mut sc, 1, values, 1, linear, false, &mut out);
+        gather(
+            &mut StaticWalk { g, sc: &mut sc },
+            1,
+            values,
+            1,
+            linear,
+            false,
+            &mut out,
+        );
         assert!(
             (out[0] - 0.0).abs() < 1e-12
                 && (out[1] - (10.0 * (1.0 - 1.0 / 3.0) + 1.0 / 3.0)).abs() < 1e-12
@@ -403,12 +587,38 @@ mod tests {
         // The same sums by spreading each value from its own node.
         let slots = [-1, 0, -1, -1];
         let mut acc = vec![0.0; 2];
-        scatter(g, &mut sc, 0, &[0], &[10.0], 1, &slots, bands, &mut acc);
-        scatter(g, &mut sc, 3, &[0], &[1.0], 1, &slots, bands, &mut acc);
+        scatter(
+            &mut StaticWalk { g, sc: &mut sc },
+            0,
+            &[0],
+            &[10.0],
+            1,
+            &slots,
+            bands,
+            &mut acc,
+        );
+        scatter(
+            &mut StaticWalk { g, sc: &mut sc },
+            3,
+            &[0],
+            &[1.0],
+            1,
+            &slots,
+            bands,
+            &mut acc,
+        );
         assert_eq!(acc, vec![10.0, 11.0]);
 
         let mut skipped = vec![0.0; 2];
-        gather(g, &mut sc, 0, values, 1, bands, true, &mut skipped);
+        gather(
+            &mut StaticWalk { g, sc: &mut sc },
+            0,
+            values,
+            1,
+            bands,
+            true,
+            &mut skipped,
+        );
         assert_eq!(skipped, vec![0.0, 1.0]);
     }
 
@@ -423,8 +633,7 @@ mod tests {
         let mut sc = Scratch::new(4);
         let (mut nodes, mut costs) = (Vec::new(), Vec::new());
         nearest(
-            g,
-            &mut sc,
+            &mut StaticWalk { g, sc: &mut sc },
             0,
             &[0, 2, 1, 5],
             3,
@@ -435,7 +644,15 @@ mod tests {
         assert_eq!((nodes.clone(), costs.clone()), (vec![1, 2], vec![1.0, 2.0]));
         nodes.clear();
         costs.clear();
-        nearest(g, &mut sc, 0, &[0, 2, 1, 5], 9, 2.5, &mut nodes, &mut costs);
+        nearest(
+            &mut StaticWalk { g, sc: &mut sc },
+            0,
+            &[0, 2, 1, 5],
+            9,
+            2.5,
+            &mut nodes,
+            &mut costs,
+        );
         assert_eq!(nodes, vec![1, 2]);
     }
 

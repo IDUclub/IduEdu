@@ -20,8 +20,11 @@ msgstr "iduedu.multi\\_source\\_dijkstra\\_nearest\\_source"
 msgid "Return nearest source_node and dist columns for each reachable node."
 msgstr "Возвращает столбцы ближайшего source_node и dist для каждого достижимого узла."
 
-msgid "This pandas table includes both source identifiers and costs. Use :func:`multi_source_dijkstra` with ``output=\"distances\"`` and ``distance_format=\"dense\"`` for an array of nearest-source costs."
-msgstr "Таблица pandas содержит идентификаторы источников и стоимости. Чтобы получить массив стоимостей до ближайшего источника, вызовите :func:`multi_source_dijkstra` с ``output=\"distances\"`` и ``distance_format=\"dense\"``."
+# | msgid "This pandas table includes both source identifiers and costs. Use
+# | :func:`multi_source_dijkstra` with ``output=\"distances\"`` and
+# | ``distance_format=\"dense\"`` for an array of nearest-source costs."
+msgid "This pandas table includes both source identifiers and costs. Use :func:`multi_source_dijkstra` with ``output=\"distances\"`` and ``distance_format=\"dense\"`` for an array of nearest-source costs. Time windows and ``stat`` follow :func:`single_source_dijkstra`. In a window, ``source_node`` is the most frequent nearest source across reachable samples, with ties broken in graph node order."
+msgstr "Таблица pandas содержит идентификаторы источников и стоимости. Чтобы получить массив стоимостей до ближайшего источника, вызовите :func:`multi_source_dijkstra` с ``output=\"distances\"`` и ``distance_format=\"dense\"``. Окна времени и ``stat`` действуют так же, как в :func:`single_source_dijkstra`. Для окна ``source_node`` — источник, который чаще всего оказывается ближайшим среди тех моментов окна, когда цель достижима. При равной частоте выбирается первый источник в порядке узлов графа."
 
 msgid "Return type"
 msgstr "Тип результата"

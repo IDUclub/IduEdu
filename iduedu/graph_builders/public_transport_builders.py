@@ -117,6 +117,24 @@ def _text_tag(tags: dict, key: str):
     return None if value is None else str(value)
 
 
+def _shelter_share(members, member_tags: dict) -> float:
+    platforms, stops = set(), set()
+    for member in members if isinstance(members, list) else ():
+        if not isinstance(member, dict) or member.get("type") not in {"node", "way"}:
+            continue
+        role = str(member.get("role", "")).strip().lower()
+        key = (member["type"], member["ref"])
+        if role.startswith("platform"):
+            platforms.add(key)
+        elif role.startswith("stop"):
+            stops.add(key)
+    selected = platforms or stops
+    if not selected:
+        return np.nan
+    sheltered = sum(str(member_tags.get(key, {}).get("shelter", "")).strip().lower() == "yes" for key in selected)
+    return sheltered / len(selected)
+
+
 def osm_routes_table(elements: pd.DataFrame, transport_types, route_tags=None) -> pd.DataFrame:
     """Routes table of OSM route relations: one row per relation of ``transport_types``.
 
@@ -124,6 +142,7 @@ def osm_routes_table(elements: pd.DataFrame, transport_types, route_tags=None) -
     ``osm:r<master id>`` and ``line_name`` its ``ref`` (or ``name``). ``route_tags`` (by default
     ``config.transport_route_attr``) are copied from the relation; ``osm_id`` and ``osm_route`` (the raw
     ``route`` value, e.g. ``light_rail`` for a tram) are added.
+    ``shelter_share`` is the share of the route's stops (platform members, else stop members) tagged ``shelter=yes``.
     """
     route_tags = sorted(config.transport_route_attr if route_tags is None else set(route_tags))
     if elements is None or elements.empty or "type" not in elements.columns:
@@ -131,7 +150,8 @@ def osm_routes_table(elements: pd.DataFrame, transport_types, route_tags=None) -
     relations = elements[elements["type"].eq("relation")]
     tags = relations["tags"].map(lambda value: value if isinstance(value, dict) else {})
     masters: dict[int, tuple[str, str | None]] = {}
-    for rid, members, master_tags in zip(relations["id"], relations.get("members", pd.Series(dtype=object)), tags):
+    members_by_relation = relations.get("members", pd.Series(None, index=relations.index, dtype=object))
+    for rid, members, master_tags in zip(relations["id"], members_by_relation, tags):
         if master_tags.get("type") != "route_master" or not isinstance(members, list):
             continue
         line = (f"osm:r{int(rid)}", _text_tag(master_tags, "ref") or _text_tag(master_tags, "name"))
@@ -139,8 +159,11 @@ def osm_routes_table(elements: pd.DataFrame, transport_types, route_tags=None) -
             if isinstance(member, dict) and member.get("type") == "relation":
                 masters.setdefault(int(member["ref"]), line)
     wanted = set(transport_types)
+    member_tags = route_member_tags(elements)
     rows = []
-    for rid, route_tags_of, mode in zip(relations["id"], tags, relations.get("transport_type")):
+    for rid, route_tags_of, mode, members in zip(
+        relations["id"], tags, relations["transport_type"], members_by_relation
+    ):
         if not route_tags_of.get("route") or mode not in wanted:
             continue
         line_key, line_name = masters.get(int(rid), (None, None))
@@ -155,6 +178,7 @@ def osm_routes_table(elements: pd.DataFrame, transport_types, route_tags=None) -
         }
         for key in route_tags:
             row[key] = _text_tag(route_tags_of, key)
+        row["shelter_share"] = _shelter_share(members, member_tags)
         rows.append(row)
     if not rows:
         return empty_routes()
@@ -693,7 +717,8 @@ def get_public_transport_graph(
         route carry its ``route_key`` (``osm:r<relation id>``), platforms the list of keys of the routes calling
         there, and ``graph.routes`` is the table of the routes: ``mode``, the relation tags of
         ``config.transport_route_attr``, ``osm_id``, ``osm_route`` and the ``route_master`` line as ``line_key``
-        and ``line_name``. With ``clip_by_territory`` it keeps the routes with an edge inside.
+        and ``line_name``. The ``shelter_share`` column is the share of the route's stops (platform members, else
+        stop members) tagged ``shelter=yes``. With ``clip_by_territory`` it keeps the routes with an edge inside.
 
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html

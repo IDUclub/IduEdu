@@ -16,6 +16,7 @@ from iduedu.graph.components import _largest_strong_component_mask, largest_comp
 from iduedu.graph.editors import _induced_tables, subgraph_by_nodes
 from iduedu.graph.graph_inputs import projected_crs
 from iduedu.graph.routes import used_routes
+from iduedu.graph.timetable import prune_timetable
 from iduedu.graph.urban_graph import UrbanGraph
 
 logger = config.logger
@@ -86,6 +87,7 @@ def _restrict_to_largest_strong_component(graph: UrbanGraph) -> None:
         _log_component_removal(graph, "strong", int(keep.sum()))
         graph.nodes_gdf, graph.edges_gdf = _induced_tables(graph, keep)
         graph.routes = used_routes(graph.routes, graph.edges_gdf)
+        graph.timetable = prune_timetable(graph.timetable, graph.edges_gdf)
 
 
 def to_directed(
@@ -117,6 +119,7 @@ def to_directed(
         crs=graph.crs,
         graph_type=graph.type,
         routes=graph.routes,
+        timetable=graph.timetable,
     )
 
 
@@ -156,6 +159,7 @@ def to_undirected(graph: UrbanGraph) -> UrbanGraph:
         crs=graph.crs,
         graph_type=graph.type,
         routes=graph.routes,
+        timetable=graph.timetable,
     )
 
 
@@ -200,6 +204,7 @@ def simplify_multiedges(
             is_directed=graph.is_directed,
             edge_direction_column=graph.edge_direction_column,
             routes=graph.routes,
+            timetable=graph.timetable,
         )
 
     edges = graph.edges_gdf.copy()
@@ -238,6 +243,7 @@ def simplify_multiedges(
         is_directed=graph.is_directed,
         edge_direction_column=graph.edge_direction_column,
         routes=graph.routes,
+        timetable=graph.timetable,
     )
 
 
@@ -369,6 +375,7 @@ def consolidate_intersections(
         crs=graph.crs,
         graph_type=graph.type,
         routes=graph.routes,
+        timetable=graph.timetable,
     )
     if multigraph and not graph.is_multigraph:
         result = simplify_multiedges(result, weight=graph.adjacency_weight)

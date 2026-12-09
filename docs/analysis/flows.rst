@@ -64,6 +64,10 @@ that pass it: an all-or-nothing assignment. An arc keeps the flow of a group onl
 when the arc leaves a source and the flow is positive, so the far tails of small groups do not add noise. The kept
 flows of all groups are summed. Groups run in parallel. Costs are summed in float32 and flows in float64.
 
+On a graph with a timetable, ``departure_time`` makes every group leave at that time and its trips follow the
+earliest routes on the trips (see :doc:`../routing/timetable`); ``cutoff`` and the decay then count minutes after
+the departure. A window of departure times gives the mean flows over it, or another ``stat``.
+
 Congestion is not part of one call. Equilibrium methods repeat the assignment with edge times updated from the
 flows, for example by the BPR function and the method of successive averages (Sheffi, 1985).
 

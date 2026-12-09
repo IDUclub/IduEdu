@@ -16,7 +16,8 @@ import numpy as np
 import pandas as pd
 
 from iduedu.graph.graph_inputs import resolve_graph_nodes_input
-from iduedu.graph.routing import _cutoff_float, _positions, _prepare_graph, _resolve_cutoff
+from iduedu.graph.routing import _cutoff_float, _positions, _prepare_graph, _resolve_cutoff, _search_graph
+from iduedu.graph.timetable_routing import WindowStat, clock_window, reduce_clock, require_clock
 from iduedu.graph.urban_graph import UrbanGraph
 from iduedu.graph.within import band_betas, band_label, cost_bands, ratio, spread_within, sum_within, value_rows
 
@@ -44,6 +45,18 @@ def _endpoints(urban_graph, origins_nodes, gdf_origins, object_nodes, gdf_object
     return origins, objects
 
 
+def _clock(departure_time, arrival_time, max_transfers, min_transfer_min) -> dict | None:
+    """Keyword arguments of a timetable search, or None for the static weights."""
+    if not require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
+        return None
+    return {
+        "departure_time": departure_time,
+        "arrival_time": arrival_time,
+        "max_transfers": max_transfers,
+        "min_transfer_min": min_transfer_min,
+    }
+
+
 def _reverse(direction: str) -> bool:
     if direction not in {"from", "to"}:
         raise ValueError("direction must be 'from' (origin to object) or 'to' (object to origin)")
@@ -63,6 +76,10 @@ def nearest_objects(
     direction: Direction = "from",
     graph_node_column: str = "graph_node_id",
     max_workers: int | None = None,
+    departure_time: Any = None,
+    arrival_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
 ) -> pd.DataFrame:
     """Find the ``k`` nearest objects of every origin along the network.
 
@@ -82,6 +99,13 @@ def nearest_objects(
             the origin. They differ on directed graphs.
         graph_node_column: Column of object tables that holds graph node ids.
         max_workers: Number of threads; ``None`` uses all cores.
+        departure_time: Leave at this time of the service day (``"08:00"``, a ``datetime.time`` or minutes
+            after midnight) and follow ``urban_graph.timetable`` (see :func:`iduedu.single_source_dijkstra`).
+            Needs ``weight="time_min"``. None (default) uses the static weights.
+        arrival_time: Arrive by this time instead; the search runs back along the timetable.
+        max_transfers: With ``departure_time`` or ``arrival_time``, the most transfers between vehicles (None:
+            any).
+        min_transfer_min: Minimum transfer time as in :func:`iduedu.single_source_dijkstra`.
 
     Returns:
         DataFrame with a ``(origin, rank)`` MultiIndex (``rank`` starts at 1) and columns ``object`` (label of
@@ -91,13 +115,21 @@ def nearest_objects(
     Raises:
         ValueError: If ``k`` is not a positive integer, or inputs cannot be resolved to graph nodes.
     """
+    if clock_window(departure_time, arrival_time, None) is not None:
+        raise ValueError("nearest_objects does not support time windows")
     if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or k < 1:
         raise ValueError("k must be a positive integer")
     cutoff = _resolve_cutoff(cutoff)
     reverse = _reverse(direction)
+    clock = _clock(departure_time, arrival_time, max_transfers, min_transfer_min)
+    if clock is not None and reverse != (arrival_time is not None):
+        raise ValueError(
+            "nearest_objects follows the timetable from the origins: use departure_time with direction='from' "
+            "or arrival_time with direction='to'"
+        )
     origins, objects = _endpoints(urban_graph, origins_nodes, gdf_origins, object_nodes, gdf_objects, graph_node_column)
-    csr = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=reverse)
-    n = csr.n_nodes
+    csr = _search_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=reverse, **(clock or {}))
+    n = len(urban_graph.adjacency_nodelist)
     origin_pos = _positions(urban_graph, origins.to_numpy())
     object_pos = _positions(urban_graph, objects.to_numpy())
 
@@ -130,29 +162,34 @@ def nearest_objects(
 
 
 def _sums_at_origins(  # pylint: disable=too-many-locals
-    urban_graph, origins, objects, triples, n_cols, bands, *, weight, decay, beta, direction, max_workers
+    urban_graph, origins, objects, triples, n_cols, bands, *, weight, decay, beta, direction, max_workers, clock, window
 ) -> np.ndarray:
     """``(len(origins), bands, n_cols)`` decayed sums of object values around every origin.
 
-    ``triples`` are ``(object position, column, value)`` arrays over the object table.
+    ``triples`` are ``(object position, column, value)`` arrays over the object table. With ``clock`` the time
+    is kept at the end it is given for: the origins with ``departure_time`` and ``direction="from"`` or
+    ``arrival_time`` and ``direction="to"``, otherwise the objects (each object is left, or reached, at that
+    time), so the side the searches start from is fixed.
     """
     reverse = _reverse(direction)
     decay = "flat" if decay is None else decay
     betas = band_betas(bands, decay, beta)
     _prepare_graph(urban_graph, weight=weight, cutoff=None, reverse=reverse)
     n = len(urban_graph.adjacency_nodelist)
+    from_objects = None if clock is None else reverse != (clock["arrival_time"] is not None)
     origin_pos = _positions(urban_graph, origins.to_numpy())
     object_pos = _positions(urban_graph, objects.to_numpy())
     origin_nodes, origin_inverse = np.unique(origin_pos, return_inverse=True)
     object_nodes, object_inverse = np.unique(object_pos, return_inverse=True)
     rows, cols, data = triples
 
-    if len(object_nodes) < len(origin_nodes):
+    if from_objects or (from_objects is None and len(object_nodes) < len(origin_nodes)):
         # Fewer places with objects than origins: search from the objects, against the travel direction.
         values = value_rows(len(object_nodes), object_inverse[rows], cols, data, n_cols)
         slots = np.full(n, -1, dtype=np.int32)
         slots[origin_nodes] = np.arange(len(origin_nodes), dtype=np.int32)
-        sums = spread_within(
+        sums = reduce_clock(
+            spread_within,
             urban_graph,
             object_nodes,
             values,
@@ -165,10 +202,13 @@ def _sums_at_origins(  # pylint: disable=too-many-locals
             betas=betas,
             reverse=not reverse,
             max_workers=max_workers,
+            clock=clock,
+            window=window,
         )
     else:
         values = value_rows(n, object_pos[rows], cols, data, n_cols)
-        sums = sum_within(
+        sums = reduce_clock(
+            sum_within,
             urban_graph,
             origin_nodes,
             values,
@@ -179,6 +219,8 @@ def _sums_at_origins(  # pylint: disable=too-many-locals
             betas=betas,
             reverse=reverse,
             max_workers=max_workers,
+            clock=clock,
+            window=window,
         )
     return sums[origin_inverse]
 
@@ -198,6 +240,11 @@ def aggregate_objects(  # pylint: disable=too-many-locals
     direction: Direction = "from",
     graph_node_column: str = "graph_node_id",
     max_workers: int | None = None,
+    departure_time: Any = None,
+    arrival_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    stat: WindowStat | None = None,
 ) -> pd.DataFrame:
     """Count objects and sum their values within a travel cost of every origin.
 
@@ -221,6 +268,15 @@ def aggregate_objects(  # pylint: disable=too-many-locals
             the origin. They differ on directed graphs.
         graph_node_column: Column of object tables that holds graph node ids.
         max_workers: Number of threads; ``None`` uses all cores.
+        departure_time: Leave at this time of the service day (``"08:00"``, a ``datetime.time`` or minutes
+            after midnight) and follow ``urban_graph.timetable`` (see :func:`iduedu.single_source_dijkstra`).
+            Needs ``weight="time_min"``. None (default) uses the static weights.
+        arrival_time: Arrive by this time instead; the search runs back along the timetable.
+        stat: Reduce per-time sums and counts over a window as in :func:`single_source_dijkstra`.
+            Value means divide the reduced sums by the reduced counts of known values.
+        max_transfers: With ``departure_time`` or ``arrival_time``, the most transfers between vehicles (None:
+            any).
+        min_transfer_min: Minimum transfer time as in :func:`iduedu.single_source_dijkstra`.
 
     Returns:
         DataFrame indexed like the origins. For every cutoff ``c``: ``count_c`` and, for each of ``columns``,
@@ -231,6 +287,7 @@ def aggregate_objects(  # pylint: disable=too-many-locals
             ``gdf_objects``.
         KeyError: If a column is absent from ``gdf_objects``.
     """
+    window = clock_window(departure_time, arrival_time, stat)
     bands = cost_bands(cutoff, "cutoff")
     origins, objects = _endpoints(urban_graph, origins_nodes, gdf_origins, object_nodes, gdf_objects, graph_node_column)
     columns = list(columns) if columns is not None else []
@@ -261,6 +318,8 @@ def aggregate_objects(  # pylint: disable=too-many-locals
         beta=beta,
         direction=direction,
         max_workers=max_workers,
+        clock=_clock(departure_time, arrival_time, max_transfers, min_transfer_min),
+        window=window,
     )
     out = {}
     for b, band in enumerate(bands):
@@ -288,6 +347,11 @@ def diversity(  # pylint: disable=too-many-locals
     direction: Direction = "from",
     graph_node_column: str = "graph_node_id",
     max_workers: int | None = None,
+    departure_time: Any = None,
+    arrival_time: Any = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+    stat: WindowStat | None = None,
 ) -> pd.DataFrame:
     """Diversity of object categories within a travel cost of every origin.
 
@@ -311,6 +375,15 @@ def diversity(  # pylint: disable=too-many-locals
         direction: ``"from"`` (origin to object) or ``"to"`` (object to origin).
         graph_node_column: Column of object tables that holds graph node ids.
         max_workers: Number of threads; ``None`` uses all cores.
+        departure_time: Leave at this time of the service day (``"08:00"``, a ``datetime.time`` or minutes
+            after midnight) and follow ``urban_graph.timetable`` (see :func:`iduedu.single_source_dijkstra`).
+            Needs ``weight="time_min"``. None (default) uses the static weights.
+        arrival_time: Arrive by this time instead; the search runs back along the timetable.
+        stat: Reduce per-time category sums over a window as in :func:`single_source_dijkstra`, then
+            compute richness, Shannon entropy and Hill numbers from the reduced sums.
+        max_transfers: With ``departure_time`` or ``arrival_time``, the most transfers between vehicles (None:
+            any).
+        min_transfer_min: Minimum transfer time as in :func:`iduedu.single_source_dijkstra`.
 
     Returns:
         DataFrame indexed like the origins. For every cutoff ``c``: ``richness_c`` (categories in reach),
@@ -321,6 +394,7 @@ def diversity(  # pylint: disable=too-many-locals
         KeyError: If ``category`` or ``values`` is absent from ``gdf_objects``.
         ValueError: If ``hill_order`` is negative or other arguments are invalid.
     """
+    window = clock_window(departure_time, arrival_time, stat)
     if not isinstance(gdf_objects, pd.DataFrame):
         raise TypeError("gdf_objects must be a DataFrame or GeoDataFrame")
     for column in filter(None, (category, values)):
@@ -347,6 +421,8 @@ def diversity(  # pylint: disable=too-many-locals
         beta=beta,
         direction=direction,
         max_workers=max_workers,
+        clock=_clock(departure_time, arrival_time, max_transfers, min_transfer_min),
+        window=window,
     )
     out = {}
     for b, band in enumerate(bands):

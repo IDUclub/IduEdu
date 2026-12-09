@@ -80,8 +80,16 @@ msgstr "кратчайшие пути через ``i``"
 msgid "How many shortest paths no longer than the threshold pass through the node (Freeman, 1977)"
 msgstr "Сколько кратчайших путей не длиннее порога проходит через узел (Freeman, 1977)"
 
-msgid "Reach, harmonic and gravity take one cut-off search from every reported node, and several thresholds come from the same searches. ``direction=\"to\"`` measures the paths towards the node on a directed graph."
-msgstr "Охват, гармоническая близость и гравитация требуют одного поиска с отсечкой от каждого выводимого узла, и несколько порогов считаются по одним и тем же поискам. ``direction=\"to\"`` на ориентированном графе измеряет пути к узлу."
+# | msgid "Reach, harmonic and gravity take one cut-off search from every
+# | reported node, and several thresholds come from the same searches.
+# | ``direction=\"to\"`` measures the paths towards the node on a directed
+# | graph."
+# | graph. On a graph with a timetable, ``departure_time`` (with
+# | ``direction=\"from\"``) or ``arrival_time`` (with ``direction=\"to\"``), a
+# | time or a window with ``stat``, makes these searches follow the trips (see
+# | :doc:`../routing/timetable`); betweenness does not."
+msgid "Reach, harmonic and gravity take one cut-off search from every reported node, and several thresholds come from the same searches. ``direction=\"to\"`` measures the paths towards the node on a directed graph. On a graph with a timetable, ``departure_time`` (with ``direction=\"from\"``) or ``arrival_time`` (with ``direction=\"to\"``), a time or a window with ``stat``, makes these searches follow the trips (see :doc:`../routing/timetable`). Betweenness and :func:`edge_betweenness` follow them from ``departure_time``: every source leaves at that time and the paths are its earliest routes."
+msgstr "Охват, гармоническая близость и гравитация требуют одного поиска с отсечкой от каждого выводимого узла, и несколько порогов считаются по одним и тем же поискам. ``direction=\"to\"`` на ориентированном графе измеряет пути к узлу. На графе с расписанием поиск учитывает рейсы, если задано ``departure_time`` (при ``direction=\"from\"``) или ``arrival_time`` (при ``direction=\"to\"``). Можно указать одно время или окно с ``stat`` (см. :doc:`../routing/timetable`). Посредничество и :func:`edge_betweenness` учитывают рейсы при ``departure_time``: каждый источник отправляется в это время, а пути — его самые ранние маршруты."
 
 msgid "Betweenness"
 msgstr "Посредничество"
