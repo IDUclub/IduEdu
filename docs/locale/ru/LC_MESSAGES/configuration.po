@@ -269,6 +269,9 @@ msgstr "Пишет сообщения IduEdu уровня ``level`` и выше 
 msgid "Only the sinks added by an earlier call and the default sink of loguru are replaced; sinks added by the application stay. When the default sink is replaced, messages of other packages keep its level and format."
 msgstr "Заменяются только приёмники, добавленные предыдущим вызовом, и стандартный приёмник loguru; приёмники, добавленные приложением, остаются. Когда стандартный приёмник заменяется, сообщения других пакетов сохраняют его уровень и формат."
 
+msgid "A sink the application adds without a filter, such as ``logger.add(sys.stderr, level=\"WARNING\")``, also prints IduEdu messages at its own level, whatever ``level`` is here. Give that sink a filter, for example ``filter=lambda record: not record[\"name\"].startswith(\"iduedu\")``, or call ``logger.disable(\"iduedu\")`` to silence IduEdu in every sink."
+msgstr "Приёмник, который приложение добавляет без фильтра, например ``logger.add(sys.stderr, level=\"WARNING\")``, тоже печатает сообщения IduEdu на своём уровне, какой бы ``level`` ни был задан здесь. Дайте такому приёмнику фильтр, например ``filter=lambda record: not record[\"name\"].startswith(\"iduedu\")``, или вызовите ``logger.disable(\"iduedu\")``, чтобы заглушить IduEdu во всех приёмниках."
+
 msgid "Parameters"
 msgstr "Параметры"
 

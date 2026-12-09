@@ -431,3 +431,23 @@ def test_configure_logging_filters_only_iduedu_messages():
         logger.remove(probe)
         for handler in cfg._log_handlers[1:]:  # pylint: disable=protected-access
             logger.remove(handler)
+
+
+def test_configure_logging_after_the_application_replaced_all_sinks(monkeypatch):
+    """An application that calls logger.remove() keeps its own sinks; other packages are not printed twice."""
+    monkeypatch.setattr(sys.modules["iduedu.config"], "_loguru_has_only_default_sink", lambda: False)
+    lines: list[str] = []
+    cfg = Config()
+    cfg._other_sink = logger.add(lambda _: None)  # pylint: disable=protected-access  # as after a notebook import
+    cfg._log_handlers = [cfg._other_sink]  # pylint: disable=protected-access
+    logger.remove(cfg._other_sink)  # pylint: disable=protected-access  # the application removed every sink
+    host = logger.add(lines.append, level="WARNING", format="{name} {message}")
+    try:
+        cfg.configure_logging("ERROR")
+        assert len(cfg._log_handlers) == 1  # pylint: disable=protected-access  # IduEdu only, no second sink
+        logger.patch(lambda record: record.update(name="app")).warning("app warning")
+        assert [line.strip() for line in lines] == ["app app warning"]
+    finally:
+        logger.remove(host)
+        for handler in list(cfg._log_handlers):  # pylint: disable=protected-access
+            logger.remove(handler)

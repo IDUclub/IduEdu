@@ -203,15 +203,19 @@ def test_circular_pattern_binds_the_segment_returning_to_its_first_stop():
     ],
 )
 def test_broken_or_branching_routes_keep_all_travel_edges(legs, size):
-    warnings = []
-    sink = logger.add(lambda message: warnings.append(message.record["message"]), level="WARNING")
+    messages = []
+    sink = logger.add(lambda message: messages.append((message.record["level"].name, message.record["message"])))
     try:
         graph = _pt_graph(("osm:r1", legs, None))
         result = generate_timetable(graph, start_time=0, end_time=100, headway_min=10, seed=0)
     finally:
         logger.remove(sink)
 
-    assert warnings == [f"OSM route osm:r1 has {len(legs)} travel edges split into {size} patterns"]
+    assert ("DEBUG", f"OSM route osm:r1 has {len(legs)} travel edges split into {size} patterns") in messages
+    assert not [level for level, _ in messages if level not in ("DEBUG", "INFO")]
+    summary = [text for level, text in messages if level == "INFO"]
+    assert len(summary) == 1 and summary[0].startswith("Timetable: 0 OSM routes have no travel edges")
+    assert "1 are split" in summary[0]
     travel = result.edges_gdf.loc[result.edges_gdf["type"].eq("bus")]
     assert travel["pattern_id"].nunique() == size
     assert travel["pattern_id"].notna().all()
@@ -313,3 +317,26 @@ def test_pattern_without_trips_does_not_run():
     assert np.isfinite(_od(graph, 0, 2))
     assert np.isinf(_od(result, 0, 2, departure_time="08:00"))
     assert np.isfinite(_od(result, 2, 3, departure_time="08:00"))
+
+
+def test_route_without_travel_edges_is_summarised_not_warned():
+    graph = _pt_graph(("osm:r1", [(0, 1, 4)], None), ("osm:r2", [(0, 1, 3)], None))
+    edges = graph.edges_gdf
+    # A clipped route: one stop left inside the territory, its travel edges cut away.
+    clipped = graph.copy()
+    clipped.edges_gdf = edges.loc[~(edges["route_key"].eq("osm:r2") & edges["type"].eq("bus"))]
+    messages = []
+    sink = logger.add(lambda message: messages.append((message.record["level"].name, message.record["message"])))
+    try:
+        result = generate_timetable(clipped, start_time=0, end_time=100, headway_min=10, seed=0)
+    finally:
+        logger.remove(sink)
+
+    assert [text for level, text in messages if level == "INFO"] == [
+        "Timetable: 1 OSM routes have no travel edges in the graph and get no trips, 0 are split into several "
+        "patterns (a clipped or broken route); per-route details at DEBUG"
+    ]
+    assert not [level for level, _ in messages if level not in ("DEBUG", "INFO")]
+    assert set(result.timetable["pattern_id"]) == set(
+        result.edges_gdf.loc[result.edges_gdf["type"].eq("bus"), "pattern_id"]
+    )
