@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v3.7.0 (2026-12-11)
+
+### Features
+
+- Faster multi-source searches: shared window searches, batched neighbouring sources, contraction
+  hierarchy for OD tables ([#48](https://github.com/IDUclub/IduEdu/pull/48),
+  [`aa46f8f`](https://github.com/IDUclub/IduEdu/commit/aa46f8fc4f589c8e9d2dc77d1a1a7ee00d4f7bc8))
+
+Window searches share one kernel run per window, neighbouring sources are searched in batches of 4
+  or 8, the Dijkstra state is packed into one word per node, and od_matrix/iter_od_matrix take
+  method="ch" (contraction hierarchy). The docs site is deployed right after a push to main that
+  changes docs or code.
+
+
 ## v3.6.2 (2026-12-09)
 
 ### Bug Fixes
