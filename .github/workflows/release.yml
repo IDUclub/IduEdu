@@ -10,6 +10,7 @@ name: Release
 #
 # A manual run (workflow_dispatch) builds and publishes a release tag that already exists on main: for a
 # release whose version commit and tag were made but whose automatic run stopped before publishing.
+# Its attestations input publishes without PyPI attestations when Sigstore cannot sign; automatic runs always sign.
 
 on:
   workflow_run:
@@ -21,6 +22,11 @@ on:
         description: "Existing release tag on main to build and publish, e.g. v3.2.0"
         required: true
         type: string
+      attestations:
+        description: "Sign the distributions with PyPI attestations (turn off only while Sigstore is down)"
+        required: false
+        default: true
+        type: boolean
 
 # Do not run concurrent releases; let an in-flight release finish first.
 concurrency:
@@ -221,3 +227,5 @@ jobs:
 
       - name: Publish to PyPI (Trusted Publishing)
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          attestations: ${{ github.event_name != 'workflow_dispatch' || inputs.attestations }}
