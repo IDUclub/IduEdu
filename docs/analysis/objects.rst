@@ -66,7 +66,8 @@ Sums within a travel cost
 :func:`aggregate_objects` adds up the objects within ``cutoff`` of every origin. It searches from the smaller side.
 With fewer origins than objects, one cut-off search from every origin collects the objects it settles. With fewer
 objects, one search from every object runs on the reversed graph and hands the values of the object to every origin
-it reaches. Both give the same numbers. Several cutoffs are computed from the same searches.
+it reaches. Both give the same numbers. Several cutoffs are computed from the same searches. Many origins close
+to each other share searches as in :func:`centrality`.
 
 With ``decay`` every object counts with a weight that falls with its travel cost ``d``:
 

@@ -96,7 +96,11 @@ Method
    ``"median"``, ``"min"``, ``"max"`` or a percentile. Unreachable pairs count as infinite. With a ``cutoff``,
    the mean and the percentiles are taken over searches without it and the cutoff applies to the statistic, so one
    slow departure does not make a target unreachable; ``"min"`` and ``"max"`` give the same result with the cutoff
-   applied to each search, which is faster.
+   applied to each search, which is faster. Without ``max_transfers`` and ``min_transfer_min`` the searches of a
+   window run from the latest time back to the earliest and keep the arrivals of the later ones: an arrival that is
+   not earlier than the one reached by leaving later is not followed further, since waiting for the later departure
+   is as good. The costs are those of separate searches, and a window with a short step takes several times less
+   time.
 6. A scenario edit of a travel edge is applied to the trips: each travel edge keeps ``timetable_base_min``, its
    ``time_min`` when the timetable was made, and the difference shifts that segment and every later stop of the
    pattern.

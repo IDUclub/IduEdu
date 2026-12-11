@@ -255,6 +255,8 @@ pub(crate) struct PairOptions<'a> {
     pub(crate) avoid_arcs: Option<&'a HashSet<(i32, i32)>>,
     pub(crate) penalties: Option<&'a [f32]>,
     pub(crate) initial: Option<[Option<State>; 2]>,
+    /// Plain searches only: skip every arrival at a node no earlier than this clock time there.
+    pub(crate) bound: Option<&'a [f32]>,
 }
 
 impl PairOptions<'_> {
@@ -388,6 +390,8 @@ pub struct TdScratch {
     // Settled labels: node, parent label and clock time.
     labels: Vec<(i32, usize, f32)>,
     first_labels: Vec<usize>,
+    // Arrivals of the later departures of a window (allocated by the first window search).
+    window: WindowState,
 }
 
 impl TdScratch {
@@ -407,6 +411,7 @@ impl TdScratch {
             path_heap: BinaryHeap::new(),
             labels: Vec::new(),
             first_labels: Vec::new(),
+            window: WindowState::default(),
         }
     }
 
@@ -507,7 +512,11 @@ impl TdScratch {
                 let vu = v as usize;
                 let arc = start + offset;
                 let arrival = options.delay(arc, tt.arc_arrival(tt.arc_kind[arc], vu, w, t));
-                if !arrival.is_finite() || arrival > horizon || arrival >= self.tentative[vu] {
+                if !arrival.is_finite()
+                    || arrival > horizon
+                    || arrival >= self.tentative[vu]
+                    || options.bound.is_some_and(|b| arrival >= b[vu])
+                {
                     continue;
                 }
                 if self.tentative[vu] == f32::INFINITY {
@@ -838,6 +847,240 @@ pub fn search(
     let routes = (stateful && store_pred).then(|| sc.routes(&compact.nodes));
     sc.reset(targets, clock);
     (compact, routes)
+}
+
+/// Arrivals kept between the searches of a departure window (see [`window_each`]).
+#[derive(Default)]
+pub struct WindowState {
+    /// Earliest clock time found so far at every node (infinity: none) and the source it came from.
+    pub bound: Vec<f32>,
+    pub owner: Vec<i32>,
+    /// Nodes with a finite bound; ordered by (time bits, node) when the window keeps an order.
+    pub reached: Vec<u32>,
+    changed: Vec<bool>,
+    merged: Vec<u32>,
+}
+
+impl WindowState {
+    fn prepare(&mut self, n: usize) {
+        if self.bound.len() != n {
+            self.bound = vec![f32::INFINITY; n];
+            self.owner = vec![-1; n];
+            self.changed = vec![false; n];
+        }
+    }
+
+    fn clear(&mut self) {
+        for &v in &self.reached {
+            self.bound[v as usize] = f32::INFINITY;
+            self.owner[v as usize] = -1;
+        }
+        self.reached.clear();
+    }
+
+    /// Fold the nodes settled by the last search (`settled`, in settle order) into the bounds. With
+    /// `ordered`, `reached` stays sorted by (time bits, node): the nodes whose time did not change keep
+    /// their places and the changed ones, already in that order, are merged in.
+    fn fold(&mut self, settled: &[u32], first: &[f32], owners: &[i32], ordered: bool) {
+        if ordered {
+            for &v in settled {
+                self.changed[v as usize] = true;
+            }
+        }
+        for &v in settled {
+            let v = v as usize;
+            if !ordered && self.bound[v] == f32::INFINITY {
+                self.reached.push(v as u32);
+            }
+            self.bound[v] = first[v];
+            self.owner[v] = owners[v];
+        }
+        if !ordered {
+            return;
+        }
+        let key = |bound: &[f32], v: u32| (bound[v as usize].to_bits(), v);
+        let mut merged = std::mem::take(&mut self.merged);
+        merged.clear();
+        merged.reserve(self.reached.len() + settled.len());
+        let mut new = settled.iter().copied().peekable();
+        for &v in &self.reached {
+            if self.changed[v as usize] {
+                continue;
+            }
+            while let Some(&s) = new.peek() {
+                if key(&self.bound, s) < key(&self.bound, v) {
+                    merged.push(s);
+                    new.next();
+                } else {
+                    break;
+                }
+            }
+            merged.push(v);
+        }
+        merged.extend(new);
+        for &v in settled {
+            self.changed[v as usize] = false;
+        }
+        self.merged = std::mem::replace(&mut self.reached, merged);
+    }
+}
+
+/// Run the plain clock searches of a departure window from `sources` (no boarding limit, no transfer
+/// time) and call `each(k, departure, state)` once the arrivals for `departures[k]` are known; `state.bound`
+/// then holds the clock time of every node reached, `state.reached` lists them. Times past
+/// `departure + cutoff` belong to later departures and are not reached for this one.
+///
+/// The departures are searched from the latest back. Every arc function is non-decreasing in the clock
+/// (waiting is allowed and travel arcs keep suffix-minimum arrivals), so leaving earlier never arrives
+/// later, and a label that does not beat the arrival found for a later departure leads nowhere new: the
+/// search skips it, and the node keeps that arrival, the same float the search of its own would find.
+/// Each search then settles only the nodes whose arrival changes. With `ordered` (one source), `reached`
+/// is kept in the order a search of its own settles the nodes.
+#[allow(clippy::too_many_arguments)]
+pub fn window_each(
+    g: Csr,
+    tt: &Timetable,
+    sources: &[i32],
+    cutoff: f32,
+    departures: &[f32],
+    ordered: bool,
+    sc: &mut TdScratch,
+    each: &mut dyn FnMut(usize, f32, &WindowState),
+) {
+    let mut ws = std::mem::take(&mut sc.window);
+    ws.prepare(g.n());
+    let clock = ClockOptions {
+        departure: 0.0,
+        max_boardings: None,
+        min_transfer_min: 0.0,
+    };
+    let mut order: Vec<usize> = (0..departures.len()).collect();
+    order.sort_by(|&a, &b| departures[b].total_cmp(&departures[a]).then(a.cmp(&b)));
+    for k in order {
+        let departure = departures[k];
+        let options = PairOptions {
+            bound: Some(&ws.bound),
+            ..PairOptions::default()
+        };
+        sc.run_plain(
+            g,
+            tt,
+            sources,
+            &[],
+            departure,
+            cutoff,
+            &options,
+            &mut |_, _| true,
+        );
+        ws.fold(&sc.settled_list, &sc.first, &sc.owners, ordered);
+        sc.reset(&[], clock);
+        each(k, departure, &ws);
+    }
+    ws.clear();
+    sc.window = ws;
+}
+
+/// [`search`] for every departure of a window, plain clock and no predecessors, with the work of later
+/// departures reused (see [`window_each`]). Results are aligned with `departures`. Owners of nodes reached
+/// at the same time from several sources can differ from separate searches.
+pub fn window_search(
+    g: Csr,
+    tt: &Timetable,
+    sources: &[i32],
+    targets: &[i32],
+    cutoff: f32,
+    departures: &[f32],
+    sc: &mut TdScratch,
+) -> Vec<Compact> {
+    let n = g.n();
+    let mut out = vec![Compact::default(); departures.len()];
+    let mut wanted: Vec<i32> = targets.to_vec();
+    wanted.sort_unstable();
+    wanted.dedup();
+    window_each(
+        g,
+        tt,
+        sources,
+        cutoff,
+        departures,
+        false,
+        sc,
+        &mut |k, departure, ws| {
+            let horizon = departure + cutoff;
+            let within = |v: usize| ws.bound[v] <= horizon && ws.bound[v] < f32::INFINITY;
+            let nodes: Vec<i32> = if !targets.is_empty() {
+                wanted
+                    .iter()
+                    .copied()
+                    .filter(|&t| within(t as usize))
+                    .collect()
+            } else if ws.reached.len() * 8 > n {
+                (0..n).filter(|&v| within(v)).map(|v| v as i32).collect()
+            } else {
+                let mut nodes: Vec<i32> = ws
+                    .reached
+                    .iter()
+                    .filter(|&&v| within(v as usize))
+                    .map(|&v| v as i32)
+                    .collect();
+                nodes.sort_unstable();
+                nodes
+            };
+            out[k] = Compact {
+                dist: nodes
+                    .iter()
+                    .map(|&v| ws.bound[v as usize] - departure)
+                    .collect(),
+                owners: nodes.iter().map(|&v| ws.owner[v as usize]).collect(),
+                parents: Vec::new(),
+                nodes,
+            };
+        },
+    );
+    out
+}
+
+/// [`crate::analysis::gather`] from `source` for every departure of a window, plain clock, with the work
+/// of later departures reused (see [`window_each`]). `out` holds one `bands × n_cols` block per departure,
+/// aligned with `departures`; nodes are summed in the order a search of their own visits them, so the sums
+/// are the same floats.
+#[allow(clippy::too_many_arguments)]
+pub fn window_gather(
+    g: Csr,
+    tt: &Timetable,
+    source: i32,
+    values: crate::analysis::Values,
+    n_cols: usize,
+    bands: crate::analysis::Bands,
+    skip_source: bool,
+    departures: &[f32],
+    sc: &mut TdScratch,
+    out: &mut [f64],
+) {
+    let width = bands.cutoffs.len() * n_cols;
+    let cutoff = bands.cutoffs.last().copied().unwrap_or(f32::INFINITY);
+    window_each(
+        g,
+        tt,
+        &[source],
+        cutoff,
+        departures,
+        true,
+        sc,
+        &mut |k, departure, ws| {
+            let horizon = departure + cutoff;
+            let block = &mut out[k * width..(k + 1) * width];
+            let mut visit =
+                crate::analysis::gather_visitor(source, values, n_cols, bands, skip_source, block);
+            for &v in &ws.reached {
+                let t = ws.bound[v as usize];
+                if t > horizon {
+                    break;
+                }
+                visit(v as usize, t - departure);
+            }
+        },
+    );
 }
 
 /// One clock search with an early exit at the target and only its route reconstructed.

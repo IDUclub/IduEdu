@@ -108,7 +108,8 @@ to 1 for a grid of two perpendicular directions and 0 for bearings spread evenly
 Measures around every node
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-:func:`local_stats` runs one cut-off search from every node and collects the nodes within ``radius``. Every street
+:func:`local_stats` runs one cut-off search from every node and collects the nodes within ``radius``; neighbouring
+nodes share searches as in :func:`centrality`. Every street
 gives half of its length to each of its two ends, so the street length around a node is the sum of the halves
 held by the nodes in reach. For every radius ``r`` the result has the columns ``node_count_r``,
 ``intersection_count_r``, ``dead_end_count_r``, ``street_length_r`` (metres), ``streets_per_node_mean_r``,

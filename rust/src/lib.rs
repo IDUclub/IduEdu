@@ -8,6 +8,7 @@ pub mod alt;
 pub mod analysis;
 pub mod astar;
 pub mod bidirectional;
+pub mod ch;
 pub mod chains;
 pub mod components;
 pub mod csr;
@@ -26,8 +27,10 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use numpy::ndarray::{Array2, Array3};
-use numpy::{IntoPyArray, PyArray1, PyArray2, PyArray3, PyReadonlyArray1, PyReadonlyArray2};
+use numpy::ndarray::{Array2, Array3, Array4};
+use numpy::{
+    IntoPyArray, PyArray1, PyArray2, PyArray3, PyArray4, PyReadonlyArray1, PyReadonlyArray2,
+};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
@@ -144,6 +147,92 @@ impl LandmarkTable {
     #[getter]
     fn nbytes(&self) -> usize {
         self.table.nbytes()
+    }
+}
+
+/// Contraction hierarchy of a graph, built by :meth:`CsrGraph.contract` for many-to-many cost tables.
+#[pyclass(frozen, module = "iduedu._rust")]
+struct ContractionHierarchy {
+    ch: ch::Ch,
+}
+
+#[pymethods]
+impl ContractionHierarchy {
+    /// Number of nodes.
+    #[getter]
+    fn n_nodes(&self) -> usize {
+        self.ch.n()
+    }
+
+    /// Shortcuts added by the contraction.
+    #[getter]
+    fn n_shortcuts(&self) -> usize {
+        self.ch.shortcuts()
+    }
+
+    /// Upward and downward arcs, shortcuts included.
+    #[getter]
+    fn n_arcs(&self) -> usize {
+        self.ch.arcs()
+    }
+
+    /// Bytes held by the hierarchy.
+    #[getter]
+    fn nbytes(&self) -> usize {
+        self.ch.nbytes()
+    }
+
+    /// Contraction rank of every node (0: contracted first).
+    #[getter]
+    fn ranks<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<u32>> {
+        self.ch.ranks().to_vec().into_pyarray(py)
+    }
+
+    /// Dense ``(len(sources), len(targets))`` float32 cost matrix like :meth:`CsrGraph.distance_matrix`
+    /// (infinity where a target is not reached within ``cutoff``), from one upward search per target and
+    /// per source joined through buckets.
+    #[pyo3(signature = (sources, targets, cutoff, n_threads=None))]
+    fn distance_matrix<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        targets: PyReadonlyArray1<'py, i32>,
+        cutoff: f32,
+        n_threads: Option<usize>,
+    ) -> PyResult<Bound<'py, PyArray2<f32>>> {
+        let (s, t) = (sources.as_slice()?, targets.as_slice()?);
+        check_nodes(s, self.ch.n(), "sources")?;
+        check_nodes(t, self.ch.n(), "targets")?;
+        let mut out = vec![f32::INFINITY; s.len() * t.len()];
+        py.detach(|| in_pool(n_threads, || self.ch.many_to_many(s, t, cutoff, &mut out)))?;
+        let arr = Array2::from_shape_vec((s.len(), t.len()), out)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok(arr.into_pyarray(py))
+    }
+
+    /// Nodes settled (and not stalled) by the upward search from every node of ``nodes``, forward or,
+    /// with ``backward``, backward, to the inclusive ``cutoff``.
+    #[pyo3(signature = (nodes, backward, cutoff))]
+    fn search_space<'py>(
+        &self,
+        py: Python<'py>,
+        nodes: PyReadonlyArray1<'py, i32>,
+        backward: bool,
+        cutoff: f32,
+    ) -> PyResult<Bound<'py, PyArray1<i64>>> {
+        let v = nodes.as_slice()?;
+        check_nodes(v, self.ch.n(), "nodes")?;
+        let sizes: Vec<i64> = py.detach(|| {
+            let mut sc = ch::UpScratch::new(self.ch.n());
+            let mut space = Vec::new();
+            v.iter()
+                .map(|&x| {
+                    self.ch.upward(x, backward, cutoff, &mut sc, &mut space);
+                    space.len() as i64
+                })
+                .collect()
+        });
+        Ok(sizes.into_pyarray(py))
     }
 }
 
@@ -891,6 +980,14 @@ impl CsrGraph {
         Ok(ranked_pairs_py(py, found))
     }
 
+    /// Contraction hierarchy of this graph for many-to-many cost tables (built once, sequentially).
+    fn contract(&self, py: Python<'_>) -> ContractionHierarchy {
+        let g = self.view();
+        ContractionHierarchy {
+            ch: py.detach(|| ch::Ch::build(g)),
+        }
+    }
+
     /// Dense ``(len(sources), len(targets))`` float32 cost matrix, infinity where a target is not
     /// reached within ``cutoff``; one search per source, in parallel.
     #[pyo3(signature = (sources, targets, cutoff, n_threads=None))]
@@ -957,6 +1054,103 @@ impl CsrGraph {
             sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas,
         );
         aggregate_py(py, g.n(), args, skip_source, n_threads, &with_walk)
+    }
+
+    /// :meth:`aggregate` with ``lanes`` consecutive sources (4 or 8) searched together, which shares the
+    /// work of sources close to each other: order the sources so that neighbours are consecutive. The costs
+    /// are those of separate searches; sums can differ in their last bits (order of addition).
+    #[pyo3(signature = (sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas, skip_source, lanes, n_threads=None))]
+    #[allow(clippy::too_many_arguments)]
+    fn aggregate_batched<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        val_indptr: PyReadonlyArray1<'py, i64>,
+        val_cols: PyReadonlyArray1<'py, i32>,
+        val_data: PyReadonlyArray1<'py, f32>,
+        n_cols: usize,
+        cutoffs: PyReadonlyArray1<'py, f32>,
+        decay: Vec<String>,
+        betas: PyReadonlyArray1<'py, f32>,
+        skip_source: bool,
+        lanes: usize,
+        n_threads: Option<usize>,
+    ) -> PyResult<Bound<'py, PyArray3<f64>>> {
+        let g = self.view();
+        let s = sources.as_slice()?;
+        check_nodes(s, g.n(), "sources")?;
+        let values = analysis::Values {
+            indptr: val_indptr.as_slice()?,
+            cols: val_cols.as_slice()?,
+            data: val_data.as_slice()?,
+        };
+        values
+            .validate(g.n(), n_cols)
+            .map_err(PyValueError::new_err)?;
+        let (cutoffs, betas) = (cutoffs.as_slice()?, betas.as_slice()?);
+        let decays = decays_of(&decay, n_cols)?;
+        let bands = bands_of(cutoffs, betas, &decays)?;
+        let width = cutoffs.len() * n_cols;
+        fn run<const L: usize>(
+            g: Csr,
+            s: &[i32],
+            values: analysis::Values,
+            n_cols: usize,
+            bands: analysis::Bands,
+            skip_source: bool,
+            width: usize,
+        ) -> Vec<f64> {
+            let n_batches = s.len().div_ceil(L);
+            let next = AtomicUsize::new(0);
+            let workers = rayon::current_num_threads().min(n_batches).max(1);
+            let parts: Vec<Vec<(usize, Vec<f64>)>> = (0..workers)
+                .into_par_iter()
+                .map(|_| {
+                    let mut sc = analysis::BatchScratch::<L>::new(g.n());
+                    let mut done = Vec::new();
+                    loop {
+                        let b = next.fetch_add(1, Ordering::Relaxed);
+                        if b >= n_batches {
+                            break;
+                        }
+                        let batch = &s[b * L..((b + 1) * L).min(s.len())];
+                        let mut out = vec![0.0f64; batch.len() * width];
+                        analysis::gather_batch(
+                            g,
+                            &mut sc,
+                            batch,
+                            values,
+                            n_cols,
+                            bands,
+                            skip_source,
+                            &mut out,
+                        );
+                        done.push((b, out));
+                    }
+                    done
+                })
+                .collect();
+            let mut out = vec![0.0f64; s.len() * width];
+            for (b, block) in parts.into_iter().flatten() {
+                let start = b * L * width;
+                out[start..start + block.len()].copy_from_slice(&block);
+            }
+            out
+        }
+        let out = if width == 0 || s.is_empty() {
+            vec![0.0f64; s.len() * width]
+        } else {
+            py.detach(|| {
+                in_pool(n_threads, || match lanes {
+                    4 => Ok(run::<4>(g, s, values, n_cols, bands, skip_source, width)),
+                    8 => Ok(run::<8>(g, s, values, n_cols, bands, skip_source, width)),
+                    _ => Err(PyValueError::new_err("lanes must be 4 or 8")),
+                })
+            })??
+        };
+        let arr = Array3::from_shape_vec((s.len(), cutoffs.len(), n_cols), out)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok(arr.into_pyarray(py))
     }
 
     /// The same sums as :meth:`aggregate`, computed from the side of the values: source ``i`` carries the
@@ -2418,6 +2612,185 @@ impl TimetableGraph {
             .map(|c| timetable_compact_py(py, c))
             .collect()
     }
+    /// :meth:`search` for every departure of ``departures`` (kernel clock times), plain clock and no
+    /// predecessors: one tuple per departure, the work of later departures reused.
+    #[pyo3(signature = (sources, targets, cutoff, departures))]
+    fn window_search<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        targets: PyReadonlyArray1<'py, i32>,
+        cutoff: f32,
+        departures: PyReadonlyArray1<'py, f32>,
+    ) -> PyResult<Vec<Bound<'py, PyTuple>>> {
+        let g = self.graph.get().view();
+        let (s, t, d) = (
+            sources.as_slice()?,
+            targets.as_slice()?,
+            departures.as_slice()?,
+        );
+        check_nodes(s, g.n(), "sources")?;
+        check_nodes(t, g.n(), "targets")?;
+        let tt = &self.timetable;
+        let found = py.detach(|| {
+            self.with_scratch(g.n(), |sc| {
+                timetable::window_search(g, tt, s, t, cutoff, d, sc.as_mut().unwrap())
+            })
+        });
+        found
+            .into_iter()
+            .map(|c| timetable_compact_py(py, (c, None)))
+            .collect()
+    }
+
+    /// :meth:`search_many` for every departure of ``departures`` (kernel clock times), plain clock and no
+    /// predecessors: one list per departure, the work of later departures reused within each source.
+    #[pyo3(signature = (sources, targets, target_starts, target_ends, cutoff, departures, n_threads=None))]
+    #[allow(clippy::too_many_arguments)]
+    fn window_search_many<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        targets: PyReadonlyArray1<'py, i32>,
+        target_starts: PyReadonlyArray1<'py, i64>,
+        target_ends: PyReadonlyArray1<'py, i64>,
+        cutoff: f32,
+        departures: PyReadonlyArray1<'py, f32>,
+        n_threads: Option<usize>,
+    ) -> PyResult<Vec<Vec<Bound<'py, PyTuple>>>> {
+        let g = self.graph.get().view();
+        let (s, t, d) = (
+            sources.as_slice()?,
+            targets.as_slice()?,
+            departures.as_slice()?,
+        );
+        let (starts, ends) = (target_starts.as_slice()?, target_ends.as_slice()?);
+        check_nodes(s, g.n(), "sources")?;
+        check_nodes(t, g.n(), "targets")?;
+        if starts.len() != s.len() || ends.len() != s.len() {
+            return Err(PyValueError::new_err(
+                "target_starts and target_ends must match sources",
+            ));
+        }
+        if starts
+            .iter()
+            .zip(ends)
+            .any(|(&a, &b)| a < 0 || b < a || b as usize > t.len())
+        {
+            return Err(PyValueError::new_err("target slice out of range"));
+        }
+        let tt = &self.timetable;
+        let per_source = py.detach(|| {
+            in_pool(n_threads, || {
+                (0..s.len())
+                    .into_par_iter()
+                    .map(|i| {
+                        let targets = &t[starts[i] as usize..ends[i] as usize];
+                        self.with_scratch(g.n(), |sc| {
+                            timetable::window_search(
+                                g,
+                                tt,
+                                &s[i..i + 1],
+                                targets,
+                                cutoff,
+                                d,
+                                sc.as_mut().unwrap(),
+                            )
+                        })
+                    })
+                    .collect::<Vec<_>>()
+            })
+        })?;
+        let mut by_departure: Vec<Vec<Bound<'py, PyTuple>>> =
+            (0..d.len()).map(|_| Vec::with_capacity(s.len())).collect();
+        for found in per_source {
+            for (k, c) in found.into_iter().enumerate() {
+                by_departure[k].push(timetable_compact_py(py, (c, None))?);
+            }
+        }
+        Ok(by_departure)
+    }
+
+    /// :meth:`aggregate` for every departure of ``departures`` (kernel clock times), plain clock: shape
+    /// ``(departures, sources, bands, n_cols)``, the work of later departures reused within each source.
+    #[pyo3(signature = (sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas, skip_source, departures, n_threads=None))]
+    #[allow(clippy::too_many_arguments)]
+    fn window_aggregate<'py>(
+        &self,
+        py: Python<'py>,
+        sources: PyReadonlyArray1<'py, i32>,
+        val_indptr: PyReadonlyArray1<'py, i64>,
+        val_cols: PyReadonlyArray1<'py, i32>,
+        val_data: PyReadonlyArray1<'py, f32>,
+        n_cols: usize,
+        cutoffs: PyReadonlyArray1<'py, f32>,
+        decay: Vec<String>,
+        betas: PyReadonlyArray1<'py, f32>,
+        skip_source: bool,
+        departures: PyReadonlyArray1<'py, f32>,
+        n_threads: Option<usize>,
+    ) -> PyResult<Bound<'py, PyArray4<f64>>> {
+        let g = self.graph.get().view();
+        let s = sources.as_slice()?;
+        check_nodes(s, g.n(), "sources")?;
+        let values = analysis::Values {
+            indptr: val_indptr.as_slice()?,
+            cols: val_cols.as_slice()?,
+            data: val_data.as_slice()?,
+        };
+        values
+            .validate(g.n(), n_cols)
+            .map_err(PyValueError::new_err)?;
+        let (cutoffs, betas, d) = (
+            cutoffs.as_slice()?,
+            betas.as_slice()?,
+            departures.as_slice()?,
+        );
+        let decays = decays_of(&decay, n_cols)?;
+        let bands = bands_of(cutoffs, betas, &decays)?;
+        let width = cutoffs.len() * n_cols;
+        let block = d.len() * width;
+        let mut per_source = vec![0.0f64; s.len() * block];
+        if block > 0 {
+            let tt = &self.timetable;
+            py.detach(|| {
+                in_pool(n_threads, || {
+                    per_source
+                        .par_chunks_mut(block)
+                        .zip(s.par_iter())
+                        .for_each(|(out, &src)| {
+                            self.with_scratch(g.n(), |sc| {
+                                timetable::window_gather(
+                                    g,
+                                    tt,
+                                    src,
+                                    values,
+                                    n_cols,
+                                    bands,
+                                    skip_source,
+                                    d,
+                                    sc.as_mut().unwrap(),
+                                    out,
+                                )
+                            })
+                        })
+                })
+            })?;
+        }
+        // (sources, departures, bands, cols) -> (departures, sources, bands, cols)
+        let mut out = vec![0.0f64; per_source.len()];
+        for i in 0..s.len() {
+            for k in 0..d.len() {
+                let from = (i * d.len() + k) * width;
+                let to = (k * s.len() + i) * width;
+                out[to..to + width].copy_from_slice(&per_source[from..from + width]);
+            }
+        }
+        let arr = Array4::from_shape_vec((d.len(), s.len(), cutoffs.len(), n_cols), out)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok(arr.into_pyarray(py))
+    }
+
     /// :meth:`CsrGraph.aggregate` along the timetable: every search leaves at ``departure``.
     #[pyo3(signature = (sources, val_indptr, val_cols, val_data, n_cols, cutoffs, decay, betas, skip_source, departure, max_boardings=None, n_threads=None, *, min_transfer_min=0.0))]
     #[allow(clippy::too_many_arguments)]
@@ -2652,6 +3025,7 @@ impl TimetableGraph {
 fn iduedu_rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<CsrGraph>()?;
     m.add_class::<LandmarkTable>()?;
+    m.add_class::<ContractionHierarchy>()?;
     m.add_class::<TimetableGraph>()?;
     m.add_function(wrap_pyfunction!(reconstruct_paths, m)?)?;
     m.add_function(wrap_pyfunction!(build_csr, m)?)?;

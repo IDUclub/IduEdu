@@ -1,6 +1,18 @@
 name: Docs
 
+# The site is deployed right after a push to main that changes the docs or the code, without waiting for the tests,
+# and again after every Release run, so a new version number reaches the pages (the release commit carries
+# [skip ci] and does not trigger the push event).
+
 on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "iduedu/**"
+      - "rust/**"
+      - "pyproject.toml"
+      - ".github/workflows/docs.yml"
   pull_request:
     branches: [main]
     paths:
@@ -19,6 +31,7 @@ jobs:
     if: >
       github.event_name == 'pull_request' ||
       (github.repository == 'IDUclub/IduEdu' && github.event_name == 'workflow_dispatch') ||
+      (github.repository == 'IDUclub/IduEdu' && github.event_name == 'push') ||
       (
         github.repository == 'IDUclub/IduEdu' &&
         github.event.workflow_run.conclusion == 'success' &&
@@ -36,7 +49,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         uses: actions/checkout@v4
 
-      - name: Checkout released main
+      - name: Checkout main
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/checkout@v4
         with:

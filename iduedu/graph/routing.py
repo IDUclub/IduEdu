@@ -26,8 +26,8 @@ from iduedu.graph.routing_result import (
     _validate_distance_format,
 )
 from iduedu.graph.timetable_routing import (
-    ClockSearch,
     WindowStat,
+    clock_search,
     clock_window,
     compile_timetable,
     max_boardings,
@@ -78,7 +78,7 @@ def _cutoff_float(cutoff):
 # {landmark count: LandmarkTable} for ALT searches | None,
 # copies of the edge columns the matrix was built from (see _matrix_source) | None,
 # (timetable table, edges table, {backward: (compiled TimetableGraph, horizon)}) of timetable searches | None]
-_MATRIX, _FORWARD, _REVERSE, _NODE_IDS, _CHECKED, _COORDS, _LANDMARKS, _SOURCE, _TIMETABLE = range(9)
+_MATRIX, _FORWARD, _REVERSE, _NODE_IDS, _CHECKED, _COORDS, _LANDMARKS, _SOURCE, _TIMETABLE, _HIERARCHY = range(10)
 PAIR_METHODS = ("bidirectional", "astar", "alt", "dijkstra")
 #: Landmarks of method="alt": more make the estimate sharper and the tables larger (8 bytes per node
 #: and landmark on a directed graph, 4 on an undirected one).
@@ -105,6 +105,7 @@ def _cache(urban_graph):
             None,
             None,
             None,
+            None,
         ]  # pylint: disable=protected-access
     return cache
 
@@ -117,6 +118,23 @@ def _csr_graph(urban_graph, *, reverse):
     if cache[_REVERSE] is None:
         cache[_REVERSE] = cache[_FORWARD].transpose()
     return cache[_REVERSE]
+
+
+def _hierarchy(urban_graph, *, build):
+    """Contraction hierarchy of the cached forward graph (built once per adjacency matrix), or None.
+
+    Kept next to the Rust graph, so it is dropped with it whenever the matrix is rebuilt (another weight,
+    edited edges, scenario edits).
+    """
+    cache = _cache(urban_graph)
+    if cache[_HIERARCHY] is None and build:
+        cache[_HIERARCHY] = cache[_FORWARD].contract()
+    return cache[_HIERARCHY]
+
+
+def _has_hierarchy(urban_graph, weight):
+    """Whether a contraction hierarchy was built for the current matrix of ``weight``."""
+    return _already_validated(urban_graph, weight) and _hierarchy(urban_graph, build=False) is not None
 
 
 def _array_id(values):
@@ -253,7 +271,8 @@ def _clock(urban_graph, matrix, *, weight, reverse, departure_time, max_transfer
         if clock > horizon:
             raise ValueError(f"arrival_time is later than the timetable allows ({horizon:.0f} minutes)")
         clock = horizon - clock
-    return ClockSearch(compiled, clock, boardings, transfer)
+    name = "arrival_time" if backward else "departure_time"
+    return clock_search(compiled, clock, boardings, transfer, name=name, horizon=horizon if backward else None)
 
 
 def _search_graph(
@@ -926,13 +945,30 @@ def _resolve_od(graph, origins_nodes, destination_nodes, gdf_origins, gdf_destin
     return origins, destinations
 
 
-def _check_od_method(mode, method):
-    if method not in ("auto",) + PAIR_METHODS:
-        raise ValueError(f"method must be 'auto' or one of {PAIR_METHODS}, got {method!r}")
-    if mode == "all_to_all" and method not in ("auto", "dijkstra"):
-        raise ValueError(
-            "mode='all_to_all' always runs one Dijkstra search per source; method must be 'auto' or 'dijkstra'"
-        )
+def _check_od_method(mode, method, output="distances"):
+    if method not in ("auto", "ch") + PAIR_METHODS:
+        raise ValueError(f"method must be 'auto', 'ch' or one of {PAIR_METHODS}, got {method!r}")
+    if mode == "all_to_all" and method not in ("auto", "dijkstra", "ch"):
+        raise ValueError("mode='all_to_all' takes method 'auto', 'dijkstra' or 'ch'")
+    if method == "ch" and (mode != "all_to_all" or output != "distances"):
+        raise ValueError("method='ch' gives all-to-all distances only: use mode='all_to_all', output='distances'")
+
+
+def _od_hierarchy(graph, origins, destinations, *, weight, dtype, cutoff, max_workers, distance_format):
+    """All-to-all costs from the contraction hierarchy: upward searches joined through buckets."""
+    _prepare_graph(graph, weight=weight, cutoff=cutoff, reverse=False)
+    hierarchy = _hierarchy(graph, build=True)
+    origin_sources, origin_inverse = np.unique(_positions(graph, origins.to_numpy()), return_inverse=True)
+    target_nodes, target_inverse = np.unique(_positions(graph, destinations.to_numpy()), return_inverse=True)
+    costs = hierarchy.distance_matrix(
+        origin_sources.astype(np.int32), target_nodes.astype(np.int32), _cutoff_float(cutoff), max_workers
+    )[np.ix_(origin_inverse, target_inverse)]
+    if distance_format == "dense":
+        return costs.astype(dtype, copy=False)
+    rows, cols = np.nonzero(np.isfinite(costs))
+    matrix = sparse.csr_matrix((costs[rows, cols], (rows, cols)), shape=costs.shape)
+    attrs = {"origin_nodes": origins.copy(), "destination_nodes": destinations.copy()}
+    return _distance_table(matrix, origins.index, destinations.index, dtype, attrs, distance_format)
 
 
 def _od_pairs(
@@ -1030,11 +1066,32 @@ def _od_resolved(
         raise ValueError("mode must be 'all_to_all' or 'pairwise'")
     if mode == "pairwise" and len(origins) != len(destinations):
         raise ValueError("pairwise mode requires the same number of origins and destinations")
-    _check_od_method(mode, method)
-    if require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
+    _check_od_method(mode, method, output)
+    clock = require_clock(departure_time, arrival_time, max_transfers, min_transfer_min)
+    if clock:
         method = _clock_method(method)
         if arrival_time is not None and mode == "pairwise":
             raise ValueError("pairwise OD tables with arrival_time are not supported yet; use mode='all_to_all'")
+    if (
+        method == "auto"
+        and mode == "all_to_all"
+        and output == "distances"
+        and not clock
+        and _has_hierarchy(graph, weight)
+    ):
+        # A hierarchy built earlier for this matrix answers the table faster than a search per source.
+        method = "ch"
+    if method == "ch":
+        return _od_hierarchy(
+            graph,
+            origins,
+            destinations,
+            weight=weight,
+            dtype=dtype,
+            cutoff=cutoff,
+            max_workers=max_workers,
+            distance_format=distance_format,
+        )
     if mode == "pairwise" and method == "auto":
         method = _auto_pair_method(origins)
     if mode == "pairwise" and method != "dijkstra":
@@ -1142,7 +1199,7 @@ def od_matrix(
     path_storage: PathStorage = "eager",
     mode: Literal["all_to_all", "pairwise"] = "all_to_all",
     batch_size: int | None = None,
-    method: Literal["auto", "bidirectional", "astar", "dijkstra"] = "auto",
+    method: Literal["auto", "bidirectional", "astar", "alt", "dijkstra", "ch"] = "auto",
     distance_format: DistanceFormat = "frame",
     departure_time: Any = None,
     max_transfers: int | None = None,
@@ -1177,7 +1234,13 @@ def od_matrix(
             origin that stops at its destinations; ``bidirectional``, ``astar`` and
             ``alt`` run one point-to-point search per pair (see :func:`shortest_path`).
             ``auto`` (default) picks ``bidirectional`` when most origins occur once
-            and ``dijkstra`` otherwise. All-to-all tables always use ``dijkstra``.
+            and ``dijkstra`` otherwise. All-to-all tables use ``dijkstra`` (one search
+            per source) or ``ch``: a contraction hierarchy of the graph, built on first
+            use and kept with the adjacency matrix until the graph or weight changes,
+            then one short upward search per origin and per destination joined through
+            buckets. ``ch`` gives distances only (``output="distances"``) and no
+            timetable; its costs match ``dijkstra`` up to float32 rounding. ``auto``
+            uses an already built hierarchy for such tables.
         distance_format: ``"frame"`` (default) uses a pandas table. With
             ``output="distances"`` or ``"both"``, ``"dense"`` uses a NumPy array with
             ``np.inf`` for unreachable or out-of-cutoff pairs. ``"sparse"`` uses a SciPy
@@ -1252,7 +1315,7 @@ def iter_od_matrix(
     path_storage: PathStorage = "eager",
     mode: Literal["all_to_all", "pairwise"] = "all_to_all",
     batch_size: int = 256,
-    method: Literal["auto", "bidirectional", "astar", "dijkstra"] = "auto",
+    method: Literal["auto", "bidirectional", "astar", "alt", "dijkstra", "ch"] = "auto",
     distance_format: DistanceFormat = "frame",
     departure_time: Any = None,
     max_transfers: int | None = None,
@@ -1286,7 +1349,7 @@ def iter_od_matrix(
         raise ValueError("mode must be 'all_to_all' or 'pairwise'")
     if mode == "pairwise" and len(origins) != len(destinations):
         raise ValueError("pairwise mode requires the same number of origins and destinations")
-    _check_od_method(mode, method)
+    _check_od_method(mode, method, output)
     if require_clock(departure_time, arrival_time, max_transfers, min_transfer_min):
         method = _clock_method(method)
     if mode == "pairwise" and method == "auto":

@@ -4,6 +4,9 @@
 //! Every kernel works on one source at a time, so the bindings can run sources in parallel. Travel
 //! costs are float32 like the graph weights; sums are float64.
 
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
 use crate::csr::Csr;
 use crate::dijkstra::Scratch;
 
@@ -141,15 +144,31 @@ pub fn gather(
     skip_source: bool,
     out: &mut [f64],
 ) {
+    let mut visit = gather_visitor(source, values, n_cols, bands, skip_source, out);
+    w.walk(source, bands.max(), &mut |node, d| {
+        visit(node, d);
+        true
+    });
+}
+
+/// The step of [`gather`] for one node reached at cost `d`, for walks that visit the nodes themselves.
+pub fn gather_visitor<'a>(
+    source: i32,
+    values: Values<'a>,
+    n_cols: usize,
+    bands: Bands<'a>,
+    skip_source: bool,
+    out: &'a mut [f64],
+) -> impl FnMut(usize, f32) + 'a {
     let n_bands = bands.cutoffs.len();
     let with_exp = bands.uses_exp();
-    w.walk(source, bands.max(), &mut |node, d| {
+    move |node, d| {
         if skip_source && node == source as usize {
-            return true;
+            return;
         }
         let (cols, data) = values.row(node);
         if cols.is_empty() {
-            return true;
+            return;
         }
         for band in bands.first(d)..n_bands {
             let w = bands.weights(d, band, with_exp);
@@ -159,8 +178,129 @@ pub fn gather(
                 row[c] += w[bands.decays[c] as usize] * f64::from(v);
             }
         }
-        true
-    });
+    }
+}
+
+/// Buffers of a search from up to `L` sources at once: `L` costs per node.
+pub struct BatchScratch<const L: usize> {
+    dist: Vec<[f32; L]>,
+    /// Smallest cost improved at a node since it was last scanned (infinity: none pending).
+    key: Vec<f32>,
+    seen: Vec<bool>,
+    touched: Vec<u32>,
+    heap: BinaryHeap<Reverse<u64>>,
+}
+
+impl<const L: usize> BatchScratch<L> {
+    pub fn new(n: usize) -> Self {
+        BatchScratch {
+            dist: vec![[f32::INFINITY; L]; n],
+            key: vec![f32::INFINITY; n],
+            seen: vec![false; n],
+            touched: Vec::new(),
+            heap: BinaryHeap::new(),
+        }
+    }
+
+    /// Costs from `sources[k]` in lane `k` (up to `L` sources) to the inclusive `cutoff`.
+    ///
+    /// A label-correcting search: a node is scanned in order of its smallest improved cost and relaxes all
+    /// lanes at once, so the work around sources close to each other is shared. A node can be scanned more
+    /// than once, when its lanes improve at different times. The final costs are the fixpoint every
+    /// Dijkstra search reaches, the same floats.
+    fn run(&mut self, g: Csr, sources: &[i32], cutoff: f32) {
+        debug_assert!(sources.len() <= L);
+        self.heap.clear();
+        for (k, &s) in sources.iter().enumerate() {
+            let su = s as usize;
+            if !self.seen[su] {
+                self.seen[su] = true;
+                self.touched.push(su as u32);
+            }
+            self.dist[su][k] = 0.0;
+            if self.key[su] != 0.0 {
+                self.key[su] = 0.0;
+                self.heap.push(Reverse(su as u64));
+            }
+        }
+        while let Some(Reverse(entry)) = self.heap.pop() {
+            let u = entry as u32 as usize;
+            let d = f32::from_bits((entry >> 32) as u32);
+            if self.key[u] != d {
+                continue;
+            }
+            self.key[u] = f32::INFINITY;
+            let du = self.dist[u];
+            let (cols, weights) = g.row(u);
+            for (&v, &w) in cols.iter().zip(weights) {
+                let v = v as usize;
+                let dv = &mut self.dist[v];
+                let mut best = f32::INFINITY;
+                for k in 0..L {
+                    let c = du[k] + w;
+                    let better = c <= cutoff && c < dv[k];
+                    dv[k] = if better { c } else { dv[k] };
+                    best = if better { best.min(c) } else { best };
+                }
+                if best < f32::INFINITY {
+                    if !self.seen[v] {
+                        self.seen[v] = true;
+                        self.touched.push(v as u32);
+                    }
+                    if best < self.key[v] {
+                        self.key[v] = best;
+                        self.heap
+                            .push(Reverse(((best.to_bits() as u64) << 32) | v as u64));
+                    }
+                }
+            }
+        }
+    }
+
+    fn reset(&mut self) {
+        for &v in &self.touched {
+            let v = v as usize;
+            self.dist[v] = [f32::INFINITY; L];
+            self.key[v] = f32::INFINITY;
+            self.seen[v] = false;
+        }
+        self.touched.clear();
+    }
+}
+
+/// [`gather`] for up to `L` sources from one batched search: `out` holds one `bands × n_cols` block per
+/// source. The costs are those of separate searches; the nodes are summed in the order the batch first
+/// reached them, so a sum can differ from the per-source one in its last bits.
+#[allow(clippy::too_many_arguments)]
+pub fn gather_batch<const L: usize>(
+    g: Csr,
+    sc: &mut BatchScratch<L>,
+    sources: &[i32],
+    values: Values,
+    n_cols: usize,
+    bands: Bands,
+    skip_source: bool,
+    out: &mut [f64],
+) {
+    let width = bands.cutoffs.len() * n_cols;
+    if width == 0 || sources.is_empty() {
+        return;
+    }
+    sc.run(g, sources, bands.max());
+    let mut visitors: Vec<_> = out
+        .chunks_mut(width)
+        .zip(sources)
+        .map(|(block, &s)| gather_visitor(s, values, n_cols, bands, skip_source, block))
+        .collect();
+    for &v in &sc.touched {
+        let dv = sc.dist[v as usize];
+        for (k, visit) in visitors.iter_mut().enumerate() {
+            if dv[k] < f32::INFINITY {
+                visit(v as usize, dv[k]);
+            }
+        }
+    }
+    sc.reset();
 }
 
 /// Spread the values of one source (`cols`, `data`) to the nodes around it:
@@ -510,6 +650,81 @@ fn first_beyond(len: usize, beyond: impl Fn(usize) -> bool) -> usize {
 mod tests {
     use super::*;
     use crate::csr::{build, Reduce};
+
+    #[test]
+    fn batched_gather_matches_separate_searches() {
+        // A directed 12 x 12 grid with uneven weights and some impassable arcs.
+        let side = 12i64;
+        let mut edges = Vec::new();
+        for i in 0..side * side {
+            let (r, c) = (i / side, i % side);
+            for (j, ok) in [(i + 1, c + 1 < side), (i + side, r + 1 < side)] {
+                if ok {
+                    let w = ((i * 7 + j * 13) % 9) as f32 * 0.37 + 0.1;
+                    edges.push((i, j, w));
+                    edges.push((
+                        j,
+                        i,
+                        if (i + j) % 11 == 0 {
+                            f32::INFINITY
+                        } else {
+                            w * 1.3
+                        },
+                    ));
+                }
+            }
+        }
+        let n = (side * side) as usize;
+        let (ip, ix, d) = graph(n, &edges, false);
+        let g = Csr {
+            indptr: &ip,
+            indices: &ix,
+            data: &d,
+        };
+        let indptr: Vec<i64> = (0..=n as i64).collect();
+        let cols = vec![0i32; n];
+        let data: Vec<f32> = (0..n).map(|i| (i % 5) as f32 + 1.0).collect();
+        let values = Values {
+            indptr: &indptr,
+            cols: &cols,
+            data: &data,
+        };
+        let sources: Vec<i32> = vec![0, 1, 13, 14, 77, 140, 5, 5, 60];
+        for cutoffs in [vec![2.0f32, 4.5], vec![f32::INFINITY]] {
+            let betas = vec![0.3f32; cutoffs.len()];
+            for decay in [Decay::Flat, Decay::Linear, Decay::Exp, Decay::Inverse] {
+                let decays = [decay];
+                let bands = Bands {
+                    cutoffs: &cutoffs,
+                    betas: &betas,
+                    decays: &decays,
+                };
+                let width = cutoffs.len();
+                let mut sc = Scratch::new(n);
+                let mut expected = vec![0.0f64; sources.len() * width];
+                for (k, &s) in sources.iter().enumerate() {
+                    let mut w = StaticWalk { g, sc: &mut sc };
+                    gather(
+                        &mut w,
+                        s,
+                        values,
+                        1,
+                        bands,
+                        true,
+                        &mut expected[k * width..(k + 1) * width],
+                    );
+                }
+                let mut batch = BatchScratch::<4>::new(n);
+                let mut got = vec![0.0f64; sources.len() * width];
+                for (chunk, out) in sources.chunks(4).zip(got.chunks_mut(4 * width)) {
+                    gather_batch(g, &mut batch, chunk, values, 1, bands, true, out);
+                }
+                for (a, b) in got.iter().zip(&expected) {
+                    assert!((a - b).abs() <= 1e-12 * b.abs().max(1.0), "{a} vs {b}");
+                }
+            }
+        }
+    }
 
     fn graph(
         n: usize,

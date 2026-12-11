@@ -132,6 +132,7 @@ iduedu/
                        the point-to-point kernels behind them (bidirectional, A*, ALT landmarks cached per matrix)
     timetable.py     — normalize, prune and combine trip times by pattern, trip and stop position
     timetable_routing.py — compile trips onto CSR arcs for departure and arrive-by searches; reduce time windows
+                       (plain windows share one kernel run per window: WindowClockSearch)
     point_to_point.py — shortest_path (bidirectional, A*, ALT, Dijkstra), alternative_paths (penalty method),
                        k_shortest_paths (Yen)
     routing_result.py — ShortestPathResult: distances with eager or lazy (predecessor-tree) paths
@@ -182,15 +183,18 @@ iduedu/
 rust/                — Rust core, compiled into iduedu._rust (see rust/README.md)
   src/csr.rs         — CSR view and validation, edge list → CSR (parallel arcs merged by min/max), transpose
   src/dijkstra.rs    — Dijkstra (multi-source, cutoff, early exit, predecessors, nearest source), route rebuild
-  src/timetable.rs   — timetable searches with a clock, boarding limits and minimum transfer times
+  src/timetable.rs   — timetable searches with a clock, boarding limits and minimum transfer times; windows of
+                       departures searched latest first, pruned by the arrivals of later departures
   src/timetable_paths.rs — Yen and penalty routes with timetable costs
   src/bidirectional.rs — bidirectional Dijkstra for point-to-point queries (optionally avoiding nodes and arcs)
   src/astar.rs       — A* with a straight-distance estimate scaled by the graph's own cheapest cost per metre
   src/yen.rs         — Yen's k shortest loopless routes
   src/alt.rs         — ALT (A* with landmarks): landmark choice and cost tables
+  src/ch.rs          — contraction hierarchy and bucket many-to-many cost tables (od_matrix method="ch")
   src/penalty.rs     — alternative routes by the penalty method
   src/components.rs  — connected and strongly connected components
-  src/analysis.rs    — sums of node values within a travel cost (gather/scatter, decay), nearest objects, betweenness
+  src/analysis.rs    — sums of node values within a travel cost (gather/scatter, decay; batches of neighbouring
+                       sources), nearest objects, betweenness
   src/chains.rs      — one chain kernel (merge_oriented): street segments into junction-to-junction edges and the
                        edges of a finished graph (simplify_graph); only across equal tags, two-way edges turned,
                        one-way edges head to tail
