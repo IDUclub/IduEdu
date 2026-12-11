@@ -20,6 +20,28 @@ class LandmarkTable:
     @property
     def nbytes(self) -> int: ...
 
+class ContractionHierarchy:
+    """Contraction hierarchy of a graph, for many-to-many cost tables."""
+
+    @property
+    def n_nodes(self) -> int: ...
+    @property
+    def n_shortcuts(self) -> int: ...
+    @property
+    def n_arcs(self) -> int: ...
+    @property
+    def nbytes(self) -> int: ...
+    @property
+    def ranks(self) -> npt.NDArray[np.uint32]: ...
+    def distance_matrix(
+        self,
+        sources: npt.NDArray[np.int32],
+        targets: npt.NDArray[np.int32],
+        cutoff: float,
+        n_threads: int | None = None,
+    ) -> npt.NDArray[np.float32]: ...
+    def search_space(self, nodes: npt.NDArray[np.int32], backward: bool, cutoff: float) -> npt.NDArray[np.int64]: ...
+
 class CsrGraph:
     """Weighted CSR graph owned by Rust, with pooled search buffers."""
 
@@ -97,6 +119,7 @@ class CsrGraph:
         cutoff: float,
         n_threads: int | None = None,
     ) -> tuple[npt.NDArray[np.float32], npt.NDArray[np.int32], npt.NDArray[np.int64]]: ...
+    def contract(self) -> ContractionHierarchy: ...
     def distance_matrix(
         self,
         sources: npt.NDArray[np.int32],
@@ -115,6 +138,20 @@ class CsrGraph:
         decay: list[str],
         betas: npt.NDArray[np.float32],
         skip_source: bool,
+        n_threads: int | None = None,
+    ) -> npt.NDArray[np.float64]: ...
+    def aggregate_batched(
+        self,
+        sources: npt.NDArray[np.int32],
+        val_indptr: npt.NDArray[np.int64],
+        val_cols: npt.NDArray[np.int32],
+        val_data: npt.NDArray[np.float32],
+        n_cols: int,
+        cutoffs: npt.NDArray[np.float32],
+        decay: list[str],
+        betas: npt.NDArray[np.float32],
+        skip_source: bool,
+        lanes: int,
         n_threads: int | None = None,
     ) -> npt.NDArray[np.float64]: ...
     def aggregate_scatter(
@@ -262,6 +299,37 @@ class TimetableGraph:
         n_threads: int | None = None,
         *,
         min_transfer_min: float = 0.0,  # pylint: disable=unused-argument
+    ) -> npt.NDArray[np.float64]: ...
+    def window_search(
+        self,
+        sources: npt.NDArray[np.int32],
+        targets: npt.NDArray[np.int32],
+        cutoff: float,
+        departures: npt.NDArray[np.float32],
+    ) -> list[Compact]: ...
+    def window_search_many(
+        self,
+        sources: npt.NDArray[np.int32],
+        targets: npt.NDArray[np.int32],
+        target_starts: npt.NDArray[np.int64],
+        target_ends: npt.NDArray[np.int64],
+        cutoff: float,
+        departures: npt.NDArray[np.float32],
+        n_threads: int | None = None,
+    ) -> list[list[Compact]]: ...
+    def window_aggregate(
+        self,
+        sources: npt.NDArray[np.int32],
+        val_indptr: npt.NDArray[np.int64],
+        val_cols: npt.NDArray[np.int32],
+        val_data: npt.NDArray[np.float32],
+        n_cols: int,
+        cutoffs: npt.NDArray[np.float32],
+        decay: list[str],
+        betas: npt.NDArray[np.float32],
+        skip_source: bool,
+        departures: npt.NDArray[np.float32],
+        n_threads: int | None = None,
     ) -> npt.NDArray[np.float64]: ...
     def aggregate_scatter(
         self,

@@ -1,15 +1,18 @@
 """Sums of node values within a travel cost of each source.
 
-The shared core of local network statistics, object aggregations and reach-type centralities: one cut-off
-Dijkstra search per source in the Rust kernel, which adds up the values of the nodes it settles.
+The shared core of local network statistics, object aggregations and reach-type centralities: cut-off Dijkstra
+searches in the Rust kernel that add up the values of the nodes they settle, one per source or, for dense
+sources, one per batch of neighbouring sources.
 """
 
+import os
 from typing import Iterable
 
 import numpy as np
 from scipy import sparse
 
-from iduedu.graph.routing import _search_graph
+from iduedu import _rust
+from iduedu.graph.routing import _node_coordinates, _search_graph
 from iduedu.graph.urban_graph import UrbanGraph
 
 DECAYS = ("flat", "linear", "exp", "inverse")
@@ -107,16 +110,76 @@ def sum_within(
     csr = _search_graph(urban_graph, weight=weight, cutoff=None, reverse=reverse, **(clock or {}))
     if betas is None:
         betas = band_betas(bands, decay, None)
-    return csr.aggregate(
-        np.ascontiguousarray(sources, dtype=np.int32),
-        *values,
-        n_cols,
-        np.ascontiguousarray(bands, dtype=np.float32),
-        column_decays(decay, n_cols),
-        betas,
-        skip_source,
-        max_workers,
-    )
+    sources = np.ascontiguousarray(sources, dtype=np.int32)
+    bands = np.ascontiguousarray(bands, dtype=np.float32)
+    args = (*values, n_cols, bands, column_decays(decay, n_cols), betas, skip_source)
+    lanes = _batch_lanes(csr, sources, bands, max_workers) if isinstance(csr, _rust.CsrGraph) else 1
+    if lanes == 1:
+        return csr.aggregate(sources, *args, max_workers)
+    order = _spatial_order(urban_graph, sources)
+    out = np.empty((len(sources), len(bands), n_cols), dtype=np.float64)
+    out[order] = csr.aggregate_batched(np.ascontiguousarray(sources[order]), *args, lanes, max_workers)
+    return out
+
+
+#: Searches from this many sources at once share the work around them (``CsrGraph.aggregate_batched``)
+#: when, on average, at least ``BATCH_OVERLAP[lanes]`` other sources lie within the cutoff of a source.
+BATCH_OVERLAP = {8: 1500.0, 4: 200.0}
+#: Fewest sources worth batching, sources probed for the size of a search, and the memory cap of the batch
+#: buffers (one float per node and lane in every worker).
+BATCH_MIN_SOURCES = 256
+BATCH_PROBES = 16
+BATCH_MEMORY_BYTES = 1 << 30
+
+
+def _batch_lanes(csr, sources: np.ndarray, bands: np.ndarray, max_workers: int | None) -> int:
+    """How many sources one static search should serve (1: one search per source).
+
+    Batches pay when the searches of neighbouring sources overlap: the expected number of other sources
+    within the cutoff of a source is the share of nodes that are sources times the nodes a search reaches,
+    estimated from a few probe searches.
+    """
+    n = csr.n_nodes
+    if len(sources) < BATCH_MIN_SOURCES or n == 0:
+        return 1
+    probes = np.ascontiguousarray(sources[np.linspace(0, len(sources) - 1, BATCH_PROBES).astype(np.int64)])
+    ones = (np.arange(n + 1, dtype=np.int64), np.zeros(n, dtype=np.int32), np.ones(n, dtype=np.float32))
+    reached = csr.aggregate(probes, *ones, 1, bands[-1:], ["flat"], np.zeros(1, np.float32), False, max_workers)
+    overlap = len(np.unique(sources)) / n * float(reached.mean())
+    workers = max_workers or os.cpu_count() or 1
+    for lanes in (8, 4):
+        if overlap >= BATCH_OVERLAP[lanes] and n * (lanes * 4 + 9) * workers <= BATCH_MEMORY_BYTES:
+            return lanes
+    return 1
+
+
+def _hilbert(x: np.ndarray, y: np.ndarray, order: int = 16) -> np.ndarray:
+    """Position of integer points ``0 <= x, y < 2**order`` along a Hilbert curve."""
+    x, y = x.astype(np.int64), y.astype(np.int64)
+    d = np.zeros_like(x)
+    s = 1 << (order - 1)
+    while s > 0:
+        rx, ry = (x & s) > 0, (y & s) > 0
+        d += s * s * ((3 * rx) ^ ry)
+        flip = ~ry & rx
+        x, y = np.where(flip, s - 1 - x, x), np.where(flip, s - 1 - y, y)
+        x, y = np.where(~ry, y, x), np.where(~ry, x, y)
+        s >>= 1
+    return d
+
+
+def _spatial_order(urban_graph: UrbanGraph, sources: np.ndarray) -> np.ndarray:
+    """Order of ``sources`` (node positions) along a Hilbert curve, so that consecutive sources are close; the
+    input order when the nodes have no usable coordinates."""
+    try:
+        xs, ys = _node_coordinates(urban_graph)
+    except ValueError:
+        return np.arange(len(sources))
+    x, y = xs[sources], ys[sources]
+    span = max(float(np.ptp(x)), float(np.ptp(y)), 1e-9)
+    scale = ((1 << 16) - 1) / span
+    key = _hilbert(((x - x.min()) * scale).astype(np.int64), ((y - y.min()) * scale).astype(np.int64))
+    return np.argsort(key, kind="stable")
 
 
 def spread_within(

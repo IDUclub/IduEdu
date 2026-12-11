@@ -9,17 +9,20 @@ building IduEdu from source builds it.
 - `src/csr.rs`: borrowed CSR view with validation, the edge-list → CSR builder (parallel arcs merged with min or max)
   and the transpose.
 - `src/dijkstra.rs`: Dijkstra searches (one or many sources, cutoff, early exit on targets, predecessors, nearest
-  source) with packed heap keys and reusable per-search buffers; route reconstruction.
+  source) with packed heap keys, one state word per node (cost and settled flag) and reusable per-search buffers;
+  route reconstruction.
 - `src/bidirectional.rs`: bidirectional Dijkstra for point-to-point queries (searches from both ends, stops where
   they meet), optionally avoiding nodes and arcs out of the source.
 - `src/astar.rs`: A* with the straight distance between node coordinates as the estimate, scaled by the smallest
   cost per metre of the graph's own arcs; arcs of zero cost add a slack that keeps the answers exact.
 - `src/yen.rs`: Yen's k shortest loopless routes (Lawler's rule, spur searches in parallel).
 - `src/alt.rs`: ALT, A* with landmarks: landmark choice (farthest first) and the cost tables to and from them.
+- `src/ch.rs`: contraction hierarchy (edge-difference order, bounded witness searches) and many-to-many cost
+  tables from upward searches joined through buckets, with stall on demand and the cutoff.
 - `src/penalty.rs`: alternative routes by the penalty method (the streets of every route found get dearer).
 - `src/components.rs`: connected and strongly connected components.
-- `src/analysis.rs`: cut-off searches that sum node values around every source (with distance decay), spread values
-  from their own nodes, find the nearest objects, and Brandes betweenness for nodes and arcs in several cost bands.
+- `src/analysis.rs`: cut-off searches that sum node values around every source (with distance decay; dense sources in
+  batches of 4 or 8 that share one label-correcting search), spread values from their own nodes, find the nearest objects, and Brandes betweenness for nodes and arcs in several cost bands.
 - `src/chains.rs`: one kernel, `merge_oriented`, merges edges through nodes of degree two: street segments into the
   junction-to-junction edges of the builders, and the edges of a finished graph (`simplify_graph`). Edges are joined
   only when they carry equal tags, so bridges and tunnels stay separate; two-way edges drawn against the chain are

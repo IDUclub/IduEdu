@@ -21,6 +21,7 @@ When paths are requested, Rust follows the parent labels to return flat routes a
 with the settled target nodes. Lazy results retain these arrays and create Python paths on demand.
 """
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime, time
 from numbers import Real
@@ -38,6 +39,20 @@ TRAVEL_EXCLUDED_TYPES = ("boarding", "alighting")
 #: The mirrored clock of arrive-by searches starts at least this far after midnight (two service days).
 MIN_HORIZON_MIN = 2880.0
 WindowStat = Literal["mean", "median", "min", "max"] | Real
+
+
+class _WindowRun:  # pylint: disable=too-few-public-methods
+    """The window whose options are being iterated and the window searches already run for it."""
+
+    __slots__ = ("name", "times", "results")
+
+    def __init__(self, name: str, times: np.ndarray):
+        self.name = name
+        self.times = times
+        self.results: dict = {}
+
+
+_ACTIVE_WINDOW: ContextVar["_WindowRun | None"] = ContextVar("iduedu_clock_window", default=None)
 
 
 def parse_clock(value: Any, *, name: str = "departure_time") -> float:
@@ -96,9 +111,21 @@ class ClockWindow:
     stat: Literal["mean", "min", "max"] | float
 
     def options(self):
-        """Replace the window argument with one scalar time for each search."""
-        for time_min in self.times:
-            yield {self.name: time_min}
+        """Replace the window argument with one scalar time for each search.
+
+        While the options are being iterated, the plain timetable searches of the window (no ``max_transfers``,
+        no ``min_transfer_min``) run once for all its times, the first time one of them is asked for, and every
+        later time takes its own result (see :class:`WindowClockSearch`).
+        """
+        token = _ACTIVE_WINDOW.set(_WindowRun(self.name, self.times))
+        try:
+            for time_min in self.times:
+                yield {self.name: time_min}
+        finally:
+            try:
+                _ACTIVE_WINDOW.reset(token)
+            except ValueError:  # closed from another context; the run ends with that context
+                pass
 
     def reduce(self, samples) -> np.ndarray:
         """Reduce aligned numeric samples, treating positive infinity as the largest value."""
@@ -459,3 +486,92 @@ class ClockSearch:
             max_boardings=self.max_boardings,
             min_transfer_min=self.min_transfer_min,
         )
+
+
+def _key(*parts) -> tuple:
+    """Hashable key of search arguments (arrays by content)."""
+    return tuple(part.tobytes() if isinstance(part, np.ndarray) else part for part in parts)
+
+
+class WindowClockSearch(ClockSearch):
+    """:class:`ClockSearch` at one time of a window whose options are being iterated.
+
+    ``search``, ``search_many`` and ``aggregate`` without predecessors run once for every time of the window,
+    the first time one of the times asks, and hand each time its own result. The kernel searches the times from
+    the latest back and skips every arrival that is no earlier than the one found for a later time (leaving
+    earlier never arrives later), so a time costs only the nodes whose arrival changes. The results are the
+    same floats as separate searches; only the owner of a node reached at the same time from several sources
+    can differ. Other searches run as in :class:`ClockSearch`.
+    """
+
+    __slots__ = ("run", "times", "position")
+
+    def __init__(self, graph, departure: float, run: _WindowRun, times: np.ndarray):
+        super().__init__(graph, departure, None, 0.0)
+        self.run = run
+        self.times = np.ascontiguousarray(times, dtype=np.float32)
+        self.position = int(np.flatnonzero(np.asarray(times, dtype=float) == self.departure)[0])
+
+    def _shared(self, key, compute):
+        """This time's part of a window result, computing it for all times on first use (None once taken)."""
+        results = self.run.results
+        entry = results.get(key)
+        if entry is None:
+            entry = results[key] = [compute(), len(self.times)]
+        part = entry[0][self.position]
+        if part is None:
+            return None
+        entry[0][self.position] = None
+        entry[1] -= 1
+        if entry[1] == 0:
+            del results[key]
+        return part
+
+    def search(self, sources, targets, cutoff, store_predecessors):
+        if not store_predecessors:
+            part = self._shared(
+                _key("search", id(self.graph), sources, targets, float(cutoff)),
+                lambda: self.graph.window_search(sources, targets, cutoff, self.times),
+            )
+            if part is not None:
+                return part
+        return super().search(sources, targets, cutoff, store_predecessors)
+
+    def search_many(self, sources, targets, starts, ends, cutoff, store_predecessors, n_threads=None):
+        if not store_predecessors:
+            part = self._shared(
+                _key("many", id(self.graph), sources, targets, starts, ends, float(cutoff)),
+                lambda: self.graph.window_search_many(sources, targets, starts, ends, cutoff, self.times, n_threads),
+            )
+            if part is not None:
+                return part
+        return super().search_many(sources, targets, starts, ends, cutoff, store_predecessors, n_threads)
+
+    def aggregate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self, sources, indptr, cols, data, n_cols, cutoffs, decay, betas, skip_source, n_threads=None
+    ):
+        args = (sources, indptr, cols, data, n_cols, cutoffs, decay, betas, skip_source)
+        part = self._shared(
+            _key("aggregate", id(self.graph), *args[:6], tuple(decay), betas, bool(skip_source)),
+            lambda: list(self.graph.window_aggregate(*args, self.times, n_threads)),
+        )
+        if part is not None:
+            return part
+        return super().aggregate(*args, n_threads)
+
+
+def clock_search(
+    compiled, clock: float, boardings: int | None, transfer: float, *, name: str, horizon: float | None = None
+) -> ClockSearch:
+    """The search of ``compiled`` at kernel time ``clock``, shared with the other times of a window being iterated.
+
+    ``name`` is the clock argument (``departure_time`` or ``arrival_time``); ``horizon`` mirrors arrival times.
+    """
+    run = _ACTIVE_WINDOW.get()
+    if run is not None and run.name == name and boardings is None and not transfer:
+        times = np.asarray(run.times, dtype=float)
+        if horizon is not None:
+            times = horizon - times
+        if np.any(times == clock):
+            return WindowClockSearch(compiled, clock, run, times)
+    return ClockSearch(compiled, clock, boardings, transfer)

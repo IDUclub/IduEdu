@@ -10,15 +10,14 @@
 //! whole settled tree is returned, so routes to the targets can be rebuilt from it.
 //!
 //! Implementation: a binary heap of packed integer keys (`dist_bits << 32 | node` for one source, with
-//! the owner in between for several), and per-thread scratch buffers that are reset in time
+//! the owner in between for several), one state word per node holding its cost and settled flag (owners
+//! are kept only for several sources), and per-thread scratch buffers that are reset in time
 //! proportional to the nodes a search touched, not to the graph size.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
 use crate::csr::Csr;
-
-const UNREACHED: f32 = -1.0;
 
 /// Compact search result.
 #[derive(Default, Clone, Debug, PartialEq)]
@@ -31,6 +30,8 @@ pub struct Compact {
 
 /// Heap key ordered like the `(dist, owner, node)` triple. Non-negative floats order like their bits.
 trait Key: Ord + Copy {
+    /// Several sources: owners are stored and break ties of equal cost.
+    const MULTI: bool;
     fn make(dist: f32, owner: i32, node: i32) -> Self;
     fn owner(self, single: i32) -> i32;
     fn node(self) -> i32;
@@ -38,6 +39,7 @@ trait Key: Ord + Copy {
 
 /// One source: the owner is the same for every entry and is not stored.
 impl Key for u64 {
+    const MULTI: bool = false;
     #[inline]
     fn make(dist: f32, _owner: i32, node: i32) -> Self {
         ((dist.to_bits() as u64) << 32) | node as u32 as u64
@@ -54,6 +56,7 @@ impl Key for u64 {
 
 /// Several sources: `dist_bits << 64 | owner << 32 | node`.
 impl Key for u128 {
+    const MULTI: bool = true;
     #[inline]
     fn make(dist: f32, owner: i32, node: i32) -> Self {
         ((dist.to_bits() as u128) << 64) | ((owner as u32 as u128) << 32) | node as u32 as u128
@@ -68,48 +71,78 @@ impl Key for u128 {
     }
 }
 
-/// Buffers of one search, kept between searches and reset through the list of touched nodes.
+/// Settled flag in the top bit of a node's state word; the other bits are the float bits of its cost.
+/// Costs are non-negative, so the sign bit is free, and an unreached node holds infinity.
+const SETTLED: u32 = 1 << 31;
+const UNREACHED: u32 = 0x7f80_0000;
+
+#[inline(always)]
+fn cost_of(state: u32) -> f32 {
+    f32::from_bits(state & !SETTLED)
+}
+
+/// Buffers of one search, kept between searches and reset through the list of touched nodes. The cost
+/// and the settled flag of a node share one word, so a relaxation reads one cache line per neighbour.
 pub struct Scratch {
-    seen: Vec<f32>,
+    state: Vec<u32>,
     owners: Vec<i32>,
-    settled: Vec<bool>,
     parents: Vec<i32>,
     target_mask: Vec<bool>,
     touched: Vec<u32>,
     settled_list: Vec<u32>,
     heap_single: BinaryHeap<Reverse<u64>>,
     heap_multi: BinaryHeap<Reverse<u128>>,
+    /// The source of a one-source search (its owners are not stored), -1 otherwise.
+    single: i32,
+    /// Whether the last search wrote owners or parents, which `reset` then clears.
+    wrote_owners: bool,
+    wrote_parents: bool,
 }
 
 impl Scratch {
     pub fn new(n: usize) -> Self {
         Scratch {
-            seen: vec![UNREACHED; n],
+            state: vec![UNREACHED; n],
             owners: vec![-1; n],
-            settled: vec![false; n],
             parents: vec![-1; n],
             target_mask: vec![false; n],
             touched: Vec::new(),
             settled_list: Vec::new(),
             heap_single: BinaryHeap::new(),
             heap_multi: BinaryHeap::new(),
+            single: -1,
+            wrote_owners: false,
+            wrote_parents: false,
         }
+    }
+
+    #[inline]
+    fn settled(&self, v: usize) -> bool {
+        self.state[v] & SETTLED != 0
     }
 
     /// Undo the last search.
     fn reset(&mut self, targets: &[i32]) {
         for &v in &self.touched {
-            let v = v as usize;
-            self.seen[v] = UNREACHED;
-            self.owners[v] = -1;
-            self.settled[v] = false;
-            self.parents[v] = -1;
+            self.state[v as usize] = UNREACHED;
+        }
+        if self.wrote_owners {
+            for &v in &self.touched {
+                self.owners[v as usize] = -1;
+            }
+        }
+        if self.wrote_parents {
+            for &v in &self.touched {
+                self.parents[v as usize] = -1;
+            }
         }
         for &t in targets {
             self.target_mask[t as usize] = false;
         }
         self.touched.clear();
         self.settled_list.clear();
+        self.wrote_owners = false;
+        self.wrote_parents = false;
     }
 
     /// Run one search; its state stays in the buffers until `reset`.
@@ -145,28 +178,33 @@ impl Scratch {
                 targets_left += 1;
             }
         }
-        let single = if sources.len() == 1 { sources[0] } else { -1 };
+        let single = if K::MULTI { -1 } else { sources[0] };
+        self.single = single;
+        self.wrote_owners = K::MULTI;
+        self.wrote_parents = store_pred;
         for &s in sources {
             let su = s as usize;
-            if self.seen[su] == UNREACHED {
-                self.seen[su] = 0.0;
-                self.owners[su] = s;
+            if self.state[su] == UNREACHED {
+                self.state[su] = 0;
+                if K::MULTI {
+                    self.owners[su] = s;
+                }
                 self.touched.push(su as u32);
                 heap.push(Reverse(K::make(0.0, s, s)));
             }
         }
-        let seen = &mut self.seen[..];
+        let state = &mut self.state[..];
         let owners = &mut self.owners[..];
-        let settled = &mut self.settled[..];
         let parents = &mut self.parents[..];
         let target_mask = &self.target_mask[..];
         while let Some(Reverse(key)) = heap.pop() {
             let node = key.node();
             let u = node as usize;
-            if settled[u] {
+            let su = state[u];
+            if su & SETTLED != 0 {
                 continue;
             }
-            settled[u] = true;
+            state[u] = su | SETTLED;
             self.settled_list.push(u as u32);
             if has_targets && target_mask[u] {
                 targets_left -= 1;
@@ -174,26 +212,29 @@ impl Scratch {
                     break;
                 }
             }
-            // The first pop of a node carries its minimum key, the value kept in `seen`.
-            let distance = seen[u];
+            // The first pop of a node carries its minimum key, the cost kept in its state.
+            let distance = f32::from_bits(su);
             let owner = key.owner(single);
             let (cols, weights) = g.row(u);
             for (&v, &w) in cols.iter().zip(weights) {
                 let v = v as usize;
-                if settled[v] {
+                let sv = state[v];
+                if sv & SETTLED != 0 {
                     continue;
                 }
                 let cand = distance + w;
                 if !cand.is_finite() || cand > cutoff {
                     continue;
                 }
-                let sv = seen[v];
-                if sv == UNREACHED || cand < sv || (cand == sv && owner < owners[v]) {
+                let dv = f32::from_bits(sv);
+                if cand < dv || (K::MULTI && cand == dv && owner < owners[v]) {
                     if sv == UNREACHED {
                         self.touched.push(v as u32);
                     }
-                    seen[v] = cand;
-                    owners[v] = owner;
+                    state[v] = cand.to_bits();
+                    if K::MULTI {
+                        owners[v] = owner;
+                    }
                     if store_pred {
                         parents[v] = node;
                     }
@@ -215,35 +256,37 @@ impl Scratch {
         let mut heap = std::mem::take(&mut self.heap_single);
         heap.clear();
         let s = source as usize;
-        self.seen[s] = 0.0;
+        self.state[s] = 0;
         self.touched.push(s as u32);
         heap.push(Reverse(<u64 as Key>::make(0.0, source, source)));
+        let state = &mut self.state[..];
         while let Some(Reverse(key)) = heap.pop() {
             let u = key.node() as usize;
-            if self.settled[u] {
+            let su = state[u];
+            if su & SETTLED != 0 {
                 continue;
             }
-            self.settled[u] = true;
-            let distance = self.seen[u];
+            state[u] = su | SETTLED;
+            let distance = f32::from_bits(su);
             if !visit(u, distance) {
                 break;
             }
             let (cols, weights) = g.row(u);
             for (&v, &w) in cols.iter().zip(weights) {
                 let v = v as usize;
-                if self.settled[v] {
+                let sv = state[v];
+                if sv & SETTLED != 0 {
                     continue;
                 }
                 let cand = distance + w;
                 if !cand.is_finite() || cand > cutoff {
                     continue;
                 }
-                let sv = self.seen[v];
-                if sv == UNREACHED || cand < sv {
+                if cand < f32::from_bits(sv) {
                     if sv == UNREACHED {
                         self.touched.push(v as u32);
                     }
-                    self.seen[v] = cand;
+                    state[v] = cand.to_bits();
                     heap.push(Reverse(<u64 as Key>::make(cand, source, v as i32)));
                 }
             }
@@ -277,7 +320,7 @@ impl Scratch {
 
     /// Cost of a node settled by the last search.
     pub(crate) fn cost(&self, node: usize) -> f32 {
-        self.seen[node]
+        cost_of(self.state[node])
     }
 
     pub(crate) fn clear(&mut self) {
@@ -287,11 +330,11 @@ impl Scratch {
     /// Compact arrays of the last search.
     fn compact(&self, targets: &[i32], store_pred: bool) -> Compact {
         let keep_all = store_pred || targets.is_empty();
-        let n = self.settled.len();
+        let n = self.state.len();
         let nodes: Vec<i32> = if self.settled_list.len() * 8 > n {
             // Large result: scanning the flags is cheaper than sorting the settled list.
             (0..n)
-                .filter(|&i| self.settled[i] && (keep_all || self.target_mask[i]))
+                .filter(|&i| self.settled(i) && (keep_all || self.target_mask[i]))
                 .map(|i| i as i32)
                 .collect()
         } else {
@@ -304,8 +347,15 @@ impl Scratch {
             nodes.sort_unstable();
             nodes
         };
-        let dist = nodes.iter().map(|&i| self.seen[i as usize]).collect();
-        let owners = nodes.iter().map(|&i| self.owners[i as usize]).collect();
+        let dist = nodes
+            .iter()
+            .map(|&i| cost_of(self.state[i as usize]))
+            .collect();
+        let owners = if self.single >= 0 {
+            vec![self.single; nodes.len()]
+        } else {
+            nodes.iter().map(|&i| self.owners[i as usize]).collect()
+        };
         let parents = if store_pred {
             nodes.iter().map(|&i| self.parents[i as usize]).collect()
         } else {
@@ -349,8 +399,8 @@ pub fn search_into_row(
     sc.run(g, &[source], targets, cutoff, false);
     for (slot, &t) in row.iter_mut().zip(targets) {
         let t = t as usize;
-        *slot = if sc.settled[t] {
-            sc.seen[t]
+        *slot = if sc.settled(t) {
+            sc.cost(t)
         } else {
             f32::INFINITY
         };
@@ -396,6 +446,8 @@ pub fn reconstruct(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const UNREACHED: f32 = -1.0;
 
     /// Straight reference implementation: fresh arrays, triple heap, full scan.
     fn reference(
