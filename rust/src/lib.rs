@@ -19,6 +19,7 @@ pub mod pbf_write;
 pub mod penalty;
 pub mod pt_routes;
 mod split;
+mod steiner;
 pub mod timetable;
 mod timetable_paths;
 pub mod yen;
@@ -60,6 +61,22 @@ type CsrPy<'py> = (
     Bound<'py, PyArray1<f32>>,
 );
 
+/// Link endpoints, costs and paths, followed by unique arcs and group components.
+type SteinerPy<'py> = (
+    Bound<'py, PyArray2<i32>>,
+    Bound<'py, PyArray1<f64>>,
+    RoutesPy<'py>,
+    Bound<'py, PyArray2<i32>>,
+    Bound<'py, PyArray1<f32>>,
+    Bound<'py, PyArray1<i32>>,
+);
+
+type GroupDistancesPy<'py> = (
+    Bound<'py, PyArray2<i32>>,
+    Bound<'py, PyArray1<f64>>,
+    RoutesPy<'py>,
+);
+
 fn pools() -> &'static Mutex<HashMap<usize, Arc<rayon::ThreadPool>>> {
     static POOLS: OnceLock<Mutex<HashMap<usize, Arc<rayon::ThreadPool>>>> = OnceLock::new();
     POOLS.get_or_init(|| Mutex::new(HashMap::new()))
@@ -93,6 +110,20 @@ fn in_pool<T: Send>(n_threads: Option<usize>, f: impl FnOnce() -> T + Send) -> P
 fn check_nodes(nodes: &[i32], n: usize, what: &str) -> PyResult<()> {
     if nodes.iter().any(|&v| v < 0 || v as usize >= n) {
         return Err(PyValueError::new_err(format!("{what} out of range")));
+    }
+    Ok(())
+}
+
+fn check_groups(nodes: &[i32], offsets: &[i64], n: usize) -> PyResult<()> {
+    check_nodes(nodes, n, "group nodes")?;
+    if offsets.first() != Some(&0)
+        || offsets.last() != Some(&(nodes.len() as i64))
+        || offsets.windows(2).any(|w| w[0] >= w[1])
+        || offsets.len().saturating_sub(1) > i32::MAX as usize
+    {
+        return Err(PyValueError::new_err(
+            "group_offsets must start at 0, end at len(nodes), and describe nonempty groups",
+        ));
     }
     Ok(())
 }
@@ -1259,6 +1290,131 @@ impl CsrGraph {
             })
         })?;
         betweenness_out(py, (n, m, bands), nodes_out, arcs_out, edges)
+    }
+
+    /// Group Steiner forest over the undirected graph. ``group_offsets`` slices ``nodes`` into groups.
+    #[pyo3(signature = (nodes, group_offsets, n_threads=None))]
+    fn steiner_tree<'py>(
+        &self,
+        py: Python<'py>,
+        nodes: PyReadonlyArray1<'py, i32>,
+        group_offsets: PyReadonlyArray1<'py, i64>,
+        n_threads: Option<usize>,
+    ) -> PyResult<SteinerPy<'py>> {
+        let g = self.view();
+        let (nodes, offsets) = (nodes.as_slice()?, group_offsets.as_slice()?);
+        check_groups(nodes, offsets, g.n())?;
+        let (ends, costs, paths, path_offsets, arcs, weights, components) = py
+            .detach(|| {
+                in_pool(n_threads, || {
+                    let forest = steiner::steiner_tree(g, nodes, offsets)?;
+                    let mut ends = Vec::with_capacity(forest.links.len() * 2);
+                    let mut costs = Vec::with_capacity(forest.links.len());
+                    let mut paths = Vec::new();
+                    let mut path_offsets = vec![0];
+                    for link in forest.links {
+                        ends.extend([link.a, link.b]);
+                        costs.push(link.cost);
+                        paths.extend(link.path);
+                        path_offsets.push(paths.len() as i64);
+                    }
+                    let mut arcs = Vec::with_capacity(forest.arcs.len() * 2);
+                    let mut weights = Vec::with_capacity(forest.arcs.len());
+                    for (u, v, w) in forest.arcs {
+                        arcs.extend([u, v]);
+                        weights.push(w);
+                    }
+                    let ends = Array2::from_shape_vec((costs.len(), 2), ends).unwrap();
+                    let arcs = Array2::from_shape_vec((weights.len(), 2), arcs).unwrap();
+                    Ok::<_, &str>((
+                        ends,
+                        costs,
+                        paths,
+                        path_offsets,
+                        arcs,
+                        weights,
+                        forest.components,
+                    ))
+                })
+            })?
+            .map_err(PyValueError::new_err)?;
+        Ok((
+            ends.into_pyarray(py),
+            costs.into_pyarray(py),
+            (paths.into_pyarray(py), path_offsets.into_pyarray(py)),
+            arcs.into_pyarray(py),
+            weights.into_pyarray(py),
+            components.into_pyarray(py),
+        ))
+    }
+
+    /// Directed costs and optional paths for reachable ordered pairs of distinct terminal groups.
+    #[pyo3(signature = (nodes, group_offsets, cutoff=None, paths=false, n_threads=None))]
+    fn group_distances<'py>(
+        &self,
+        py: Python<'py>,
+        nodes: PyReadonlyArray1<'py, i32>,
+        group_offsets: PyReadonlyArray1<'py, i64>,
+        cutoff: Option<f32>,
+        paths: bool,
+        n_threads: Option<usize>,
+    ) -> PyResult<GroupDistancesPy<'py>> {
+        let g = self.view();
+        let (nodes, offsets) = (nodes.as_slice()?, group_offsets.as_slice()?);
+        check_groups(nodes, offsets, g.n())?;
+        let cutoff = cutoff.unwrap_or(f32::INFINITY);
+        if cutoff.is_nan() || cutoff < 0.0 {
+            return Err(PyValueError::new_err(
+                "cutoff must be non-negative and not NaN",
+            ));
+        }
+        let (ends, costs, flat, cuts) = py.detach(|| {
+            in_pool(n_threads, || {
+                let mut ends = Vec::new();
+                let mut costs = Vec::new();
+                let mut flat = Vec::new();
+                let mut cuts = vec![0];
+                if offsets.len() > 2 {
+                    let groups: Vec<_> = offsets
+                        .windows(2)
+                        .map(|w| &nodes[w[0] as usize..w[1] as usize])
+                        .collect();
+                    let mut targets = nodes.to_vec();
+                    targets.sort_unstable();
+                    targets.dedup();
+                    let rows: Vec<_> = (0..groups.len())
+                        .into_par_iter()
+                        .map(|a| {
+                            self.with_scratch(|scratch| {
+                                let scratch = scratch.get_or_insert_with(|| Scratch::new(g.n()));
+                                steiner::group_distances_from(
+                                    g, &groups, a, &targets, cutoff, paths, scratch,
+                                )
+                            })
+                        })
+                        .collect();
+                    for link in rows.into_iter().flatten() {
+                        ends.extend([link.a, link.b]);
+                        costs.push(link.cost);
+                        if paths {
+                            flat.extend(link.path);
+                            cuts.push(flat.len() as i64);
+                        }
+                    }
+                }
+                (
+                    Array2::from_shape_vec((costs.len(), 2), ends).unwrap(),
+                    costs,
+                    flat,
+                    cuts,
+                )
+            })
+        })?;
+        Ok((
+            ends.into_pyarray(py),
+            costs.into_pyarray(py),
+            (flat.into_pyarray(py), cuts.into_pyarray(py)),
+        ))
     }
 
     /// Flows assigned along the shortest-path forest of every cluster of ``sources`` (one value per arc

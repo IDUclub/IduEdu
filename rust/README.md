@@ -31,6 +31,8 @@ building IduEdu from source builds it.
   search of `dijkstra.rs` (costs summed in float32); destinations weighted by attraction and
   a decay (gaussian, exponential, flat) share the cluster's flow, which is carried back along the tree onto
   the arcs. Clusters run in parallel.
+- `src/steiner.rs`: group Steiner forest on a weighted, undirected CSR. One multi-source search assigns nodes
+  to terminal groups. Kruskal selects Voronoi boundary links, which are expanded along predecessor paths.
 - `src/split.rs` splits edges at object projections. It returns flat piece coordinates, source edge positions,
   and cut positions for resolving the endpoints in the graph layer.
 - `src/pt_routes.rs`: public-transport routes from their OSM relations (the ground modes and the subway), all in
@@ -50,7 +52,7 @@ building IduEdu from source builds it.
   CPython 3.11+. Every kernel releases the GIL; parallel kernels use rayon.
 
 The Python layer calls these only through `iduedu/graph/` (`adjacency.py`, `routing.py`, `components.py`,
-`within.py`, `centrality.py`, `flows.py`, `simplify.py`, `editors.py`), `iduedu/osm_pbf/` (`reader.py`, `extract.py`), the edge merging of
+`within.py`, `centrality.py`, `flows.py`, `steiner.py`, `simplify.py`, `editors.py`), `iduedu/osm_pbf/` (`reader.py`, `extract.py`), the edge merging of
 `drive_walk_builders.py` and the route parser of `iduedu/overpass/parsers.py`.
 
 ## Development

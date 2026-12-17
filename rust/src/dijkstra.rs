@@ -122,7 +122,7 @@ impl Scratch {
     }
 
     /// Undo the last search.
-    fn reset(&mut self, targets: &[i32]) {
+    pub(crate) fn reset(&mut self, targets: &[i32]) {
         for &v in &self.touched {
             self.state[v as usize] = UNREACHED;
         }
@@ -146,20 +146,27 @@ impl Scratch {
     }
 
     /// Run one search; its state stays in the buffers until `reset`.
-    fn run(&mut self, g: Csr, sources: &[i32], targets: &[i32], cutoff: f32, store_pred: bool) {
+    pub(crate) fn run(
+        &mut self,
+        g: Csr,
+        sources: &[i32],
+        targets: &[i32],
+        cutoff: f32,
+        store_pred: bool,
+    ) {
         if sources.len() == 1 {
             let mut heap = std::mem::take(&mut self.heap_single);
-            self.run_with(&mut heap, g, sources, targets, cutoff, store_pred);
+            self.run_with::<_, false>(&mut heap, g, sources, targets, cutoff, store_pred);
             self.heap_single = heap;
         } else {
             let mut heap = std::mem::take(&mut self.heap_multi);
-            self.run_with(&mut heap, g, sources, targets, cutoff, store_pred);
+            self.run_with::<_, false>(&mut heap, g, sources, targets, cutoff, store_pred);
             self.heap_multi = heap;
         }
     }
 
     #[inline(always)]
-    fn run_with<K: Key>(
+    fn run_with<K: Key, const KEEP_SOURCES: bool>(
         &mut self,
         heap: &mut BinaryHeap<Reverse<K>>,
         g: Csr,
@@ -227,7 +234,12 @@ impl Scratch {
                     continue;
                 }
                 let dv = f32::from_bits(sv);
-                if cand < dv || (K::MULTI && cand == dv && owner < owners[v]) {
+                if cand < dv
+                    || (K::MULTI
+                        && cand == dv
+                        && owner < owners[v]
+                        && (!KEEP_SOURCES || owners[v] != v as i32))
+                {
                     if sv == UNREACHED {
                         self.touched.push(v as u32);
                     }
@@ -306,6 +318,18 @@ impl Scratch {
     /// must follow.
     pub(crate) fn run_tree(&mut self, g: Csr, sources: &[i32], cutoff: f32) {
         self.run(g, sources, &[], cutoff, true);
+    }
+
+    /// Keep every source as a root, including when another source can reach it at zero cost.
+    pub(crate) fn run_rooted_forest(&mut self, g: Csr, sources: &[i32]) {
+        let mut heap = std::mem::take(&mut self.heap_multi);
+        self.run_with::<_, true>(&mut heap, g, sources, &[], f32::INFINITY, true);
+        self.heap_multi = heap;
+    }
+
+    /// Owning source after `run_rooted_forest`, or -1 for an unreached node.
+    pub(crate) fn root(&self, node: usize) -> i32 {
+        self.owners[node]
     }
 
     /// Parent of a node settled by the last [`Scratch::run_tree`], `-1` for a source.

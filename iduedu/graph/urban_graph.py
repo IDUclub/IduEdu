@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import Any, Callable, Iterable, Iterator, Literal
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Iterator, Literal
 
 import geopandas as gpd
 import numpy as np
@@ -14,6 +14,9 @@ from iduedu.graph.routing_result import DistanceFormat, ShortestPathResult
 from iduedu.graph.timetable import normalize_timetable, prune_timetable
 from iduedu.graph.timetable_routing import WindowStat
 from iduedu.graph.validation import sync_graph_crs, validate_graph
+
+if TYPE_CHECKING:
+    from iduedu.graph.steiner import Groups, SteinerTree
 
 
 class UrbanGraph:
@@ -1543,6 +1546,14 @@ class UrbanGraph:
             min_transfer_min=min_transfer_min,
             stat=stat,
         )
+
+    def steiner_tree(
+        self, groups: "Groups", *, weight: str = "time_min", max_workers: int | None = None
+    ) -> "SteinerTree":
+        """Connect terminal groups with :func:`iduedu.steiner_tree`."""
+        from iduedu.graph.steiner import steiner_tree  # pylint: disable=import-outside-toplevel
+
+        return steiner_tree(self, groups, weight=weight, max_workers=max_workers)
 
     def centrality(
         self,

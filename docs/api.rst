@@ -101,7 +101,8 @@ Routing
 Network analysis
 ----------------
 
-:doc:`analysis/statistics`, :doc:`analysis/objects`, :doc:`analysis/centrality`, :doc:`analysis/flows`, :doc:`analysis/elevation`
+:doc:`analysis/statistics`, :doc:`analysis/objects`, :doc:`analysis/centrality`, :doc:`analysis/flows`,
+:doc:`analysis/steiner`, :doc:`analysis/elevation`
 
 .. autosummary::
     :nosignatures:
@@ -118,6 +119,10 @@ Network analysis
     centrality
     edge_betweenness
     assign_flows
+    SteinerTree
+    steiner_tree
+    steiner_tree_csr
+    group_distances_csr
     add_elevation
     apply_grade_speed
 

@@ -148,6 +148,7 @@ iduedu/
     centrality.py    — centrality() (reach, harmonic, gravity, betweenness) and edge_betweenness()
     flows.py         — assign_flows(): trips from clusters of sources spread over destinations and summed
                        on the edges along shortest-path forests
+    steiner.py       — steiner_tree(), steiner_tree_csr(): connect terminal groups at low total cost
     elevation.py     — add_elevation() (raster, points or contours; grades, bridges and tunnels), apply_grade_speed()
     io.py            — .urbangraph archive read/write
   _rust.pyi        — type stubs of the compiled extension built from rust/
@@ -200,6 +201,7 @@ rust/                — Rust core, compiled into iduedu._rust (see rust/README.
                        one-way edges head to tail
   src/flows.rs       — flow assignment: one multi-source search per cluster (the shared dijkstra.rs one), flows
                        carried back along the tree, clusters in parallel
+  src/steiner.rs     — Mehlhorn group Steiner forest: Voronoi boundaries, Kruskal and path expansion
   src/split.rs       — split_edges(): pieces and endpoint cut positions for object projection in graph/editors.py
   src/pt_routes.rs   — public-transport routes (ground and subway), all at once: ways stitched into paths,
                        stops paired with platforms, stop/platform nodes, travel and boarding edges (geometry as
@@ -284,7 +286,7 @@ their outputs (`nb_execution_mode = "off"`).
   `exc.name == "networkx"` before re-raising
 - Compiled kernels live in the Rust crate `rust/` (`csr.rs`, `dijkstra.rs`, `components.rs`, bindings in `lib.rs`)
   and are called only through the `graph/` layer (`adjacency.py`, `routing.py`, `timetable_routing.py`,
-  `components.py`, `within.py`, `centrality.py`, `flows.py`, `simplify.py`, `editors.py`), `osm_pbf/` (`reader.py`,
+  `components.py`, `within.py`, `centrality.py`, `flows.py`, `steiner.py`, `simplify.py`, `editors.py`), `osm_pbf/` (`reader.py`,
   `extract.py`), the edge merging of `drive_walk_builders.py` and the route parser of `overpass/parsers.py`, never
   directly from builders or the public API. Keep `iduedu/_rust.pyi` in sync with the bindings. Kernels release the GIL
   and run parallel work on rayon; `max_workers` maps to the number of rayon threads

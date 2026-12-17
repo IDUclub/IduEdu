@@ -36,6 +36,7 @@
     analysis/objects
     analysis/centrality
     analysis/flows
+    analysis/steiner
     analysis/elevation
 
 .. toctree::
@@ -148,11 +149,14 @@ the method, the parameters and outputs with their units, figures and the limitat
    * - :doc:`analysis/flows`
      - Trips from sources spread over destinations and summed on the edges along shortest paths
      - :func:`~iduedu.assign_flows`
+   * - :doc:`analysis/steiner`
+     - Low-cost connections between groups of nodes with free travel inside each group
+     - :func:`~iduedu.steiner_tree`, :func:`~iduedu.steiner_tree_csr`
    * - :doc:`analysis/elevation`
      - Heights of nodes, grades of edges, travel times that depend on the grade
      - :func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`
 
-:doc:`examples/index` contains an executable notebook for every topic.
+:doc:`examples/index` contains executable notebooks.
 
 ----
 

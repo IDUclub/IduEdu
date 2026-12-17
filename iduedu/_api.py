@@ -3,6 +3,7 @@ from .config import use_pbf
 from .constants.transport_specs import DEFAULT_REGISTRY, DEFAULT_REGISTRY_W_TRAIN, TransportRegistry, TransportSpec
 from .graph import (
     GraphEdits,
+    SteinerTree,
     UrbanGraph,
     UrbanGraphChanges,
     add_elevation,
@@ -19,6 +20,7 @@ from .graph import (
     edge_betweenness,
     edge_stats,
     graph_stats,
+    group_distances_csr,
     join_urban_graphs,
     keep_largest_connected_component,
     largest_component,
@@ -43,6 +45,8 @@ from .graph import (
     routes_in_area,
     simplify_graph,
     simplify_multiedges,
+    steiner_tree,
+    steiner_tree_csr,
     streets_per_node,
     strongly_connected_components,
     subgraph_by_nodes,
