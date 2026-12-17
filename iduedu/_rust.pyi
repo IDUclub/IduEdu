@@ -184,6 +184,34 @@ class CsrGraph:
         edges: bool = False,
         n_threads: int | None = None,
     ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64] | None]: ...
+    # Pylint treats stub parameters as unused.
+    # pylint: disable=unused-argument
+    def steiner_tree(
+        self,
+        nodes: npt.NDArray[np.int32],
+        group_offsets: npt.NDArray[np.int64],
+        n_threads: int | None = None,
+    ) -> tuple[
+        npt.NDArray[np.int32],
+        npt.NDArray[np.float64],
+        tuple[npt.NDArray[np.int32], npt.NDArray[np.int64]],
+        npt.NDArray[np.int32],
+        npt.NDArray[np.float32],
+        npt.NDArray[np.int32],
+    ]: ...
+    def group_distances(
+        self,
+        nodes: npt.NDArray[np.int32],
+        group_offsets: npt.NDArray[np.int64],
+        cutoff: float | None = None,
+        paths: bool = False,
+        n_threads: int | None = None,
+    ) -> tuple[
+        npt.NDArray[np.int32],
+        npt.NDArray[np.float64],
+        tuple[npt.NDArray[np.int32], npt.NDArray[np.int64]],
+    ]: ...
+    # pylint: enable=unused-argument
     def assign_flows(
         self,
         sources: npt.NDArray[np.int32],

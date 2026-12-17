@@ -445,8 +445,10 @@ msgstr "Анализ сети"
 
 # | msgid ":doc:`analysis/statistics`, :doc:`analysis/objects`,
 # | :doc:`analysis/centrality`, :doc:`analysis/elevation`"
-msgid ":doc:`analysis/statistics`, :doc:`analysis/objects`, :doc:`analysis/centrality`, :doc:`analysis/flows`, :doc:`analysis/elevation`"
-msgstr ":doc:`analysis/statistics`, :doc:`analysis/objects`, :doc:`analysis/centrality`, :doc:`analysis/flows`, :doc:`analysis/elevation`"
+# | :doc:`analysis/centrality`, :doc:`analysis/flows`,
+# | :doc:`analysis/elevation`"
+msgid ":doc:`analysis/statistics`, :doc:`analysis/objects`, :doc:`analysis/centrality`, :doc:`analysis/flows`, :doc:`analysis/steiner`, :doc:`analysis/elevation`"
+msgstr ":doc:`analysis/statistics`, :doc:`analysis/objects`, :doc:`analysis/centrality`, :doc:`analysis/flows`, :doc:`analysis/steiner`, :doc:`analysis/elevation`"
 
 msgid ":py:obj:`graph_stats <iduedu.graph_stats>`"
 msgstr ":py:obj:`graph_stats <iduedu.graph_stats>`"
@@ -520,6 +522,36 @@ msgstr ":py:obj:`assign_flows <iduedu.assign_flows>`"
 
 msgid "Assign flows from sources to attractive nodes along shortest paths and sum them on the edges."
 msgstr "Распределяет потоки от источников по привлекательным узлам вдоль кратчайших путей и суммирует их на рёбрах."
+
+# | msgid ":py:obj:`to_directed <iduedu.to_directed>`"
+msgid ":py:obj:`SteinerTree <iduedu.SteinerTree>`"
+msgstr ":py:obj:`SteinerTree <iduedu.SteinerTree>`"
+
+msgid "The links and distinct edges of a group Steiner forest."
+msgstr "Соединения групп и рёбра леса Штейнера без повторов."
+
+# | msgid ":py:obj:`route_directness <iduedu.route_directness>`"
+# | msgid ":py:obj:`routes_in_area <iduedu.routes_in_area>`"
+msgid ":py:obj:`steiner_tree <iduedu.steiner_tree>`"
+msgstr ":py:obj:`steiner_tree <iduedu.steiner_tree>`"
+
+msgid "Connect groups of nodes in an urban graph with Mehlhorn's Steiner forest approximation."
+msgstr "Соединяет группы узлов городского графа приближённым алгоритмом Мельхорна для леса Штейнера."
+
+# | msgid ":py:obj:`get_drive_graph <iduedu.get_drive_graph>`"
+# | msgid ":py:obj:`get_street_graph <iduedu.get_street_graph>`"
+msgid ":py:obj:`steiner_tree_csr <iduedu.steiner_tree_csr>`"
+msgstr ":py:obj:`steiner_tree_csr <iduedu.steiner_tree_csr>`"
+
+msgid "Connect groups of node positions in a square SciPy sparse matrix."
+msgstr "Соединяет группы узлов, заданных позициями в квадратной разреженной матрице SciPy."
+
+# | msgid ":py:obj:`route_directness <iduedu.route_directness>`"
+msgid ":py:obj:`group_distances_csr <iduedu.group_distances_csr>`"
+msgstr ":py:obj:`group_distances_csr <iduedu.group_distances_csr>`"
+
+msgid "Compute directed shortest-path costs between groups of node positions."
+msgstr "Вычисляет стоимость кратчайших путей между группами узлов, заданных позициями в ориентированном графе."
 
 msgid ":py:obj:`add_elevation <iduedu.add_elevation>`"
 msgstr ":py:obj:`add_elevation <iduedu.add_elevation>`"

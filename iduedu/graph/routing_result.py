@@ -11,6 +11,7 @@ from scipy import sparse
 from iduedu import _rust
 
 DistanceFormat = Literal["frame", "dense", "sparse"]
+_MAX_INT32 = np.iinfo(np.int32).max
 
 
 def _validate_distance_format(distance_format, output, *, one_dimensional=None):
@@ -89,20 +90,13 @@ def _distance_series(values, index, dtype, attrs, name="dist"):
 
 
 def _target_columns(searches, targets):
-    """Per search: (column positions, costs) of the settled requested targets."""
+    """Per search: (column positions, costs) of the settled requested targets (unique ones)."""
     if targets is None:
         for nodes, costs, *_ in searches:
             yield nodes, costs
         return
-    targets = np.asarray(targets, dtype=np.int64)
-    if len(targets) == 0 or len(np.unique(targets)) != len(targets):
-        for search in searches:
-            values = _lookup(search, targets)
-            reachable = np.flatnonzero(np.isfinite(values))
-            yield reachable, values[reachable]
-        return
-    # Unique targets: one gather per search instead of a binary search for every target.
-    column_of = np.full(int(targets.max()) + 1, -1, dtype=np.int64)
+    # One gather per search instead of a binary search for every target.
+    column_of = np.full(int(targets.max(initial=-1)) + 1, -1, dtype=np.int64)
     column_of[targets] = np.arange(len(targets))
     for search in searches:
         nodes = search[0].astype(np.int64, copy=False)
@@ -113,8 +107,25 @@ def _target_columns(searches, targets):
         yield columns[keep], search[1][keep]
 
 
+def _take_rows(matrix, rows):
+    """Rows of a CSR matrix in the given order, repeats included."""
+    if np.diff(matrix.indptr)[rows].sum(dtype=np.int64) > _MAX_INT32:
+        # SciPy sizes the result with the index type of its input, which the repeated rows may overflow.
+        matrix.indptr, matrix.indices = matrix.indptr.astype(np.int64), matrix.indices.astype(np.int64)
+    return matrix[rows]
+
+
 def _distance_csr(searches, targets, inverse, *, transposed=False, node_count=None):
-    """Assemble settled costs in public row and column order, including explicit zeros."""
+    """Assemble settled costs in public row and column order, including explicit zeros.
+
+    Repeated targets are looked up once; their finished rows or columns are copied afterwards.
+    """
+    repeated = None
+    if targets is not None:
+        targets = np.asarray(targets, dtype=np.int64)
+        unique, positions = np.unique(targets, return_inverse=True)
+        if len(unique) < len(targets):
+            targets, repeated = unique, positions
     data, column_indices, offsets = [], [], [0]
     for found, values in _target_columns(searches, targets):
         data.append(values)
@@ -123,8 +134,15 @@ def _distance_csr(searches, targets, inverse, *, transposed=False, node_count=No
     matrix = sparse.csr_matrix(
         (np.concatenate(data), np.concatenate(column_indices), np.array(offsets)),
         shape=(len(searches), node_count if targets is None else len(targets)),
-    )[inverse]
-    return matrix.T.tocsr() if transposed else matrix
+    )
+    if repeated is not None and not transposed:
+        matrix = _take_rows(matrix.T.tocsr(), repeated).T.tocsr()
+    matrix = _take_rows(matrix, inverse)
+    if transposed:
+        matrix = matrix.T.tocsr()
+        if repeated is not None:
+            matrix = _take_rows(matrix, repeated)
+    return matrix
 
 
 def _distance_table(matrix, index, columns, dtype, attrs, distance_format):

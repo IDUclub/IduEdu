@@ -1,0 +1,37 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-17 22:53+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "iduedu.SteinerTree"
+msgstr "iduedu.SteinerTree"
+
+msgid "The links and distinct edges of a group Steiner forest."
+msgstr "Соединения групп и рёбра леса Штейнера без повторов."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "DataFrame of ``group_a``, ``group_b``, ``cost``, and ``path`` in selection order. Each path lists node ids in the original graph."
+msgstr "Таблица со столбцами ``group_a``, ``group_b``, ``cost`` и ``path`` в порядке выбора соединений. Каждый путь содержит идентификаторы узлов исходного графа."
+
+msgid "Original edge rows for an urban graph, or a DataFrame of ``u``, ``v``, and ``cost`` for a sparse matrix."
+msgstr "Исходные строки рёбер городского графа или таблица со столбцами ``u``, ``v`` и ``cost`` для разреженной матрицы."
+
+msgid "Total weight of the distinct edges."
+msgstr "Суммарный вес рёбер без повторов."
+
+msgid "Series indexed by group label with consecutive component ids, starting at zero."
+msgstr "Series с метками групп в индексе и последовательными номерами компонент, начиная с нуля."
+

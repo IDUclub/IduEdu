@@ -1,0 +1,49 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-17 22:53+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "iduedu.steiner\\_tree\\_csr"
+msgstr "iduedu.steiner\\_tree\\_csr"
+
+msgid "Connect groups of node positions in a square SciPy sparse matrix."
+msgstr "Соединяет группы узлов, заданных позициями в квадратной разреженной матрице SciPy."
+
+msgid "Stored entries are weighted arcs, including explicit zeros. The tree uses the cheaper direction of each arc. Self-loops and non-finite entries are ignored. Node positions start at zero."
+msgstr "Сохранённые значения, включая явные нули, задают взвешенные дуги. Для каждого ребра выбирается направление с меньшим весом. Петли и неконечные значения пропускаются. Нумерация позиций узлов начинается с нуля."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Square sparse matrix or array with real, non-negative weights."
+msgstr "Квадратная разреженная матрица или массив с вещественными неотрицательными весами."
+
+msgid "Terminal groups, in the same formats as :func:`iduedu.steiner_tree`."
+msgstr "Группы терминалов в тех же форматах, что и в :func:`iduedu.steiner_tree`."
+
+msgid "Number of Rust worker threads. By default, use the shared Rayon pool."
+msgstr "Число рабочих потоков Rust. По умолчанию используется общий пул Rayon."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.steiner.SteinerTree\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.steiner.SteinerTree\\``"
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "The links, distinct weighted arcs, total cost, and component ids."
+msgstr "Соединения групп, взвешенные рёбра без повторов, суммарная стоимость и номера компонент."
+

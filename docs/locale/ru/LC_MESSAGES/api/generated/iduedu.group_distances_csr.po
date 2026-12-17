@@ -1,0 +1,55 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-17 23:01+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "iduedu.group\\_distances\\_csr"
+msgstr "iduedu.group\\_distances\\_csr"
+
+msgid "Compute directed shortest-path costs between groups of node positions."
+msgstr "Вычисляет стоимость кратчайших путей между группами узлов, заданных позициями в ориентированном графе."
+
+msgid "Each search starts from all members of one group. The cheapest reached member of each other group determines its cost, with ties going to the smallest node position. A pair of overlapping groups has zero cost and uses the smallest shared position as its one-node path."
+msgstr "Каждый поиск начинается сразу от всех узлов одной группы. Для каждой другой группы берётся наименьшая стоимость пути до одного из её узлов. При равной стоимости выбирается узел с наименьшей позицией. Для пересекающихся групп стоимость равна нулю, а путь состоит из одного общего узла с наименьшей позицией."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Square SciPy sparse matrix or array of non-negative arc weights, as in :func:`iduedu.steiner_tree_csr`."
+msgstr "Квадратная разреженная матрица или массив SciPy с неотрицательными весами дуг, как в :func:`iduedu.steiner_tree_csr`."
+
+msgid "Terminal groups, in the same formats as :func:`iduedu.steiner_tree_csr`."
+msgstr "Группы терминалов в тех же форматах, что и в :func:`iduedu.steiner_tree_csr`."
+
+msgid "Maximum cost, inclusive. By default the search has no cost limit."
+msgstr "Максимальная стоимость включительно. По умолчанию поиск выполняется без ограничения стоимости."
+
+msgid "Include a list of node positions along the shortest path for each pair."
+msgstr "Добавить для каждой пары список позиций узлов кратчайшего пути."
+
+msgid "Number of Rust worker threads. By default, use the shared Rayon pool."
+msgstr "Число рабочих потоков Rust. По умолчанию используется общий пул Rayon."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\``"
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "DataFrame of reachable ordered pairs of distinct groups, in input group order, with columns ``group_a``, ``group_b``, and ``cost``, plus ``path`` when requested."
+msgstr "Таблица достижимых упорядоченных пар различных групп в порядке задания групп. Столбцы — ``group_a``, ``group_b`` и ``cost``. По запросу добавляется столбец ``path``."
+

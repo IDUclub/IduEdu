@@ -214,6 +214,18 @@ msgstr "Поездки от источников, распределённые �
 msgid ":func:`~iduedu.assign_flows`"
 msgstr ":func:`~iduedu.assign_flows`"
 
+# | msgid ":doc:`analysis/statistics`"
+msgid ":doc:`analysis/steiner`"
+msgstr ":doc:`analysis/steiner`"
+
+msgid "Low-cost connections between groups of nodes with free travel inside each group"
+msgstr "Соединения малой стоимости между группами узлов с бесплатным перемещением внутри каждой группы"
+
+# | msgid ":func:`~iduedu.graph_stats`, :func:`~iduedu.local_stats`"
+# | msgid ":func:`~iduedu.generate_timetable`, :func:`~iduedu.od_matrix`"
+msgid ":func:`~iduedu.steiner_tree`, :func:`~iduedu.steiner_tree_csr`"
+msgstr ":func:`~iduedu.steiner_tree`, :func:`~iduedu.steiner_tree_csr`"
+
 msgid ":doc:`analysis/elevation`"
 msgstr ":doc:`analysis/elevation`"
 
@@ -223,8 +235,10 @@ msgstr "Высоты узлов, уклоны рёбер, время в пути
 msgid ":func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`"
 msgstr ":func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`"
 
-msgid ":doc:`examples/index` contains an executable notebook for every topic."
-msgstr "В разделе :doc:`examples/index` есть исполняемый ноутбук для каждой темы."
+# | msgid ":doc:`examples/index` contains an executable notebook for every
+# | topic."
+msgid ":doc:`examples/index` contains executable notebooks."
+msgstr "В разделе :doc:`examples/index` собраны исполняемые ноутбуки."
 
 msgid "Installation"
 msgstr "Установка"

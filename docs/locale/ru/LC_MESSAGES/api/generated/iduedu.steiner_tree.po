@@ -1,0 +1,52 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-17 22:53+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "iduedu.steiner\\_tree"
+msgstr "iduedu.steiner\\_tree"
+
+msgid "Connect groups of nodes in an urban graph with Mehlhorn's Steiner forest approximation."
+msgstr "Соединяет группы узлов городского графа приближённым алгоритмом Мельхорна для леса Штейнера."
+
+msgid "Each group is contracted at zero cost. A directed edge can be used in either direction, at the cheapest weight between its endpoints. Each selected edge keeps its original row and index."
+msgstr "Каждая группа стягивается с нулевой стоимостью. По направленному ребру можно пройти в обе стороны с наименьшим весом между его концами. Для выбранного ребра сохраняются исходная строка и её индекс."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Graph whose nodes and edges can be used."
+msgstr "Граф, узлы и рёбра которого доступны для соединения групп."
+
+msgid "Mapping from group labels to node ids, sequence of groups numbered from zero, or Series indexed by node id with group labels as values."
+msgstr "Словарь, сопоставляющий метки групп с идентификаторами узлов, последовательность групп с нумерацией с нуля или Series с идентификаторами узлов в индексе и метками групп в значениях."
+
+msgid "Edge cost column."
+msgstr "Столбец с весами рёбер."
+
+msgid "Number of Rust worker threads. By default, use the shared Rayon pool."
+msgstr "Число рабочих потоков Rust. По умолчанию используется общий пул Rayon."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.steiner.SteinerTree\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.steiner.SteinerTree\\``"
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "The links, edge rows, total cost, and component ids."
+msgstr "Соединения групп, исходные строки рёбер, суммарная стоимость и номера компонент."
+

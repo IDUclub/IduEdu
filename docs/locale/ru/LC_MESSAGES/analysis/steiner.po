@@ -1,0 +1,111 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-17 22:53+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "Group Steiner tree"
+msgstr "Дерево Штейнера для групп узлов"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "A group Steiner tree connects groups of network nodes at low total cost. For example, a group can contain the entrances to a park. Any entrance can connect the park to the network, and travel between its entrances is free in the model. The result is a forest if some groups cannot reach one another."
+msgstr "Дерево Штейнера соединяет группы узлов сети с малой суммарной стоимостью. Например, группа может включать входы в парк. Парк можно подключить к сети через любой вход, а перемещение между входами в модели бесплатно. Если некоторые группы недостижимы друг из друга, получается лес."
+
+msgid "Inputs"
+msgstr "Входные данные"
+
+msgid "Use :func:`steiner_tree` with an :class:`UrbanGraph` and a weight column such as ``time_min``. Use :func:`steiner_tree_csr` with a square SciPy sparse matrix or array and node positions starting at zero. A caller that builds a line graph can put its turn penalties in the sparse matrix, with a street edge at each matrix position and a weighted arc for each turn."
+msgstr "Для объекта :class:`UrbanGraph` и столбца весов, например ``time_min``, используйте :func:`steiner_tree`. Для квадратной разреженной матрицы или массива SciPy с нумерацией узлов с нуля используйте :func:`steiner_tree_csr`. При построении линейного графа штрафы за повороты можно записать в разреженную матрицу, где каждой позиции соответствует ребро улицы, а каждому повороту — взвешенная дуга."
+
+msgid "Supply groups as a mapping from label to node ids, a sequence of groups numbered from zero, or a pandas Series with node ids as its index and group labels as values. Repeated nodes within a group are allowed. Unknown nodes and individual empty groups raise an error. With no groups, the result is empty and its cost is zero."
+msgstr "Задайте группы словарём с метками групп и идентификаторами узлов, последовательностью групп с нумерацией с нуля или объектом pandas Series, в котором индекс содержит идентификаторы узлов, а значения — метки групп. Узлы могут повторяться внутри группы. Неизвестный узел или пустая группа вызывают ошибку. Если групп нет, результат пуст и его стоимость равна нулю."
+
+msgid "Method"
+msgstr "Метод"
+
+msgid "The algorithm uses an undirected view of the graph. A one-way arc can be traversed in both directions. If several arcs join the same endpoints, the cheapest one is used. Self-loops and non-finite sparse entries are ignored. An explicitly stored zero is a valid arc."
+msgstr "Алгоритм рассматривает граф как неориентированный. По односторонней дуге можно пройти в обоих направлениях. Из нескольких дуг между одними и теми же узлами выбирается дуга с наименьшим весом. Петли и неконечные значения в разреженной матрице пропускаются. Явно сохранённый ноль задаёт дугу."
+
+msgid "For an urban graph, link costs use the same prepared adjacency as other routing functions. The edge table uses the cheapest original row for each selected pair of endpoints."
+msgstr "Для городского графа стоимость соединений рассчитывается по той же подготовленной матрице смежности, что и в других функциях маршрутизации. Для каждой выбранной пары концов в таблицу рёбер попадает исходная строка с наименьшим весом."
+
+msgid "Overlapping groups are merged at zero cost. A single multi-source Dijkstra search assigns each reached node to its nearest terminal. A scan of arcs between different groups keeps the cheapest connection for each pair of neighbouring groups. Kruskal's algorithm selects a minimum spanning forest of those connections. The predecessor trees expand the selected links back into network paths."
+msgstr "Пересекающиеся группы объединяются с нулевой стоимостью. Один запуск алгоритма Дейкстры со всеми терминалами в качестве источников относит каждый достигнутый узел к ближайшему терминалу. Перебор дуг между группами находит соединение наименьшей стоимости для каждой пары соседних групп. Алгоритм Краскала строит минимальный остовный лес из этих соединений. По деревьям предшественников выбранные соединения восстанавливаются в виде путей в сети."
+
+msgid "Outputs"
+msgstr "Результаты"
+
+msgid "``links`` lists ``group_a``, ``group_b``, ``cost``, and ``path``, with zero-cost overlap links first and the remaining links in Kruskal order. A link for overlapping groups has a one-node path."
+msgstr "Таблица ``links`` содержит столбцы ``group_a``, ``group_b``, ``cost`` и ``path``. Сначала идут соединения пересекающихся групп с нулевой стоимостью, затем остальные в порядке выбора алгоритмом Краскала. Путь для пересекающихся групп состоит из одного узла."
+
+msgid "``edges`` contains the distinct edges used by the paths. For an urban graph the original edge rows and their index are preserved. For a sparse input the columns are ``u``, ``v``, and ``cost``."
+msgstr "Таблица ``edges`` содержит все рёбра путей без повторов. Для городского графа сохраняются исходные строки таблицы рёбер и их индекс. Для разреженной матрицы возвращаются столбцы ``u``, ``v`` и ``cost``."
+
+msgid "``cost`` sums the weights of the distinct edges once, even when several paths share an edge."
+msgstr "В ``cost`` вес каждого ребра учитывается один раз, даже если ребро входит в несколько путей."
+
+msgid "``components`` is a Series indexed by group label, with consecutive ids starting at zero."
+msgstr "В объекте ``components`` типа Series индекс содержит метки групп, а значения — последовательные номера компонент, начиная с нуля."
+
+msgid "Directed routes between groups"
+msgstr "Маршруты между группами в ориентированном графе"
+
+msgid "Use :func:`group_distances_csr` to find routes between large cores before building corridors. It follows the directions in the caller's sparse graph, including turn restrictions encoded as missing arcs in a line graph. Each origin group starts one search from all its members. The result gives the cheapest cost to each other group within the inclusive cutoff, with paths available on request."
+msgstr "Используйте :func:`group_distances_csr`, чтобы найти маршруты между крупными ядрами до построения коридоров. Поиск учитывает направления дуг в переданном разреженном графе. В линейном графе запрет поворота можно задать отсутствием соответствующей дуги. Для каждой исходной группы выполняется один поиск от всех её узлов. Результат содержит наименьшую стоимость пути до каждой другой группы в пределах заданного порога включительно и по запросу сам путь."
+
+msgid "Functions"
+msgstr "Функции"
+
+msgid ":py:obj:`SteinerTree <iduedu.SteinerTree>`\\ \\(links\\, edges\\, cost\\, components\\)"
+msgstr ":py:obj:`SteinerTree <iduedu.SteinerTree>`\\ \\(links\\, edges\\, cost\\, components\\)"
+
+msgid "The links and distinct edges of a group Steiner forest."
+msgstr "Соединения групп и рёбра леса Штейнера без повторов."
+
+msgid ":py:obj:`steiner_tree <iduedu.steiner_tree>`\\ \\(urban\\_graph\\, groups\\, \\*\\[\\, ...\\]\\)"
+msgstr ":py:obj:`steiner_tree <iduedu.steiner_tree>`\\ \\(urban\\_graph\\, groups\\, \\*\\[\\, ...\\]\\)"
+
+msgid "Connect groups of nodes in an urban graph with Mehlhorn's Steiner forest approximation."
+msgstr "Соединяет группы узлов городского графа приближённым алгоритмом Мельхорна для леса Штейнера."
+
+msgid ":py:obj:`steiner_tree_csr <iduedu.steiner_tree_csr>`\\ \\(matrix\\, groups\\, \\*\\[\\, ...\\]\\)"
+msgstr ":py:obj:`steiner_tree_csr <iduedu.steiner_tree_csr>`\\ \\(matrix\\, groups\\, \\*\\[\\, ...\\]\\)"
+
+msgid "Connect groups of node positions in a square SciPy sparse matrix."
+msgstr "Соединяет группы узлов, заданных позициями в квадратной разреженной матрице SciPy."
+
+# | msgid ":py:obj:`steiner_tree_csr <iduedu.steiner_tree_csr>`\\ \\(matrix\\,
+# | groups\\, \\*\\[\\, ...\\]\\)"
+msgid ":py:obj:`group_distances_csr <iduedu.group_distances_csr>`\\ \\(matrix\\, groups\\, \\*\\[\\, ...\\]\\)"
+msgstr ":py:obj:`group_distances_csr <iduedu.group_distances_csr>`\\ \\(matrix\\, groups\\, \\*\\[\\, ...\\]\\)"
+
+msgid "Compute directed shortest-path costs between groups of node positions."
+msgstr "Вычисляет стоимость кратчайших путей между группами узлов, заданных позициями в ориентированном графе."
+
+msgid "Limitations"
+msgstr "Ограничения"
+
+msgid "The approximation costs at most twice the optimum on the undirected graph after contracting the groups, subject to the routing kernel's float32 precision. Contraction assumes free travel between all members of a group, even if they lie in separate parts of the original network. The approximation uses static, non-negative weights. When different links share long sections, the returned paths store those sections for each link."
+msgstr "После стягивания групп стоимость решения не превышает удвоенного оптимума на неориентированном графе с учётом точности float32 в ядре маршрутизации. Стягивание предполагает бесплатное перемещение между всеми узлами группы, даже если они находятся в разных частях исходной сети. Веса статические и неотрицательные. Общие участки путей хранятся отдельно для каждого соединения."
+
+msgid "References"
+msgstr "Литература"
+
+msgid "Mehlhorn, K. (1988). A faster approximation algorithm for the Steiner problem in graphs. *Information Processing Letters*, 27(3), 125–128. https://doi.org/10.1016/0020-0190(88)90066-X"
+msgstr "Mehlhorn, K. (1988). A faster approximation algorithm for the Steiner problem in graphs. *Information Processing Letters*, 27(3), 125–128. https://doi.org/10.1016/0020-0190(88)90066-X"
+
+msgid "Kou, L., Markowsky, G., and Berman, L. (1981). A fast algorithm for Steiner trees. *Acta Informatica*, 15(2), 141–145. https://doi.org/10.1007/BF00288961"
+msgstr "Kou, L., Markowsky, G., and Berman, L. (1981). A fast algorithm for Steiner trees. *Acta Informatica*, 15(2), 141–145. https://doi.org/10.1007/BF00288961"
+
