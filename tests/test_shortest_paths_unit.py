@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from scipy.sparse import csr_array
+from scipy.sparse import csr_array, csr_matrix
 from scipy.sparse.csgraph import dijkstra as scipy_dijkstra
 
 from iduedu import (
@@ -14,7 +14,7 @@ from iduedu import (
     path_to_edges,
     single_source_dijkstra,
 )
-from iduedu.graph import routing
+from iduedu.graph import routing, routing_result
 from iduedu.graph.shortest_paths import (
     multi_source_dijkstra_nearest_source,
     single_source_dijkstra_path,
@@ -475,6 +475,47 @@ def test_duplicate_labels_and_unique_source_optimization(monkeypatch):
     pd.testing.assert_frame_equal(
         result.distances, graph.od_matrix(origins_nodes=[0, 0, 0], destination_nodes=[1, 2, 3, 1], max_workers=1)
     )
+
+
+@pytest.mark.parametrize("distance_format", ["frame", "dense", "sparse"])
+@pytest.mark.parametrize("cutoff", [1, None])
+@pytest.mark.parametrize(
+    "origins,destinations",
+    [
+        ([2, 0, 2, 10, 1, 0], [11, 1, 0, 1]),  # searches from the destinations, both sides repeat
+        ([2, 0, 10, 1, 11], [1, 1, 0]),  # only the searched side repeats
+        ([11, 1, 1], [2, 0, 2, 10, 1, 0]),  # searches from the origins
+        ([0, 0], [10, 10, 10]),  # nothing is reachable
+    ],
+)
+def test_repeated_nodes_copy_the_rows_and_columns_of_unique_ones(origins, destinations, cutoff, distance_format):
+    graph = disconnected_graph()
+    nodes = list(graph.nodes_gdf.index)
+    full = graph.od_matrix(origins_nodes=nodes, destination_nodes=nodes, cutoff=cutoff, distance_format="dense")
+    expected = full[np.ix_([nodes.index(node) for node in origins], [nodes.index(node) for node in destinations])]
+    result = graph.od_matrix(
+        origins_nodes=origins, destination_nodes=destinations, cutoff=cutoff, distance_format=distance_format
+    )
+    if distance_format == "frame":
+        assert result.index.tolist() == origins and result.columns.tolist() == destinations
+        result = result.sparse.to_dense().to_numpy()
+    elif distance_format == "sparse":
+        assert result.has_sorted_indices and result.nnz == np.isfinite(expected).sum()
+        cells, result = result.tocoo(), np.full(result.shape, np.inf, dtype=result.dtype)
+        result[cells.row, cells.col] = cells.data
+    np.testing.assert_array_equal(result, expected)
+
+
+def test_repeated_rows_widen_the_index_before_it_overflows(monkeypatch):
+    matrix = csr_matrix(np.array([[1.0, 2.0], [0.0, 3.0]], dtype=np.float32))
+    assert routing_result._take_rows(matrix.copy(), np.array([0, 0, 1])).indptr.dtype == np.int32
+    monkeypatch.setattr(routing_result, "_MAX_INT32", 4)
+    repeated = routing_result._take_rows(matrix.copy(), np.array([0, 0, 1]))
+    assert repeated.toarray().tolist() == [[1, 2], [1, 2], [0, 3]]
+    seen = []
+    monkeypatch.setattr(csr_matrix, "__getitem__", lambda self, rows: seen.append(self.indptr.dtype))
+    routing_result._take_rows(matrix.copy(), np.array([0, 0, 1]))
+    assert seen == [np.int64]
 
 
 def test_pairwise_duplicate_sources_share_one_search(monkeypatch):
