@@ -2,6 +2,28 @@
 
 <!-- version list -->
 
+## v3.8.0 (2026-12-17)
+
+### Continuous Integration
+
+- **release**: Manual run can publish without PyPI attestations while Sigstore is down
+  ([#49](https://github.com/IDUclub/IduEdu/pull/49),
+  [`68dd3d5`](https://github.com/IDUclub/IduEdu/commit/68dd3d5199879a7c4e9ad22f063e52240c36fa47))
+
+The manual run gets an attestations input, on by default; automatic runs always sign.
+
+### Features
+
+- Group Steiner forests and group-to-group costs; faster OD tables with repeated nodes
+  ([#50](https://github.com/IDUclub/IduEdu/pull/50),
+  [`1f2b197`](https://github.com/IDUclub/IduEdu/commit/1f2b19731bcf0cc49b9b0144d1129aaf8885bbf0))
+
+steiner_tree, steiner_tree_csr and UrbanGraph.steiner_tree connect groups of nodes with Mehlhorn's
+  2-approximation in one multi-source search; group_distances_csr gives bounded costs and routes
+  between groups on any directed sparse matrix. od_matrix assembles tables with repeated origins or
+  destinations on the unique nodes and copies them, with the same result.
+
+
 ## v3.7.0 (2026-12-11)
 
 ### Features
