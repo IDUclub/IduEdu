@@ -1,0 +1,83 @@
+Group Steiner tree
+==================
+
+.. currentmodule:: iduedu
+
+Overview
+--------
+
+A group Steiner tree connects groups of network nodes at low total cost. For example, a group can contain the
+entrances to a park. Any entrance can connect the park to the network, and travel between its entrances is free
+in the model. The result is a forest if some groups cannot reach one another.
+
+Inputs
+------
+
+Use :func:`steiner_tree` with an :class:`UrbanGraph` and a weight column such as ``time_min``. Use
+:func:`steiner_tree_csr` with a square SciPy sparse matrix or array and node positions starting at zero.
+A caller that builds a line graph can put its turn penalties in the sparse matrix, with a street edge at each
+matrix position and a weighted arc for each turn.
+
+Supply groups as a mapping from label to node ids, a sequence of groups numbered from zero, or a pandas Series
+with node ids as its index and group labels as values. Repeated nodes within a group are allowed. Unknown nodes
+and individual empty groups raise an error. With no groups, the result is empty and its cost is zero.
+
+Method
+------
+
+The algorithm uses an undirected view of the graph. A one-way arc can be traversed in both directions. If several
+arcs join the same endpoints, the cheapest one is used. Self-loops and non-finite sparse entries are ignored.
+An explicitly stored zero is a valid arc.
+
+For an urban graph, link costs use the same prepared adjacency as other routing functions. The edge table
+uses the cheapest original row for each selected pair of endpoints.
+
+Overlapping groups are merged at zero cost. A single multi-source Dijkstra search assigns each reached node
+to its nearest terminal. A scan of arcs between different groups keeps the cheapest connection for each pair
+of neighbouring groups. Kruskal's algorithm selects a minimum spanning forest of those connections. The
+predecessor trees expand the selected links back into network paths.
+
+Outputs
+-------
+
+- ``links`` lists ``group_a``, ``group_b``, ``cost``, and ``path``, with zero-cost overlap links first and the
+  remaining links in Kruskal order. A link for overlapping groups has a one-node path.
+- ``edges`` contains the distinct edges used by the paths. For an urban graph the original edge rows and their
+  index are preserved. For a sparse input the columns are ``u``, ``v``, and ``cost``.
+- ``cost`` sums the weights of the distinct edges once, even when several paths share an edge.
+- ``components`` is a Series indexed by group label, with consecutive ids starting at zero.
+
+Directed routes between groups
+------------------------------
+
+Use :func:`group_distances_csr` to find routes between large cores before building corridors. It follows the
+directions in the caller's sparse graph, including turn restrictions encoded as missing arcs in a line graph.
+Each origin group starts one search from all its members. The result gives the cheapest cost to each other
+group within the inclusive cutoff, with paths available on request.
+
+Functions
+---------
+
+.. autosummary::
+    :toctree: ../api/generated
+
+    SteinerTree
+    steiner_tree
+    steiner_tree_csr
+    group_distances_csr
+
+Limitations
+-----------
+
+The approximation costs at most twice the optimum on the undirected graph after contracting the groups, subject
+to the routing kernel's float32 precision. Contraction assumes free travel between all members of a group, even
+if they lie in separate parts of the original network. The approximation uses static, non-negative weights.
+When different links share long sections, the returned paths store those sections for each link.
+
+References
+----------
+
+- Mehlhorn, K. (1988). A faster approximation algorithm for the Steiner problem in graphs.
+  *Information Processing Letters*, 27(3), 125–128. https://doi.org/10.1016/0020-0190(88)90066-X
+- Kou, L., Markowsky, G., and Berman, L. (1981). A fast algorithm for Steiner trees.
+  *Acta Informatica*, 15(2), 141–145. https://doi.org/10.1007/BF00288961
