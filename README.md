@@ -29,6 +29,7 @@ Documentation: <https://iduclub.github.io/IduEdu/>
 | Walk, drive and bike graphs; cycling stress levels, kept OSM tags | `get_walk_graph`, `get_drive_graph`, `get_bike_graph` | [Street graphs](https://iduclub.github.io/IduEdu/building/streets.html) |
 | Public transport from OSM routes, timed by a speed model per mode | `get_public_transport_graph`, `TransportRegistry` | [Public transport](https://iduclub.github.io/IduEdu/building/public_transport.html) |
 | Public transport from GTFS feeds, waits from the timetable, several feeds merged | `get_gtfs_public_transport_graph`, `merge_gtfs_feeds` | [GTFS](https://iduclub.github.io/IduEdu/building/gtfs.html) |
+| Walking and driving in one graph, with the time to reach and to park the car | `get_walk_drive_graph`, `join_walk_drive_graph` | [Street graphs](https://iduclub.github.io/IduEdu/building/streets.html) |
 | Walking and public transport in one graph | `get_intermodal_graph`, `join_pt_walk_graph` | [Intermodal graphs](https://iduclub.github.io/IduEdu/building/intermodal.html) |
 | Graph tables, validation, `.urbangraph` archives, NetworkX conversion | `UrbanGraph`, `read_urban_graph` | [UrbanGraph model](https://iduclub.github.io/IduEdu/graph/urban_graph.html) |
 | Clipping, joins, components, scenario edits, objects projected onto edges | `clip_urban_graph`, `apply_urban_graph_changes` | [Graph operations](https://iduclub.github.io/IduEdu/graph/operations.html) |

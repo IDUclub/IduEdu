@@ -42,6 +42,14 @@ territory. The territory and the OSM source are given as described in :doc:`sour
    street = iduedu.get_street_graph(osm_id=1114252)        # walk, drive and bike together
    drive = iduedu.mode_graph(street, "drive")               # routes like get_drive_graph
 
+:func:`get_walk_drive_graph` builds a graph for trips that combine the two: walk to the car, drive, park and walk on
+(see `Walking and driving in one graph`_):
+
+.. code-block:: python
+
+   walk_drive = iduedu.get_walk_drive_graph(osm_id=1114252, parking_time_min=5)
+   times = walk_drive.od_matrix(gdf_origins=homes, gdf_destinations=clinics)
+
 Inputs
 ------
 
@@ -199,6 +207,30 @@ connected, distances agree within 1 cm, and travel times within 0.01 min, the ro
 0.001 min per edge. The street network of St Petersburg holds 32 317 km of streets, each once, in 808 thousand
 edges; the walk, drive and bike graphs taken from it have 711, 44 and 329 thousand edges.
 
+Walking and driving in one graph
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:func:`get_walk_drive_graph` reads the streets once for walking and driving and joins the graphs of the two modes
+with :func:`join_walk_drive_graph`. The modes stay two layers: every place both of them reach has a walking node and
+a driving node. A ``car_access`` edge leads from walking to driving and takes ``access_time_min`` (1 minute by
+default), a ``parking`` edge leads back and takes ``parking_time_min`` (2 minutes by default). Giving each edge of the
+street network the time of its faster mode would let a car cross a park on a footway; with two layers a trip leaves
+the car there and pays for it.
+
+Origins, destinations and platforms belong to the walking layer: :func:`nearest_nodes`, :func:`nearest_edges`,
+:func:`project_objects2urban_graph` and :func:`join_pt_walk_graph` never match an object to a driving node. A trip
+that starts in the car starts at a node of type ``"drive"``. Joined with public transport, the graph also holds trips
+that park at a stop:
+
+.. code-block:: python
+
+   transport = iduedu.get_public_transport_graph(osm_id=1114252)
+   park_and_ride = iduedu.join_pt_walk_graph(transport, walk_drive)
+
+On Vasilyevsky Island the graph has 30 510 walk edges, 4 251 drive edges and 3 170 places to get into the car or
+leave it. Between 300 random walking nodes the median time falls from 32.7 minutes on foot to 8.1 minutes, with 97% of
+the trips by car.
+
 Outputs
 -------
 
@@ -217,6 +249,10 @@ missing where the mode does not go; ``category``, ``cycle_infra`` and ``lts``; t
 ``highway``, ``name``, ``lanes``, ``maxspeed`` and ``surface``), ``bridge`` and ``tunnel``. Its ``time_min`` is
 missing, since routing needs the graph of a mode. :func:`mode_graph` returns the columns of the matching builder.
 
+:func:`get_walk_drive_graph` returns a directed multigraph of type ``"walk_drive"`` with ``oneway``. The ``type`` of
+its edges is ``walk``, ``drive``, ``car_access`` or ``parking``; the last two have zero length. Driving nodes have the
+``type`` ``drive``, walking nodes have none.
+
 Functions
 ---------
 
@@ -229,6 +265,8 @@ Functions
     get_bike_graph
     get_street_graph
     mode_graph
+    get_walk_drive_graph
+    join_walk_drive_graph
 
 Figures
 -------
@@ -259,6 +297,9 @@ Limitations
 - A missing ``maxspeed`` tag takes the default of the road class, which may differ from the local rule.
 - The level of traffic stress uses only the tags OpenStreetMap has. Parking lanes, the width of a lane, traffic
   volume and intersections are not taken into account.
+- In a walk-drive graph a car can be taken and left at every place both modes reach: parking bans, car parks and
+  prices are not known, and the two times are the same everywhere. A trip may also take a car again after parking it,
+  at the price of both times.
 - A walk graph reflects what is mapped: sidewalks drawn as separate ways, or only the street centre lines.
 
 References

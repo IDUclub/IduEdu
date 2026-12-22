@@ -7,6 +7,7 @@ import shapely
 from pyproj import CRS
 from shapely.geometry.base import BaseGeometry
 
+from iduedu.graph.layers import edges_on_foot, nodes_on_foot
 from iduedu.graph.urban_graph import UrbanGraph
 
 #: CRS of bare shapely geometries passed as areas, as in the graph builders' ``territory``.
@@ -111,6 +112,7 @@ def nearest_edges(
         raise ValueError("graph has no edge geometries to match objects to")
     if max_dist is not None and (not np.isfinite(max_dist) or max_dist < 0):
         raise ValueError("max_dist must be a non-negative number or None")
+    edges_gdf = edges_on_foot(urban_graph.nodes_gdf, edges_gdf)
     points_geom = _object_points(urban_graph, gdf, "nearest graph edges")
 
     matches, distances = edges_gdf.sindex.nearest(
@@ -143,6 +145,8 @@ def nearest_nodes(
 ) -> pd.Series:
     """Return the nearest graph node id for each input geometry.
 
+    In a graph of :func:`get_walk_drive_graph` only walking nodes are matched: driving nodes lie at the same places.
+
     Args:
         urban_graph: Graph whose ``nodes_gdf`` contains point geometries.
         gdf: GeoDataFrame with geometries to match to graph nodes.
@@ -166,6 +170,7 @@ def nearest_nodes(
         raise ValueError("graph is empty")
     if nodes_gdf.index.has_duplicates:
         raise ValueError("graph.nodes_gdf.index must be unique")
+    nodes_gdf = nodes_on_foot(nodes_gdf)
     points_geom = _object_points(urban_graph, gdf, "nearest graph nodes")
 
     matches = nodes_gdf.sindex.nearest(points_geom.values, return_all=False)

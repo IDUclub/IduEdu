@@ -141,6 +141,7 @@ iduedu/
     nx_utils.py      — legacy NetworkX helpers (optional dep, soft-imported)
     validation.py    — node/edge schema validation, CRS sync
     graph_inputs.py  — nearest_nodes(), resolve_graph_nodes_input() helpers
+    layers.py        — the driving layer of a walk-drive graph (nodes of type "drive"), left out of object matching
     segments.py      — unique_segments(): every physical segment of the geometry once
     within.py        — sums of node values within a travel cost (shared by stats, aggregations, centralities)
     stats.py         — graph_stats(), edge_stats(), transport_stats(), local_stats(), route_directness()
@@ -156,6 +157,8 @@ iduedu/
     drive_walk_builders.py      — get_drive_graph(), get_walk_graph()
     bike_builders.py            — get_bike_graph(): cycle infrastructure and level of traffic stress
     street_builders.py          — get_street_graph(): one network with walk/drive/bike flags; mode_graph()
+    walk_drive_builders.py      — get_walk_drive_graph(), join_walk_drive_graph(): walking and driving layers with
+                                  car_access and parking edges between them
     public_transport_builders.py — get_public_transport_graph()
     gtfs_builders.py            — get_gtfs_public_transport_graph()
     intermodal_builders.py      — get_intermodal_graph(), join_pt_walk_graph()

@@ -61,6 +61,20 @@ msgstr ":py:obj:`mode_graph <iduedu.mode_graph>`"
 msgid "Take the graph of one mode from a street graph of :func:`get_street_graph`."
 msgstr "Выделяет граф одного режима из уличного графа :func:`get_street_graph`."
 
+# | msgid ":py:obj:`get_drive_graph <iduedu.get_drive_graph>`"
+msgid ":py:obj:`get_walk_drive_graph <iduedu.get_walk_drive_graph>`"
+msgstr ":py:obj:`get_walk_drive_graph <iduedu.get_walk_drive_graph>`"
+
+msgid "Build one graph for trips that combine walking and driving."
+msgstr "Построить один граф для поездок, в которых пешая ходьба сочетается с автомобилем."
+
+# | msgid ":py:obj:`join_pt_walk_graph <iduedu.join_pt_walk_graph>`"
+msgid ":py:obj:`join_walk_drive_graph <iduedu.join_walk_drive_graph>`"
+msgstr ":py:obj:`join_walk_drive_graph <iduedu.join_walk_drive_graph>`"
+
+msgid "Join a walk graph and a drive graph into one graph where a trip can change between walking and driving."
+msgstr "Соединить пешеходный и автомобильный графы в один, где в пути можно сменить ходьбу на автомобиль и обратно."
+
 msgid ":py:obj:`get_public_transport_graph <iduedu.get_public_transport_graph>`"
 msgstr ":py:obj:`get_public_transport_graph <iduedu.get_public_transport_graph>`"
 

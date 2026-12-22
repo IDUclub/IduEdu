@@ -1,0 +1,66 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-22 16:42+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.get\\_walk\\_drive\\_graph"
+msgstr "iduedu.get\\_walk\\_drive\\_graph"
+
+msgid "Build one graph for trips that combine walking and driving."
+msgstr "Построить один граф для поездок, в которых пешая ходьба сочетается с автомобилем."
+
+msgid "The streets are read once with :func:`get_street_graph` for walking and driving, and the graphs of the two modes are joined with :func:`join_walk_drive_graph`: a walking layer, a driving layer, and edges between them at the nodes they share, where a trip gets into the car or parks it."
+msgstr "Улицы читаются один раз функцией :func:`get_street_graph` для ходьбы и автомобиля, а графы двух режимов соединяет :func:`join_walk_drive_graph`: пеший слой, автомобильный слой и рёбра между ними в общих узлах, где можно сесть в машину или припарковать её."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "OSM relation id of the territory boundary. Provide this or ``territory``."
+msgstr "Идентификатор отношения OSM для границы территории. Укажите его или ``territory``."
+
+msgid "Boundary in EPSG:4326 or a GeoDataFrame, used when ``osm_id`` is not given."
+msgstr "Граница в EPSG:4326 или GeoDataFrame; используется, если ``osm_id`` не задан."
+
+msgid "Minutes from walking to driving: reaching the car and setting off."
+msgstr "Минуты на переход от ходьбы к езде: дойти до машины и тронуться."
+
+msgid "Minutes from driving to walking: finding a place and leaving the car."
+msgstr "Минуты на переход от езды к ходьбе: найти место и оставить машину."
+
+msgid "Merge segments into edges that run from junction to junction of either mode."
+msgstr "Объединять отрезки в рёбра от перекрёстка до перекрёстка любого из двух режимов."
+
+msgid "Keep only the largest strongly connected component."
+msgstr "Оставить только наибольшую сильно связную компоненту."
+
+msgid "Clip edges by the exact boundary."
+msgstr "Обрезать рёбра по точной границе."
+
+msgid "Walking speed in metres per minute."
+msgstr "Скорость пешехода в метрах в минуту."
+
+msgid "``\"drive\"``, or ``\"drive_service\"`` to drive on service roads too."
+msgstr "``\"drive\"`` или ``\"drive_service\"``, чтобы ездить и по служебным проездам."
+
+msgid "OSM tags kept on the edges, as in :func:`get_street_graph`."
+msgstr "Теги OSM, которые сохраняются на рёбрах, как в :func:`get_street_graph`."
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "Directed multigraph of type ``\"walk_drive\"``, see :func:`join_walk_drive_graph`."
+msgstr "Ориентированный мультиграф типа ``\"walk_drive\"``, см. :func:`join_walk_drive_graph`."
+
+msgid "Return type"
+msgstr "Тип результата"

@@ -15,6 +15,7 @@ from iduedu import (
     get_drive_graph,
     get_public_transport_graph,
     get_street_graph,
+    get_walk_drive_graph,
     get_walk_graph,
     join_pt_walk_graph,
     mode_graph,
@@ -220,6 +221,19 @@ def test_get_intermodal_graph_is_routable(intermodal_graph):
 @pytest.fixture(scope="module")
 def street_graph(bounds):
     return get_street_graph(territory=bounds)
+
+
+def test_walk_drive_graph_is_never_slower_than_walking(street_graph, bounds):
+    walk = mode_graph(street_graph, "walk")
+    graph = get_walk_drive_graph(territory=bounds)
+    assert {"walk", "drive", "car_access", "parking"} == set(graph.edges_gdf["type"])
+    places = walk.nodes_gdf.sample(40, random_state=0)[["geometry"]]
+    times = graph.od_matrix(gdf_origins=places, gdf_destinations=places).to_numpy()
+    on_foot = walk.od_matrix(gdf_origins=places, gdf_destinations=places).to_numpy()
+    reached = np.isfinite(on_foot) & np.isfinite(times)
+    assert reached.mean() > 0.9
+    assert (times <= on_foot + 0.1)[reached].all()
+    assert np.median(times[reached]) < np.median(on_foot[reached])
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,60 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-22 16:42+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.join\\_walk\\_drive\\_graph"
+msgstr "iduedu.join\\_walk\\_drive\\_graph"
+
+msgid "Join a walk graph and a drive graph into one graph where a trip can change between walking and driving."
+msgstr "Соединить пешеходный и автомобильный графы в один, где в пути можно сменить ходьбу на автомобиль и обратно."
+
+msgid "The two graphs stay separate layers. Wherever a node of one lies at the coordinates of a node of the other, a ``car_access`` edge leads from walking to driving and takes ``access_time_min``, and a ``parking`` edge leads back and takes ``parking_time_min``. A path through the graph therefore pays for every change, and a car never follows a footway. Take both layers from one street graph with ``simplify=False``, as :func:`get_walk_drive_graph` does: merging the edges of a mode removes nodes the layers share."
+msgstr "Два графа остаются отдельными слоями. Там, где координаты узла одного слоя совпадают с координатами узла другого, ребро ``car_access`` ведёт от ходьбы к езде и занимает ``access_time_min``, а ребро ``parking`` ведёт обратно и занимает ``parking_time_min``. Поэтому каждая смена режима в пути стоит времени, а машина никогда не едет по пешеходной дорожке. Берите оба слоя из одного графа улиц с ``simplify=False``, как это делает :func:`get_walk_drive_graph`: объединение рёбер одного режима удаляет общие узлы слоёв."
+
+msgid "Objects are matched to the walking layer only: :func:`nearest_nodes`, :func:`nearest_edges`, :func:`project_objects2urban_graph` and :func:`join_pt_walk_graph` leave out nodes of type ``\"drive\"``."
+msgstr "Объекты привязываются только к пешему слою: :func:`nearest_nodes`, :func:`nearest_edges`, :func:`project_objects2urban_graph` и :func:`join_pt_walk_graph` не рассматривают узлы типа ``\"drive\"``."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Undirected walk graph."
+msgstr "Неориентированный пешеходный граф."
+
+msgid "Directed drive graph with an ``oneway`` column, in the same CRS."
+msgstr "Ориентированный автомобильный граф со столбцом ``oneway`` в той же системе координат."
+
+msgid "Minutes from walking to driving: reaching the car and setting off."
+msgstr "Минуты на переход от ходьбы к езде: дойти до машины и тронуться."
+
+msgid "Minutes from driving to walking: finding a place and leaving the car."
+msgstr "Минуты на переход от езды к ходьбе: найти место и оставить машину."
+
+msgid "Keep only the largest strongly connected component."
+msgstr "Оставить только наибольшую сильно связную компоненту."
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "Directed multigraph of type ``\"walk_drive\"``. Walk nodes keep their ids; drive nodes get new ids and ``type`` ``\"drive\"``. The ``type`` of an edge is ``walk``, ``drive``, ``car_access`` or ``parking``; the last two have no length."
+msgstr "Ориентированный мультиграф типа ``\"walk_drive\"``. Пешие узлы сохраняют свои идентификаторы; автомобильные получают новые идентификаторы и ``type`` ``\"drive\"``. ``type`` ребра — ``walk``, ``drive``, ``car_access`` или ``parking``; у последних двух нет длины."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid "Raises"
+msgstr "Исключения"
+
+msgid "If the CRSs differ, ``walk_g`` is directed, ``drive_g`` has no ``oneway`` direction column, or     a time is negative or not finite."
+msgstr "Если системы координат различаются, ``walk_g`` ориентирован, у ``drive_g`` нет столбца направления ``oneway`` либо время отрицательно или не является конечным числом."

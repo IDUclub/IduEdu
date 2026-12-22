@@ -62,6 +62,9 @@ msgstr "У каждого ребра есть ``length_meter`` (метры), ``t
 msgid ":func:`get_street_graph` builds one network for all three modes, with every street stored once, and :func:`mode_graph` takes the graph of one mode from it (see `One network for all modes`_):"
 msgstr ":func:`get_street_graph` строит одну сеть для всех трёх режимов, где каждая улица хранится один раз, а :func:`mode_graph` выделяет из неё граф одного режима (см. `Одна сеть для всех режимов`_):"
 
+msgid ":func:`get_walk_drive_graph` builds a graph for trips that combine the two: walk to the car, drive, park and walk on (see `Walking and driving in one graph`_):"
+msgstr ":func:`get_walk_drive_graph` строит граф для поездок, в которых сочетаются оба режима: дойти до машины, проехать, припарковаться и пойти дальше (см. `Ходьба и автомобиль в одном графе`_):"
+
 msgid "Inputs"
 msgstr "Входные данные"
 
@@ -288,6 +291,19 @@ msgstr ":func:`mode_graph` берёт рёбра, которыми режим м
 msgid "On Vasilyevsky Island the graphs of the three modes route like their builders: the same pairs of nodes are connected, distances agree within 1 cm, and travel times within 0.01 min, the rounding of ``time_min`` to 0.001 min per edge. The street network of St Petersburg holds 32 317 km of streets, each once, in 808 thousand edges; the walk, drive and bike graphs taken from it have 711, 44 and 329 thousand edges."
 msgstr "На Васильевском острове графы трёх режимов прокладывают маршруты как их сборщики: связаны те же пары узлов, расстояния совпадают с точностью до 1 см, а время в пути — до 0,01 мин, то есть до округления ``time_min`` до 0,001 мин на каждом ребре. Уличная сеть Санкт-Петербурга содержит 32 317 км улиц, каждую один раз, в 808 тысячах рёбер; выделенные из неё пешеходный, автомобильный и велосипедный графы имеют 711, 44 и 329 тысяч рёбер."
 
+msgid "Walking and driving in one graph"
+msgstr "Ходьба и автомобиль в одном графе"
+
+msgid ":func:`get_walk_drive_graph` reads the streets once for walking and driving and joins the graphs of the two modes with :func:`join_walk_drive_graph`. The modes stay two layers: every place both of them reach has a walking node and a driving node. A ``car_access`` edge leads from walking to driving and takes ``access_time_min`` (1 minute by default), a ``parking`` edge leads back and takes ``parking_time_min`` (2 minutes by default). Giving each edge of the street network the time of its faster mode would let a car cross a park on a footway; with two layers a trip leaves the car there and pays for it."
+msgstr ":func:`get_walk_drive_graph` читает улицы один раз для ходьбы и автомобиля и соединяет графы двух режимов функцией :func:`join_walk_drive_graph`. Режимы остаются двумя слоями: в каждом месте, доступном обоим, есть пеший и автомобильный узлы. Ребро ``car_access`` ведёт от ходьбы к езде и занимает ``access_time_min`` (по умолчанию 1 минута), ребро ``parking`` ведёт обратно и занимает ``parking_time_min`` (по умолчанию 2 минуты). Если бы каждому ребру уличной сети просто назначили время более быстрого режима, машина могла бы пересечь парк по пешеходной дорожке; с двумя слоями машину там придётся оставить, и это стоит времени."
+
+msgid "Origins, destinations and platforms belong to the walking layer: :func:`nearest_nodes`, :func:`nearest_edges`, :func:`project_objects2urban_graph` and :func:`join_pt_walk_graph` never match an object to a driving node. A trip that starts in the car starts at a node of type ``\"drive\"``. Joined with public transport, the graph also holds trips that park at a stop:"
+msgstr "Точки отправления, назначения и платформы относятся к пешему слою: :func:`nearest_nodes`, :func:`nearest_edges`, :func:`project_objects2urban_graph` и :func:`join_pt_walk_graph` никогда не привязывают объект к автомобильному узлу. Поездка, которая начинается уже в машине, начинается в узле типа ``\"drive\"``. Если присоединить общественный транспорт, в графе появятся и поездки с парковкой у остановки:"
+
+#, python-format
+msgid "On Vasilyevsky Island the graph has 30 510 walk edges, 4 251 drive edges and 3 170 places to get into the car or leave it. Between 300 random walking nodes the median time falls from 32.7 minutes on foot to 8.1 minutes, with 97% of the trips by car."
+msgstr "На Васильевском острове граф содержит 30 510 пеших рёбер, 4 251 автомобильное ребро и 3 170 мест, где можно сесть в машину или оставить её. Между 300 случайными пешими узлами медианное время падает с 32,7 минуты пешком до 8,1 минуты, и 97% поездок проходят на машине."
+
 msgid "Outputs"
 msgstr "Результаты"
 
@@ -299,6 +315,9 @@ msgstr "Для Васильевского острова пешеходный г
 
 msgid ":func:`get_street_graph` returns an undirected multigraph of type ``\"street\"``. Its edges have ``length_meter``; the flags ``walk``, ``drive_forward``, ``drive_backward``, ``bike_forward`` and ``bike_backward``, where ``forward`` is from ``u`` to ``v``; the travel times ``time_walk_min``, ``time_drive_min`` and ``time_bike_min``, missing where the mode does not go; ``category``, ``cycle_infra`` and ``lts``; the kept tags (by default ``highway``, ``name``, ``lanes``, ``maxspeed`` and ``surface``), ``bridge`` and ``tunnel``. Its ``time_min`` is missing, since routing needs the graph of a mode. :func:`mode_graph` returns the columns of the matching builder."
 msgstr ":func:`get_street_graph` возвращает неориентированный мультиграф типа ``\"street\"``. У его рёбер есть ``length_meter``; флаги ``walk``, ``drive_forward``, ``drive_backward``, ``bike_forward`` и ``bike_backward``, где ``forward`` — от ``u`` к ``v``; время в пути ``time_walk_min``, ``time_drive_min`` и ``time_bike_min``, пропущенное там, где режим не проходит; ``category``, ``cycle_infra`` и ``lts``; сохраняемые теги (по умолчанию ``highway``, ``name``, ``lanes``, ``maxspeed`` и ``surface``), ``bridge`` и ``tunnel``. Его ``time_min`` пропущен, поскольку для маршрутов нужен граф режима. :func:`mode_graph` возвращает столбцы соответствующего сборщика."
+
+msgid ":func:`get_walk_drive_graph` returns a directed multigraph of type ``\"walk_drive\"`` with ``oneway``. The ``type`` of its edges is ``walk``, ``drive``, ``car_access`` or ``parking``; the last two have zero length. Driving nodes have the ``type`` ``drive``, walking nodes have none."
+msgstr ":func:`get_walk_drive_graph` возвращает ориентированный мультиграф типа ``\"walk_drive\"`` со столбцом ``oneway``. ``type`` его рёбер — ``walk``, ``drive``, ``car_access`` или ``parking``; у последних двух нулевая длина. У автомобильных узлов ``type`` равен ``drive``, у пеших он не задан."
 
 msgid "Functions"
 msgstr "Функции"
@@ -335,6 +354,20 @@ msgstr ":py:obj:`mode_graph <iduedu.mode_graph>`"
 msgid "Take the graph of one mode from a street graph of :func:`get_street_graph`."
 msgstr "Выделяет граф одного режима из уличного графа :func:`get_street_graph`."
 
+# | msgid ":py:obj:`get_drive_graph <iduedu.get_drive_graph>`"
+msgid ":py:obj:`get_walk_drive_graph <iduedu.get_walk_drive_graph>`"
+msgstr ":py:obj:`get_walk_drive_graph <iduedu.get_walk_drive_graph>`"
+
+msgid "Build one graph for trips that combine walking and driving."
+msgstr "Построить один граф для поездок, в которых пешая ходьба сочетается с автомобилем."
+
+# | msgid ":py:obj:`get_drive_graph <iduedu.get_drive_graph>`"
+msgid ":py:obj:`join_walk_drive_graph <iduedu.join_walk_drive_graph>`"
+msgstr ":py:obj:`join_walk_drive_graph <iduedu.join_walk_drive_graph>`"
+
+msgid "Join a walk graph and a drive graph into one graph where a trip can change between walking and driving."
+msgstr "Соединить пешеходный и автомобильный графы в один, где в пути можно сменить ходьбу на автомобиль и обратно."
+
 msgid "Figures"
 msgstr "Рисунки"
 
@@ -361,6 +394,9 @@ msgstr "Если тега ``maxspeed`` нет, берётся значение �
 
 msgid "The level of traffic stress uses only the tags OpenStreetMap has. Parking lanes, the width of a lane, traffic volume and intersections are not taken into account."
 msgstr "Уровень транспортного стресса использует только теги, которые есть в OpenStreetMap. Полосы парковки, ширина полосы, интенсивность движения и перекрёстки не учитываются."
+
+msgid "In a walk-drive graph a car can be taken and left at every place both modes reach: parking bans, car parks and prices are not known, and the two times are the same everywhere. A trip may also take a car again after parking it, at the price of both times."
+msgstr "В графе с ходьбой и автомобилем сесть в машину и оставить её можно в любом месте, доступном обоим режимам: запреты парковки, стоянки и цены не учитываются, а оба времени одинаковы везде. После парковки в пути можно снова взять машину, заплатив оба времени."
 
 msgid "A walk graph reflects what is mapped: sidewalks drawn as separate ways, or only the street centre lines."
 msgstr "Пешеходный граф отражает то, что нанесено на карту: тротуары отдельными линиями или только осевые линии улиц."
