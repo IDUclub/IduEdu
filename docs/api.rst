@@ -20,6 +20,8 @@ Building graphs
     get_bike_graph
     get_street_graph
     mode_graph
+    get_walk_drive_graph
+    join_walk_drive_graph
     get_public_transport_graph
     route_edges
     route_stops

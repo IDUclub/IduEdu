@@ -12,6 +12,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import substring
 
 from iduedu import _rust
+from iduedu.graph.layers import edges_on_foot
 from iduedu.graph.routes import join_routes
 from iduedu.graph.timetable import concat_timetables
 from iduedu.graph.urban_graph import UrbanGraph
@@ -778,7 +779,7 @@ def _project_objects(
         else gdf_nodes.estimate_utm_crs()
     )
     key_cols = ["u", "v", "k"] if is_multigraph else ["u", "v"]
-    match_edges = gdf_edges
+    match_edges = edges_on_foot(gdf_nodes, gdf_edges)
     if match_edges.crs != local_crs:
         if not match_edges.empty:
             match_edges = match_edges[key_cols + ["geometry", "length_meter", "time_min"]]
@@ -786,9 +787,7 @@ def _project_objects(
     if gdf_nodes.crs != local_crs:
         gdf_nodes = gdf_nodes.to_crs(local_crs)
 
-    rep_points = objects_gdf["geometry"]
-    if rep_points.crs != local_crs:
-        rep_points = rep_points.to_crs(local_crs)
+    rep_points = objects_gdf["geometry"].to_crs(local_crs)
     rep_gdf = gpd.GeoDataFrame(geometry=rep_points.representative_point())
 
     projection_join = _nearest_projection_rows(rep_gdf, match_edges, key_cols, max_dist)

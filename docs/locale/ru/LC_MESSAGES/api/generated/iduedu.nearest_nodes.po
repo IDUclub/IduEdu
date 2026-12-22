@@ -20,6 +20,9 @@ msgstr "iduedu.nearest\\_nodes"
 msgid "Return the nearest graph node id for each input geometry."
 msgstr "Возвращает идентификатор ближайшего узла графа для каждой входной геометрии."
 
+msgid "In a graph of :func:`get_walk_drive_graph` only walking nodes are matched: driving nodes lie at the same places."
+msgstr "В графе :func:`get_walk_drive_graph` привязка идёт только к пешим узлам: автомобильные узлы лежат в тех же местах."
+
 msgid "Parameters"
 msgstr "Параметры"
 

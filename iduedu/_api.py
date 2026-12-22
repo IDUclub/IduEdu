@@ -80,6 +80,7 @@ from .graph_builders.intermodal_builders import get_intermodal_graph, join_pt_wa
 from .graph_builders.osm_timetable import generate_timetable
 from .graph_builders.public_transport_builders import get_public_transport_graph
 from .graph_builders.street_builders import get_street_graph, mode_graph
+from .graph_builders.walk_drive_builders import get_walk_drive_graph, join_walk_drive_graph
 from .gtfs.merge import deduplicate_across_feeds, merge_gtfs_feeds
 from .osm_pbf import (
     PbfSource,
