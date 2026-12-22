@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v3.9.0 (2026-12-22)
+
+### Continuous Integration
+
+- Skip tests on main that the pull request already ran on the same files
+  ([#51](https://github.com/IDUclub/IduEdu/pull/51),
+  [`f7fd977`](https://github.com/IDUclub/IduEdu/commit/f7fd97716216955d741cc925fd10e0144789b493))
+
+A push to main skips the Rust job and the compatibility matrix when the merged pull request's last
+  run succeeded on the same tree; the coverage job always runs.
+
+### Features
+
+- Walk-drive graphs for trips that combine walking and driving
+  ([#52](https://github.com/IDUclub/IduEdu/pull/52),
+  [`c89340c`](https://github.com/IDUclub/IduEdu/commit/c89340c8b21a0ea3db5d456f0f751db631e366dc))
+
+get_walk_drive_graph and join_walk_drive_graph keep walking and driving as two layers joined by
+  car_access and parking edges with their own times. Objects are matched to the walking layer only.
+
+
 ## v3.8.0 (2026-12-17)
 
 ### Continuous Integration
