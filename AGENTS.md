@@ -66,7 +66,7 @@ uv run pytest tests/test_urban_graph_unit.py -k "test_name" -v
 # Run network tests (calls Overpass API — requires internet)
 uv run pytest --run-network
 
-# Network tests on the Geofabrik extract instead of Overpass (auto, the default, falls back to it when Overpass is down)
+# Network tests on tests/data/osm_1114252.osm.pbf instead of Overpass (auto, the default, falls back to it)
 uv run pytest --run-network --osm-source=pbf
 
 # Run with coverage
@@ -247,8 +247,8 @@ bus/trolleybus/tram/subway/monorail/taxi; `DEFAULT_REGISTRY_W_TRAIN` adds train.
 
 Tests are split into `_unit` (no network, fast) and `_network` (real OSM data). Network test modules are listed in
 `conftest.py::NETWORK_ONLY_TEST_MODULES` and are excluded from collection unless `--run-network` is passed. They read
-Overpass, or the test territory cut out of its Geofabrik extract (`northwestern-fed-district`, about 650 MB, cached in
-`.iduedu_cache/geofabrik/`) when Overpass does not answer; `--osm-source=overpass|pbf|auto` forces one.
+Overpass, or the OSM file of the test territory in the repository (`tests/data/osm_1114252.osm.pbf`, 0.8 MB) when
+Overpass does not answer; `--osm-source=overpass|pbf|auto` forces one.
 Network tests check real data only; options and edge cases belong in the unit tests with mocked responses.
 
 Pytest markers: `unit`, `integration`, `network`, `slow`, `rust`.
@@ -269,6 +269,13 @@ translate every empty or `#, fuzzy` entry (keep markup, roles, literals and link
 and finish with `docs/i18n.py check`.** Containers of nested lists (`Text:  - a - b`) stay identical to the
 English; the update step keeps them so. Translations on MyST pages (`.md`, including the `Config` docstrings on
 `configuration.md`) are parsed as Markdown: roles there are `{func}`, not `:func:`.
+
+### Search engines and AI assistants
+
+`docs/_ext/discover.py` writes page descriptions, Open Graph tags, `sitemap.xml`, `llms.txt`, `llms-full.txt` and
+redirects from removed pages (`REDIRECTS`). Every page starts with `.. meta::` (`:title:` worded as people search for
+the task, `:description:` up to 300 characters; `html_meta` in the front matter of a `.md` page). A new public
+function goes into the table of `docs/llms.md`; the English build warns when one is missing.
 
 ### Documentation pages and figures
 

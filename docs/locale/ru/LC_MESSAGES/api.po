@@ -14,6 +14,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+# | msgid "Function index"
+msgid "IduEdu function index"
+msgstr "Указатель функций IduEdu"
+
+msgid "All public functions and classes of IduEdu by task: building graphs, graph operations, routing, network analysis, OpenStreetMap files, GTFS and NetworkX helpers."
+msgstr "Все публичные функции и классы IduEdu по задачам: построение графов, операции с графами, маршрутизация, анализ сети, файлы OpenStreetMap, GTFS и помощники для NetworkX."
+
 msgid "Function index"
 msgstr "Указатель функций"
 

@@ -1,3 +1,7 @@
+.. meta::
+   :title: Street network statistics in Python: density, junctions, directness
+   :description: Measure a street or transit network: length and density, junctions and dead ends, streets per node, route directness, and the same statistics for zones, such as districts or grid cells.
+
 Network statistics
 ==================
 

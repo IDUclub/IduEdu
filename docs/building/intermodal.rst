@@ -1,3 +1,7 @@
+.. meta::
+   :title: Multimodal graph in Python: walking and public transport in one network
+   :description: Join a walking network with public transport from OpenStreetMap or GTFS into one intermodal graph and compute door-to-door travel times with walking, waiting, riding and transfers.
+
 Intermodal graphs
 =================
 

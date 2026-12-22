@@ -1,3 +1,10 @@
+---
+myst:
+  html_meta:
+    title: "Configure IduEdu: Overpass server, cache, local OSM file, logging"
+    description: "Settings of IduEdu in Python: the OpenStreetMap source and Overpass server, the date of the data, timeouts and rate limits, the cache folder, progress bars and logging."
+---
+
 # Configuration
 
 IduEdu keeps its runtime settings in one global object, `iduedu.config`. Downloaders and builders read it on

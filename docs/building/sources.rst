@@ -1,3 +1,7 @@
+.. meta::
+   :title: Load OpenStreetMap data in Python: Overpass API or a local .osm.pbf
+   :description: Choose where the graph builders read OpenStreetMap: the Overpass API with a cache, or a local .osm.pbf file downloaded from Geofabrik and cut to the territory. Splitting a regional extract into cities in one pass.
+
 Data sources
 ============
 

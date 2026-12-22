@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Route between two points: A*, ALT, alternative and k shortest paths"
+msgstr "Маршрут между двумя точками: A*, ALT, альтернативные и k кратчайших путей"
+
+msgid "Find the fastest route between two nodes with bidirectional Dijkstra, A* or ALT landmarks, alternative routes that differ from the best one, and Yen's k shortest paths on a city network in Python."
+msgstr "Поиск быстрейшего маршрута между двумя узлами двунаправленным алгоритмом Дейкстры, A* или ALT, альтернативные маршруты, отличные от лучшего, и k кратчайших путей по алгоритму Йена на городской сети в Python."
+
 msgid "Routes between two points"
 msgstr "Маршруты между двумя точками"
 

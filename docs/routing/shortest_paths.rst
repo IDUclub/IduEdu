@@ -1,3 +1,7 @@
+.. meta::
+   :title: Travel time matrix (OD matrix) and shortest paths on a city network
+   :description: Compute origin–destination matrices of travel time or distance and shortest paths from one or many sources in Python, in parallel Rust threads, by foot, car, bicycle or public transport.
+
 Shortest paths and matrices
 ===========================
 

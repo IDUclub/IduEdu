@@ -1,3 +1,7 @@
+.. meta::
+   :title: IduEdu: Python library for street, transit and multimodal city networks
+   :description: IduEdu builds walk, drive, bike, public transport and intermodal graphs of a city from OpenStreetMap and GTFS in Python, and computes shortest paths, travel-time matrices, timetable routes, accessibility and centrality in a compiled Rust core.
+
 .. toctree::
     :hidden:
     :caption: Building graphs
@@ -156,7 +160,8 @@ the method, the parameters and outputs with their units, figures and the limitat
      - Heights of nodes, grades of edges, travel times that depend on the grade
      - :func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`
 
-:doc:`examples/index` contains executable notebooks.
+:doc:`examples/index` contains executable notebooks. Isochrones, service provision, visibility, noise and insolation
+on these graphs are in `ObjectNat <https://iduclub.github.io/ObjectNat/>`__.
 
 ----
 

@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "IduEdu performance compared with OSMnx, Pyrosm and NetworKit"
+msgstr "Скорость IduEdu в сравнении с OSMnx, Pyrosm и NetworKit"
+
+msgid "Benchmarks of IduEdu: time and memory for building street and transit graphs and for computing travel-time matrices, compared with other Python libraries, with the data and the machine used."
+msgstr "Замеры IduEdu: время и память при построении уличных и транспортных графов и расчёте матриц времени в пути в сравнении с другими библиотеками Python, с описанием данных и компьютера."
+
 msgid "Performance"
 msgstr "Производительность"
 

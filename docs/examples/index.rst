@@ -1,3 +1,7 @@
+.. meta::
+   :title: IduEdu example notebooks
+   :description: Jupyter notebooks with IduEdu: building city graphs from OpenStreetMap and GTFS, travel-time matrices, timetable routing, accessibility, connectivity, elevation and network analysis.
+
 Examples
 ========
 

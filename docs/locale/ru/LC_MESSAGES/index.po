@@ -29,6 +29,12 @@ msgstr "Анализ сети"
 msgid "Reference"
 msgstr "Справочник"
 
+msgid "IduEdu: Python library for street, transit and multimodal city networks"
+msgstr "IduEdu: библиотека Python для уличных, транспортных и мультимодальных сетей города"
+
+msgid "IduEdu builds walk, drive, bike, public transport and intermodal graphs of a city from OpenStreetMap and GTFS in Python, and computes shortest paths, travel-time matrices, timetable routes, accessibility and centrality in a compiled Rust core."
+msgstr "IduEdu строит на Python пешеходные, автомобильные, велосипедные, транспортные и интермодальные графы города по OpenStreetMap и GTFS и считает кратчайшие пути, матрицы времени в пути, маршруты по расписанию, доступность и центральность на Rust."
+
 msgid "IduEdu"
 msgstr "IduEdu"
 
@@ -235,10 +241,8 @@ msgstr "Высоты узлов, уклоны рёбер, время в пути
 msgid ":func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`"
 msgstr ":func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`"
 
-# | msgid ":doc:`examples/index` contains an executable notebook for every
-# | topic."
-msgid ":doc:`examples/index` contains executable notebooks."
-msgstr "В разделе :doc:`examples/index` собраны исполняемые ноутбуки."
+msgid ":doc:`examples/index` contains executable notebooks. Isochrones, service provision, visibility, noise and insolation on these graphs are in `ObjectNat <https://iduclub.github.io/ObjectNat/>`__."
+msgstr "Ноутбуки, которые можно запустить, собраны в :doc:`examples/index`. Изохроны, обеспеченность сервисами, видимость, шум и инсоляцию на этих графах считает `ObjectNat <https://iduclub.github.io/ObjectNat/>`__."
 
 msgid "Installation"
 msgstr "Установка"

@@ -1,3 +1,10 @@
+---
+myst:
+  html_meta:
+    title: "IduEdu performance compared with OSMnx, Pyrosm and NetworKit"
+    description: "Benchmarks of IduEdu: time and memory for building street and transit graphs and for computing travel-time matrices, compared with other Python libraries, with the data and the machine used."
+---
+
 # Performance
 
 IduEdu 3 runs its graph kernels in a compiled Rust extension, ``iduedu._rust``: Dijkstra searches on a cached

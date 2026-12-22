@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Street network statistics in Python: density, junctions, directness"
+msgstr "Статистика уличной сети на Python: плотность, перекрёстки, прямолинейность"
+
+msgid "Measure a street or transit network: length and density, junctions and dead ends, streets per node, route directness, and the same statistics for zones, such as districts or grid cells."
+msgstr "Измерение уличной или транспортной сети: длина и плотность, перекрёстки и тупики, число улиц в узле, прямолинейность маршрутов и те же показатели по зонам, например по районам или ячейкам сетки."
+
 # | msgid "Statistics"
 msgid "Network statistics"
 msgstr "Статистика сети"

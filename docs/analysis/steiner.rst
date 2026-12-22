@@ -1,3 +1,7 @@
+.. meta::
+   :title: Group Steiner tree on a street network in Python
+   :description: Connect groups of network nodes, such as parks or districts, at a low total cost: a fast approximate group Steiner tree or forest, and the shortest distances between groups of nodes.
+
 Group Steiner tree
 ==================
 

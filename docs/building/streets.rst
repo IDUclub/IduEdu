@@ -1,3 +1,7 @@
+.. meta::
+   :title: Build walk, drive and bike graphs from OpenStreetMap in Python
+   :description: Street networks of a city from OpenStreetMap: walking, driving and cycling graphs with travel times, level of traffic stress, one street graph for all modes, and a graph for trips that combine walking and driving.
+
 Streets: drive, walk and bike
 =============================
 

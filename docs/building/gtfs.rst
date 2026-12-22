@@ -1,3 +1,7 @@
+.. meta::
+   :title: Build a public transport graph from GTFS in Python
+   :description: Read a GTFS Schedule feed, a folder or a ZIP, into a routable graph with run times and waiting times from the timetable, for a service day and a time window. Merge several feeds and remove duplicate routes.
+
 Public transport from GTFS
 ==========================
 

@@ -1,3 +1,7 @@
+.. meta::
+   :title: IduEdu function index
+   :description: All public functions and classes of IduEdu by task: building graphs, graph operations, routing, network analysis, OpenStreetMap files, GTFS and NetworkX helpers.
+
 Function index
 ==============
 

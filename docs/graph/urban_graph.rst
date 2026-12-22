@@ -1,3 +1,7 @@
+.. meta::
+   :title: UrbanGraph: a city network as two GeoDataFrames
+   :description: The UrbanGraph data model: node and edge tables as GeoDataFrames, directed and multigraph types, validation, saving to an .urbangraph file, and conversion to and from NetworkX.
+
 The UrbanGraph model
 ====================
 

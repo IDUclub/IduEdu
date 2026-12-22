@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Travel time matrix (OD matrix) and shortest paths on a city network"
+msgstr "Матрица времени в пути (OD-матрица) и кратчайшие пути по городской сети"
+
+msgid "Compute origin–destination matrices of travel time or distance and shortest paths from one or many sources in Python, in parallel Rust threads, by foot, car, bicycle or public transport."
+msgstr "Расчёт матриц времени в пути или расстояний и кратчайших путей от одного или многих источников на Python в параллельных потоках Rust: пешком, на автомобиле, велосипеде и общественном транспорте."
+
 msgid "Shortest paths and matrices"
 msgstr "Кратчайшие пути и матрицы"
 

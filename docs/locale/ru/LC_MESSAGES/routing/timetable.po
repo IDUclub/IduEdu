@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Public transport routing by timetable: departure and arrival time"
+msgstr "Маршруты общественного транспорта по расписанию: время отправления и прибытия"
+
+msgid "Route on GTFS or generated timetables: leave at a time or arrive by a time, limit transfers, and compute the median or mean travel time over a window of departures, for single routes and whole matrices."
+msgstr "Маршрутизация по расписанию из GTFS или сгенерированному: выехать в заданное время или приехать к нему, ограничить число пересадок, получить медианное или среднее время в пути за промежуток отправлений для маршрутов и матриц."
+
 msgid "Routing by timetable"
 msgstr "Маршрутизация по расписанию"
 

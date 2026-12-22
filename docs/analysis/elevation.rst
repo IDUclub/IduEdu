@@ -1,3 +1,7 @@
+.. meta::
+   :title: Add elevation and street grades to a network graph
+   :description: Add heights from a raster, points or contours to the nodes of a network, compute the grade and climb of every street, and adjust walking and cycling times to the slope.
+
 Elevation
 =========
 

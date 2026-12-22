@@ -1,3 +1,7 @@
+.. meta::
+   :title: Clip, join, simplify and edit a city network graph
+   :description: Clip a network by a polygon, take subgraphs and connected components, join graphs, simplify edges, merge junctions, add or close streets for a scenario, and connect buildings and services to the nearest edges.
+
 Graph operations
 ================
 
