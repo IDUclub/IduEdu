@@ -55,7 +55,8 @@ jobs:
           path: dist
       - name: Install the wheel and run the tests against it
         run: |
-          python -m pip install "$(ls dist/*.whl)[io]" pytest
+          python -m pip install --upgrade pip
+          python -m pip install --group test "$(ls dist/*.whl)[io]"
           rm -rf iduedu rust
           python -c "import platform, iduedu, iduedu._rust as r; print(platform.machine(), iduedu.__file__, r.__file__)"
           otool -L "$(python -c 'import iduedu._rust as r; print(r.__file__)')"
