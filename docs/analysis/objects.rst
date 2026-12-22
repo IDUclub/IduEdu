@@ -1,3 +1,7 @@
+.. meta::
+   :title: Accessibility: nearest services and opportunities within a travel time
+   :description: Find the nearest school or stop along the network, count or sum shops, jobs and services reachable within a travel time, and measure the diversity of what lies around every building.
+
 Objects around origins
 ======================
 

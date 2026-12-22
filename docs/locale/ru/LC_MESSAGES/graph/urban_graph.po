@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "UrbanGraph: a city network as two GeoDataFrames"
+msgstr "UrbanGraph: сеть города как два GeoDataFrame"
+
+msgid "The UrbanGraph data model: node and edge tables as GeoDataFrames, directed and multigraph types, validation, saving to an .urbangraph file, and conversion to and from NetworkX."
+msgstr "Модель данных UrbanGraph: таблицы узлов и рёбер в GeoDataFrame, ориентированные графы и мультиграфы, проверка, сохранение в файл .urbangraph и преобразование в NetworkX и обратно."
+
 msgid "The UrbanGraph model"
 msgstr "Модель UrbanGraph"
 

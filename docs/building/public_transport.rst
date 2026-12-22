@@ -1,3 +1,7 @@
+.. meta::
+   :title: Build a public transport graph from OpenStreetMap routes
+   :description: Bus, trolleybus, tram, subway and train routes of a city from OpenStreetMap as a routable graph in Python, with stops, platforms, waiting times and run times from a speed model for each mode.
+
 Public transport from OpenStreetMap
 ===================================
 

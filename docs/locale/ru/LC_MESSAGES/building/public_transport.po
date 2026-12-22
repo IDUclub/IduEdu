@@ -14,6 +14,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+# | msgid "Public transport from OpenStreetMap"
+msgid "Build a public transport graph from OpenStreetMap routes"
+msgstr "Граф общественного транспорта по маршрутам OpenStreetMap"
+
+msgid "Bus, trolleybus, tram, subway and train routes of a city from OpenStreetMap as a routable graph in Python, with stops, platforms, waiting times and run times from a speed model for each mode."
+msgstr "Маршруты автобусов, троллейбусов, трамваев, метро и поездов города из OpenStreetMap в виде графа для маршрутизации на Python: остановки, платформы, время ожидания и время хода по модели скорости каждого вида транспорта."
+
 msgid "Public transport from OpenStreetMap"
 msgstr "Общественный транспорт по OpenStreetMap"
 

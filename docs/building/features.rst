@@ -1,3 +1,7 @@
+.. meta::
+   :title: Get OSM points of interest and buildings as a GeoDataFrame
+   :description: Download shops, schools, buildings, land use or any other tagged OpenStreetMap objects for a territory into a GeoDataFrame, from the Overpass API or a local .osm.pbf file, with get_osm_features.
+
 OSM features
 ============
 

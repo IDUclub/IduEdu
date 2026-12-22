@@ -270,6 +270,13 @@ and finish with `docs/i18n.py check`.** Containers of nested lists (`Text:  - a 
 English; the update step keeps them so. Translations on MyST pages (`.md`, including the `Config` docstrings on
 `configuration.md`) are parsed as Markdown: roles there are `{func}`, not `:func:`.
 
+### Search engines and AI assistants
+
+`docs/_ext/discover.py` writes page descriptions, Open Graph tags, `sitemap.xml`, `llms.txt`, `llms-full.txt` and
+redirects from removed pages (`REDIRECTS`). Every page starts with `.. meta::` (`:title:` worded as people search for
+the task, `:description:` up to 300 characters; `html_meta` in the front matter of a `.md` page). A new public
+function goes into the table of `docs/llms.md`; the English build warns when one is missing.
+
 ### Documentation pages and figures
 
 Pages are grouped as `docs/building/`, `docs/graph/`, `docs/routing/` and `docs/analysis/`; a method page has the

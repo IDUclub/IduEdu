@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Upgrade IduEdu 2.x code to 3.0: removed functions and replacements"
+msgstr "Переход с IduEdu 2.x на 3.0: удалённые функции и замены"
+
+msgid "What changed between IduEdu 2.x and 3.0: removed routing functions such as single_source_dijkstra_path_length and their replacements, dependencies, and results that differ."
+msgstr "Что изменилось между IduEdu 2.x и 3.0: удалённые функции маршрутизации, например single_source_dijkstra_path_length, и их замены, зависимости и отличия в результатах."
+
 msgid "Upgrading to 3.0"
 msgstr "Переход на 3.0"
 

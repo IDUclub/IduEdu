@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Load OpenStreetMap data in Python: Overpass API or a local .osm.pbf"
+msgstr "Загрузка данных OpenStreetMap в Python: Overpass API или локальный .osm.pbf"
+
+msgid "Choose where the graph builders read OpenStreetMap: the Overpass API with a cache, or a local .osm.pbf file downloaded from Geofabrik and cut to the territory. Splitting a regional extract into cities in one pass."
+msgstr "Откуда сборщики графов читают OpenStreetMap: Overpass API с кешем или локальный файл .osm.pbf, скачанный с Geofabrik и обрезанный по территории. Разбиение регионального файла на города за один проход."
+
 msgid "Data sources"
 msgstr "Источники данных"
 

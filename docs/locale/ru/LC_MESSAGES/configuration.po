@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Configure IduEdu: Overpass server, cache, local OSM file, logging"
+msgstr "Настройка IduEdu: сервер Overpass, кеш, локальный файл OSM, журнал"
+
+msgid "Settings of IduEdu in Python: the OpenStreetMap source and Overpass server, the date of the data, timeouts and rate limits, the cache folder, progress bars and logging."
+msgstr "Настройки IduEdu в Python: источник OpenStreetMap и сервер Overpass, дата данных, время ожидания и частота запросов, папка кеша, индикаторы выполнения и журнал."
+
 msgid "Configuration"
 msgstr "Настройки"
 

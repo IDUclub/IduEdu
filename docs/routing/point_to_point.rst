@@ -1,3 +1,7 @@
+.. meta::
+   :title: Route between two points: A*, ALT, alternative and k shortest paths
+   :description: Find the fastest route between two nodes with bidirectional Dijkstra, A* or ALT landmarks, alternative routes that differ from the best one, and Yen's k shortest paths on a city network in Python.
+
 Routes between two points
 =========================
 

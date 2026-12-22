@@ -1,3 +1,7 @@
+.. meta::
+   :title: Public transport routing by timetable: departure and arrival time
+   :description: Route on GTFS or generated timetables: leave at a time or arrive by a time, limit transfers, and compute the median or mean travel time over a window of departures, for single routes and whole matrices.
+
 Routing by timetable
 ====================
 

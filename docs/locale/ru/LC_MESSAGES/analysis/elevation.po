@@ -14,6 +14,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+# | msgid "Add node heights and edge grades to a graph."
+msgid "Add elevation and street grades to a network graph"
+msgstr "Высоты и уклоны улиц в графе сети"
+
+msgid "Add heights from a raster, points or contours to the nodes of a network, compute the grade and climb of every street, and adjust walking and cycling times to the slope."
+msgstr "Добавление высот из растра, точек или горизонталей к узлам сети, расчёт уклона и подъёма каждой улицы и поправка времени ходьбы и езды на велосипеде на уклон."
+
 msgid "Elevation"
 msgstr "Рельеф"
 

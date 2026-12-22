@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Street network centrality: closeness, betweenness, gravity"
+msgstr "Центральность уличной сети: близость, посредничество, гравитация"
+
+msgid "Compute reach, harmonic closeness, gravity and betweenness centrality of nodes and edges within a travel time or distance on large city networks in Python."
+msgstr "Расчёт охвата, гармонической близости, гравитационной центральности и посредничества узлов и рёбер в пределах времени в пути или расстояния на больших городских сетях в Python."
+
 msgid "Centrality"
 msgstr "Центральность"
 

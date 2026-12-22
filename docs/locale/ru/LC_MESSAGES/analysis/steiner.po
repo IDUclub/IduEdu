@@ -12,7 +12,13 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Group Steiner tree on a street network in Python"
+msgstr "Групповое дерево Штейнера на уличной сети в Python"
+
+msgid "Connect groups of network nodes, such as parks or districts, at a low total cost: a fast approximate group Steiner tree or forest, and the shortest distances between groups of nodes."
+msgstr "Соединение групп узлов сети, например парков или районов, с малой общей стоимостью: быстрое приближённое групповое дерево или лес Штейнера и кратчайшие расстояния между группами узлов."
 
 msgid "Group Steiner tree"
 msgstr "Дерево Штейнера для групп узлов"

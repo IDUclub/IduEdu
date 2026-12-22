@@ -1,3 +1,7 @@
+.. meta::
+   :title: Assign trips to streets: pedestrian and traffic flow on a network
+   :description: Spread trips from homes or stops over destinations and sum them on the streets along the shortest paths, to estimate which streets carry the most pedestrians or cars.
+
 Flow assignment
 ===============
 

@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Accessibility: nearest services and opportunities within a travel time"
+msgstr "Доступность: ближайшие сервисы и объекты в пределах времени в пути"
+
+msgid "Find the nearest school or stop along the network, count or sum shops, jobs and services reachable within a travel time, and measure the diversity of what lies around every building."
+msgstr "Поиск ближайшей школы или остановки по сети, число или сумма магазинов, рабочих мест и сервисов в пределах времени в пути и разнообразие того, что находится вокруг каждого здания."
+
 msgid "Objects around origins"
 msgstr "Объекты вокруг точек отправления"
 

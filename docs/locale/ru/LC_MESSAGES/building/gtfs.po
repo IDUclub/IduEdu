@@ -14,6 +14,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+# | msgid "Public transport from GTFS"
+msgid "Build a public transport graph from GTFS in Python"
+msgstr "Граф общественного транспорта из GTFS на Python"
+
+msgid "Read a GTFS Schedule feed, a folder or a ZIP, into a routable graph with run times and waiting times from the timetable, for a service day and a time window. Merge several feeds and remove duplicate routes."
+msgstr "Чтение фида GTFS Schedule из папки или ZIP в граф для маршрутизации: время хода и ожидания по расписанию для выбранного дня и промежутка времени. Объединение нескольких фидов и удаление повторяющихся маршрутов."
+
 msgid "Public transport from GTFS"
 msgstr "Общественный транспорт из GTFS"
 

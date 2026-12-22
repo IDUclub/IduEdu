@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Get OSM points of interest and buildings as a GeoDataFrame"
+msgstr "Точки интереса и здания из OSM в GeoDataFrame"
+
+msgid "Download shops, schools, buildings, land use or any other tagged OpenStreetMap objects for a territory into a GeoDataFrame, from the Overpass API or a local .osm.pbf file, with get_osm_features."
+msgstr "Загрузка магазинов, школ, зданий, землепользования и любых других объектов OpenStreetMap по тегам в GeoDataFrame из Overpass API или локального файла .osm.pbf функцией get_osm_features."
+
 msgid "OSM features"
 msgstr "Объекты OSM"
 

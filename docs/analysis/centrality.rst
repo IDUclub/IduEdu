@@ -1,3 +1,7 @@
+.. meta::
+   :title: Street network centrality: closeness, betweenness, gravity
+   :description: Compute reach, harmonic closeness, gravity and betweenness centrality of nodes and edges within a travel time or distance on large city networks in Python.
+
 Centrality
 ==========
 

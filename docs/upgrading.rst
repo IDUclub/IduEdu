@@ -1,3 +1,7 @@
+.. meta::
+   :title: Upgrade IduEdu 2.x code to 3.0: removed functions and replacements
+   :description: What changed between IduEdu 2.x and 3.0: removed routing functions such as single_source_dijkstra_path_length and their replacements, dependencies, and results that differ.
+
 Upgrading to 3.0
 ================
 

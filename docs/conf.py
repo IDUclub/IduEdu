@@ -1,9 +1,13 @@
+import sys
 from datetime import datetime
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as pkg_version
+from pathlib import Path
 
 from pygments.lexers import get_lexer_by_name
 from sphinx.highlighting import lexers
+
+sys.path.insert(0, str(Path(__file__).parent / "_ext"))
 
 project = "IduEdu"
 author = "Donny"
@@ -27,6 +31,7 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_autodoc_typehints",
     "sphinx_design",
+    "discover",  # _ext/discover.py: page descriptions, sitemap.xml, llms.txt, redirects
 ]
 
 html_theme = "furo"
@@ -100,7 +105,7 @@ napoleon_type_aliases = {
     "LineString": "shapely.geometry.LineString",
 }
 
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "figures"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "figures", "llms.md"]
 lexers["ipython2"] = get_lexer_by_name("ipython3")
 
 latex_engine = "lualatex"
