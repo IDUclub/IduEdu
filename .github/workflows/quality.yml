@@ -105,8 +105,6 @@ jobs:
             python-version: "3.14"
           - os: windows-latest
             python-version: "3.14"
-          - os: macos-latest
-            python-version: "3.14"
 
     steps:
       - name: Checkout repository
