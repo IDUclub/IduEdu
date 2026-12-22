@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 NETWORK_ONLY_TEST_MODULES = {
@@ -5,9 +7,9 @@ NETWORK_ONLY_TEST_MODULES = {
     "test_matrix_network.py",
 }
 
-# The Geofabrik extract that covers the test territory, read when Overpass is unavailable.
+# The test territory and its OSM data, read when Overpass is unavailable (see data/README.md).
 TERRITORY_OSM_ID = 1114252
-TERRITORY_GEOFABRIK_REGION = "northwestern-fed-district"
+TERRITORY_PBF = Path(__file__).parent / "data" / f"osm_{TERRITORY_OSM_ID}.osm.pbf"
 
 
 def pytest_addoption(parser):
@@ -15,14 +17,14 @@ def pytest_addoption(parser):
         "--run-network",
         action="store_true",
         default=False,
-        help="run tests that may call Overpass or depend on downloaded graph data",
+        help="run tests on real OSM data, which may call Overpass",
     )
     parser.addoption(
         "--osm-source",
         choices=("auto", "overpass", "pbf"),
         default="auto",
-        help="OSM data for network tests: Overpass, the Geofabrik extract of the test territory, "
-        "or Overpass with the extract as a fallback when Overpass does not answer (auto, the default)",
+        help="OSM data for network tests: Overpass, the file of the test territory in tests/data, "
+        "or Overpass with the file as a fallback when Overpass does not answer (auto, the default)",
     )
 
 
@@ -73,16 +75,14 @@ _OSM_SOURCE = pytest.StashKey[tuple[str, str | None]]()
 def _network_osm_source(pytest_config) -> tuple[str, str | None]:
     """Decide once per run where network tests read OSM data.
 
-    Returns ``("overpass", None)``, ``("pbf", path)`` or ``("skip", reason)``. With ``--osm-source=auto`` the
-    test territory is cut out of its Geofabrik extract only when Overpass does not answer. An OSM file selected
-    through ``IDUEDU_OSM_SOURCE=pbf`` is kept as it is.
+    Returns ``("overpass", None)`` or ``("pbf", path)``. With ``--osm-source=auto`` the file of the test
+    territory is read only when Overpass does not answer. An OSM file selected through ``IDUEDU_OSM_SOURCE=pbf``
+    is kept as it is.
     """
     if _OSM_SOURCE in pytest_config.stash:
         return pytest_config.stash[_OSM_SOURCE]
 
-    import requests
-
-    from iduedu import config, download_osm_pbf
+    from iduedu import config
 
     choice = pytest_config.getoption("--osm-source")
     if config.osm_source == "pbf":
@@ -92,12 +92,8 @@ def _network_osm_source(pytest_config) -> tuple[str, str | None]:
         decision = ("overpass", None)
         print(f"\n OSM data from Overpass {config.overpass_url} \n")
     else:
-        print(f"\n Overpass is not used; OSM data from the Geofabrik extract {TERRITORY_GEOFABRIK_REGION} \n")
-        try:
-            path = download_osm_pbf(osm_id=TERRITORY_OSM_ID, region=TERRITORY_GEOFABRIK_REGION)
-            decision = ("pbf", str(path))
-        except requests.RequestException as exc:
-            decision = ("skip", f"Overpass is not used and the Geofabrik extract could not be downloaded: {exc}")
+        decision = ("pbf", str(TERRITORY_PBF))
+        print(f"\n Overpass is not used; OSM data from {TERRITORY_PBF} \n")
     pytest_config.stash[_OSM_SOURCE] = decision
     return decision
 
@@ -115,8 +111,6 @@ def pytest_runtest_protocol(item, nextitem):  # pylint: disable=unused-argument
     from iduedu import config, use_pbf
 
     kind, value = _network_osm_source(item.config)
-    if kind == "skip":
-        item.add_marker(pytest.mark.skip(reason=value))
     if kind != "pbf" or config.osm_source == "pbf":
         yield
         return
