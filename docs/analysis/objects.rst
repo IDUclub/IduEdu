@@ -36,7 +36,7 @@ residents within a 10-minute walk of every street corner, how mixed the shops ar
 Inputs
 ------
 
-Origins and objects are graph nodes. They are given as node ids (``origins_nodes``, ``object_nodes``) or as tables
+Origins and objects are graph nodes. They are given as node ids (``origin_nodes``, ``object_nodes``) or as tables
 (``gdf_origins``, ``gdf_objects``). A table with a ``graph_node_id`` column (the name is set by
 ``graph_node_column``) is used as is; otherwise every geometry is matched to its nearest graph node by its representative point,
 a point inside the geometry. Travel costs are measured between those nodes. To measure from the entrance of a

@@ -74,6 +74,13 @@ msgstr "Территория"
 msgid "Every builder takes the territory as ``osm_id`` (an OSM relation, for example a municipal boundary) or as ``territory``: a shapely polygon in EPSG:4326 (longitude, latitude) or a GeoDataFrame in any CRS. :func:`get_4326_boundary` returns the polygon the builders use. The graph is built in a local projected CRS estimated from the territory, so lengths are in metres. Ways and routes that touch the polygon are read whole; ``clip_by_territory=True`` cuts the edges at the boundary."
 msgstr "Каждый построитель принимает территорию как ``osm_id`` (отношение OSM, например муниципальную границу) или как ``territory``: полигон shapely в EPSG:4326 (долгота, широта) или GeoDataFrame в любой системе координат. :func:`get_4326_boundary` возвращает полигон, который используют построители. Граф строится в локальной проекционной системе координат, оценённой по территории, поэтому длины в метрах. Линии и маршруты, касающиеся полигона, читаются целиком; ``clip_by_territory=True`` обрезает рёбра по границе."
 
+# | msgid "Example notebook"
+msgid "Example data"
+msgstr "Данные для примеров"
+
+msgid ":func:`load_example` returns ready data of this district without Overpass: the intermodal graph, the walk graph, the border, a table of buildings, or the path of the ``.osm.pbf`` file (0.8 MB) that the example notebooks read. The files are downloaded from the IduEdu repository once and cached."
+msgstr ":func:`load_example` возвращает готовые данные этого района без Overpass: интермодальный граф, пешеходный граф, границу, таблицу зданий или путь к файлу ``.osm.pbf`` (0,8 МБ), который читают блокноты с примерами. Файлы один раз скачиваются из репозитория IduEdu и кешируются."
+
 msgid "Overpass API"
 msgstr "Overpass API"
 
@@ -148,6 +155,13 @@ msgstr ":py:obj:`get_4326_boundary <iduedu.get_4326_boundary>`"
 
 msgid "Normalize a territory boundary to a single EPSG:4326 Polygon."
 msgstr "Приводит границу территории к одному полигону Polygon в EPSG:4326."
+
+# | msgid ":py:obj:`download_osm_pbf <iduedu.download_osm_pbf>`"
+msgid ":py:obj:`load_example <iduedu.load_example>`"
+msgstr ":py:obj:`load_example <iduedu.load_example>`"
+
+msgid "Load example data of one district, Vasilyevsky Island in Saint Petersburg (OSM relation 1114252)."
+msgstr "Загружает данные одного района для примеров: Васильевский остров в Санкт-Петербурге (отношение OSM 1114252)."
 
 msgid ":py:obj:`use_pbf <iduedu.use_pbf>`"
 msgstr ":py:obj:`use_pbf <iduedu.use_pbf>`"

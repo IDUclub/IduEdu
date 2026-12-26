@@ -17,6 +17,12 @@ msgstr ""
 msgid "Elevation and cycling"
 msgstr "Рельеф и велосипед"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/elevation.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/elevation.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "This notebook adds heights and grades to a walk graph, makes walking times depend on the slope, and builds a bike graph with its level of traffic stress. Heights normally come from a raster file (`add_elevation(graph, \"dem.tif\")`, which needs `pip install \"iduedu[elevation]\"`). So that the notebook runs anywhere, it uses a hill of 60 m defined as a function of the coordinates; Vasilyevsky Island itself is flat."
 msgstr "Этот блокнот добавляет пешеходному графу высоты и уклоны, делает время ходьбы зависящим от уклона и строит велосипедный граф с уровнем транспортного стресса. Обычно высоты берутся из растрового файла (`add_elevation(graph, \"dem.tif\")`, для чего нужен `pip install \"iduedu[elevation]\"`). Чтобы блокнот работал везде, он использует холм высотой 60 м, заданный функцией от координат; сам Васильевский остров плоский."
 

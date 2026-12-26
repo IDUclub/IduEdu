@@ -17,6 +17,12 @@ msgstr ""
 msgid "Shortest paths and OD matrices"
 msgstr "Кратчайшие пути и OD-матрицы"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/shortest_paths.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/shortest_paths.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "Choose `output=\"distances\"`, `\"paths\"`, or `\"both\"` with the general Dijkstra and OD helpers. Combined results calculate costs and paths in the same searches. This notebook covers single-source, nearest-source, independent-source, all-to-all and pairwise queries, lazy routes and OD blocks. Costs use minutes for `time_min` and meters for `length_meter`; `cutoff` is inclusive."
 msgstr "В общих функциях Дейкстры и OD выбирайте `output=\"distances\"`, `\"paths\"` или `\"both\"`. Совместные результаты рассчитывают стоимости и пути одними и теми же поисками. Этот ноутбук охватывает запросы от одного источника, от ближайшего источника, от независимых источников, «все со всеми» и попарные запросы, ленивые маршруты и блоки OD. Стоимости измеряются в минутах для `time_min` и в метрах для `length_meter`; `cutoff` включается в диапазон."
 

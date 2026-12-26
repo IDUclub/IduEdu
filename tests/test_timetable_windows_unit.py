@@ -41,8 +41,8 @@ STATS = [
         (single_source_dijkstra, (0,), {"target_nodes": [4, 5], "output": "distances"}),
         (multi_source_dijkstra, (), {"source_nodes": [0, 3], "target_nodes": [4, 5], "output": "distances"}),
         (dijkstra_parallel, (), {"source_nodes": [0, 3, 0], "target_nodes": [5, 4, 5], "output": "distances"}),
-        (od_matrix, (), {"origins_nodes": [0, 3, 0], "destination_nodes": [4, 5, 4], "mode": "pairwise"}),
-        (od_matrix, (), {"origins_nodes": [0, 3, 0], "destination_nodes": [5, 4, 5]}),
+        (od_matrix, (), {"origin_nodes": [0, 3, 0], "destination_nodes": [4, 5, 4], "mode": "pairwise"}),
+        (od_matrix, (), {"origin_nodes": [0, 3, 0], "destination_nodes": [5, 4, 5]}),
     ],
 )
 def test_departure_window_reduces_single_time_distances(stat, reduce, search, args, options):
@@ -125,7 +125,7 @@ def test_fractional_window_excludes_the_end():
 @pytest.mark.parametrize("mode", ["pairwise", "all_to_all"])
 def test_iter_od_matrix_arranges_each_window_in_origin_batches(mode):
     graph = timetable_graph()
-    opts = {"origins_nodes": [0, 3, 0], "destination_nodes": [4, 5, 4], "mode": mode, "distance_format": "dense"}
+    opts = {"origin_nodes": [0, 3, 0], "destination_nodes": [4, 5, 4], "mode": mode, "distance_format": "dense"}
     samples = [graph.od_matrix(departure_time=clock, **opts) for clock in TIMES]
     blocks = list(graph.iter_od_matrix(departure_time=WINDOW, batch_size=2, stat="max", **opts))
     assert [len(block) for block in blocks] == [2, 1]
@@ -134,7 +134,7 @@ def test_iter_od_matrix_arranges_each_window_in_origin_batches(mode):
 
 def test_iter_od_matrix_with_an_arrival_window():
     graph = timetable_graph()
-    opts = {"origins_nodes": [0, 3], "destination_nodes": [4, 5]}
+    opts = {"origin_nodes": [0, 3], "destination_nodes": [4, 5]}
     samples = [graph.od_matrix(arrival_time=clock, **opts).to_numpy() for clock in range(502, 507)]
     blocks = list(graph.iter_od_matrix(arrival_time=(502, 507), stat="median", batch_size=1, **opts))
     np.testing.assert_allclose(np.concatenate([block.to_numpy() for block in blocks]), np.median(samples, axis=0))
@@ -142,7 +142,7 @@ def test_iter_od_matrix_with_an_arrival_window():
 
 def test_sparse_window_keeps_zero_distances_and_omits_infinity():
     graph = timetable_graph()
-    opts = {"origins_nodes": [1, 3], "destination_nodes": [1, 4], "departure_time": (500, 504), "stat": "mean"}
+    opts = {"origin_nodes": [1, 3], "destination_nodes": [1, 4], "departure_time": (500, 504), "stat": "mean"}
     actual = graph.od_matrix(distance_format="sparse", **opts)
     assert isinstance(actual, sparse.csr_array)
     assert actual.nnz == 2
@@ -158,7 +158,7 @@ def test_sparse_window_keeps_zero_distances_and_omits_infinity():
 def test_window_accessibility_uses_per_time_counts_and_sums(stat, reduce):
     graph = timetable_graph()
     objects = pd.DataFrame({"graph_node_id": [2, 4, 5], "value": [2.0, 3.0, 7.0]})
-    options = {"origins_nodes": [0, 3], "gdf_objects": objects, "columns": ["value"]}
+    options = {"origin_nodes": [0, 3], "gdf_objects": objects, "columns": ["value"]}
     samples = [aggregate_objects(graph, 20, departure_time=clock, **options) for clock in TIMES]
     actual = graph.aggregate_objects(20, departure_time=WINDOW, stat=stat, **options)
     columns = ["count_20", "value_sum_20"]
@@ -182,7 +182,7 @@ def test_window_diversity_uses_reduced_category_sums(stat, reduce):
     objects = pd.DataFrame({"graph_node_id": [2, 4, 5], "category": ["a", "b", "b"], "value": [2.0, 3.0, 7.0]})
     per_time = []
     for clock in TIMES:
-        costs = od_matrix(graph, origins_nodes=[0], destination_nodes=[2, 4, 5], departure_time=clock).to_numpy()[0]
+        costs = od_matrix(graph, origin_nodes=[0], destination_nodes=[2, 4, 5], departure_time=clock).to_numpy()[0]
         reached = objects[costs <= 20].groupby("category")["value"].sum()
         per_time.append(reached.reindex(["a", "b"], fill_value=0).to_numpy())
     amounts = reduce(per_time, axis=0)
@@ -195,7 +195,7 @@ def test_window_diversity_uses_reduced_category_sums(stat, reduce):
         gdf_objects=objects,
         category="category",
         values="value",
-        origins_nodes=[0],
+        origin_nodes=[0],
         departure_time=WINDOW,
         stat=stat,
         hill_order=1,
@@ -208,7 +208,7 @@ def test_window_diversity_uses_reduced_category_sums(stat, reduce):
             gdf_objects=objects,
             category="category",
             values="value",
-            origins_nodes=[0],
+            origin_nodes=[0],
             departure_time=WINDOW,
             stat=stat,
             hill_order=1,
@@ -247,7 +247,7 @@ def test_unsupported_window_options():
     for output in ("paths", "both"):
         with pytest.raises(ValueError, match="output='distances'"):
             graph.single_source_dijkstra(0, departure_time=WINDOW, output=output)
-    options = {"origins_nodes": [0], "object_nodes": [4]}
+    options = {"origin_nodes": [0], "object_nodes": [4]}
     with pytest.raises(ValueError, match="nearest_objects does not support time windows"):
         nearest_objects(graph, departure_time=WINDOW, **options)
     with pytest.raises(ValueError, match="nearest_objects does not support time windows"):
@@ -276,7 +276,7 @@ def test_departure_window_reuses_the_compiled_timetable(monkeypatch):
     [
         (single_source_dijkstra, (0,), {"target_nodes": [4, 5], "output": "distances", "distance_format": "dense"}),
         (dijkstra_parallel, (), {"source_nodes": [0, 3], "target_nodes": [5, 4], "output": "distances"}),
-        (od_matrix, (), {"origins_nodes": [0, 3], "destination_nodes": [4, 5]}),
+        (od_matrix, (), {"origin_nodes": [0, 3], "destination_nodes": [4, 5]}),
     ],
 )
 def test_window_cutoff_applies_to_the_statistic(stat, search, args, options):

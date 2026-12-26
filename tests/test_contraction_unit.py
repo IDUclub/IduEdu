@@ -27,7 +27,7 @@ def test_hierarchy_matches_dijkstra(directed, cutoff, zero_every):
     nodes = graph.nodes_gdf.index.to_numpy()
     origins = rng.choice(nodes, 40)  # repeated origins
     destinations = rng.choice(nodes, 55)
-    params = {"origins_nodes": origins, "destination_nodes": destinations, "weight": "time_min", "cutoff": cutoff}
+    params = {"origin_nodes": origins, "destination_nodes": destinations, "weight": "time_min", "cutoff": cutoff}
     want = od_matrix(graph, **params, method="dijkstra", distance_format="dense")
     got = od_matrix(graph, **params, method="ch", distance_format="dense")
     assert got.shape == (len(origins), len(destinations))
@@ -38,7 +38,7 @@ def test_hierarchy_matches_dijkstra(directed, cutoff, zero_every):
 def test_hierarchy_formats(distance_format):
     graph = disconnected_graph()
     nodes = graph.nodes_gdf.index.to_numpy()
-    params = {"origins_nodes": nodes, "destination_nodes": nodes[::-1], "distance_format": distance_format}
+    params = {"origin_nodes": nodes, "destination_nodes": nodes[::-1], "distance_format": distance_format}
     want = od_matrix(graph, **params, method="dijkstra")
     got = od_matrix(graph, **params, method="ch")
     if distance_format == "sparse":
@@ -55,7 +55,7 @@ def test_hierarchy_formats(distance_format):
 def test_hierarchy_is_cached_with_the_matrix_and_used_by_auto(monkeypatch):
     graph = _grid_graph(7, seed=1)
     nodes = graph.nodes_gdf.index.to_numpy()
-    params = {"origins_nodes": nodes, "destination_nodes": nodes, "weight": "time_min", "distance_format": "dense"}
+    params = {"origin_nodes": nodes, "destination_nodes": nodes, "weight": "time_min", "distance_format": "dense"}
     od_matrix(graph, **params, method="ch")
     hierarchy = graph._csr_cache[routing._HIERARCHY]  # pylint: disable=protected-access
     assert hierarchy is not None and hierarchy.n_nodes == len(nodes)
@@ -80,7 +80,7 @@ def test_hierarchy_is_cached_with_the_matrix_and_used_by_auto(monkeypatch):
 def test_iter_od_matrix_blocks():
     graph = _grid_graph(8, seed=2)
     nodes = graph.nodes_gdf.index.to_numpy()
-    params = {"origins_nodes": nodes, "destination_nodes": nodes[:20], "distance_format": "dense"}
+    params = {"origin_nodes": nodes, "destination_nodes": nodes[:20], "distance_format": "dense"}
     blocks = list(iter_od_matrix(graph, **params, method="ch", batch_size=25))
     _close(np.vstack(blocks), od_matrix(graph, **params, method="dijkstra"))
 
@@ -97,7 +97,7 @@ def test_hierarchy_rejects_what_it_cannot_answer(options):
     graph = undirected_line_graph()
     nodes = graph.nodes_gdf.index.to_numpy()
     with pytest.raises(ValueError, match="method='ch'"):
-        od_matrix(graph, origins_nodes=nodes, destination_nodes=nodes, method="ch", **options)
+        od_matrix(graph, origin_nodes=nodes, destination_nodes=nodes, method="ch", **options)
 
 
 def test_rust_hierarchy_counts():

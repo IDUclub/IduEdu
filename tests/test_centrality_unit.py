@@ -38,7 +38,7 @@ def random_graph(size=5, seed=11, *, directed=True, unit=False) -> UrbanGraph:
 
 def _costs(graph, direction="from"):
     nodes = graph.nodes_gdf.index.to_numpy()
-    cost = od_matrix(graph, origins_nodes=nodes, destination_nodes=nodes, weight="length_meter")
+    cost = od_matrix(graph, origin_nodes=nodes, destination_nodes=nodes, weight="length_meter")
     cost = cost.sparse.to_dense().to_numpy().astype(float)
     return cost if direction == "from" else cost.T
 

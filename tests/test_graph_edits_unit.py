@@ -264,7 +264,11 @@ def test_unbound_added_lines_are_reported():
     changes, report = resolve_graph_edits(undirected_line_graph(), edits, tolerance=1.0)
     assert report["reason"].tolist() == ["no time_min or speed", "no time_min or speed", "no time_min or speed"]
     _, report = resolve_graph_edits(undirected_line_graph(), edits, tolerance=1.0, speed_kmh=5)
-    assert report[["edit", "reason"]].values.tolist() == [[1, "both ends at one node"], [2, "edge already exists"]]
+    assert report[["edit", "reason"]].values.tolist() == [
+        [1, "both ends at one node"],
+        [2, "edge already exists"],
+        [2, "along an edge"],
+    ]
     assert changes.edges_gdf is None
 
 
@@ -362,3 +366,277 @@ def test_edge_types_keep_other_layers_along_the_anchor():
     assert _edge(added, 1, 4).shape[0] == 1  # attached to the walk node, not to the nearer bus node
     with pytest.raises(KeyError, match="type"):
         resolve_graph_edits(undirected_line_graph(), GraphEdits(remove=_lines([(0, 0), (1, 0)])), edge_types=["walk"])
+
+
+# ---------------------------------------------------------------------------
+# resolve_graph_edits: junctions and issue reporting
+# ---------------------------------------------------------------------------
+
+
+def _street(**tags):
+    coords = {0: (0, 0), 1: (30, 0)}
+    return UrbanGraph(_nodes(coords), _edges(coords, [{"u": 0, "v": 1, **tags}]), False, False, crs=CRS)
+
+
+def _point_edits(*points, **attrs):
+    return gpd.GeoDataFrame(attrs, geometry=[Point(point) for point in points], crs=CRS)
+
+
+def _insert(graph, *lines, nodes=None, **kwargs):
+    return _apply(graph, GraphEdits(add=_lines(*lines), nodes=nodes), tolerance=1, speed_kmh=6, **kwargs)
+
+
+def test_crossing_splits_both_lines_and_routes_through_the_junction():
+    from iduedu.graph.point_to_point import shortest_path
+    from iduedu.graph.validation import validate_graph
+
+    graph, report = _insert(_street(), [(15, -10), (15, 10)])
+    validate_graph(graph)
+    assert report.empty
+    assert _ends(graph) == {((0, 0), (15, 0)), ((15, 0), (30, 0)), ((15, -10), (15, 0)), ((15, 0), (15, 10))}
+    source = graph.nodes_gdf.index[graph.nodes_gdf.geometry == Point(15, -10)].item()
+    junction = graph.nodes_gdf.index[graph.nodes_gdf.geometry == Point(15, 0)].item()
+    assert shortest_path(graph, source, 1)[1] == [source, junction, 1]
+
+
+@pytest.mark.parametrize(
+    "tags, reason",
+    [
+        ({"bridge": "yes", "layer": 0}, "passes under"),
+        ({"tunnel": True}, "passes over"),
+        ({"layer": "-2", "bridge": True}, "passes over"),
+        ({"layer": "1;2", "bridge": True}, "passes under"),
+        ({"layer": "2"}, "passes under"),
+        ({"tunnel": "building_passage", "bridge": False}, None),
+        ({"layer": pd.NA, "bridge": pd.NA, "tunnel": pd.NA}, None),
+    ],
+)
+def test_level_rules_at_crossings(tags, reason):
+    graph, report = _insert(_street(**tags), [(15, -10), (15, 10)])
+    assert len(graph.edges_gdf) == (2 if reason else 4)
+    if reason:
+        issue = report[report.reason == reason].iloc[0]
+        assert (issue.severity, issue.other, issue.other_kind, issue.options) == ("info", 0, "edge", ("add node",))
+        assert issue.geometry == Point(15, 0)
+    else:
+        assert report.empty
+
+
+@pytest.mark.parametrize("tags", [{"bridge": True}, {"highway": "trunk"}])
+def test_given_node_forces_crossing_and_keeps_attributes(tags):
+    graph, report = _insert(
+        _street(**tags),
+        [(15, -10), (15, 10)],
+        nodes=_point_edits((15.1, 0.2), (15.1001, 0.2), name=["junction", "duplicate"]).to_crs(4326),
+    )
+    assert report.empty and len(graph.edges_gdf) == 4
+    named = graph.nodes_gdf.dropna(subset=["name"])
+    assert named["name"].tolist() == ["junction"]
+    assert named.geometry.item() == Point(15, 0)
+
+
+def test_major_road_warning_and_configurable_highway_set():
+    graph, report = _insert(_street(highway="motorway"), [(15, -10), (15, 10)])
+    warning = report[report.reason == "crosses a major road"].iloc[0]
+    assert len(graph.edges_gdf) == 2 and warning.options == ("add node", "bridge or tunnel")
+    graph, report = _insert(_street(highway="motorway"), [(15, -10), (15, 10)], separate_highways=[])
+    assert len(graph.edges_gdf) == 4 and report.empty
+
+
+def test_explicit_nodes_on_street_isolated_and_joined_to_existing():
+    edits = GraphEdits(nodes=_point_edits((15, 0.4), (10, 10), (0.3, 0.4), name=["stop", "free", "ignored"]))
+    graph, report = _apply(_street(), edits, tolerance=1)
+    assert len(graph.edges_gdf) == 2
+    assert graph.nodes_gdf["name"].dropna().tolist() == ["stop", "free"]
+    assert graph.nodes_gdf.dropna(subset=["name"]).geometry.tolist() == [Point(15, 0), Point(10, 10)]
+    assert report.reason.tolist() == ["node is not connected", "joined to a node"]
+
+
+def test_given_graph_node_forces_a_junction_on_a_nearby_line():
+    graph, report = _insert(_street(bridge=True), [(0.5, -10), (0.5, 10)], nodes=_point_edits((0, 0)))
+    assert _ends(graph) == {((0, 0), (30, 0)), ((0.5, -10), (0, 0)), ((0, 0), (0.5, 10))}
+    assert report.reason.tolist() == ["joined to a node"]
+
+
+@pytest.mark.parametrize("x", [9.5, 10])
+def test_crossing_near_or_at_a_graph_junction_reuses_it(x):
+    graph, report = _insert(undirected_line_graph(), [(x, -5), (x, 5)])
+    assert report.empty and len(graph.edges_gdf) == 5
+    assert _ends(graph) >= {((x, -5), (10, 0)), ((10, 0), (x, 5))}
+
+
+def test_two_added_lines_cross_and_connect_to_the_graph():
+    graph, report = _insert(_street(), [(15, 0), (15, 20)], [(0, 10), (30, 10)])
+    assert report.empty and len(graph.edges_gdf) == 6
+    assert sum(graph.edges_gdf.geometry.apply(lambda edge: Point(15, 10).touches(edge))) == 4
+
+
+@pytest.mark.parametrize("branch_first", [False, True])
+def test_added_t_junction_is_independent_of_order(branch_first):
+    street, branch = [(15, 0), (15, 20)], [(15.4, 10), (30, 10)]
+    graph, report = _insert(_street(), *([branch, street] if branch_first else [street, branch]))
+    assert report.empty and _ends(graph) >= {((15, 0), (15, 10)), ((15, 10), (15, 20)), ((15, 10), (30, 10))}
+
+
+def test_ground_end_cannot_snap_under_a_bridge_but_bridge_end_can_snap_to_ground():
+    graph, report = _insert(_street(bridge=True), [(15, 0.5), (15, 10)])
+    assert len(graph.edges_gdf) == 2 and "end at another level" in report.reason.tolist()
+    edits = GraphEdits(add=_lines([(15, 0.5), (15, 10)], bridge=[True], speed_kmh=[6]))
+    graph, report = _apply(_street(), edits, tolerance=1)
+    assert len(graph.edges_gdf) == 3 and report.empty
+
+
+def test_barrier_near_miss_and_disconnected_group():
+    barrier = _lines([(7, 5), (20, 5)])
+    _, report = _insert(_street(), [(15, 2), (15, 10)], [(10, 7), (20, 7)], barriers=barrier)
+    assert report.reason.tolist() == ["end near an edge", "crosses a barrier", "not connected", "not connected"]
+    assert report.iloc[0].geometry == Point(15, 2) and report.iloc[0].other == 0
+    assert report.iloc[1].geometry == Point(15, 5)
+
+
+def test_ambiguous_end_reports_another_close_edge():
+    coords = {0: (0, 0), 1: (30, 0), 2: (0, 1), 3: (30, 1)}
+    graph = UrbanGraph(_nodes(coords), _edges(coords, [{"u": 0, "v": 1}, {"u": 2, "v": 3}]), False, False, crs=CRS)
+    _, report = _insert(graph, [(15, 0.4), (15, -10)])
+    warning = report[report.reason == "end between two places"].iloc[0]
+    assert warning.other == 1 and warning.geometry == Point(15, 0.4)
+
+
+def test_addition_along_edge_and_duplicate_pieces():
+    graph, report = _insert(_street(), [(0, 0), (30, 0), (30, 10)], [(30, 0), (30, 10)])
+    assert _ends(graph) == {((0, 0), (30, 0)), ((30, 0), (30, 10))}
+    assert report.reason.tolist() == ["edge already exists", "edge already exists", "along an edge"]
+    assert report.other_kind.tolist() == ["edge", "add", "edge"]
+    assert report.coverage.iloc[-1] == pytest.approx(0.75, abs=0.03)
+
+
+def test_self_crossing_and_closed_loop_with_junctions():
+    graph, report = _insert(_street(), [(0, 0), (10, 10), (0, 10), (10, 0)])
+    assert "crosses itself" in report.reason.tolist()
+    graph, report = _insert(_street(), [(5, -10), (5, 10), (20, 10), (20, -10), (5, -10)])
+    assert not report.reason.isin(["crosses itself", "both ends at one node"]).any()
+    assert len(graph.edges_gdf) == 5 and "edge already exists" in report.reason.tolist()
+
+
+def test_multiple_crossings_keep_given_length_and_time():
+    coords = {0: (0, 0), 1: (30, 0), 2: (0, 5), 3: (30, 5)}
+    graph = UrbanGraph(_nodes(coords), _edges(coords, [{"u": 0, "v": 1}, {"u": 2, "v": 3}]), False, False, crs=CRS)
+    edits = GraphEdits(add=_lines([(15, -5), (15, 15)], name=["new"], length_meter=[100], time_min=[10]))
+    graph, report = _apply(graph, edits, tolerance=1)
+    added = graph.edges_gdf[graph.edges_gdf["name"] == "new"]
+    assert report.empty and len(added) == 3
+    assert added.length_meter.sum() == pytest.approx(100, abs=0.001)
+    assert added.time_min.sum() == pytest.approx(10, abs=0.001)
+
+
+@pytest.mark.parametrize("direction_column", [None, "oneway"])
+def test_crossing_directed_street_splits_twins_and_keeps_direction(direction_column):
+    coords = {0: (0, 0), 1: (30, 0)}
+    rows = [{"u": 0, "v": 1}, {"u": 1, "v": 0}] if direction_column is None else [{"u": 0, "v": 1, "oneway": True}]
+    graph = UrbanGraph(
+        _nodes(coords), _edges(coords, rows), False, True, crs=CRS, edge_direction_column=direction_column
+    )
+    graph, report = _insert(graph, [(15, -10), (15, 10)])
+    assert report.empty
+    assert len(graph.edges_gdf) == (8 if direction_column is None else 4)
+    assert sum(graph.nodes_gdf.geometry == Point(15, 0)) == 1
+    if direction_column:
+        assert graph.edges_gdf.oneway.tolist() == [True, True, False, False]
+
+
+def test_crossings_respect_edge_types_and_ignore_preserves_distance_only():
+    graph = _street(type="drive", bridge=True)
+    _, report = _insert(graph, [(15, -10), (15, 10)], edge_types=["walk"])
+    assert report.reason.tolist() == ["not connected"]
+    result, report = _insert(graph, [(15, 0.5), (15, 10)], crossings="ignore")
+    assert report.empty and len(result.edges_gdf) == 3
+    with pytest.raises(ValueError, match="nodes require"):
+        resolve_graph_edits(graph, GraphEdits(nodes=_point_edits((1, 1))), crossings="ignore")
+
+
+def test_empty_report_has_stable_schema():
+    graph = _street()
+    _, report = resolve_graph_edits(graph, GraphEdits())
+    assert isinstance(report, gpd.GeoDataFrame) and report.empty and report.crs == graph.crs
+    assert report.columns.tolist() == [
+        "kind",
+        "edit",
+        "reason",
+        "coverage",
+        "severity",
+        "other",
+        "other_kind",
+        "options",
+        "geometry",
+    ]
+    assert report.dtypes.astype(str).tolist() == ["object"] * 3 + ["float64"] + ["object"] * 4 + ["geometry"]
+
+
+@pytest.mark.parametrize(
+    "table, error, message",
+    [
+        (pd.DataFrame(), TypeError, "GeoDataFrame"),
+        (gpd.GeoDataFrame(geometry=[Point(0, 0)]), ValueError, "CRS"),
+        (_lines([(0, 0), (1, 1)]), ValueError, "Point"),
+        (_point_edits((1, 1), (2, 2)).set_axis(["a", "a"]), ValueError, "unique"),
+    ],
+)
+def test_node_validation(table, error, message):
+    with pytest.raises(error, match=message):
+        GraphEdits(nodes=table)
+
+
+def test_end_splits_nearest_edge_even_when_foot_is_close_to_an_out_of_range_node():
+    graph, report = _insert(_street(), [(0.8, 0.8), (10, 10)])
+    assert report.empty
+    assert _ends(graph) >= {((0, 0), (0.8, 0)), ((0.8, 0), (10, 10))}
+
+
+def test_explicit_node_can_join_two_added_lines_on_different_levels():
+    additions = _lines([(10, 0), (10, 20)], [(0, 10), (20, 10)], layer=["0", "1"])
+    edits = GraphEdits(add=additions, nodes=_point_edits((10.1, 10.1), junction=[True]))
+    graph, report = _apply(_street(), edits, tolerance=1, speed_kmh=6)
+    assert report.empty
+    assert len(graph.edges_gdf) == 6
+    assert graph.nodes_gdf[graph.nodes_gdf.junction.eq(True)].geometry.item() == Point(10, 10)
+
+
+def test_isolated_given_node_used_as_an_end_and_given_node_on_added_line():
+    given = _point_edits((10, 20.5), (10.5, 10), name=["end", "interior"])
+    graph, report = _insert(_street(), [(10, 0), (10, 20)], nodes=given)
+    assert report.empty
+    assert graph.nodes_gdf.dropna(subset=["name"]).geometry.tolist() == [Point(10, 20.5), Point(10, 10)]
+    assert _ends(graph) >= {((10, 0), (10, 10)), ((10, 10), (10, 20.5))}
+
+
+def test_end_selects_allowed_graph_node_instead_of_nearer_forbidden_node():
+    coords = {0: (0, -10), 1: (0, 0), 2: (0, 10), 3: (0.9, 0), 4: (10, -10)}
+    edges = _edges(
+        coords,
+        [
+            {"u": 0, "v": 1, "bridge": "yes"},
+            {"u": 1, "v": 2, "bridge": "yes"},
+            {"u": 3, "v": 4},
+        ],
+    )
+    graph = UrbanGraph(_nodes(coords), edges, False, False, crs=CRS)
+    graph, report = _insert(graph, [(0.1, 0), (10, 10)])
+    assert report.empty
+    assert ((0.9, 0), (10, 10)) in _ends(graph)
+
+
+def test_added_line_can_end_on_a_graph_node_with_one_incident_bridge_edge():
+    graph, report = _insert(_street(bridge=True), [(0.2, 0.1), (0.2, 10)])
+    assert report.empty and ((0, 0), (0.2, 10)) in _ends(graph)
+
+
+def test_crossing_away_from_a_node_stays_where_it_was_drawn():
+    graph, _ = _insert(undirected_line_graph(), [(12, -5), (12, 5)])
+    assert _ends(graph) >= {((12, -5), (12, 0)), ((12, 0), (12, 5)), ((10, 0), (12, 0))}
+
+
+def test_applied_changes_keep_the_string_type_of_missing_columns():
+    graph = undirected_line_graph()
+    graph.edges_gdf["name"] = pd.array(["a", "b", None], dtype="string")
+    result, _ = _insert(graph, [(5, -5), (5, 5)])
+    assert result.edges_gdf["name"].dtype == graph.edges_gdf["name"].dtype

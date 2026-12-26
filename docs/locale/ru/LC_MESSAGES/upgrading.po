@@ -116,6 +116,60 @@ msgstr "Отдельные маршруты"
 msgid ":func:`single_source_dijkstra_path` and :func:`od_matrix` with ``mode=\"pairwise\"`` run the bidirectional search (see :doc:`routing/point_to_point`). The costs are the same; where several routes are equally short, another of them can be returned."
 msgstr ":func:`single_source_dijkstra_path` и :func:`od_matrix` с ``mode=\"pairwise\"`` используют двунаправленный поиск (см. :doc:`routing/point_to_point`). Стоимости те же; если несколько маршрутов одинаково коротки, может вернуться другой из них."
 
+msgid "Renamed parameters"
+msgstr "Переименованные параметры"
+
+msgid "Since 3.10 the same thing has the same name in every function and in the matching :class:`UrbanGraph` method. The old names still work with a ``FutureWarning`` and will be removed in 4.0. Positional arguments are not affected."
+msgstr "С версии 3.10 одно и то же называется одинаково во всех функциях и в соответствующих методах :class:`UrbanGraph`. Старые имена пока работают с предупреждением ``FutureWarning`` и будут удалены в 4.0. Позиционные аргументы не затронуты."
+
+msgid "Old name"
+msgstr "Старое имя"
+
+msgid "New name"
+msgstr "Новое имя"
+
+msgid "Functions"
+msgstr "Функции"
+
+msgid "``origins_nodes``"
+msgstr "``origins_nodes``"
+
+msgid "``origin_nodes``"
+msgstr "``origin_nodes``"
+
+msgid ":func:`od_matrix`, :func:`iter_od_matrix`, :func:`route_directness`, :func:`aggregate_objects`, :func:`nearest_objects`, :func:`diversity`"
+msgstr ":func:`od_matrix`, :func:`iter_od_matrix`, :func:`route_directness`, :func:`aggregate_objects`, :func:`nearest_objects`, :func:`diversity`"
+
+msgid "``objects_gdf``"
+msgstr "``objects_gdf``"
+
+msgid "``gdf_objects``"
+msgstr "``gdf_objects``"
+
+msgid ":func:`project_objects2urban_graph`, :meth:`UrbanGraph.project_objects`, :meth:`UrbanGraph.nearest_nodes`, :meth:`UrbanGraph.nearest_edges`"
+msgstr ":func:`project_objects2urban_graph`, :meth:`UrbanGraph.project_objects`, :meth:`UrbanGraph.nearest_nodes`, :meth:`UrbanGraph.nearest_edges`"
+
+msgid "``gdf``"
+msgstr "``gdf``"
+
+msgid ":func:`nearest_nodes`, :func:`nearest_edges`"
+msgstr ":func:`nearest_nodes`, :func:`nearest_edges`"
+
+msgid "``graph_gdf``"
+msgstr "``graph_gdf``"
+
+msgid "``graph``"
+msgstr "``graph``"
+
+msgid ":func:`clip_urban_graph`, :func:`subgraph_by_nodes`, :func:`relabel_urban_graph`, :func:`project_objects2urban_graph`, :func:`apply_urban_graph_changes`"
+msgstr ":func:`clip_urban_graph`, :func:`subgraph_by_nodes`, :func:`relabel_urban_graph`, :func:`project_objects2urban_graph`, :func:`apply_urban_graph_changes`"
+
+msgid "Scenario edits"
+msgstr "Правки сценария"
+
+msgid "Since 3.10 :func:`resolve_graph_edits` joins added lines to the streets they cross, and its report is a GeoDataFrame that also holds warnings and explanations of applied edits. Select the edits that were not applied with ``report[report[\"severity\"] == \"skipped\"]``. ``crossings=\"ignore\"`` binds only the ends, as before."
+msgstr "С версии 3.10 :func:`resolve_graph_edits` соединяет добавленные линии с улицами, которые они пересекают, а отчёт стал GeoDataFrame и содержит также предупреждения и пояснения к применённым правкам. Неприменённые правки выбирает ``report[report[\"severity\"] == \"skipped\"]``. ``crossings=\"ignore\"`` привязывает только концы, как раньше."
+
 msgid "New in 3.0"
 msgstr "Новое в 3.0"
 

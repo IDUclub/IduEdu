@@ -33,7 +33,7 @@ def random_directed_graph(size=6, seed=3) -> UrbanGraph:
 def test_nearest_objects_ranks_by_cost_and_keeps_table_order():
     graph = undirected_line_graph()  # 0 - 1 - 2 - 3 with times 1, 2, 4
     objects = pd.Series([3, 1, 1], index=["a", "b", "c"])
-    kwargs = {"origins_nodes": [0, 2], "gdf_objects": objects.rename("graph_node_id").to_frame()}
+    kwargs = {"origin_nodes": [0, 2], "gdf_objects": objects.rename("graph_node_id").to_frame()}
     found = nearest_objects(graph, k=2, **kwargs)
     assert found.index.names == ["origin", "rank"]
     assert found.index.tolist() == [(0, 1), (0, 2), (2, 1), (2, 2)]
@@ -43,7 +43,7 @@ def test_nearest_objects_ranks_by_cost_and_keeps_table_order():
     assert three.loc[0, "object"].tolist() == ["b", "c", "a"] and three.loc[(0, 3), "dist"] == pytest.approx(7.0)
     assert three.loc[2, "object"].tolist() == ["b", "c", "a"]
     assert nearest_objects(graph, k=3, cutoff=5, **kwargs).loc[0, "object"].tolist() == ["b", "c"]
-    by_length = nearest_objects(graph, origins_nodes=[3, 3], object_nodes=[0, 2], weight="length_meter")
+    by_length = nearest_objects(graph, origin_nodes=[3, 3], object_nodes=[0, 2], weight="length_meter")
     assert by_length["object"].tolist() == [2, 2] and by_length["dist"].tolist() == pytest.approx([10.0, 10.0])
     with pytest.raises(ValueError, match="k must"):
         nearest_objects(graph, k=0, **kwargs)
@@ -51,19 +51,19 @@ def test_nearest_objects_ranks_by_cost_and_keeps_table_order():
 
 def test_nearest_objects_follow_the_direction():
     graph = directed_oneway_graph()  # 0 -> 1 <-> 2 -> 3
-    assert nearest_objects(graph, origins_nodes=[3], object_nodes=[0]).empty
-    back = nearest_objects(graph, origins_nodes=[3], object_nodes=[0], direction="to")
+    assert nearest_objects(graph, origin_nodes=[3], object_nodes=[0]).empty
+    back = nearest_objects(graph, origin_nodes=[3], object_nodes=[0], direction="to")
     assert back["dist"].tolist() == pytest.approx([7.0])
     with pytest.raises(ValueError, match="direction"):
-        nearest_objects(graph, origins_nodes=[3], object_nodes=[0], direction="both")
+        nearest_objects(graph, origin_nodes=[3], object_nodes=[0], direction="both")
 
 
 def _reference(graph, origins, objects, values, cutoff, direction, decay=None, beta=None):
     """Sums by brute force from the full cost matrix."""
     if direction == "from":
-        cost = od_matrix(graph, origins_nodes=origins, destination_nodes=objects).sparse.to_dense().to_numpy()
+        cost = od_matrix(graph, origin_nodes=origins, destination_nodes=objects).sparse.to_dense().to_numpy()
     else:
-        cost = od_matrix(graph, origins_nodes=objects, destination_nodes=origins).sparse.to_dense().to_numpy().T
+        cost = od_matrix(graph, origin_nodes=objects, destination_nodes=origins).sparse.to_dense().to_numpy().T
     weights = (cost <= cutoff).astype(float)
     with np.errstate(divide="ignore", invalid="ignore"):
         if decay == "linear":
@@ -87,7 +87,7 @@ def test_aggregate_objects_match_the_cost_matrix(direction, decay, many_origins)
     object_nodes = rng.choice(nodes, 8 if many_origins else 30)
     objects = pd.DataFrame({"graph_node_id": object_nodes, "area": rng.uniform(1, 9, len(object_nodes))})
     result = aggregate_objects(
-        graph, 6.0, origins_nodes=origins, gdf_objects=objects, columns=["area"], direction=direction, decay=decay
+        graph, 6.0, origin_nodes=origins, gdf_objects=objects, columns=["area"], direction=direction, decay=decay
     )
     count, total = _reference(graph, origins, object_nodes, objects["area"].to_numpy(), 6.0, direction, decay)
     assert result.index.tolist() == list(origins)
@@ -100,7 +100,7 @@ def test_aggregate_objects_match_the_cost_matrix(direction, decay, many_origins)
 def test_aggregate_objects_columns_cutoffs_and_missing_values():
     graph = undirected_line_graph()  # times 1, 2, 4
     objects = pd.DataFrame({"graph_node_id": [1, 1, 3], "seats": [10.0, np.nan, 5.0]}, index=["a", "b", "c"])
-    table = aggregate_objects(graph, [1, 7], origins_nodes=[0, 3], gdf_objects=objects, columns=["seats"])
+    table = aggregate_objects(graph, [1, 7], origin_nodes=[0, 3], gdf_objects=objects, columns=["seats"])
     assert table.columns.tolist() == [
         "count_1",
         "seats_sum_1",
@@ -114,18 +114,18 @@ def test_aggregate_objects_columns_cutoffs_and_missing_values():
     points = gpd.GeoDataFrame(geometry=gpd.points_from_xy([1.0, 29.0], [0.0, 0.0]), index=["p", "q"], crs=CRS)
     near = aggregate_objects(graph, 1, gdf_origins=points, object_nodes=[1, 2])
     assert near["count_1"].tolist() == [1.0, 0.0] and near.index.tolist() == ["p", "q"]
-    empty = aggregate_objects(graph, 0.5, origins_nodes=[0], gdf_objects=objects, columns=["seats"])
+    empty = aggregate_objects(graph, 0.5, origin_nodes=[0], gdf_objects=objects, columns=["seats"])
     assert empty["count_0.5"].iloc[0] == 0 and np.isnan(empty["seats_mean_0.5"].iloc[0])
-    custom = aggregate_objects(graph, 3, origins_nodes=[0], object_nodes=[2], decay="exp", beta=0.5)
+    custom = aggregate_objects(graph, 3, origin_nodes=[0], object_nodes=[2], decay="exp", beta=0.5)
     assert custom["count_3"].iloc[0] == pytest.approx(np.exp(-1.5))
     with pytest.raises(ValueError, match="columns need"):
-        aggregate_objects(graph, 1, origins_nodes=[0], object_nodes=[1], columns=["seats"])
+        aggregate_objects(graph, 1, origin_nodes=[0], object_nodes=[1], columns=["seats"])
     with pytest.raises(KeyError):
-        aggregate_objects(graph, 1, origins_nodes=[0], gdf_objects=objects, columns=["beds"])
+        aggregate_objects(graph, 1, origin_nodes=[0], gdf_objects=objects, columns=["beds"])
     with pytest.raises(ValueError, match="decay"):
-        aggregate_objects(graph, 1, origins_nodes=[0], object_nodes=[1], decay="cubic")
+        aggregate_objects(graph, 1, origin_nodes=[0], object_nodes=[1], decay="cubic")
     with pytest.raises(ValueError, match="beta"):
-        aggregate_objects(graph, None, origins_nodes=[0], object_nodes=[1], decay="exp")
+        aggregate_objects(graph, None, origin_nodes=[0], object_nodes=[1], decay="exp")
 
 
 def test_diversity_of_categories():
@@ -137,7 +137,7 @@ def test_diversity_of_categories():
             "area": [30.0, 30.0, 10.0, 10.0, 99.0, 99.0],
         }
     )
-    table = diversity(graph, [1, 3, 7], "kind", origins_nodes=[0, 3], gdf_objects=objects)
+    table = diversity(graph, [1, 3, 7], "kind", origin_nodes=[0, 3], gdf_objects=objects)
     assert table.loc[0, "richness_1"] == 1 and table.loc[0, "shannon_1"] == pytest.approx(0.0)
     assert table.loc[0, "hill_1"] == pytest.approx(1.0)
     assert table.loc[0, "richness_3"] == 2 and table.loc[0, "shannon_3"] == pytest.approx(np.log(2))
@@ -145,14 +145,14 @@ def test_diversity_of_categories():
     shares = np.array([2, 2, 1]) / 5
     assert table.loc[0, "richness_7"] == 3 and table.loc[0, "hill_7"] == pytest.approx(1 / (shares**2).sum())
     assert table.loc[3, "richness_1"] == 1  # the park; the object without a category is left out
-    by_area = diversity(graph, 3, "kind", origins_nodes=[0], gdf_objects=objects, values="area", hill_order=1)
+    by_area = diversity(graph, 3, "kind", origin_nodes=[0], gdf_objects=objects, values="area", hill_order=1)
     shares = np.array([60, 20]) / 80
     entropy = -(shares * np.log(shares)).sum()
     assert by_area["shannon_3"].iloc[0] == pytest.approx(entropy) and by_area["hill_3"].iloc[0] == pytest.approx(
         np.exp(entropy)
     )
-    assert diversity(graph, 3, "kind", origins_nodes=[0], gdf_objects=objects, hill_order=0)["hill_3"].iloc[0] == 2
-    nothing = diversity(graph, 0.5, "kind", origins_nodes=[0], gdf_objects=objects)
+    assert diversity(graph, 3, "kind", origin_nodes=[0], gdf_objects=objects, hill_order=0)["hill_3"].iloc[0] == 2
+    nothing = diversity(graph, 0.5, "kind", origin_nodes=[0], gdf_objects=objects)
     assert nothing["richness_0.5"].iloc[0] == 0 and np.isnan(nothing["shannon_0.5"].iloc[0])
     with pytest.raises(KeyError):
-        diversity(graph, 1, "colour", origins_nodes=[0], gdf_objects=objects)
+        diversity(graph, 1, "colour", origin_nodes=[0], gdf_objects=objects)

@@ -97,7 +97,7 @@ def _assert_combined_array_result(result, distance_only, frame, path_storage, ta
 def test_od_matrix_distance_arrays(distance_format, batch_size, path_storage):
     graph = directed_oneway_graph()
     options = {
-        "origins_nodes": np.array([3, 0, 2, 0, 1], dtype=graph.nodes_gdf.index.dtype),
+        "origin_nodes": np.array([3, 0, 2, 0, 1], dtype=graph.nodes_gdf.index.dtype),
         "destination_nodes": np.array([2, 0, 2], dtype=graph.nodes_gdf.index.dtype),
         "cutoff": 2,
         "dtype": np.float64,
@@ -190,7 +190,7 @@ def test_series_distance_arrays(function, sources, targets, path_storage):
 def test_pairwise_distance_arrays(method, path_storage):
     graph = disconnected_graph()
     options = {
-        "origins_nodes": [0, 0, 1, 11, 11],
+        "origin_nodes": [0, 0, 1, 11, 11],
         "destination_nodes": [0, 2, 2, 0, 10],
         "mode": "pairwise",
         "cutoff": 1,
@@ -225,8 +225,8 @@ def test_pairwise_distance_arrays(method, path_storage):
 @pytest.mark.parametrize(
     "function, inputs",
     [
-        (od_matrix, {"origins_nodes": [0], "destination_nodes": [1]}),
-        (iter_od_matrix, {"origins_nodes": [0], "destination_nodes": [1]}),
+        (od_matrix, {"origin_nodes": [0], "destination_nodes": [1]}),
+        (iter_od_matrix, {"origin_nodes": [0], "destination_nodes": [1]}),
         (dijkstra_parallel, {"source_nodes": [0]}),
         (single_source_dijkstra, {"source_node": 0}),
         (multi_source_dijkstra, {"source_nodes": [0]}),
@@ -361,7 +361,7 @@ def test_path_to_edges_reverses_undirected_geometry_and_rejects_disallowed_edge(
 def test_joint_matches_separate_outputs(factory, mode, storage):
     graph = factory()
     params = dict(
-        origins_nodes=[0, 1, 3] if 3 in graph.nodes_gdf.index else [0, 1, 10],
+        origin_nodes=[0, 1, 3] if 3 in graph.nodes_gdf.index else [0, 1, 10],
         destination_nodes=[2, 1, 0],
         mode=mode,
         cutoff=3,
@@ -381,7 +381,7 @@ def test_joint_matches_separate_outputs(factory, mode, storage):
 @pytest.mark.parametrize("weight,cutoff,cost", [("time_min", 3, 3), ("length_meter", 20, 20)])
 def test_cutoff_inclusive_and_legacy_threshold_alias(weight, cutoff, cost):
     graph = undirected_line_graph()
-    params = dict(origins_nodes=[0], destination_nodes=[0, 2, 3], weight=weight)
+    params = dict(origin_nodes=[0], destination_nodes=[0, 2, 3], weight=weight)
     result = od_matrix(graph, **params, cutoff=cutoff, output="both", path_storage="lazy")
     assert result.distances.loc[0, 0] == 0
     assert result.get_path(0, 0) == [0]
@@ -396,7 +396,7 @@ def test_cutoff_inclusive_and_legacy_threshold_alias(weight, cutoff, cost):
 @pytest.mark.parametrize("factory", [undirected_line_graph, directed_oneway_graph])
 def test_transposed_lazy_paths_and_snapshot(factory):
     graph = factory()
-    result = graph.od_matrix(origins_nodes=[0, 1, 2], destination_nodes=[3], output="both", path_storage="lazy")
+    result = graph.od_matrix(origin_nodes=[0, 1, 2], destination_nodes=[3], output="both", path_storage="lazy")
     # Lazy routes use saved node labels and parents, not the live graph.
     graph.nodes_gdf.index = ["a", "b", "c", "d"]
     graph.edges_gdf.loc[:, "time_min"] = 999
@@ -445,7 +445,7 @@ def test_nearest_sources_differ_from_independent_searches():
 def test_zero_edges_ties_and_self_routes():
     graph = undirected_line_graph()
     graph.edges_gdf.loc[:, "time_min"] = 0.0
-    joint = graph.od_matrix(origins_nodes=[0, 3], destination_nodes=[0, 1, 2, 3], cutoff=0, output="both")
+    joint = graph.od_matrix(origin_nodes=[0, 3], destination_nodes=[0, 1, 2, 3], cutoff=0, output="both")
     assert (joint.distances.sparse.to_dense().to_numpy() == 0).all()
     assert joint.get_path(0, 3) == [0, 1, 2, 3]
     nearest = graph.multi_source_dijkstra(source_nodes=[3, 0], cutoff=0, path_storage="lazy")
@@ -465,7 +465,7 @@ def test_duplicate_labels_and_unique_source_optimization(monkeypatch):
 
     monkeypatch.setattr(routing, "_kernel_search_many", record)
     result = graph.od_matrix(
-        origins_nodes=[0, 0, 0], destination_nodes=[1, 2, 3, 1], output="both", path_storage="lazy", max_workers=1
+        origin_nodes=[0, 0, 0], destination_nodes=[1, 2, 3, 1], output="both", path_storage="lazy", max_workers=1
     )
     assert calls == [1]
     assert result.distances.shape == (3, 4)
@@ -473,7 +473,7 @@ def test_duplicate_labels_and_unique_source_optimization(monkeypatch):
     with pytest.raises(ValueError, match="ambiguous"):
         result.get_path(0, 1)
     pd.testing.assert_frame_equal(
-        result.distances, graph.od_matrix(origins_nodes=[0, 0, 0], destination_nodes=[1, 2, 3, 1], max_workers=1)
+        result.distances, graph.od_matrix(origin_nodes=[0, 0, 0], destination_nodes=[1, 2, 3, 1], max_workers=1)
     )
 
 
@@ -491,10 +491,10 @@ def test_duplicate_labels_and_unique_source_optimization(monkeypatch):
 def test_repeated_nodes_copy_the_rows_and_columns_of_unique_ones(origins, destinations, cutoff, distance_format):
     graph = disconnected_graph()
     nodes = list(graph.nodes_gdf.index)
-    full = graph.od_matrix(origins_nodes=nodes, destination_nodes=nodes, cutoff=cutoff, distance_format="dense")
+    full = graph.od_matrix(origin_nodes=nodes, destination_nodes=nodes, cutoff=cutoff, distance_format="dense")
     expected = full[np.ix_([nodes.index(node) for node in origins], [nodes.index(node) for node in destinations])]
     result = graph.od_matrix(
-        origins_nodes=origins, destination_nodes=destinations, cutoff=cutoff, distance_format=distance_format
+        origin_nodes=origins, destination_nodes=destinations, cutoff=cutoff, distance_format=distance_format
     )
     if distance_format == "frame":
         assert result.index.tolist() == origins and result.columns.tolist() == destinations
@@ -557,7 +557,7 @@ def test_early_stop_discards_tentative_distances_and_distance_only_parents():
 
 def test_lazy_lookup_does_not_repeat_search(monkeypatch):
     graph = undirected_line_graph()
-    result = graph.od_matrix(origins_nodes=[0], destination_nodes=[2, 3], output="both", path_storage="lazy")
+    result = graph.od_matrix(origin_nodes=[0], destination_nodes=[2, 3], output="both", path_storage="lazy")
 
     def fail(*args, **kwargs):
         raise AssertionError("Lazy route lookup must not search again")
@@ -572,7 +572,7 @@ def test_lazy_lookup_does_not_repeat_search(monkeypatch):
 def test_streamed_blocks_match_full_result(mode):
     graph = directed_oneway_graph()
     params = dict(
-        origins_nodes=[0, 1, 2, 3],
+        origin_nodes=[0, 1, 2, 3],
         destination_nodes=[3, 2, 1, 0],
         mode=mode,
         cutoff=6,
@@ -601,7 +601,7 @@ def test_streamed_blocks_match_full_result(mode):
 
 def test_geodataframes_string_node_ids_and_parallel_edges():
     graph = multigraph_with_parallel_edges()
-    result = graph.od_matrix(origins_nodes=[0], destination_nodes=[2], output="both")
+    result = graph.od_matrix(origin_nodes=[0], destination_nodes=[2], output="both")
     assert path_to_edges(graph, result.get_path(0, 2))["k"].tolist() == [1, 0]
     assert result.distances.loc[0, 2] == 3
     graph = undirected_line_graph()
@@ -631,7 +631,7 @@ def test_random_directed_graph_agrees_with_scipy():
     graph.update_adjacency_matrix(weight="time_min")
     expected = scipy_dijkstra(graph.adjacency_matrix, indices=np.arange(size), limit=9)
     result = graph.od_matrix(
-        origins_nodes=range(size),
+        origin_nodes=range(size),
         destination_nodes=range(size),
         cutoff=9,
         output="both",
@@ -665,7 +665,7 @@ def test_random_directed_graph_agrees_with_scipy():
 )
 def test_invalid_od_options(kwargs, exception, match):
     with pytest.raises(exception, match=match):
-        undirected_line_graph().od_matrix(origins_nodes=[0], destination_nodes=[1], **kwargs)
+        undirected_line_graph().od_matrix(origin_nodes=[0], destination_nodes=[1], **kwargs)
 
 
 def test_invalid_targets_inputs_and_lookup_positions():
@@ -675,9 +675,9 @@ def test_invalid_targets_inputs_and_lookup_positions():
     with pytest.raises(ValueError, match="absent"):
         graph.single_source_dijkstra(0, target_nodes=[999])
     with pytest.raises(ValueError, match="same number"):
-        graph.od_matrix(origins_nodes=[0], destination_nodes=[1, 2], mode="pairwise")
+        graph.od_matrix(origin_nodes=[0], destination_nodes=[1, 2], mode="pairwise")
     with pytest.raises(ValueError, match="batch_size"):
-        next(graph.iter_od_matrix(origins_nodes=[0], destination_nodes=[1], batch_size=None))
+        next(graph.iter_od_matrix(origin_nodes=[0], destination_nodes=[1], batch_size=None))
     result = graph.single_source_dijkstra(0)
     with pytest.raises(IndexError):
         result.get_path_at(-1)
@@ -699,8 +699,8 @@ def test_max_workers_reaches_the_kernel_and_kernel_errors_propagate(monkeypatch)
         return original(matrix, *args)
 
     monkeypatch.setattr(routing, "_kernel_search_many", record)
-    graph.od_matrix(origins_nodes=[0], destination_nodes=[1], max_workers=1)
-    graph.od_matrix(origins_nodes=[0], destination_nodes=[1])
+    graph.od_matrix(origin_nodes=[0], destination_nodes=[1], max_workers=1)
+    graph.od_matrix(origin_nodes=[0], destination_nodes=[1])
     assert workers == [1, None]
 
     def fail(*args, **kwargs):
@@ -708,12 +708,12 @@ def test_max_workers_reaches_the_kernel_and_kernel_errors_propagate(monkeypatch)
 
     monkeypatch.setattr(routing, "_kernel_search_many", fail)
     with pytest.raises(RuntimeError, match="kernel failed"):
-        graph.od_matrix(origins_nodes=[0], destination_nodes=[1], max_workers=1)
+        graph.od_matrix(origin_nodes=[0], destination_nodes=[1], max_workers=1)
 
 
 def test_parallel_workers_and_batches_preserve_results():
     graph = disconnected_graph()
-    params = dict(origins_nodes=[0, 1, 2, 10, 11], destination_nodes=[0, 2, 10, 11], output="both")
+    params = dict(origin_nodes=[0, 1, 2, 10, 11], destination_nodes=[0, 2, 10, 11], output="both")
     serial = graph.od_matrix(**params, max_workers=1)
     parallel = graph.od_matrix(**params, max_workers=2, batch_size=2)
     pd.testing.assert_frame_equal(serial.distances, parallel.distances)
@@ -728,7 +728,7 @@ def test_isolated_nodes_unreachable_columns_and_float64_storage():
         is_directed=True,
     )
     result = graph.od_matrix(
-        origins_nodes=["a"], destination_nodes=["a", "b"], output="both", dtype=np.float64, path_storage="lazy"
+        origin_nodes=["a"], destination_nodes=["a", "b"], output="both", dtype=np.float64, path_storage="lazy"
     )
     assert result.get_path("a", "a") == ["a"]
     assert result.get_path("a", "b") is None
@@ -764,8 +764,8 @@ def test_distance_tables_keep_requested_dtype_with_unreachable_cells(dtype):
     graph = disconnected_graph()
     tables = [
         graph.dijkstra_parallel(source_nodes=[0, 10], cutoff=1, output="distances", dtype=dtype),
-        graph.od_matrix(origins_nodes=[0, 10], destination_nodes=[1, 2, 11], cutoff=1, dtype=dtype),
-        graph.od_matrix(origins_nodes=[0, 1, 2, 10], destination_nodes=[11], dtype=dtype),
+        graph.od_matrix(origin_nodes=[0, 10], destination_nodes=[1, 2, 11], cutoff=1, dtype=dtype),
+        graph.od_matrix(origin_nodes=[0, 1, 2, 10], destination_nodes=[11], dtype=dtype),
     ]
     for table in tables:
         assert all(column == pd.SparseDtype(dtype, np.inf) for column in table.dtypes)
@@ -778,7 +778,7 @@ def test_distance_tables_keep_requested_dtype_with_unreachable_cells(dtype):
 def test_materialized_path_matrix_matches_lazy_cells(origins, destinations):
     # The second case runs transposed: searches start from the destinations.
     graph = disconnected_graph()
-    params = dict(origins_nodes=origins, destination_nodes=destinations, output="both")
+    params = dict(origin_nodes=origins, destination_nodes=destinations, output="both")
     lazy = graph.od_matrix(**params, path_storage="lazy")
     paths = graph.od_matrix(**params).paths
     assert paths.shape == (len(origins), len(destinations))
@@ -794,8 +794,8 @@ def test_materialized_path_matrix_matches_lazy_cells(origins, destinations):
 def test_pairwise_repeated_unordered_origins_match_matrix_cells():
     graph = disconnected_graph()
     origins, destinations = [2, 0, 10, 0, 2, 1], [0, 2, 11, 1, 2, 10]
-    pairwise = graph.od_matrix(origins_nodes=origins, destination_nodes=destinations, mode="pairwise", output="both")
-    matrix = graph.od_matrix(origins_nodes=origins, destination_nodes=destinations, output="both")
+    pairwise = graph.od_matrix(origin_nodes=origins, destination_nodes=destinations, mode="pairwise", output="both")
+    matrix = graph.od_matrix(origin_nodes=origins, destination_nodes=destinations, output="both")
     for i in range(len(origins)):
         assert pairwise.distances.iloc[i, 0] == matrix.distances.iloc[i, i]
         assert pairwise.get_path_at(i) == matrix.get_path_at(i, i)

@@ -194,7 +194,7 @@ def test_local_stats_sum_streets_through_their_ends():
 
 def test_route_directness_on_a_grid():
     graph = grid_graph()
-    ratios = route_directness(graph, origins_nodes=[0], destination_nodes=[0, 2, 8])
+    ratios = route_directness(graph, origin_nodes=[0], destination_nodes=[0, 2, 8])
     assert np.isnan(ratios.loc[0, 0])
     assert ratios.loc[0, 2] == pytest.approx(1.0) and ratios.loc[0, 8] == pytest.approx(np.sqrt(2))
     sampled = route_directness(graph, sample=5, seed=1)
@@ -225,23 +225,23 @@ def test_urban_graph_methods_match_the_functions():
     pd.testing.assert_frame_equal(graph.edge_stats("type"), edge_stats(graph, "type"))
     pd.testing.assert_series_equal(graph.streets_per_node(), streets_per_node(graph))
     pd.testing.assert_frame_equal(
-        graph.route_directness(origins_nodes=[0], destination_nodes=[8]),
-        route_directness(graph, origins_nodes=[0], destination_nodes=[8]),
+        graph.route_directness(origin_nodes=[0], destination_nodes=[8]),
+        route_directness(graph, origin_nodes=[0], destination_nodes=[8]),
     )
     from iduedu import aggregate_objects, centrality, diversity, edge_betweenness, nearest_objects
 
     objects = pd.DataFrame({"graph_node_id": [2, 4, 8], "kind": ["a", "b", "a"]})
     pd.testing.assert_frame_equal(
-        graph.aggregate_objects(3, origins_nodes=[0, 1], gdf_objects=objects),
-        aggregate_objects(graph, 3, origins_nodes=[0, 1], gdf_objects=objects),
+        graph.aggregate_objects(3, origin_nodes=[0, 1], gdf_objects=objects),
+        aggregate_objects(graph, 3, origin_nodes=[0, 1], gdf_objects=objects),
     )
     pd.testing.assert_frame_equal(
-        graph.nearest_objects(origins_nodes=[0], gdf_objects=objects, k=2),
-        nearest_objects(graph, origins_nodes=[0], gdf_objects=objects, k=2),
+        graph.nearest_objects(origin_nodes=[0], gdf_objects=objects, k=2),
+        nearest_objects(graph, origin_nodes=[0], gdf_objects=objects, k=2),
     )
     pd.testing.assert_frame_equal(
-        graph.diversity(5, "kind", gdf_objects=objects, origins_nodes=[0]),
-        diversity(graph, 5, "kind", gdf_objects=objects, origins_nodes=[0]),
+        graph.diversity(5, "kind", gdf_objects=objects, origin_nodes=[0]),
+        diversity(graph, 5, "kind", gdf_objects=objects, origin_nodes=[0]),
     )
     pd.testing.assert_frame_equal(graph.centrality(cutoffs=250), centrality(graph, cutoffs=250))
     pd.testing.assert_frame_equal(graph.edge_betweenness(), edge_betweenness(graph))

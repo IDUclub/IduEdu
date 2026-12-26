@@ -122,7 +122,7 @@ def test_pairwise_methods_agree(method, storage):
     rng = np.random.default_rng(0)
     nodes = np.asarray(graph.nodes_gdf.index)
     origins, destinations = rng.choice(nodes, 40), rng.choice(nodes, 40)
-    params = dict(origins_nodes=origins, destination_nodes=destinations, mode="pairwise", cutoff=6.0)
+    params = dict(origin_nodes=origins, destination_nodes=destinations, mode="pairwise", cutoff=6.0)
     reference = od_matrix(graph, **params, method="dijkstra")
     result = od_matrix(graph, **params, method=method, output="both", path_storage=storage)
     np.testing.assert_allclose(
@@ -157,11 +157,11 @@ def test_auto_method_picks_by_repeated_origins(monkeypatch):
 
     monkeypatch.setattr(routing, "_kernel_pairs", spy)
     nodes = list(graph.nodes_gdf.index)
-    od_matrix(graph, origins_nodes=nodes[:10], destination_nodes=nodes[10:20], mode="pairwise")
+    od_matrix(graph, origin_nodes=nodes[:10], destination_nodes=nodes[10:20], mode="pairwise")
     assert calls == ["bidirectional"]
     calls.clear()
     # The same origin for every pair: one search that stops at all destinations.
-    od_matrix(graph, origins_nodes=[nodes[0]] * 10, destination_nodes=nodes[10:20], mode="pairwise")
+    od_matrix(graph, origin_nodes=[nodes[0]] * 10, destination_nodes=nodes[10:20], mode="pairwise")
     assert calls == []
 
 
@@ -170,9 +170,9 @@ def test_methods_are_validated():
     with pytest.raises(ValueError, match="method must be one of"):
         shortest_path(graph, 0, 1, method="yen")
     with pytest.raises(ValueError, match="all_to_all"):
-        od_matrix(graph, origins_nodes=[0], destination_nodes=[1], method="astar")
+        od_matrix(graph, origin_nodes=[0], destination_nodes=[1], method="astar")
     with pytest.raises(ValueError, match="method must be 'auto'"):
-        od_matrix(graph, origins_nodes=[0], destination_nodes=[1], mode="pairwise", method="fast")
+        od_matrix(graph, origin_nodes=[0], destination_nodes=[1], mode="pairwise", method="fast")
     with pytest.raises(ValueError, match="absent"):
         shortest_path(graph, 0, 99)
     lines = graph.copy()

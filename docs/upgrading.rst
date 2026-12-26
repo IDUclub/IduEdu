@@ -81,6 +81,42 @@ Single routes
    (see :doc:`routing/point_to_point`). The costs are the same; where several routes are equally short, another of
    them can be returned.
 
+Renamed parameters
+------------------
+
+Since 3.10 the same thing has the same name in every function and in the matching :class:`UrbanGraph` method. The old
+names still work with a ``FutureWarning`` and will be removed in 4.0. Positional arguments are not affected.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 20 60
+
+   * - Old name
+     - New name
+     - Functions
+   * - ``origins_nodes``
+     - ``origin_nodes``
+     - :func:`od_matrix`, :func:`iter_od_matrix`, :func:`route_directness`, :func:`aggregate_objects`,
+       :func:`nearest_objects`, :func:`diversity`
+   * - ``objects_gdf``
+     - ``gdf_objects``
+     - :func:`project_objects2urban_graph`, :meth:`UrbanGraph.project_objects`, :meth:`UrbanGraph.nearest_nodes`,
+       :meth:`UrbanGraph.nearest_edges`
+   * - ``gdf``
+     - ``gdf_objects``
+     - :func:`nearest_nodes`, :func:`nearest_edges`
+   * - ``graph_gdf``
+     - ``graph``
+     - :func:`clip_urban_graph`, :func:`subgraph_by_nodes`, :func:`relabel_urban_graph`,
+       :func:`project_objects2urban_graph`, :func:`apply_urban_graph_changes`
+
+Scenario edits
+--------------
+
+Since 3.10 :func:`resolve_graph_edits` joins added lines to the streets they cross, and its report is a GeoDataFrame
+that also holds warnings and explanations of applied edits. Select the edits that were not applied with
+``report[report["severity"] == "skipped"]``. ``crossings="ignore"`` binds only the ends, as before.
+
 New in 3.0
 ----------
 

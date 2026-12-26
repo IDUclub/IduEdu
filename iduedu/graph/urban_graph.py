@@ -8,6 +8,7 @@ import pandas as pd
 from scipy import sparse
 from shapely.geometry.base import BaseGeometry
 
+from iduedu._renamed import renamed_parameters
 from iduedu.graph.adjacency import build_adjacency_matrix
 from iduedu.graph.routes import normalize_routes, used_routes
 from iduedu.graph.routing_result import DistanceFormat, ShortestPathResult
@@ -808,12 +809,13 @@ class UrbanGraph:
             stat=stat,
         )
 
+    @renamed_parameters(origins_nodes="origin_nodes")
     def od_matrix(
         self,
         *,
         gdf_origins: pd.DataFrame | None = None,
         gdf_destinations: pd.DataFrame | None = None,
-        origins_nodes: Iterable[Any] | None = None,
+        origin_nodes: Iterable[Any] | None = None,
         destination_nodes: Iterable[Any] | None = None,
         graph_node_column: str = "graph_node_id",
         weight: Literal["length_meter", "time_min"] = "time_min",
@@ -847,7 +849,7 @@ class UrbanGraph:
             self,
             gdf_origins=gdf_origins,
             gdf_destinations=gdf_destinations,
-            origins_nodes=origins_nodes,
+            origin_nodes=origin_nodes,
             destination_nodes=destination_nodes,
             graph_node_column=graph_node_column,
             weight=weight,
@@ -868,12 +870,13 @@ class UrbanGraph:
             stat=stat,
         )
 
+    @renamed_parameters(origins_nodes="origin_nodes")
     def iter_od_matrix(
         self,
         *,
         gdf_origins: pd.DataFrame | None = None,
         gdf_destinations: pd.DataFrame | None = None,
-        origins_nodes: Iterable[Any] | None = None,
+        origin_nodes: Iterable[Any] | None = None,
         destination_nodes: Iterable[Any] | None = None,
         graph_node_column: str = "graph_node_id",
         weight: Literal["length_meter", "time_min"] = "time_min",
@@ -903,7 +906,7 @@ class UrbanGraph:
             self,
             gdf_origins=gdf_origins,
             gdf_destinations=gdf_destinations,
-            origins_nodes=origins_nodes,
+            origin_nodes=origin_nodes,
             destination_nodes=destination_nodes,
             graph_node_column=graph_node_column,
             weight=weight,
@@ -1174,9 +1177,10 @@ class UrbanGraph:
         self._replace_state_from(undirected)
         return self
 
+    @renamed_parameters(objects_gdf="gdf_objects")
     def nearest_nodes(
         self,
-        objects_gdf: gpd.GeoDataFrame,
+        gdf_objects: gpd.GeoDataFrame,
         *,
         graph_node_column: str = "graph_node_id",
     ) -> pd.Series:
@@ -1185,11 +1189,11 @@ class UrbanGraph:
         Functional equivalent: :func:`iduedu.nearest_nodes`.
 
         Args:
-            objects_gdf: GeoDataFrame with geometries to match to graph nodes.
+            gdf_objects: GeoDataFrame with geometries to match to graph nodes.
             graph_node_column: Name assigned to the returned ``Series``.
 
         Returns:
-            Series indexed like ``objects_gdf`` with nearest node ids as values.
+            Series indexed like ``gdf_objects`` with nearest node ids as values.
 
         See also:
             https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
@@ -1197,9 +1201,10 @@ class UrbanGraph:
 
         from iduedu.graph.graph_inputs import nearest_nodes
 
-        return nearest_nodes(self, objects_gdf, graph_node_column=graph_node_column)
+        return nearest_nodes(self, gdf_objects, graph_node_column=graph_node_column)
 
-    def nearest_edges(self, objects_gdf: gpd.GeoDataFrame, *, max_dist: float | None = None) -> pd.DataFrame:
+    @renamed_parameters(objects_gdf="gdf_objects")
+    def nearest_edges(self, gdf_objects: gpd.GeoDataFrame, *, max_dist: float | None = None) -> pd.DataFrame:
         """Return the nearest graph edge for each object, with the distance and the position along it.
 
         Functional equivalent: :func:`iduedu.nearest_edges`.
@@ -1207,7 +1212,7 @@ class UrbanGraph:
 
         from iduedu.graph.graph_inputs import nearest_edges
 
-        return nearest_edges(self, objects_gdf, max_dist=max_dist)
+        return nearest_edges(self, gdf_objects, max_dist=max_dist)
 
     def unique_segments(self, *, precision: float = 0.01) -> gpd.GeoDataFrame:
         """Return the straight segments of the edge geometries, each physical segment once.
@@ -1231,9 +1236,49 @@ class UrbanGraph:
 
         return consolidate_intersections(self, tolerance, max_span=max_span, return_mapping=return_mapping)
 
+    def find_gaps(
+        self,
+        max_gap: float = 20.0,
+        *,
+        min_ratio: float = 3.0,
+        min_saving: float = 60.0,
+        barriers=None,
+        dead_ends_only: bool = True,
+        edge_types: Iterable[str] | None = None,
+        max_workers: int | None = None,
+    ) -> gpd.GeoDataFrame:
+        """Find places where the network stops short of a nearby street that is far away along the network.
+
+        Functional equivalent: :func:`iduedu.find_network_gaps`.
+        """
+
+        from iduedu.graph.gaps import find_network_gaps
+
+        return find_network_gaps(
+            self,
+            max_gap,
+            min_ratio=min_ratio,
+            min_saving=min_saving,
+            barriers=barriers,
+            dead_ends_only=dead_ends_only,
+            edge_types=edge_types,
+            max_workers=max_workers,
+        )
+
+    def close_gaps(self, gaps: gpd.GeoDataFrame, *, speed_kmh: float = 5.0) -> "UrbanGraph":
+        """Return a graph with the gaps of :meth:`find_gaps` added as edges that can be travelled both ways.
+
+        Functional equivalent: :func:`iduedu.close_network_gaps`.
+        """
+
+        from iduedu.graph.gaps import close_network_gaps
+
+        return close_network_gaps(self, gaps, speed_kmh=speed_kmh)
+
+    @renamed_parameters(objects_gdf="gdf_objects")
     def project_objects(
         self,
-        objects_gdf: gpd.GeoDataFrame,
+        gdf_objects: gpd.GeoDataFrame,
         speed_m_per_min: float,
         *,
         max_dist: float | None = None,
@@ -1249,7 +1294,7 @@ class UrbanGraph:
         be persisted separately, use :func:`iduedu.project_objects2urban_graph`.
 
         Args:
-            objects_gdf: Objects with a unique index and geometry. The index becomes the
+            gdf_objects: Objects with a unique index and geometry. The index becomes the
                 ``object2node_map`` index.
             speed_m_per_min: Movement speed on connector edges, in meters per minute.
                 For 5 km/h use ``5 * 1000 / 60``.
@@ -1272,7 +1317,7 @@ class UrbanGraph:
         graph = self if inplace else self.copy()
         changes, object2node_map = project_objects2urban_graph(
             graph,
-            objects_gdf,
+            gdf_objects,
             speed_m_per_min,
             max_dist=max_dist,
             add_link_edge=add_link_edge,
@@ -1369,10 +1414,11 @@ class UrbanGraph:
 
         return streets_per_node(self, edge_types=edge_types)
 
+    @renamed_parameters(origins_nodes="origin_nodes")
     def route_directness(
         self,
         *,
-        origins_nodes: Iterable[Any] | None = None,
+        origin_nodes: Iterable[Any] | None = None,
         destination_nodes: Iterable[Any] | None = None,
         gdf_origins: pd.DataFrame | None = None,
         gdf_destinations: pd.DataFrame | None = None,
@@ -1390,7 +1436,7 @@ class UrbanGraph:
 
         return route_directness(
             self,
-            origins_nodes=origins_nodes,
+            origin_nodes=origin_nodes,
             destination_nodes=destination_nodes,
             gdf_origins=gdf_origins,
             gdf_destinations=gdf_destinations,
@@ -1400,12 +1446,13 @@ class UrbanGraph:
             max_workers=max_workers,
         )
 
+    @renamed_parameters(origins_nodes="origin_nodes")
     def nearest_objects(
         self,
         *,
         gdf_origins: pd.DataFrame | None = None,
         gdf_objects: pd.DataFrame | None = None,
-        origins_nodes: Iterable[Any] | None = None,
+        origin_nodes: Iterable[Any] | None = None,
         object_nodes: Iterable[Any] | None = None,
         k: int = 1,
         cutoff: float | None = None,
@@ -1429,7 +1476,7 @@ class UrbanGraph:
             self,
             gdf_origins=gdf_origins,
             gdf_objects=gdf_objects,
-            origins_nodes=origins_nodes,
+            origin_nodes=origin_nodes,
             object_nodes=object_nodes,
             k=k,
             cutoff=cutoff,
@@ -1443,13 +1490,14 @@ class UrbanGraph:
             min_transfer_min=min_transfer_min,
         )
 
+    @renamed_parameters(origins_nodes="origin_nodes")
     def aggregate_objects(
         self,
         cutoff: float | Iterable[float],
         *,
         gdf_origins: pd.DataFrame | None = None,
         gdf_objects: pd.DataFrame | None = None,
-        origins_nodes: Iterable[Any] | None = None,
+        origin_nodes: Iterable[Any] | None = None,
         object_nodes: Iterable[Any] | None = None,
         columns: Iterable[str] | None = None,
         weight: Literal["length_meter", "time_min"] = "time_min",
@@ -1478,7 +1526,7 @@ class UrbanGraph:
             cutoff,
             gdf_origins=gdf_origins,
             gdf_objects=gdf_objects,
-            origins_nodes=origins_nodes,
+            origin_nodes=origin_nodes,
             object_nodes=object_nodes,
             columns=columns,
             weight=weight,
@@ -1494,6 +1542,7 @@ class UrbanGraph:
             stat=stat,
         )
 
+    @renamed_parameters(origins_nodes="origin_nodes")
     def diversity(
         self,
         cutoff: float | Iterable[float],
@@ -1501,7 +1550,7 @@ class UrbanGraph:
         *,
         gdf_objects: pd.DataFrame,
         gdf_origins: pd.DataFrame | None = None,
-        origins_nodes: Iterable[Any] | None = None,
+        origin_nodes: Iterable[Any] | None = None,
         values: str | None = None,
         hill_order: float = 2.0,
         weight: Literal["length_meter", "time_min"] = "time_min",
@@ -1531,7 +1580,7 @@ class UrbanGraph:
             category,
             gdf_objects=gdf_objects,
             gdf_origins=gdf_origins,
-            origins_nodes=origins_nodes,
+            origin_nodes=origin_nodes,
             values=values,
             hill_order=hill_order,
             weight=weight,

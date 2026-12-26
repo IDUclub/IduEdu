@@ -97,7 +97,7 @@ def test_osm_shelter_share_survives_graph_operations(tmp_path):
     kept = gpd.GeoSeries([box(-200, -1, 200, 1), box(3800, -1, 4200, 1)], crs=graph.crs)
     clipped = graph.clip(kept).relabel()
     old_graph = graph.clip(gpd.GeoSeries([box(1800, -1, 2200, 1)], crs=graph.crs))
-    old_graph.routes.drop(columns="shelter_share", inplace=True)
+    old_graph.routes = old_graph.routes.drop(columns="shelter_share")
     joined = join_urban_graphs(clipped, old_graph)
     restored = read_urban_graph(joined.write(tmp_path / "shelters.urbangraph"))
     expected_restored = expected.copy()

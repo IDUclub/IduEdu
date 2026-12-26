@@ -15,6 +15,7 @@ from typing import Any, Iterable, Literal
 import numpy as np
 import pandas as pd
 
+from iduedu._renamed import renamed_parameters
 from iduedu.graph.graph_inputs import resolve_graph_nodes_input
 from iduedu.graph.routing import _cutoff_float, _positions, _prepare_graph, _resolve_cutoff, _search_graph
 from iduedu.graph.timetable_routing import WindowStat, clock_window, reduce_clock, require_clock
@@ -25,13 +26,13 @@ Direction = Literal["from", "to"]
 Decay = Literal["linear", "exp", "inverse"]
 
 
-def _endpoints(urban_graph, origins_nodes, gdf_origins, object_nodes, gdf_objects, graph_node_column):
+def _endpoints(urban_graph, origin_nodes, gdf_origins, object_nodes, gdf_objects, graph_node_column):
     origins = resolve_graph_nodes_input(
         urban_graph=urban_graph,
-        nodes=origins_nodes,
+        nodes=origin_nodes,
         gdf=gdf_origins,
         graph_node_column=graph_node_column,
-        nodes_name="origins_nodes",
+        nodes_name="origin_nodes",
         gdf_name="gdf_origins",
     )
     objects = resolve_graph_nodes_input(
@@ -63,12 +64,13 @@ def _reverse(direction: str) -> bool:
     return direction == "to"
 
 
+@renamed_parameters(origins_nodes="origin_nodes")
 def nearest_objects(
     urban_graph: UrbanGraph,
     *,
     gdf_origins: pd.DataFrame | None = None,
     gdf_objects: pd.DataFrame | None = None,
-    origins_nodes: Iterable[Any] | None = None,
+    origin_nodes: Iterable[Any] | None = None,
     object_nodes: Iterable[Any] | None = None,
     k: int = 1,
     cutoff: float | None = None,
@@ -89,7 +91,7 @@ def nearest_objects(
     Args:
         urban_graph: Graph to search.
         gdf_origins: Origin objects, with ``graph_node_column`` or matched to their nearest nodes, or
-        origins_nodes: origin node ids.
+        origin_nodes: origin node ids.
         gdf_objects: Objects to look for, with the same conventions, or
         object_nodes: their node ids.
         k: Number of objects to return per origin.
@@ -127,7 +129,7 @@ def nearest_objects(
             "nearest_objects follows the timetable from the origins: use departure_time with direction='from' "
             "or arrival_time with direction='to'"
         )
-    origins, objects = _endpoints(urban_graph, origins_nodes, gdf_origins, object_nodes, gdf_objects, graph_node_column)
+    origins, objects = _endpoints(urban_graph, origin_nodes, gdf_origins, object_nodes, gdf_objects, graph_node_column)
     csr = _search_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=reverse, **(clock or {}))
     n = len(urban_graph.adjacency_nodelist)
     origin_pos = _positions(urban_graph, origins.to_numpy())
@@ -225,13 +227,14 @@ def _sums_at_origins(  # pylint: disable=too-many-locals
     return sums[origin_inverse]
 
 
+@renamed_parameters(origins_nodes="origin_nodes")
 def aggregate_objects(  # pylint: disable=too-many-locals
     urban_graph: UrbanGraph,
     cutoff: float | Iterable[float],
     *,
     gdf_origins: pd.DataFrame | None = None,
     gdf_objects: pd.DataFrame | None = None,
-    origins_nodes: Iterable[Any] | None = None,
+    origin_nodes: Iterable[Any] | None = None,
     object_nodes: Iterable[Any] | None = None,
     columns: Iterable[str] | None = None,
     weight: Literal["length_meter", "time_min"] = "time_min",
@@ -256,7 +259,7 @@ def aggregate_objects(  # pylint: disable=too-many-locals
         urban_graph: Graph to search.
         cutoff: Largest travel cost, inclusive, or several of them; every cutoff gives its own columns.
         gdf_origins: Origin objects, with ``graph_node_column`` or matched to their nearest nodes, or
-        origins_nodes: origin node ids.
+        origin_nodes: origin node ids.
         gdf_objects: Objects to aggregate, with the same conventions, or
         object_nodes: their node ids (counts only).
         columns: Numeric columns of ``gdf_objects`` to sum and average. Missing values are left out.
@@ -289,7 +292,7 @@ def aggregate_objects(  # pylint: disable=too-many-locals
     """
     window = clock_window(departure_time, arrival_time, stat)
     bands = cost_bands(cutoff, "cutoff")
-    origins, objects = _endpoints(urban_graph, origins_nodes, gdf_origins, object_nodes, gdf_objects, graph_node_column)
+    origins, objects = _endpoints(urban_graph, origin_nodes, gdf_origins, object_nodes, gdf_objects, graph_node_column)
     columns = list(columns) if columns is not None else []
     if columns and gdf_objects is None:
         raise ValueError("columns need gdf_objects")
@@ -331,6 +334,7 @@ def aggregate_objects(  # pylint: disable=too-many-locals
     return pd.DataFrame(out, index=origins.index)
 
 
+@renamed_parameters(origins_nodes="origin_nodes")
 def diversity(  # pylint: disable=too-many-locals
     urban_graph: UrbanGraph,
     cutoff: float | Iterable[float],
@@ -338,7 +342,7 @@ def diversity(  # pylint: disable=too-many-locals
     *,
     gdf_objects: pd.DataFrame,
     gdf_origins: pd.DataFrame | None = None,
-    origins_nodes: Iterable[Any] | None = None,
+    origin_nodes: Iterable[Any] | None = None,
     values: str | None = None,
     hill_order: float = 2.0,
     weight: Literal["length_meter", "time_min"] = "time_min",
@@ -365,7 +369,7 @@ def diversity(  # pylint: disable=too-many-locals
             left out.
         gdf_objects: Objects, with ``graph_node_column`` or matched to their nearest nodes.
         gdf_origins: Origin objects, with the same conventions, or
-        origins_nodes: origin node ids.
+        origin_nodes: origin node ids.
         values: Numeric column of ``gdf_objects`` that weighs the objects instead of counting them.
         hill_order: Order ``q`` of the Hill number: 0 counts categories, 1 gives ``exp`` of the Shannon
             entropy, 2 (the default) the inverse Simpson index.
@@ -403,7 +407,7 @@ def diversity(  # pylint: disable=too-many-locals
     if not np.isfinite(hill_order) or hill_order < 0:
         raise ValueError("hill_order must be a non-negative number")
     bands = cost_bands(cutoff, "cutoff")
-    origins, objects = _endpoints(urban_graph, origins_nodes, gdf_origins, None, gdf_objects, graph_node_column)
+    origins, objects = _endpoints(urban_graph, origin_nodes, gdf_origins, None, gdf_objects, graph_node_column)
     codes, categories = pd.factorize(gdf_objects[category])
     amount = (
         np.ones(len(objects)) if values is None else pd.to_numeric(gdf_objects[values], errors="coerce").to_numpy(float)

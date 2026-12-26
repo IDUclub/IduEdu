@@ -17,8 +17,12 @@ msgstr ""
 msgid "Clip, join, simplify and edit a city network graph"
 msgstr "Обрезка, соединение, упрощение и правка графа городской сети"
 
-msgid "Clip a network by a polygon, take subgraphs and connected components, join graphs, simplify edges, merge junctions, add or close streets for a scenario, and connect buildings and services to the nearest edges."
-msgstr "Обрезка сети полигоном, подграфы и компоненты связности, соединение графов, упрощение рёбер, объединение перекрёстков, новые и закрытые улицы в сценарии, привязка зданий и сервисов к ближайшим рёбрам."
+# | msgid "Clip a network by a polygon, take subgraphs and connected
+# components,
+# | join graphs, simplify edges, merge junctions, add or close streets for a
+# | scenario, and connect buildings and services to the nearest edges."
+msgid "Clip a network by a polygon, take subgraphs and connected components, join graphs, simplify edges, merge junctions, add or close streets for a scenario, find gaps in footpaths, and connect buildings and services to the nearest edges."
+msgstr "Обрезка сети полигоном, подграфы и компоненты связности, соединение графов, упрощение рёбер, объединение перекрёстков, новые и закрытые улицы в сценарии, поиск разрывов пешеходной сети, привязка зданий и сервисов к ближайшим рёбрам."
 
 msgid "Graph operations"
 msgstr "Операции с графами"
@@ -67,6 +71,12 @@ msgstr "Правки сценариев"
 
 msgid ":class:`GraphEdits`, :func:`resolve_graph_edits`, :class:`UrbanGraphChanges`"
 msgstr ":class:`GraphEdits`, :func:`resolve_graph_edits`, :class:`UrbanGraphChanges`"
+
+msgid "Gaps in footpaths"
+msgstr "Разрывы пешеходной сети"
+
+msgid ":func:`find_network_gaps`, :func:`close_network_gaps`"
+msgstr ":func:`find_network_gaps`, :func:`close_network_gaps`"
 
 msgid "Storage and checks"
 msgstr "Хранение и проверка"
@@ -127,14 +137,107 @@ msgstr ":func:`project_objects2urban_graph` вставляет объекты в
 msgid "Each piece gets a share of the original edge's ``length_meter`` and ``time_min`` proportional to its geometric length in the CRS used for splitting. The pieces preserve the original totals up to floating-point error. A link edge uses its geometric length rounded to three decimal places and that length divided by ``speed_m_per_min``, with the time rounded to two decimal places."
 msgstr "Каждый фрагмент получает долю исходных ``length_meter`` и ``time_min``, пропорциональную его геометрической длине в системе координат, в которой разрезается ребро. Суммы по фрагментам совпадают с исходными значениями с точностью до погрешности вычислений с плавающей точкой. Геометрическая длина соединительного ребра округляется до трёх знаков после запятой. Время получают делением этой длины на ``speed_m_per_min`` и округляют до двух знаков после запятой."
 
-msgid "A planning scenario closes streets, changes speeds or adds new links. Ids of nodes and edges change when the graph is built again from newer OSM data, and a simplified edge has no OSM way id, so a stored scenario keeps its edits as lines. :class:`GraphEdits` holds three tables: ``add`` with the lines of new edges and their attributes, ``remove`` with anchor lines of the network to remove and ``update`` with anchor lines and the new values of the edges along them. :func:`resolve_graph_edits` binds them to the current graph and returns an :class:`UrbanGraphChanges` and a report of the edits it could not bind."
-msgstr "Сценарий планирования перекрывает улицы, меняет скорости или добавляет новые связи. Идентификаторы узлов и рёбер меняются при новой сборке графа из более свежих данных OSM, а у упрощённого ребра нет идентификатора пути OSM, поэтому сохранённый сценарий хранит правки линиями. :class:`GraphEdits` содержит три таблицы: ``add`` с линиями новых рёбер и их атрибутами, ``remove`` с линиями-якорями удаляемой сети и ``update`` с линиями-якорями и новыми значениями рёбер вдоль них. :func:`resolve_graph_edits` привязывает их к текущему графу и возвращает :class:`UrbanGraphChanges` и отчёт о правках, которые привязать не удалось."
+# | msgid "A planning scenario closes streets, changes speeds or adds new
+# links.
+# | Ids of nodes and edges change when the graph is built again from newer OSM
+# | data, and a simplified edge has no OSM way id, so a stored scenario keeps
+# | its edits as lines. :class:`GraphEdits` holds three tables: ``add`` with
+# the
+# | lines of new edges and their attributes, ``remove`` with anchor lines of
+# | network to remove and ``update`` with anchor lines and the new values of
+# | edges along them. :func:`resolve_graph_edits` binds them to the current
+# | graph and returns an :class:`UrbanGraphChanges` and a report of the edits
+# it
+# | could not bind."
+msgid "A planning scenario closes streets, changes speeds or adds new links. Ids of nodes and edges change when the graph is built again from newer OSM data, and a simplified edge has no OSM way id, so a stored scenario keeps its edits as lines. :class:`GraphEdits` holds the tables: ``add`` with the lines of new edges and their attributes, ``nodes`` with points where the user wants a junction, ``remove`` with anchor lines of the network to remove and ``update`` with anchor lines and the new values of the edges along them. :func:`resolve_graph_edits` binds them to the current graph and returns an :class:`UrbanGraphChanges` and a report of what it could not bind or is not sure of."
+msgstr "Сценарий планирования перекрывает улицы, меняет скорости или добавляет новые связи. Идентификаторы узлов и рёбер меняются при новой сборке графа из более свежих данных OSM, а у упрощённого ребра нет идентификатора пути OSM, поэтому сохранённый сценарий хранит правки линиями. :class:`GraphEdits` содержит таблицы: ``add`` с линиями новых рёбер и их атрибутами, ``nodes`` с точками, где пользователю нужен перекрёсток, ``remove`` с линиями-якорями удаляемой сети и ``update`` с линиями-якорями и новыми значениями рёбер вдоль них. :func:`resolve_graph_edits` привязывает их к текущему графу и возвращает :class:`UrbanGraphChanges` и отчёт о том, что не удалось привязать или что вызывает сомнения."
 
-msgid "An anchor selects the edges that run along it within ``tolerance``; a street that only crosses the anchor is not selected. An edge covered in part is split at the ends of the anchor, so only the covered part changes, even when the rebuilt graph has its junctions elsewhere. In a directed graph ``direction=\"along\"`` limits an edit to the direction the anchor is drawn in, and a two-way edge becomes two one-way edges. ``speed_kmh`` in ``update`` sets ``time_min`` from the edge length. Each end of an added line is attached to a node within ``tolerance``, or splits the nearest edge there, or becomes a new node. ``edge_types`` keeps the edits on one layer, for example the walking edges of an intermodal graph, whose transit edges often run along the same streets."
-msgstr "Якорь выбирает рёбра, которые идут вдоль него в пределах ``tolerance``; улица, которая лишь пересекает якорь, не выбирается. Частично покрытое ребро разрезается по концам якоря, поэтому меняется только покрытая часть, даже если в пересобранном графе перекрёстки расположены иначе. В ориентированном графе ``direction=\"along\"`` ограничивает правку направлением, в котором нарисован якорь, и двустороннее ребро становится двумя односторонними. ``speed_kmh`` в ``update`` задаёт ``time_min`` по длине ребра. Каждый конец добавленной линии присоединяется к узлу в пределах ``tolerance``, или разрезает ближайшее ребро в этом месте, или становится новым узлом. ``edge_types`` оставляет правки на одном слое, например на пешеходных рёбрах интермодального графа, рёбра транспорта которого часто идут по тем же улицам."
+# | msgid "An anchor selects the edges that run along it within ``tolerance``;
+# a
+# | street that only crosses the anchor is not selected. An edge covered in
+# part
+# | is split at the ends of the anchor, so only the covered part changes, even
+# | when the rebuilt graph has its junctions elsewhere. In a directed graph
+# | ``direction=\"along\"`` limits an edit to the direction the anchor is
+# drawn
+# | in, and a two-way edge becomes two one-way edges. ``speed_kmh`` in
+# | ``update`` sets ``time_min`` from the edge length. Each end of an added
+# line
+# | is attached to a node within ``tolerance``, or splits the nearest edge
+# | there, or becomes a new node. ``edge_types`` keeps the edits on one layer,
+# | for example the walking edges of an intermodal graph, whose transit edges
+# | often run along the same streets."
+msgid "An anchor selects the edges that run along it within ``tolerance``; a street that only crosses the anchor is not selected. An edge covered in part is split at the ends of the anchor, so only the covered part changes, even when the rebuilt graph has its junctions elsewhere. In a directed graph ``direction=\"along\"`` limits an edit to the direction the anchor is drawn in, and a two-way edge becomes two one-way edges. ``speed_kmh`` in ``update`` sets ``time_min`` from the edge length. Each end of an added line is attached to a node within ``tolerance``, or splits the nearest edge or added line there, or becomes a new node. ``edge_types`` keeps the edits on one layer, for example the walking edges of an intermodal graph, whose transit edges often run along the same streets."
+msgstr "Якорь выбирает рёбра, которые идут вдоль него в пределах ``tolerance``; улица, которая лишь пересекает якорь, не выбирается. Частично покрытое ребро разрезается по концам якоря, поэтому меняется только покрытая часть, даже если в пересобранном графе перекрёстки расположены иначе. В ориентированном графе ``direction=\"along\"`` ограничивает правку направлением, в котором нарисован якорь, и двустороннее ребро становится двумя односторонними. ``speed_kmh`` в ``update`` задаёт ``time_min`` по длине ребра. Каждый конец добавленной линии присоединяется к узлу в пределах ``tolerance``, или делит там ближайшее ребро или добавленную линию, или становится новым узлом. ``edge_types`` оставляет правки на одном слое, например на пешеходных рёбрах интермодального графа, рёбра транспорта которого часто идут по тем же улицам."
 
-msgid "An anchor that the graph covers by less than ``min_coverage`` of its length, or an added line that would join a node to itself, is skipped and reported. :class:`UrbanGraphChanges` also sets new values on edges by key with ``edges_to_update``; :func:`apply_urban_graph_changes` deletes edges first, then updates, then adds."
-msgstr "Якорь, который граф покрывает меньше чем на ``min_coverage`` его длины, или добавленная линия, которая соединила бы узел с самим собой, пропускается и попадает в отчёт. :class:`UrbanGraphChanges` также задаёт новые значения рёбер по ключу через ``edges_to_update``; :func:`apply_urban_graph_changes` сначала удаляет рёбра, затем обновляет, затем добавляет."
+# | msgid "An anchor that the graph covers by less than ``min_coverage`` of
+# its
+# | length, or an added line that would join a node to itself, is skipped and
+# | reported. :class:`UrbanGraphChanges` also sets new values on edges by key
+# | with ``edges_to_update``; :func:`apply_urban_graph_changes` deletes edges
+# | first, then updates, then adds."
+msgid "An anchor that the graph covers by less than ``min_coverage`` of its length, or an added line that would join a node to itself, is skipped and reported."
+msgstr "Якорь, который граф покрывает меньше чем на ``min_coverage`` его длины, или добавленная линия, которая соединила бы узел с самим собой, пропускается и попадает в отчёт."
+
+msgid "Every line has a level: the value of ``layer`` where the column exists, otherwise 1 for a ``bridge``, -1 for a ``tunnel`` and 0 on the ground. Passages through buildings are on the ground. The level decides what happens where an added line crosses the network or another added line:"
+msgstr "У каждой линии есть уровень: значение ``layer``, если такой столбец есть, иначе 1 для ``bridge``, -1 для ``tunnel`` и 0 на земле. Проходы сквозь здания считаются лежащими на земле. От уровня зависит, что будет там, где добавленная линия пересекает сеть или другую добавленную линию:"
+
+msgid "Crossing"
+msgstr "Пересечение"
+
+msgid "Result"
+msgstr "Результат"
+
+msgid "Same level"
+msgstr "Один уровень"
+
+msgid "A junction: both lines are split at one node"
+msgstr "Перекрёсток: обе линии делятся в одном узле"
+
+msgid "Different levels"
+msgstr "Разные уровни"
+
+msgid "No junction; the line passes over or under"
+msgstr "Без перекрёстка; линия проходит выше или ниже"
+
+msgid "Same level, one of the two is a motorway or a trunk road (``separate_highways``)"
+msgstr "Один уровень, одна из двух линий — автомагистраль или скоростная дорога (``separate_highways``)"
+
+msgid "No junction and a warning: a bridge or a tunnel is probably missing"
+msgstr "Без перекрёстка, с предупреждением: вероятно, не хватает моста или тоннеля"
+
+msgid "A point of ``nodes`` at the crossing"
+msgstr "На пересечении стоит точка из ``nodes``"
+
+msgid "A junction in any case"
+msgstr "Перекрёсток в любом случае"
+
+msgid "A crossing within a metre of a node uses that node. A bridge or a tunnel is joined to the network by its ends, which come down to the ground. A line that ends below a bridge is not joined to it. ``crossings=\"ignore\"`` binds only the ends and looks at no levels."
+msgstr "Если пересечение ближе метра к узлу, используется этот узел. Мост или тоннель соединяется с сетью концами, которые спускаются на землю. Линия, которая заканчивается под мостом, к нему не присоединяется. ``crossings=\"ignore\"`` привязывает только концы и не смотрит на уровни."
+
+msgid "The report is a table on the map: one row per problem with its place in ``geometry``, the ``reason``, the ``severity`` and the ``options`` to solve it. ``skipped`` edits were not applied, a ``warning`` was applied and should be checked, and ``info`` explains a decision. Warnings name lines that cross ``barriers`` (water, railways, buildings) on the ground, end near a street without reaching it, could end in two places, run along an existing street, or are not connected to the network. To correct a place, change the line, give it a level or add a point to ``nodes``, and resolve the edits again."
+msgstr "Отчёт — это таблица для карты: по строке на каждое место, с точкой в ``geometry``, причиной ``reason``, важностью ``severity`` и вариантами решения ``options``. Правки ``skipped`` не применены, ``warning`` применены, но их стоит проверить, ``info`` поясняет принятое решение. Предупреждения указывают линии, которые пересекают ``barriers`` (воду, железные дороги, здания) по земле, заканчиваются рядом с улицей, не доходя до неё, могли бы закончиться в двух местах, идут вдоль существующей улицы или не соединены с сетью. Чтобы исправить место, измените линию, задайте ей уровень или добавьте точку в ``nodes`` и привяжите правки заново."
+
+msgid "An editor keeps the original graph and all edits made so far, and resolves them against that graph after every change: the spatial index of the graph is then built once. On a city graph with 800 000 edges one line takes about 20 ms to bind, a thousand lines about 3 s, and applying the changes about 75 ms."
+msgstr "Редактор хранит исходный граф и все сделанные правки и после каждого изменения привязывает их к этому графу: тогда пространственный индекс графа строится один раз. На графе города с 800 000 рёбер привязка одной линии занимает около 20 мс, тысячи линий — около 3 с, а применение изменений — около 75 мс."
+
+# | msgid "An anchor that the graph covers by less than ``min_coverage`` of
+# its
+# | length, or an added line that would join a node to itself, is skipped and
+# | reported. :class:`UrbanGraphChanges` also sets new values on edges by key
+# | with ``edges_to_update``; :func:`apply_urban_graph_changes` deletes edges
+# | first, then updates, then adds."
+msgid ":class:`UrbanGraphChanges` also sets new values on edges by key with ``edges_to_update``; :func:`apply_urban_graph_changes` deletes edges first, then updates, then adds."
+msgstr ":class:`UrbanGraphChanges` также задаёт новые значения рёбер по ключу через ``edges_to_update``; :func:`apply_urban_graph_changes` сначала удаляет рёбра, затем обновляет, затем добавляет."
+
+msgid "Gaps"
+msgstr "Разрывы"
+
+msgid "Footpaths of OpenStreetMap often stop a few metres before the next street, and a route then makes a long detour or does not exist. :func:`find_network_gaps` starts from every dead end and from every node cut off from the largest connected part, and looks for the nearest edge within ``max_gap`` metres that is far away along the network: at least ``min_ratio`` times the gap and ``min_saving`` metres more. ``dead_ends_only=False`` starts from every node and also finds long detours between streets that pass each other. ``barriers`` holds what nobody walks through: a line that crosses a building, water, a fence or a railway is skipped, and the next nearest edge is tried. Edges tagged as a bridge or a tunnel are not joined to."
+msgstr "Дорожки в OpenStreetMap часто обрываются за несколько метров до следующей улицы, и маршрут тогда делает большой крюк или не строится. :func:`find_network_gaps` начинает от каждого тупика и от каждого узла, отрезанного от наибольшей связной части, и ищет ближайшее ребро в пределах ``max_gap`` метров, до которого далеко по сети: не меньше ``min_ratio`` длин разрыва и на ``min_saving`` метров больше. С ``dead_ends_only=False`` поиск начинается от каждого узла и находит также большие крюки между улицами, которые проходят рядом. В ``barriers`` передаётся то, через что не ходят: линия, пересекающая здание, воду, забор или железную дорогу, пропускается, и проверяется следующее по близости ребро. К рёбрам с тегом моста или тоннеля линии не ведутся."
+
+msgid "The result is a table of straight lines to check on a map, shortest first. :func:`close_network_gaps` adds the lines you keep to the graph as edges in both directions and splits the edges they end in."
+msgstr "Результат — таблица прямых линий, которые стоит проверить на карте, сначала самые короткие. :func:`close_network_gaps` добавляет оставленные линии в граф как рёбра в обе стороны и делит рёбра, в которые они упираются."
 
 msgid ":func:`write_urban_graph` and :func:`read_urban_graph` store and read ``.urbangraph`` archives, and :func:`validate_graph` checks the tables after your own edits (see :doc:`urban_graph`)."
 msgstr ":func:`write_urban_graph` и :func:`read_urban_graph` записывают и читают архивы ``.urbangraph``, а :func:`validate_graph` проверяет таблицы после ваших правок (см. :doc:`urban_graph`)."
@@ -316,8 +419,23 @@ msgstr "Правки графа, заданные линиями в любой C
 msgid ":py:obj:`resolve_graph_edits <iduedu.resolve_graph_edits>`"
 msgstr ":py:obj:`resolve_graph_edits <iduedu.resolve_graph_edits>`"
 
-msgid "Bind geometric edits to the current graph."
-msgstr "Привязывает геометрические правки к текущему графу."
+# | msgid "Bind geometric edits to the current graph."
+msgid "Bind geometric edits to the current graph and report the places to check."
+msgstr "Привязывает геометрические правки к текущему графу и сообщает о местах, которые стоит проверить."
+
+# | msgid ":py:obj:`join_urban_graphs <iduedu.join_urban_graphs>`"
+msgid ":py:obj:`find_network_gaps <iduedu.find_network_gaps>`"
+msgstr ":py:obj:`find_network_gaps <iduedu.find_network_gaps>`"
+
+msgid "Find places where the network stops short of a nearby street that is far away along the network."
+msgstr "Находит места, где сеть обрывается рядом с улицей, до которой по самой сети далеко."
+
+# | msgid ":py:obj:`clip_nx_graph <iduedu.clip_nx_graph>`"
+msgid ":py:obj:`close_network_gaps <iduedu.close_network_gaps>`"
+msgstr ":py:obj:`close_network_gaps <iduedu.close_network_gaps>`"
+
+msgid "Add the gaps found by :func:`find_network_gaps` to the graph as edges that can be travelled both ways."
+msgstr "Добавляет разрывы, найденные функцией :func:`find_network_gaps`, в граф как рёбра, проходимые в обе стороны."
 
 msgid ":py:obj:`read_urban_graph <iduedu.read_urban_graph>`"
 msgstr ":py:obj:`read_urban_graph <iduedu.read_urban_graph>`"
@@ -414,6 +532,12 @@ msgstr ":func:`project_objects2urban_graph` присоединяет кажды�
 
 msgid ":func:`resolve_graph_edits` finds edges by distance: two streets closer than ``tolerance`` and running side by side are both selected by an anchor along one of them. Set ``tolerance`` below the distance between parallel carriageways, or limit the edits with ``edge_types``."
 msgstr ":func:`resolve_graph_edits` находит рёбра по расстоянию: если две улицы идут рядом ближе ``tolerance``, якорь вдоль одной из них выбирает обе. Задайте ``tolerance`` меньше расстояния между параллельными проезжими частями или ограничьте правки через ``edge_types``."
+
+msgid "The levels of :func:`resolve_graph_edits` are as good as the tags of the graph. On Vasilyevsky Island ``bridge``, ``tunnel`` and ``layer`` explain 185 of the 197 places where streets cross without a junction. Graphs hold ``layer`` only when it is named in ``osm_edge_tags``; it separates two bridges above each other."
+msgstr "Уровни в :func:`resolve_graph_edits` верны настолько, насколько верны теги графа. На Васильевском острове ``bridge``, ``tunnel`` и ``layer`` объясняют 185 из 197 мест, где улицы пересекаются без перекрёстка. Столбец ``layer`` есть в графе, только если он назван в ``osm_edge_tags``; он различает два моста друг над другом."
+
+msgid ":func:`find_network_gaps` suggests, it does not prove: without ``barriers`` it also crosses walls, and a wide ``max_gap`` joins the two sides of a street where a driveway ends at the kerb. Streets cut at the border of the territory are dead ends as well."
+msgstr ":func:`find_network_gaps` предлагает, а не доказывает: без ``barriers`` линии проходят и сквозь стены, а при большом ``max_gap`` соединяются две стороны улицы там, где проезд кончается у бордюра. Улицы, обрезанные по границе территории, тоже становятся тупиками."
 
 msgid "Example notebook"
 msgstr "Пример в блокноте"

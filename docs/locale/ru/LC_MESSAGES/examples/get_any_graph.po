@@ -17,6 +17,12 @@ msgstr ""
 msgid "Build transport graphs"
 msgstr "Построение транспортных графов"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/get_any_graph.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/get_any_graph.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "This notebook shows how to build drive, walk, public-transport, and intermodal `UrbanGraph` objects for one territory. The examples use `osm_id=1114252` so the same boundary can be reused across graph builders."
 msgstr "Этот ноутбук показывает, как построить автомобильный, пешеходный, общественного транспорта и интермодальный `UrbanGraph` для одной территории. В примерах используется `osm_id=1114252`, чтобы одну и ту же границу можно было использовать во всех функциях построения."
 

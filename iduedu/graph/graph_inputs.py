@@ -7,6 +7,7 @@ import shapely
 from pyproj import CRS
 from shapely.geometry.base import BaseGeometry
 
+from iduedu._renamed import renamed_parameters
 from iduedu.graph.layers import edges_on_foot, nodes_on_foot
 from iduedu.graph.urban_graph import UrbanGraph
 
@@ -57,15 +58,15 @@ def area_in_crs(geometry, crs, name: str = "area") -> BaseGeometry:
 
 
 def _object_points(urban_graph: UrbanGraph, gdf: gpd.GeoDataFrame, what: str) -> gpd.GeoSeries:
-    """Representative points of ``gdf`` in the graph CRS, after checking the object table."""
+    """Object representative points in the graph CRS, after checking the input table."""
     if not isinstance(gdf, gpd.GeoDataFrame):
-        raise TypeError(f"gdf must be GeoDataFrame, got {type(gdf).__name__}")
+        raise TypeError(f"gdf_objects must be GeoDataFrame, got {type(gdf).__name__}")
     if gdf.empty:
-        raise ValueError("gdf must not be empty")
+        raise ValueError("gdf_objects must not be empty")
     if gdf.index.has_duplicates:
-        raise ValueError("gdf.index must be unique")
+        raise ValueError("gdf_objects.index must be unique")
     if gdf.crs is None:
-        raise ValueError(f"gdf must have CRS to calculate {what}")
+        raise ValueError(f"gdf_objects must have CRS to calculate {what}")
     local_crs = getattr(urban_graph.nodes_gdf, "crs", None)
     if local_crs is None:
         local_crs = getattr(urban_graph.edges_gdf, "crs", None)
@@ -77,9 +78,10 @@ def _object_points(urban_graph: UrbanGraph, gdf: gpd.GeoDataFrame, what: str) ->
     return points_geom.representative_point()
 
 
+@renamed_parameters(gdf="gdf_objects")
 def nearest_edges(
     urban_graph: UrbanGraph,
-    gdf: gpd.GeoDataFrame,
+    gdf_objects: gpd.GeoDataFrame,
     *,
     max_dist: float | None = None,
 ) -> pd.DataFrame:
@@ -90,18 +92,18 @@ def nearest_edges(
 
     Args:
         urban_graph: Graph whose ``edges_gdf`` contains line geometries.
-        gdf: GeoDataFrame with geometries to match to graph edges.
+        gdf_objects: GeoDataFrame with geometries to match to graph edges.
         max_dist: Optional search radius in graph CRS units; objects farther from every edge get missing
             values. ``None`` searches without a limit.
 
     Returns:
-        DataFrame indexed like ``gdf`` with columns ``edge`` (label of the edge in ``edges_gdf``), ``u``,
+        DataFrame indexed like ``gdf_objects`` with columns ``edge`` (label of the edge in ``edges_gdf``), ``u``,
         ``v`` (and ``k`` for multigraphs), ``dist`` (distance from the object to the edge) and ``along``
         (distance from the start of the edge geometry to the closest point on it). When several edges are
         equally near, one of them is returned.
 
     Raises:
-        TypeError: If ``gdf`` is not a GeoDataFrame.
+        TypeError: If ``gdf_objects`` is not a GeoDataFrame.
         ValueError: If the graph has no edges or geometries cannot be matched safely.
 
     See also:
@@ -113,7 +115,7 @@ def nearest_edges(
     if max_dist is not None and (not np.isfinite(max_dist) or max_dist < 0):
         raise ValueError("max_dist must be a non-negative number or None")
     edges_gdf = edges_on_foot(urban_graph.nodes_gdf, edges_gdf)
-    points_geom = _object_points(urban_graph, gdf, "nearest graph edges")
+    points_geom = _object_points(urban_graph, gdf_objects, "nearest graph edges")
 
     matches, distances = edges_gdf.sindex.nearest(
         points_geom.values, return_all=False, max_distance=max_dist, return_distance=True
@@ -123,13 +125,13 @@ def nearest_edges(
 
     def column(values):
         # Missing rows for objects beyond max_dist; integer ids stay integers (nullable).
-        series = pd.Series(values, index=gdf.index[object_pos]).reindex(gdf.index)
+        series = pd.Series(values, index=gdf_objects.index[object_pos]).reindex(gdf_objects.index)
         if pd.api.types.is_integer_dtype(np.asarray(values).dtype):
             series = series.astype("Int64")
         return series
 
     keys = ["u", "v"] + (["k"] if urban_graph.is_multigraph and "k" in edges_gdf.columns else [])
-    result = pd.DataFrame({"edge": column(found.index.to_numpy())}, index=gdf.index)
+    result = pd.DataFrame({"edge": column(found.index.to_numpy())}, index=gdf_objects.index)
     for key in keys:
         result[key] = column(found[key].to_numpy())
     result["dist"] = column(np.asarray(distances, dtype=float))
@@ -137,9 +139,10 @@ def nearest_edges(
     return result
 
 
+@renamed_parameters(gdf="gdf_objects")
 def nearest_nodes(
     urban_graph: UrbanGraph,
-    gdf: gpd.GeoDataFrame,
+    gdf_objects: gpd.GeoDataFrame,
     *,
     graph_node_column: str = "graph_node_id",
 ) -> pd.Series:
@@ -149,14 +152,14 @@ def nearest_nodes(
 
     Args:
         urban_graph: Graph whose ``nodes_gdf`` contains point geometries.
-        gdf: GeoDataFrame with geometries to match to graph nodes.
+        gdf_objects: GeoDataFrame with geometries to match to graph nodes.
         graph_node_column: Name assigned to the returned ``Series``.
 
     Returns:
-        Series indexed like ``gdf`` with nearest node ids as values.
+        Series indexed like ``gdf_objects`` with nearest node ids as values.
 
     Raises:
-        TypeError: If ``gdf`` is not a GeoDataFrame.
+        TypeError: If ``gdf_objects`` is not a GeoDataFrame.
         ValueError: If graph or object geometries cannot be matched safely.
 
     See also:
@@ -171,16 +174,16 @@ def nearest_nodes(
     if nodes_gdf.index.has_duplicates:
         raise ValueError("graph.nodes_gdf.index must be unique")
     nodes_gdf = nodes_on_foot(nodes_gdf)
-    points_geom = _object_points(urban_graph, gdf, "nearest graph nodes")
+    points_geom = _object_points(urban_graph, gdf_objects, "nearest graph nodes")
 
     matches = nodes_gdf.sindex.nearest(points_geom.values, return_all=False)
     order = np.argsort(matches[0], kind="stable")
     nearest_positions = matches[1][order]
-    if len(nearest_positions) != len(gdf):
+    if len(nearest_positions) != len(gdf_objects):
         raise ValueError("Could not find nearest graph node for some input geometries")
 
     node_ids = nodes_gdf.index.to_numpy()[nearest_positions]
-    return pd.Series(node_ids, index=gdf.index, name=graph_node_column)
+    return pd.Series(node_ids, index=gdf_objects.index, name=graph_node_column)
 
 
 def resolve_graph_nodes_input(

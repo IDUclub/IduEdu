@@ -6,8 +6,9 @@ Examples
 ========
 
 Every notebook runs on Vasilyevsky Island in Saint Petersburg (OSM relation 1114252) and ends with the changes
-needed for your own area. The notebooks are stored with their outputs; to run one, install IduEdu and open it in
-Jupyter.
+needed for your own area. The notebooks are stored with their outputs. The button at the top of each one opens it in
+Google Colab, where it runs without installation; the data come from a small file of the repository, not from
+Overpass (:func:`~iduedu.load_example`).
 
 .. list-table::
    :header-rows: 1

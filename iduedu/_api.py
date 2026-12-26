@@ -1,6 +1,7 @@
 # pylint: disable=unused-import
 from .config import use_pbf
 from .constants.transport_specs import DEFAULT_REGISTRY, DEFAULT_REGISTRY_W_TRAIN, TransportRegistry, TransportSpec
+from .example_data import load_example
 from .graph import (
     GraphEdits,
     SteinerTree,
@@ -13,12 +14,14 @@ from .graph import (
     assign_flows,
     centrality,
     clip_urban_graph,
+    close_network_gaps,
     connected_components,
     consolidate_intersections,
     coordinate_node_ids,
     diversity,
     edge_betweenness,
     edge_stats,
+    find_network_gaps,
     graph_stats,
     group_distances_csr,
     join_urban_graphs,

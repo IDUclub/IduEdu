@@ -425,7 +425,8 @@ def _graph_data_to_urban_graph(
 
         boarding_modes = boarding_edges["v"].map(node_mode)
         by_type = boarding_edges["v"].map(nodes_gdf["type"])
-        boarding_modes = boarding_modes.fillna(by_type.where(by_type.isin(mode_specs)))
+        # where, not fillna: with no mode at all the column is float, and pandas 4 refuses to fill it with text
+        boarding_modes = boarding_modes.where(boarding_modes.notna(), by_type.where(by_type.isin(mode_specs)))
 
         unresolved = boarding_modes.isna()
         if unresolved.any():

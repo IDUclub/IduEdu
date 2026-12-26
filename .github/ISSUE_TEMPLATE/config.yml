@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://iduclub.github.io/IduEdu/
+    about: Guides, API reference and example notebooks.
+  - name: Isochrones, service provision, visibility, noise
+    url: https://github.com/IDUclub/ObjectNat/issues
+    about: These methods are in ObjectNat, which works on IduEdu graphs.

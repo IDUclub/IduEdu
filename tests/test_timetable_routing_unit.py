@@ -212,7 +212,7 @@ def test_limited_paths_follow_the_label_used_for_each_target(storage):
     assert parallel.distances.loc[0, 5] == cost
 
     for mode, destinations in [("all_to_all", [5]), ("pairwise", [5, 5])]:
-        od = graph.od_matrix(origins_nodes=[0, 4], destination_nodes=destinations, mode=mode, **options)
+        od = graph.od_matrix(origin_nodes=[0, 4], destination_nodes=destinations, mode=mode, **options)
         assert od.get_path(0, 5) == expected
         assert od.get_path(4, 5) is None
         assert od.distances.iloc[0, 0] == cost
@@ -250,7 +250,7 @@ def test_minimum_transfer_time_and_arrive_by_consistency(max_transfers):
     late = graph.single_source_dijkstra(0, target_nodes=[5], departure_time=latest + 1, **transfer)
     assert latest + 1 + late.distances.loc[5] > deadline
 
-    od = graph.od_matrix(origins_nodes=[0, 3], destination_nodes=[5], output="both", arrival_time=deadline, **transfer)
+    od = graph.od_matrix(origin_nodes=[0, 3], destination_nodes=[5], output="both", arrival_time=deadline, **transfer)
     assert od.get_path(0, 5) == backward.get_path(0)
     assert od.distances.loc[0, 5] == backward.distances.loc[0]
 
@@ -259,10 +259,10 @@ def test_transfer_buffer_reaches_analysis_kernels_and_windows():
     graph = timetable_graph()
     start = {"departure_time": 482}
     buffer = {"min_transfer_min": 3}
-    objects = {"origins_nodes": [0], "object_nodes": [5]}
+    objects = {"origin_nodes": [0], "object_nodes": [5]}
     assert graph.nearest_objects(**objects, **start, **buffer)["dist"].tolist() == [30]
     for direction in ("from", "to"):
-        endpoints = objects if direction == "from" else {"origins_nodes": [5], "object_nodes": [0]}
+        endpoints = objects if direction == "from" else {"origin_nodes": [5], "object_nodes": [0]}
         assert graph.aggregate_objects(21, direction=direction, **endpoints, **start)["count_21"].tolist() == [1]
         assert graph.aggregate_objects(21, direction=direction, **endpoints, **start, **buffer)[
             "count_21"
@@ -272,7 +272,7 @@ def test_transfer_buffer_reaches_analysis_kernels_and_windows():
     assert graph.centrality(["reach"], **reach_opts, **start).loc[0, "reach_21"] == 1
     assert graph.centrality(["reach"], **reach_opts, **start, **buffer).loc[0, "reach_21"] == 0
 
-    window = graph.od_matrix(origins_nodes=[0], destination_nodes=[5], departure_time=(482, 484), **buffer)
+    window = graph.od_matrix(origin_nodes=[0], destination_nodes=[5], departure_time=(482, 484), **buffer)
     assert window.loc[0, 5] == 29.5
 
 
@@ -289,7 +289,7 @@ def test_transfer_buffer_keeps_a_later_label_that_has_not_boarded():
 
 def test_od_matrix_and_parallel_search_never_search_backwards():
     graph = timetable_graph()
-    matrix = od_matrix(graph, origins_nodes=[0, 1, 3], destination_nodes=[4], departure_time="08:02")
+    matrix = od_matrix(graph, origin_nodes=[0, 1, 3], destination_nodes=[4], departure_time="08:02")
     assert matrix.loc[0, 4] == pytest.approx(22.0)
     assert matrix.loc[1, 4] == pytest.approx(12.0)  # the trip of 08:02 leaves A at once
     assert matrix.loc[3, 4] == pytest.approx(7 + 5)  # at C at 08:02: trip of 08:12 passes C at 08:09
@@ -297,7 +297,7 @@ def test_od_matrix_and_parallel_search_never_search_backwards():
         graph, source_nodes=[0, 3], target_nodes=[4], departure_time="08:02", output="distances"
     )
     np.testing.assert_allclose(parallel.loc[:, 4].to_numpy(), [22.0, 12.0])
-    pairwise = od_matrix(graph, origins_nodes=[0, 3], destination_nodes=[4, 4], mode="pairwise", departure_time="08:02")
+    pairwise = od_matrix(graph, origin_nodes=[0, 3], destination_nodes=[4, 4], mode="pairwise", departure_time="08:02")
     np.testing.assert_allclose(pairwise["dist"].to_numpy(), [22.0, 12.0])
 
 
@@ -339,14 +339,14 @@ def test_option_errors():
     with pytest.raises(ValueError, match="min_transfer_min needs"):
         single_source_dijkstra(graph, 0, min_transfer_min=3)
     with pytest.raises(ValueError, match="min_transfer_min needs"):
-        od_matrix(graph, origins_nodes=[0], destination_nodes=[4], mode="pairwise", min_transfer_min=3)
+        od_matrix(graph, origin_nodes=[0], destination_nodes=[4], mode="pairwise", min_transfer_min=3)
     for invalid in (-1, float("nan")):
         with pytest.raises(ValueError, match="min_transfer_min"):
             single_source_dijkstra(graph, 0, departure_time="08:00", min_transfer_min=invalid)
     with pytest.raises(ValueError, match="method='dijkstra'"):
         od_matrix(
             graph,
-            origins_nodes=[0],
+            origin_nodes=[0],
             destination_nodes=[4],
             mode="pairwise",
             method="bidirectional",
@@ -378,12 +378,12 @@ def test_arrival_time_through_a_transfer_and_in_od_tables():
         graph, 5, target_nodes=[0], reverse=True, arrival_time="08:22", output="distances", max_transfers=0
     )
     assert np.isinf(limited.loc[0])
-    matrix = od_matrix(graph, origins_nodes=[0, 3], destination_nodes=[4, 5], arrival_time="08:25")
+    matrix = od_matrix(graph, origin_nodes=[0, 3], destination_nodes=[4, 5], arrival_time="08:25")
     assert matrix.loc[0, 4] == pytest.approx(16.0)
     assert matrix.loc[3, 4] == pytest.approx(6.0)  # the trip arriving 08:24 passes C at 08:19
     assert matrix.loc[3, 5] == pytest.approx(5.0)  # line 20 leaves C at 08:20 and arrives 08:22
     with pytest.raises(ValueError, match="pairwise"):
-        od_matrix(graph, origins_nodes=[0], destination_nodes=[4], mode="pairwise", arrival_time="08:25")
+        od_matrix(graph, origin_nodes=[0], destination_nodes=[4], mode="pairwise", arrival_time="08:25")
 
 
 def test_arrival_time_option_errors():
@@ -400,7 +400,7 @@ CLOCKS = range(7 * 60 + 50, 8 * 60 + 45, 3)
 
 
 def _od(graph, origins, destinations, **clock):
-    table = od_matrix(graph, origins_nodes=origins, destination_nodes=destinations, **clock)
+    table = od_matrix(graph, origin_nodes=origins, destination_nodes=destinations, **clock)
     return table.reindex(index=origins, columns=destinations).to_numpy(dtype=float)
 
 
@@ -414,7 +414,7 @@ def test_aggregate_objects_follows_the_timetable(direction, key):
     graph = timetable_graph()
     for clock in CLOCKS:
         sums = aggregate_objects(
-            graph, [10, 20, 30], origins_nodes=ORIGINS, object_nodes=OBJECTS, direction=direction, **{key: clock}
+            graph, [10, 20, 30], origin_nodes=ORIGINS, object_nodes=OBJECTS, direction=direction, **{key: clock}
         )
         # The time stays at the end it is given for: origins leave (from) or are reached (to) at it, or the
         # objects are reached (from, arrival) or left (to, departure) at it.
@@ -432,7 +432,7 @@ def test_nearest_objects_and_centrality_follow_the_timetable():
 
     graph = timetable_graph()
     for clock in CLOCKS:
-        found = nearest_objects(graph, origins_nodes=ORIGINS, object_nodes=OBJECTS, k=4, departure_time=clock)
+        found = nearest_objects(graph, origin_nodes=ORIGINS, object_nodes=OBJECTS, k=4, departure_time=clock)
         costs = _od(graph, ORIGINS, OBJECTS, departure_time=clock)
         for row, origin in enumerate(ORIGINS):
             expected = sorted(c for c in costs[row] if np.isfinite(c))
@@ -456,20 +456,20 @@ def test_aggregations_with_a_time_reject_bad_combinations():
 
     graph = timetable_graph()
     with pytest.raises(ValueError, match="nearest_objects"):
-        nearest_objects(graph, origins_nodes=[0], object_nodes=[4], arrival_time="09:00")
+        nearest_objects(graph, origin_nodes=[0], object_nodes=[4], arrival_time="09:00")
     with pytest.raises(ValueError, match="max_transfers"):
-        aggregate_objects(graph, 10, origins_nodes=[0], object_nodes=[4], max_transfers=1)
+        aggregate_objects(graph, 10, origin_nodes=[0], object_nodes=[4], max_transfers=1)
     with pytest.raises(ValueError, match="time_min"):
-        aggregate_objects(graph, 10, origins_nodes=[0], object_nodes=[4], weight="length_meter", departure_time=480)
+        aggregate_objects(graph, 10, origin_nodes=[0], object_nodes=[4], weight="length_meter", departure_time=480)
     with pytest.raises(ValueError, match="betweenness"):
         centrality(graph, ["betweenness"], weight="time_min", direction="to", arrival_time=480)
     with pytest.raises(ValueError, match="direction"):
         centrality(graph, ["reach"], weight="time_min", direction="to", departure_time=480)
-    limited = aggregate_objects(graph, 30, origins_nodes=[0], object_nodes=[5], departure_time=480, max_transfers=0)
+    limited = aggregate_objects(graph, 30, origin_nodes=[0], object_nodes=[5], departure_time=480, max_transfers=0)
     assert limited["count_30"].tolist() == [0]
-    assert graph.aggregate_objects(30, origins_nodes=[0], object_nodes=[5], departure_time=480)[
-        "count_30"
-    ].tolist() == [1]
+    assert graph.aggregate_objects(30, origin_nodes=[0], object_nodes=[5], departure_time=480)["count_30"].tolist() == [
+        1
+    ]
 
 
 def test_route_stop_is_reached_when_the_trip_leaves():

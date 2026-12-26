@@ -17,6 +17,12 @@ msgstr ""
 msgid "GTFS public transport"
 msgstr "Общественный транспорт из GTFS"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/gtfs_public_transport.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/gtfs_public_transport.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "This notebook builds static public-transport `UrbanGraph` objects from GTFS Schedule feeds: it reads and validates a feed, selects a service day and time window, merges several feeds of one city, and joins the result to an OpenStreetMap walking network for routing."
 msgstr "Этот ноутбук строит статические графы `UrbanGraph` общественного транспорта по фидам GTFS Schedule: читает и проверяет фид, выбирает день обслуживания и окно времени, объединяет несколько фидов одного города и присоединяет результат к пешеходной сети OpenStreetMap для маршрутизации."
 

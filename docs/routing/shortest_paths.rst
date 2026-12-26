@@ -42,7 +42,7 @@ One path between two nodes, alternative routes and the k shortest routes are des
 Inputs
 ------
 
-Sources, origins and destinations are node ids (``source_node``, ``source_nodes``, ``origins_nodes``,
+Sources, origins and destinations are node ids (``source_node``, ``source_nodes``, ``origin_nodes``,
 ``destination_nodes``) or tables of objects (``gdf_sources``, ``gdf_origins``, ``gdf_destinations``). A table with
 a ``graph_node_id`` column (the name is set by ``graph_node_column``) is used as is; otherwise every geometry is
 matched to its nearest graph node with :func:`nearest_nodes`. Objects matched to the same node share one search, and
@@ -89,7 +89,7 @@ keep the node of every input object in ``attrs`` (``origin_nodes``, ``destinatio
 source) and ``dist``; equal costs go to the source that comes first in the graph's node order.
 
 Use ``distance_format="dense"`` with ``output="distances"`` or ``output="both"`` to get a NumPy array with
-``np.inf`` for unreachable or out-of-cutoff pairs. For example, ``graph.od_matrix(origins_nodes=origins,
+``np.inf`` for unreachable or out-of-cutoff pairs. For example, ``graph.od_matrix(origin_nodes=origins,
 destination_nodes=targets, distance_format="dense", output="both", path_storage="lazy")`` stores the array
 on ``result.distances``. Array positions follow input order, including duplicates, and match ``get_path_at``
 and the pandas path table. Pairwise, single-source and multi-source dense arrays have one value per row.

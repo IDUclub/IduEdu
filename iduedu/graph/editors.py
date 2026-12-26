@@ -12,14 +12,12 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import substring
 
 from iduedu import _rust
+from iduedu._renamed import renamed_parameters
 from iduedu.graph.layers import edges_on_foot
 from iduedu.graph.routes import join_routes
 from iduedu.graph.timetable import concat_timetables
 from iduedu.graph.urban_graph import UrbanGraph
-from iduedu.graph.validation import (
-    matching_edge_positions,
-    validate_applied_changes,
-)
+from iduedu.graph.validation import matching_edge_positions, validate_applied_changes, with_string_dtypes_of
 
 # Objects closer than this to their attachment point are mapped onto the existing node instead of
 # getting a dedicated node: a shorter connector rounds to a zero length edge and cannot connect
@@ -188,8 +186,9 @@ def _hashed_node_ids(nodes: gpd.GeoDataFrame, coordinate_ids: np.ndarray, shared
     return ids
 
 
+@renamed_parameters(graph_gdf="graph")
 def relabel_urban_graph(
-    graph_gdf: UrbanGraph,
+    graph: UrbanGraph,
     *,
     by: Literal["range", "coordinates"] = "range",
     on_duplicate: Literal["raise", "hash"] = "raise",
@@ -201,7 +200,7 @@ def relabel_urban_graph(
     recalculated after relabeling to keep ``['u', 'v', 'k']`` unique.
 
     Args:
-        graph_gdf: Source graph.
+        graph: Source graph.
         by: ``"range"`` numbers the nodes ``0 .. n - 1`` in their order. ``"coordinates"``
             packs the latitude and longitude of every node, rounded to 1e-7 degree (the
             precision of OpenStreetMap), into one int64 id. Such ids do not change when the
@@ -221,16 +220,15 @@ def relabel_urban_graph(
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
     """
-
-    nodes = graph_gdf.nodes_gdf
-    edges = graph_gdf.edges_gdf
+    nodes = graph.nodes_gdf
+    edges = graph.edges_gdf
 
     if by == "range":
         new_index = pd.RangeIndex(len(nodes))
     elif by == "coordinates":
         if on_duplicate not in ("raise", "hash"):
             raise ValueError(f"on_duplicate must be 'raise' or 'hash', got {on_duplicate!r}")
-        geometry = nodes.geometry if nodes.crs is not None else nodes.geometry.set_crs(graph_gdf.crs)
+        geometry = nodes.geometry if nodes.crs is not None else nodes.geometry.set_crs(graph.crs)
         ids = coordinate_node_ids(geometry)
         shared = pd.Index(ids).duplicated(keep=False)
         if shared.any():
@@ -266,12 +264,12 @@ def relabel_urban_graph(
         ids = new_index.to_numpy()
         edges["u"] = ids[u_position]
         edges["v"] = ids[v_position]
-        if not edges.empty and graph_gdf.is_multigraph:
+        if not edges.empty and graph.is_multigraph:
             edges["k"] = _relabel_multigraph_keys(edges, u_position, v_position, len(nodes))
 
-    relabeled_graph = graph_gdf._with_validated_tables(nodes, edges)  # pylint: disable=protected-access
+    relabeled_graph = graph._with_validated_tables(nodes, edges)  # pylint: disable=protected-access
     # A caller can designate a relabeled key as the direction column or active geometry.
-    if graph_gdf.edge_direction_column in ("u", "v", "k") or getattr(edges, "active_geometry_name", None) in (
+    if graph.edge_direction_column in ("u", "v", "k") or getattr(edges, "active_geometry_name", None) in (
         "u",
         "v",
         "k",
@@ -292,7 +290,8 @@ def _relabel_multigraph_keys(edges, u, v, node_count):
     return keys
 
 
-def subgraph_by_nodes(graph_gdf: UrbanGraph, nodes) -> UrbanGraph:
+@renamed_parameters(graph_gdf="graph")
+def subgraph_by_nodes(graph: UrbanGraph, nodes) -> UrbanGraph:
     """
     Return an induced ``UrbanGraph`` subgraph for the provided node ids.
 
@@ -302,20 +301,19 @@ def subgraph_by_nodes(graph_gdf: UrbanGraph, nodes) -> UrbanGraph:
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
     """
-
-    if not isinstance(graph_gdf, UrbanGraph):
-        raise TypeError(f"graph_gdf must be UrbanGraph, got {type(graph_gdf).__name__}")
+    if not isinstance(graph, UrbanGraph):
+        raise TypeError(f"graph must be UrbanGraph, got {type(graph).__name__}")
 
     nodes_index = pd.Index(nodes)
-    graph_nodes = graph_gdf.nodes_gdf
+    graph_nodes = graph.nodes_gdf
     missing_nodes = nodes_index.difference(graph_nodes.index)
 
     if len(missing_nodes) > 0:
         raise ValueError(f"nodes contain ids absent in graph.nodes_gdf.index: {missing_nodes[:10].tolist()}")
 
-    sub_nodes, sub_edges = _induced_tables(graph_gdf, graph_nodes.index.isin(nodes_index))
+    sub_nodes, sub_edges = _induced_tables(graph, graph_nodes.index.isin(nodes_index))
 
-    return graph_gdf._with_validated_tables(sub_nodes, sub_edges)  # pylint: disable=protected-access
+    return graph._with_validated_tables(sub_nodes, sub_edges)  # pylint: disable=protected-access
 
 
 def _induced_tables(graph, keep_nodes):
@@ -329,7 +327,8 @@ def _induced_tables(graph, keep_nodes):
     return nodes, edges
 
 
-def clip_urban_graph(graph_gdf: UrbanGraph, polygon: BaseGeometry | gpd.GeoSeries | gpd.GeoDataFrame) -> UrbanGraph:
+@renamed_parameters(graph_gdf="graph")
+def clip_urban_graph(graph: UrbanGraph, polygon: BaseGeometry | gpd.GeoSeries | gpd.GeoDataFrame) -> UrbanGraph:
     """
     Clip graph nodes by geometry and keep only edges with retained endpoints.
 
@@ -343,12 +342,12 @@ def clip_urban_graph(graph_gdf: UrbanGraph, polygon: BaseGeometry | gpd.GeoSerie
     # Imported here: graph_inputs imports this module's package at import time.
     from iduedu.graph.graph_inputs import area_in_crs  # pylint: disable=import-outside-toplevel
 
-    nodes = graph_gdf.nodes_gdf.copy()
-    edges = graph_gdf.edges_gdf.copy()
+    nodes = graph.nodes_gdf.copy()
+    edges = graph.edges_gdf.copy()
 
     if not isinstance(nodes, gpd.GeoDataFrame):
         raise TypeError(f"graph.nodes_gdf must be GeoDataFrame, got {type(nodes).__name__}")
-    polygon = area_in_crs(polygon, nodes.crs or graph_gdf.crs, "polygon")
+    polygon = area_in_crs(polygon, nodes.crs or graph.crs, "polygon")
 
     nodes = nodes.clip(polygon, keep_geom_type=True)
 
@@ -360,14 +359,14 @@ def clip_urban_graph(graph_gdf: UrbanGraph, polygon: BaseGeometry | gpd.GeoSerie
     return UrbanGraph(
         nodes_gdf=nodes,
         edges_gdf=edges,
-        is_multigraph=graph_gdf.is_multigraph,
-        is_directed=graph_gdf.is_directed,
-        edge_direction_column=graph_gdf.edge_direction_column,
-        adjacency_weight=graph_gdf.adjacency_weight,
-        crs=graph_gdf.crs,
-        graph_type=graph_gdf.type,
-        routes=graph_gdf.routes,
-        timetable=graph_gdf.timetable,
+        is_multigraph=graph.is_multigraph,
+        is_directed=graph.is_directed,
+        edge_direction_column=graph.edge_direction_column,
+        adjacency_weight=graph.adjacency_weight,
+        crs=graph.crs,
+        graph_type=graph.type,
+        routes=graph.routes,
+        timetable=graph.timetable,
     )
 
 
@@ -388,7 +387,6 @@ def join_urban_graphs(
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
     """
-
     if not isinstance(left, UrbanGraph):
         raise TypeError(f"left must be UrbanGraph, got {type(left).__name__}")
     if not isinstance(right, UrbanGraph):
@@ -675,9 +673,10 @@ def _restore_split_attributes(edges, connectors, split, direction_column):
     return new_edges.drop(columns="edge_index")
 
 
+@renamed_parameters(graph_gdf="graph", objects_gdf="gdf_objects")
 def project_objects2urban_graph(
-    graph_gdf: UrbanGraph,
-    objects_gdf: gpd.GeoDataFrame,
+    graph: UrbanGraph,
+    gdf_objects: gpd.GeoDataFrame,
     speed_m_per_min: float,
     *,
     max_dist: float | None = None,
@@ -702,8 +701,8 @@ def project_objects2urban_graph(
     divided by ``speed_m_per_min``, with the time rounded to two decimal places.
 
     Args:
-        graph_gdf: Source urban graph.
-        objects_gdf: Objects to connect to the graph. The index should be a stable
+        graph: Source urban graph.
+        gdf_objects: Objects to connect to the graph. The index should be a stable
             object identifier, such as ``object_id`` or ``building_id``.
         speed_m_per_min: Movement speed on created connector edges, in meters per
             minute. For 5 km/h use ``5 * 1000 / 60``.
@@ -724,22 +723,21 @@ def project_objects2urban_graph(
         objects may share one node when they project to the same point.
 
     Raises:
-        TypeError: If ``objects_gdf`` is not a GeoDataFrame.
+        TypeError: If ``gdf_objects`` is not a GeoDataFrame.
         ValueError: If objects are empty or speed/distance parameters are invalid.
 
     See also:
         https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
     """
-
     return _project_objects(
-        graph_gdf.nodes_gdf,
-        graph_gdf.edges_gdf,
-        objects_gdf,
+        graph.nodes_gdf,
+        graph.edges_gdf,
+        gdf_objects,
         speed_m_per_min,
-        crs=graph_gdf.crs,
-        is_multigraph=graph_gdf.is_multigraph,
-        is_directed=graph_gdf.is_directed,
-        direction_column=graph_gdf.edge_direction_column,
+        crs=graph.crs,
+        is_multigraph=graph.is_multigraph,
+        is_directed=graph.is_directed,
+        direction_column=graph.edge_direction_column,
         max_dist=max_dist,
         add_link_edge=add_link_edge,
     )
@@ -759,11 +757,11 @@ def _project_objects(
     add_link_edge,
 ):
     if not isinstance(objects_gdf, gpd.GeoDataFrame):
-        raise TypeError(f"objects_gdf must be GeoDataFrame, got {type(objects_gdf).__name__}")
+        raise TypeError(f"gdf_objects must be GeoDataFrame, got {type(objects_gdf).__name__}")
     if objects_gdf.empty:
-        raise ValueError("objects_gdf is empty")
+        raise ValueError("gdf_objects is empty")
     if objects_gdf.index.has_duplicates:
-        raise ValueError("objects_gdf.index must be unique")
+        raise ValueError("gdf_objects.index must be unique")
     if speed_m_per_min <= 0:
         raise ValueError(f"default_speed_m_per_min must be > 0, got {speed_m_per_min}")
     if max_dist is not None and max_dist <= 0:
@@ -894,7 +892,8 @@ def _update_edges(edges: gpd.GeoDataFrame, updates: pd.DataFrame, key_cols: list
     return edges
 
 
-def apply_urban_graph_changes(graph_gdf: UrbanGraph, changes: UrbanGraphChanges) -> UrbanGraph:
+@renamed_parameters(graph_gdf="graph")
+def apply_urban_graph_changes(graph: UrbanGraph, changes: UrbanGraphChanges) -> UrbanGraph:
     """Apply prepared changes to an ``UrbanGraph``.
 
     The function removes edges listed in ``changes.edges_to_delete``, sets the values of
@@ -902,7 +901,7 @@ def apply_urban_graph_changes(graph_gdf: UrbanGraph, changes: UrbanGraphChanges)
     The new graph has no cached adjacency matrix; routing builds it on the first query.
 
     Args:
-        graph_gdf: Source graph.
+        graph: Source graph.
         changes: Changes prepared by :func:`project_objects2urban_graph` or created
             manually.
 
@@ -917,22 +916,21 @@ def apply_urban_graph_changes(graph_gdf: UrbanGraph, changes: UrbanGraphChanges)
     See also:
         https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
     """
-
-    if graph_gdf.is_multigraph != changes.is_multigraph:
+    if graph.is_multigraph != changes.is_multigraph:
         raise ValueError("graph.is_multigraph and changes.is_multigraph mismatch")
-    if graph_gdf.is_directed != changes.is_directed:
+    if graph.is_directed != changes.is_directed:
         raise ValueError("graph.is_directed and changes.is_directed mismatch")
 
-    nodes, edges = _apply_graph_changes_to_tables(graph_gdf.nodes_gdf, graph_gdf.edges_gdf, changes)
-    graph = graph_gdf._with_validated_tables(nodes, edges)  # pylint: disable=protected-access
-    validate_applied_changes(graph_gdf, graph, changes, changes._edge_key_cols())  # pylint: disable=protected-access
-    return graph
+    nodes, edges = _apply_graph_changes_to_tables(graph.nodes_gdf, graph.edges_gdf, changes)
+    result = graph._with_validated_tables(nodes, edges)  # pylint: disable=protected-access
+    validate_applied_changes(graph, result, changes, changes._edge_key_cols())  # pylint: disable=protected-access
+    return result
 
 
 def _apply_graph_changes_to_tables(source_nodes, source_edges, changes):
     nodes, edges = source_nodes, source_edges
-    new_nodes = changes.nodes_gdf
-    new_edges = changes.edges_gdf
+    new_nodes = with_string_dtypes_of(source_nodes, changes.nodes_gdf)
+    new_edges = with_string_dtypes_of(source_edges, changes.edges_gdf)
     edges_to_delete = changes.edges_to_delete
     edges_to_update = changes.edges_to_update
 

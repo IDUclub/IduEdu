@@ -1,0 +1,83 @@
+name: Newest dependencies
+
+# The other workflows run in the environment of the day a pull request was opened, while pip gives a new user the
+# newest versions of every day after the release. This weekly run tests what that user gets, so a breaking pandas or
+# geopandas release is seen here first. GitHub emails about a failed scheduled run.
+on:
+  schedule:
+    # Sunday 05:23 UTC: not at the full hour, when GitHub starts most scheduled runs
+    - cron: "23 5 * * 0"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/newest-dependencies.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  released:
+    name: Release from PyPI, Python ${{ matrix.python-version }}
+    # a pull request cannot repair a version that is already released
+    if: github.event_name != 'pull_request' && github.repository == 'IDUclub/IduEdu'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
+    steps:
+      - name: Checkout repository with tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # The tests of the released version run against the installed package, so its sources are moved out of the way.
+      # pytest keeps the version range of the project: its own changes say nothing about the library.
+      - name: Install the latest release with the newest dependencies
+        run: |
+          tag="$(git describe --tags --abbrev=0 --match 'v*')"
+          git checkout --quiet "$tag"
+          mv iduedu "$RUNNER_TEMP/iduedu-sources"
+          python -m pip install --upgrade pip
+          python -m pip install --only-binary iduedu "iduedu[io,elevation]==${tag#v}" --group test
+          python -m pip list
+
+      - name: Run offline tests
+        run: python -m pytest -q
+
+  source:
+    name: Source, Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # uv.lock is not committed, so pip resolves the newest allowed versions
+      - name: Build and install with the newest dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[io,elevation]" --group test
+          python -m pip list
+
+      # a deprecation warning raised by iduedu code is an error, see filterwarnings in pyproject.toml
+      - name: Run offline tests
+        run: python -m pytest -q

@@ -226,8 +226,8 @@ def test_path_routing_is_available_through_methods_and_public_api():
 
     method_path = graph.single_source_dijkstra_path(0, 3)
     function_path = single_source_dijkstra_path(graph, 0, 3)
-    method_matrix = graph.od_matrix(origins_nodes=[0], destination_nodes=[3], max_workers=1, output="paths")
-    function_matrix = od_matrix(graph, origins_nodes=[0], destination_nodes=[3], max_workers=1, output="paths")
+    method_matrix = graph.od_matrix(origin_nodes=[0], destination_nodes=[3], max_workers=1, output="paths")
+    function_matrix = od_matrix(graph, origin_nodes=[0], destination_nodes=[3], max_workers=1, output="paths")
     method_edges = graph.path_to_edges(method_path)
     function_edges = path_to_edges(graph, function_path)
 

@@ -122,7 +122,7 @@ def _route_neighbourhood(frame: pd.DataFrame, radii: dict[str, float]) -> pd.Dat
 
 
 def _number_features(frame: pd.DataFrame, radius: float) -> pd.DataFrame:
-    refs = frame["ref"].fillna("").astype(str).str.extract(r"(\d+)", expand=False)
+    refs = frame["ref"].astype(object).fillna("").astype(str).str.extract(r"(\d+)", expand=False)
     numbers = np.array([int(ref) if isinstance(ref, str) else np.nan for ref in refs], dtype=object)
     midpoints = _midpoints(frame)
     valid = refs.notna().to_numpy() & np.isfinite(midpoints).all(axis=1)
@@ -142,10 +142,12 @@ def _number_features(frame: pd.DataFrame, radius: float) -> pd.DataFrame:
 
 
 def _tag_features(routes: pd.DataFrame) -> pd.DataFrame:
-    ref = routes["ref"].fillna("").astype(str).str.strip()
-    name = routes["name"].fillna("").astype(str)
-    text = routes["ref"].fillna("").astype(str) + " " + name
-    service = routes["service"].fillna("").astype(str).str.lower()
+    # through object: a column without a single value is float, and pandas 4 refuses to fill it with text
+    tags = routes[["ref", "name", "service"]].astype(object).fillna("").astype(str)
+    ref = tags["ref"].str.strip()
+    name = tags["name"]
+    text = tags["ref"] + " " + name
+    service = tags["service"].str.lower()
     mode = routes["mode"]
     digits = ref.str.count(r"\d")
     key = ref.str.lower().str.replace(r"\s+", "", regex=True)

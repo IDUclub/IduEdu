@@ -59,7 +59,7 @@ def _departures(graph, pattern=0):
 
 
 def _od(graph, origin, dest, **kwargs):
-    return graph.od_matrix(origins_nodes=[origin], destination_nodes=[dest], **kwargs).loc[origin, dest]
+    return graph.od_matrix(origin_nodes=[origin], destination_nodes=[dest], **kwargs).loc[origin, dest]
 
 
 def test_seeded_service_day_and_edge_annotations():

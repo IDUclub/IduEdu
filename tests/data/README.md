@@ -8,4 +8,7 @@
 iduedu.download_osm_pbf(osm_id=1114252, region="northwestern-fed-district", update=True, overwrite=True)
 ```
 
+`iduedu.load_example` gives the same file to users: after a renewal put its new SHA-256 into `iduedu/example_data.py`
+and run the example notebooks again.
+
 © OpenStreetMap contributors, available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/).

@@ -166,6 +166,19 @@ def matching_edge_positions(edges, keys, key_cols):
     return positions, key_index.get_indexer(edge_index)
 
 
+def with_string_dtypes_of(source: gpd.GeoDataFrame, added: gpd.GeoDataFrame | None) -> gpd.GeoDataFrame | None:
+    """Give the added columns the string types of the source, so that a few rows do not turn a column into objects."""
+    if added is None or added.empty:
+        return added
+    types = {}
+    for name in added.columns.intersection(source.columns):
+        target = source[name].dtype
+        if added[name].dtype != target and isinstance(target, pd.StringDtype):
+            if added[name].dropna().map(type).eq(str).all():
+                types[name] = target
+    return added.astype(types) if types else added
+
+
 def validate_applied_changes(source, graph, changes, key_cols):
     """Check the resulting rows affected by changes to a valid graph."""
     source_nodes, source_edges = source.nodes_gdf, source.edges_gdf

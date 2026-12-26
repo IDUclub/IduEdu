@@ -13,6 +13,7 @@ Notes for writing code:
 - Speeds are metres per minute: 5 km/h is `5 * 1000 / 60`.
 - `od_matrix` returns a pandas DataFrame with sparse columns; unreachable pairs are `inf`. Use `.sparse.to_dense()` for a dense table.
 - Names from versions before 3.0, such as `single_source_dijkstra_path_length`, no longer exist. See [Upgrading to 3.0](https://iduclub.github.io/IduEdu/upgrading.html).
+- Parameters renamed in 3.10: `origins_nodes` is `origin_nodes`, `objects_gdf` is `gdf_objects`, `graph_gdf` is `graph`.
 - Isochrones, service provision, visibility, noise and insolation are in [ObjectNat](https://iduclub.github.io/ObjectNat/llms.txt), which works on IduEdu graphs.
 
 ## Tasks and functions
@@ -32,6 +33,7 @@ Notes for writing code:
 | Timetable for a network without GTFS | `generate_timetable` |
 | Edges and stops of a transit route, routes in an area | `route_edges`, `route_stops`, `routes_in_area` |
 | Shops, schools, buildings or land use from OSM as a GeoDataFrame | `get_osm_features` |
+| Ready example data without downloads from Overpass | `load_example` |
 | Boundary polygon of a territory | `get_4326_boundary` |
 | Read OSM from a local file instead of Overpass | `use_pbf`, `PbfSource`, `snapshot_time` |
 | Download an .osm.pbf extract from Geofabrik | `download_osm_pbf`, `download_geofabrik_region`, `find_geofabrik_region`, `geofabrik_regions` |
@@ -54,7 +56,8 @@ Notes for writing code:
 | Save and load a graph | `write_urban_graph`, `read_urban_graph` |
 | Graph node or edge nearest to buildings or services | `nearest_nodes`, `nearest_edges` |
 | Insert buildings or services into a graph | `project_objects2urban_graph`, `apply_urban_graph_changes`, `UrbanGraphChanges` |
-| Scenario: new, closed or changed streets | `GraphEdits`, `resolve_graph_edits` |
+| Scenario or graph editor: new, closed or changed streets, junctions and bridges, places to check | `GraphEdits`, `resolve_graph_edits` |
+| Footpaths that stop short of a nearby street | `find_network_gaps`, `close_network_gaps` |
 | Clip, subset and join graphs | `clip_urban_graph`, `subgraph_by_nodes`, `join_urban_graphs` |
 | Stable node ids from coordinates | `relabel_urban_graph`, `coordinate_node_ids` |
 | Simplify a graph and merge complex junctions | `simplify_graph`, `simplify_multiedges`, `consolidate_intersections` |

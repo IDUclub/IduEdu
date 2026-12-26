@@ -34,7 +34,7 @@ def main():
     )
     rng = np.random.default_rng(28)
     params = dict(
-        origins_nodes=rng.choice(side * side, 60, replace=False),
+        origin_nodes=rng.choice(side * side, 60, replace=False),
         destination_nodes=rng.choice(side * side, 100, replace=False),
         cutoff=25,
         max_workers=1,

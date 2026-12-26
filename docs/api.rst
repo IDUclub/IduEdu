@@ -39,6 +39,7 @@ Building graphs
     TransportRegistry
     get_4326_boundary
     get_osm_features
+    load_example
     use_pbf
     download_osm_pbf
     download_geofabrik_region
@@ -78,6 +79,8 @@ The graph model
     nearest_edges
     project_objects2urban_graph
     apply_urban_graph_changes
+    find_network_gaps
+    close_network_gaps
     UrbanGraphChanges
     GraphEdits
     coordinate_node_ids

@@ -9,7 +9,7 @@
 [![GitHub](https://img.shields.io/badge/GitHub-IDUclub%2FIduEdu-181717?logo=github)](https://github.com/IDUclub/IduEdu)
 
 <p align="center">
-<img src="./docs/_static/iduedu_header.svg" alt="IduEdu logo banner" width="100%">
+<img src="https://raw.githubusercontent.com/IDUclub/IduEdu/main/docs/_static/iduedu_header.svg" alt="IduEdu logo banner" width="100%">
 </p>
 
 **IduEdu** is an open-source Python library for building and analysing multimodal city networks. It reads
@@ -32,7 +32,7 @@ Documentation: <https://iduclub.github.io/IduEdu/>
 | Walking and driving in one graph, with the time to reach and to park the car | `get_walk_drive_graph`, `join_walk_drive_graph` | [Street graphs](https://iduclub.github.io/IduEdu/building/streets.html) |
 | Walking and public transport in one graph | `get_intermodal_graph`, `join_pt_walk_graph` | [Intermodal graphs](https://iduclub.github.io/IduEdu/building/intermodal.html) |
 | Graph tables, validation, `.urbangraph` archives, NetworkX conversion | `UrbanGraph`, `read_urban_graph` | [UrbanGraph model](https://iduclub.github.io/IduEdu/graph/urban_graph.html) |
-| Clipping, joins, components, scenario edits, objects projected onto edges | `clip_urban_graph`, `apply_urban_graph_changes` | [Graph operations](https://iduclub.github.io/IduEdu/graph/operations.html) |
+| Clipping, joins, components, scenario edits with bridges and junctions, gaps in footpaths, objects projected onto edges | `clip_urban_graph`, `resolve_graph_edits`, `find_network_gaps` | [Graph operations](https://iduclub.github.io/IduEdu/graph/operations.html) |
 | Costs and routes from many sources, origin-destination matrices | `od_matrix`, `single_source_dijkstra` | [Shortest paths](https://iduclub.github.io/IduEdu/routing/shortest_paths.html) |
 | One route by bidirectional search, A* or ALT; alternatives; k shortest routes | `shortest_path`, `k_shortest_paths` | [Point to point](https://iduclub.github.io/IduEdu/routing/point_to_point.html) |
 | Routing by timetable on GTFS or OSM; depart at a time, arrive by a deadline, or average over a window | `generate_timetable`, `departure_time` / `arrival_time` in routing functions | [Timetable routing](https://iduclub.github.io/IduEdu/routing/timetable.html) |
@@ -42,8 +42,8 @@ Documentation: <https://iduclub.github.io/IduEdu/>
 | Trips spread over destinations and summed on the edges | `assign_flows` | [Flows](https://iduclub.github.io/IduEdu/analysis/flows.html) |
 | Heights, grades and travel times that depend on the slope | `add_elevation`, `apply_grade_speed` | [Elevation](https://iduclub.github.io/IduEdu/analysis/elevation.html) |
 
-Every topic has an executable notebook among the [examples](https://iduclub.github.io/IduEdu/examples/index.html);
-all functions are listed in the [API reference](https://iduclub.github.io/IduEdu/api.html).
+Every topic has a notebook among the [examples](https://iduclub.github.io/IduEdu/examples/index.html) that opens in
+Google Colab; all functions are listed in the [API reference](https://iduclub.github.io/IduEdu/api.html).
 
 ## Performance
 
@@ -66,10 +66,22 @@ pip install iduedu
 
 Python 3.11–3.14 on Linux, macOS and Windows. Wheels contain the compiled Rust core; building from source needs a
 stable Rust toolchain (1.82 or newer). Extras: `iduedu[io]` for `.urbangraph` archives, `iduedu[elevation]` for
-elevation rasters. NetworkX is optional and needed only by the conversion helpers. Coming from 2.x: see
-[Upgrading to 3.0](https://iduclub.github.io/IduEdu/upgrading.html).
+elevation rasters, `iduedu[examples]` for the example notebooks. NetworkX is optional and needed only by the
+conversion helpers. Coming from 2.x: see [Upgrading to 3.0](https://iduclub.github.io/IduEdu/upgrading.html).
 
 ## Quickstart
+
+A ready graph of one district, walking and public transport, without Overpass:
+
+```python
+import iduedu
+
+graph = iduedu.load_example("graph")
+nodes = graph.nodes_gdf.index
+minutes, route = graph.shortest_path(nodes[0], nodes[-1])
+```
+
+Your own territory:
 
 ```python
 import iduedu
@@ -103,7 +115,7 @@ make lint
 make docs
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) describes testing, Conventional Commits and releases. Releases are made by
+[CONTRIBUTING.md](https://github.com/IDUclub/IduEdu/blob/main/CONTRIBUTING.md) describes testing, Conventional Commits and releases. Releases are made by
 python-semantic-release from the commits on `main`; versions and tags are never set by hand.
 
 ## Contacts
@@ -125,11 +137,11 @@ Intelligence for the period up to 2030 (agreement 70-2021-00187)
 
 ## License
 
-IduEdu is distributed under the BSD 3-Clause License. See [LICENSE.txt](LICENSE.txt) for details.
+IduEdu is distributed under the BSD 3-Clause License. See [LICENSE.txt](https://github.com/IDUclub/IduEdu/blob/main/LICENSE.txt) for details.
 
 ## Citing IduEdu
 
-If you use IduEdu in research, please cite it. Citation metadata is kept in [`CITATION.cff`](CITATION.cff); on
+If you use IduEdu in research, please cite it. Citation metadata is kept in [`CITATION.cff`](https://github.com/IDUclub/IduEdu/blob/main/CITATION.cff); on
 GitHub, **Cite this repository** in the repository sidebar copies it as APA or BibTeX. Publications describing
 IduEdu will be listed below.
 

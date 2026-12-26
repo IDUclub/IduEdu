@@ -16,6 +16,7 @@ from scipy import sparse
 from scipy.sparse import csgraph
 from shapely.geometry.base import BaseGeometry
 
+from iduedu._renamed import renamed_parameters
 from iduedu.constants.transport_specs import DEFAULT_REGISTRY_W_TRAIN
 from iduedu.graph.graph_inputs import area_in_crs, geometries_in_crs, projected_crs, resolve_graph_nodes_input
 from iduedu.graph.routing import _positions, _prepare_graph
@@ -514,10 +515,11 @@ def local_stats(
     return pd.DataFrame(out, index=labels.rename("node"))
 
 
+@renamed_parameters(origins_nodes="origin_nodes")
 def route_directness(
     urban_graph: UrbanGraph,
     *,
-    origins_nodes: Iterable[Any] | None = None,
+    origin_nodes: Iterable[Any] | None = None,
     destination_nodes: Iterable[Any] | None = None,
     gdf_origins: pd.DataFrame | None = None,
     gdf_destinations: pd.DataFrame | None = None,
@@ -534,7 +536,7 @@ def route_directness(
 
     Args:
         urban_graph: Graph in a projected (metric) CRS.
-        origins_nodes: Origin node ids, or
+        origin_nodes: Origin node ids, or
         gdf_origins: origin objects (with ``graph_node_column`` or matched to their nearest nodes).
         destination_nodes: Destination node ids, or
         gdf_destinations: destination objects. Without destinations the origins are used.
@@ -549,17 +551,17 @@ def route_directness(
     """
     projected_crs(urban_graph, "route_directness")
 
-    def resolve(node_ids, gdf, name):
+    def resolve(node_ids, gdf, nodes_name, gdf_name):
         return resolve_graph_nodes_input(
             urban_graph=urban_graph,
             nodes=node_ids,
             gdf=gdf,
             graph_node_column=graph_node_column,
-            nodes_name=f"{name}_nodes",
-            gdf_name=f"gdf_{name}",
+            nodes_name=nodes_name,
+            gdf_name=gdf_name,
         )
 
-    if origins_nodes is None and gdf_origins is None:
+    if origin_nodes is None and gdf_origins is None:
         if destination_nodes is not None or gdf_destinations is not None:
             raise ValueError("Pass origins together with destinations")
         if isinstance(sample, bool) or not isinstance(sample, (int, np.integer)) or sample < 2:
@@ -568,11 +570,11 @@ def route_directness(
         picked = np.sort(np.random.default_rng(seed).choice(len(index), size=min(sample, len(index)), replace=False))
         origins = destinations = pd.Series(index[picked], index=index[picked])
     else:
-        origins = resolve(origins_nodes, gdf_origins, "origins")
+        origins = resolve(origin_nodes, gdf_origins, "origin_nodes", "gdf_origins")
         if destination_nodes is None and gdf_destinations is None:
             destinations = origins
         else:
-            destinations = resolve(destination_nodes, gdf_destinations, "destination")
+            destinations = resolve(destination_nodes, gdf_destinations, "destination_nodes", "gdf_destinations")
 
     csr = _prepare_graph(urban_graph, weight="length_meter", cutoff=None, reverse=False)
     sources = _positions(urban_graph, origins.to_numpy())
