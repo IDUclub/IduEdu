@@ -1,7 +1,7 @@
 [project]
 name = "iduedu"
 # kept in sync with rust/Cargo.toml, iduedu/_version.py and CITATION.cff by python-semantic-release
-version = "3.9.0"
+version = "3.10.0"
 description = "Street, public transport and multimodal city networks from OpenStreetMap and GTFS: shortest paths, travel time matrices and accessibility, with a Rust core"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"

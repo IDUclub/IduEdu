@@ -2,6 +2,43 @@
 
 <!-- version list -->
 
+## v3.10.0 (2026-12-26)
+
+### Continuous Integration
+
+- Stop running the tests on macOS ([#55](https://github.com/IDUclub/IduEdu/pull/55),
+  [`111da9b`](https://github.com/IDUclub/IduEdu/commit/111da9b9f83ccbe13b07fbb57f8f62d61fdaf349))
+
+Hosted macOS arm64 runners are often unavailable and held up pull requests. The macOS wheels are
+  still built on Linux and published.
+
+- **release**: Build the macOS wheels on Linux with Zig
+  ([#53](https://github.com/IDUclub/IduEdu/pull/53),
+  [`05630f5`](https://github.com/IDUclub/IduEdu/commit/05630f5f3388aeaf695f858b18ebf808dcf58bb8))
+
+Hosted macOS runners are often unavailable and stopped releases; both macOS wheels are
+  cross-compiled on Linux.
+
+### Documentation
+
+- Sitemap, llms.txt and page descriptions; bundled OSM extract for network tests
+  ([#54](https://github.com/IDUclub/IduEdu/pull/54),
+  [`4449499`](https://github.com/IDUclub/IduEdu/commit/44494990e86bba8b9c489bdb34ef46a1804dd12a))
+
+Page descriptions, sitemap.xml and llms.txt for search engines and AI assistants. Network tests read
+  the OSM extract in tests/data when Overpass does not answer.
+
+### Features
+
+- Graph editor core, network gaps, example data, Colab notebooks and consistent parameter names
+  ([#56](https://github.com/IDUclub/IduEdu/pull/56),
+  [`7796410`](https://github.com/IDUclub/IduEdu/commit/77964107487cbe0cdc0cdcb2b1458d8a36c1e95b))
+
+Scenario edits split crossings by level and return a report of places to check; find_network_gaps
+  and close_network_gaps; load_example; old parameter names still work with a FutureWarning until
+  4.0.
+
+
 ## v3.9.0 (2026-12-22)
 
 ### Continuous Integration
