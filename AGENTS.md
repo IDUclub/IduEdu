@@ -126,6 +126,7 @@ iduedu/
     editors.py       — subgraph_by_nodes, clip, join, relabel (also by coordinates), project_objects2urban_graph,
                        UrbanGraphChanges and apply_urban_graph_changes (delete, update, add)
     edits.py         — GraphEdits, resolve_graph_edits(): scenario edits stored as lines, bound to the graph
+    edit_crossings.py — ends, levels, crossings and given nodes of added lines, warnings of the editor report
     gaps.py          — find_network_gaps(), close_network_gaps(): footpaths that stop short of a nearby street
     transformers.py  — keep_largest_component, simplify_multiedges, to_directed/undirected
     simplify.py      — simplify_graph(): chains through nodes of degree two merged, two-way edges turned

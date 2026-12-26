@@ -154,7 +154,9 @@ def close_network_gaps(
     if "type" in graph.edges_gdf.columns:
         types = graph.edges_gdf["type"]
         lines["type"] = types[~types.index.duplicated()].loc[gaps["edge"]].to_numpy()
-    changes, skipped = resolve_graph_edits(graph, GraphEdits(add=lines), tolerance=_TOUCH, speed_kmh=speed_kmh)
+    changes, skipped = resolve_graph_edits(
+        graph, GraphEdits(add=lines), tolerance=_TOUCH, speed_kmh=speed_kmh, crossings="ignore"
+    )
     if len(skipped):
         raise ValueError(f"{len(skipped)} gaps do not fit the graph: {skipped['reason'].iloc[0]}")
     return apply_urban_graph_changes(graph, changes)

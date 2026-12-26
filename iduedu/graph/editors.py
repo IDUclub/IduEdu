@@ -17,10 +17,7 @@ from iduedu.graph.layers import edges_on_foot
 from iduedu.graph.routes import join_routes
 from iduedu.graph.timetable import concat_timetables
 from iduedu.graph.urban_graph import UrbanGraph
-from iduedu.graph.validation import (
-    matching_edge_positions,
-    validate_applied_changes,
-)
+from iduedu.graph.validation import matching_edge_positions, validate_applied_changes, with_string_dtypes_of
 
 # Objects closer than this to their attachment point are mapped onto the existing node instead of
 # getting a dedicated node: a shorter connector rounds to a zero length edge and cannot connect
@@ -932,8 +929,8 @@ def apply_urban_graph_changes(graph: UrbanGraph, changes: UrbanGraphChanges) -> 
 
 def _apply_graph_changes_to_tables(source_nodes, source_edges, changes):
     nodes, edges = source_nodes, source_edges
-    new_nodes = changes.nodes_gdf
-    new_edges = changes.edges_gdf
+    new_nodes = with_string_dtypes_of(source_nodes, changes.nodes_gdf)
+    new_edges = with_string_dtypes_of(source_edges, changes.edges_gdf)
     edges_to_delete = changes.edges_to_delete
     edges_to_update = changes.edges_to_update
 

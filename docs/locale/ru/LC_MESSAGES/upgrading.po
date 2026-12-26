@@ -164,6 +164,12 @@ msgstr "``graph``"
 msgid ":func:`clip_urban_graph`, :func:`subgraph_by_nodes`, :func:`relabel_urban_graph`, :func:`project_objects2urban_graph`, :func:`apply_urban_graph_changes`"
 msgstr ":func:`clip_urban_graph`, :func:`subgraph_by_nodes`, :func:`relabel_urban_graph`, :func:`project_objects2urban_graph`, :func:`apply_urban_graph_changes`"
 
+msgid "Scenario edits"
+msgstr "Правки сценария"
+
+msgid "Since 3.10 :func:`resolve_graph_edits` joins added lines to the streets they cross, and its report is a GeoDataFrame that also holds warnings and explanations of applied edits. Select the edits that were not applied with ``report[report[\"severity\"] == \"skipped\"]``. ``crossings=\"ignore\"`` binds only the ends, as before."
+msgstr "С версии 3.10 :func:`resolve_graph_edits` соединяет добавленные линии с улицами, которые они пересекают, а отчёт стал GeoDataFrame и содержит также предупреждения и пояснения к применённым правкам. Неприменённые правки выбирает ``report[report[\"severity\"] == \"skipped\"]``. ``crossings=\"ignore\"`` привязывает только концы, как раньше."
+
 msgid "New in 3.0"
 msgstr "Новое в 3.0"
 

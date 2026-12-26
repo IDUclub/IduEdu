@@ -117,21 +117,56 @@ Scenario edits
 
 A planning scenario closes streets, changes speeds or adds new links. Ids of nodes and edges change when the graph
 is built again from newer OSM data, and a simplified edge has no OSM way id, so a stored scenario keeps its edits
-as lines. :class:`GraphEdits` holds three tables: ``add`` with the lines of new edges and their attributes,
-``remove`` with anchor lines of the network to remove and ``update`` with anchor lines and the new values of the
-edges along them. :func:`resolve_graph_edits` binds them to the current graph and returns an
-:class:`UrbanGraphChanges` and a report of the edits it could not bind.
+as lines. :class:`GraphEdits` holds the tables: ``add`` with the lines of new edges and their attributes,
+``nodes`` with points where the user wants a junction, ``remove`` with anchor lines of the network to remove and
+``update`` with anchor lines and the new values of the edges along them. :func:`resolve_graph_edits` binds them to
+the current graph and returns an :class:`UrbanGraphChanges` and a report of what it could not bind or is not sure of.
 
 An anchor selects the edges that run along it within ``tolerance``; a street that only crosses the anchor is not
 selected. An edge covered in part is split at the ends of the anchor, so only the covered part changes, even when
 the rebuilt graph has its junctions elsewhere. In a directed graph ``direction="along"`` limits an edit to the
 direction the anchor is drawn in, and a two-way edge becomes two one-way edges. ``speed_kmh`` in ``update`` sets
 ``time_min`` from the edge length. Each end of an added line is attached to a node within ``tolerance``, or splits
-the nearest edge there, or becomes a new node. ``edge_types`` keeps the edits on one layer, for example the
-walking edges of an intermodal graph, whose transit edges often run along the same streets.
+the nearest edge or added line there, or becomes a new node. ``edge_types`` keeps the edits on one layer, for example
+the walking edges of an intermodal graph, whose transit edges often run along the same streets.
 
 An anchor that the graph covers by less than ``min_coverage`` of its length, or an added line that would join a
-node to itself, is skipped and reported. :class:`UrbanGraphChanges` also sets new values on edges by key with
+node to itself, is skipped and reported.
+
+Every line has a level: the value of ``layer`` where the column exists, otherwise 1 for a ``bridge``, -1 for a
+``tunnel`` and 0 on the ground. Passages through buildings are on the ground. The level decides what happens where an
+added line crosses the network or another added line:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 55
+
+   * - Crossing
+     - Result
+   * - Same level
+     - A junction: both lines are split at one node
+   * - Different levels
+     - No junction; the line passes over or under
+   * - Same level, one of the two is a motorway or a trunk road (``separate_highways``)
+     - No junction and a warning: a bridge or a tunnel is probably missing
+   * - A point of ``nodes`` at the crossing
+     - A junction in any case
+
+A crossing within a metre of a node uses that node. A bridge or a tunnel is joined to the network by its ends, which come down to the ground. A line that ends below a
+bridge is not joined to it. ``crossings="ignore"`` binds only the ends and looks at no levels.
+
+The report is a table on the map: one row per problem with its place in ``geometry``, the ``reason``, the ``severity``
+and the ``options`` to solve it. ``skipped`` edits were not applied, a ``warning`` was applied and should be checked,
+and ``info`` explains a decision. Warnings name lines that cross ``barriers`` (water, railways, buildings) on the
+ground, end near a street without reaching it, could end in two places, run along an existing street, or are not
+connected to the network. To correct a place, change the line, give it a level or add a point to ``nodes``, and
+resolve the edits again.
+
+An editor keeps the original graph and all edits made so far, and resolves them against that graph after every
+change: the spatial index of the graph is then built once. On a city graph with 800 000 edges one line takes about
+20 ms to bind, a thousand lines about 3 s, and applying the changes about 75 ms.
+
+:class:`UrbanGraphChanges` also sets new values on edges by key with
 ``edges_to_update``; :func:`apply_urban_graph_changes` deletes edges first, then updates, then adds.
 
 .. code-block:: python
@@ -141,7 +176,8 @@ node to itself, is skipped and reported. :class:`UrbanGraphChanges` also sets ne
        update=slow_zone.assign(speed_kmh=20),
        add=new_paths.assign(highway="footway"),
    )
-   changes, report = resolve_graph_edits(walk, edits, tolerance=5, speed_kmh=5)
+   changes, report = resolve_graph_edits(walk, edits, tolerance=5, speed_kmh=5, barriers=water)
+   report[report["severity"] == "warning"]                  # places to check, with geometry
    scenario = apply_urban_graph_changes(walk, changes)
 
 .. code-block:: python
@@ -259,6 +295,9 @@ Limitations
   side are both selected by an anchor along one of them. Set ``tolerance`` below the distance between parallel
   carriageways, or limit the edits with ``edge_types``.
 
+- The levels of :func:`resolve_graph_edits` are as good as the tags of the graph. On Vasilyevsky Island ``bridge``,
+  ``tunnel`` and ``layer`` explain 185 of the 197 places where streets cross without a junction. Graphs hold ``layer``
+  only when it is named in ``osm_edge_tags``; it separates two bridges above each other.
 - :func:`find_network_gaps` suggests, it does not prove: without ``barriers`` it also crosses walls, and a wide
   ``max_gap`` joins the two sides of a street where a driveway ends at the kerb. Streets cut at the border of the
   territory are dead ends as well.

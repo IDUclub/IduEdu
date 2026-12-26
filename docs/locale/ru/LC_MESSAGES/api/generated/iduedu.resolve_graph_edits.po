@@ -17,11 +17,27 @@ msgstr ""
 msgid "iduedu.resolve\\_graph\\_edits"
 msgstr "iduedu.resolve\\_graph\\_edits"
 
-msgid "Bind geometric edits to the current graph."
-msgstr "Привязывает геометрические правки к текущему графу."
+# | msgid "Bind geometric edits to the current graph."
+msgid "Bind geometric edits to the current graph and report the places to check."
+msgstr "Привязывает геометрические правки к текущему графу и сообщает о местах, которые стоит проверить."
 
-msgid "Anchors of ``remove`` and ``update`` select the edges that lie along them within ``tolerance``; an edge covered only in part is split at the ends of the anchor, and only the covered part is changed. Crossing streets are not selected: the edge has to run along the anchor. Each end of an ``add`` line is attached to a node within ``tolerance``, or splits the nearest edge within ``tolerance`` at the projection of the end, or becomes a new node. Split edges keep their attributes, with length and travel time shared out by length."
-msgstr "Якоря ``remove`` и ``update`` выбирают рёбра, которые лежат вдоль них в пределах ``tolerance``; ребро, покрытое лишь частично, разрезается по концам якоря, и меняется только покрытая часть. Пересекающие улицы не выбираются: ребро должно идти вдоль якоря. Каждый конец линии ``add`` присоединяется к узлу в пределах ``tolerance``, или разрезает ближайшее ребро в пределах ``tolerance`` в точке проекции конца, или становится новым узлом. Разрезанные рёбра сохраняют атрибуты, а длина и время в пути делятся пропорционально длине."
+# | msgid "Anchors of ``remove`` and ``update`` select the edges that lie
+# along
+# | them within ``tolerance``; an edge covered only in part is split at the
+# ends
+# | of the anchor, and only the covered part is changed. Crossing streets are
+# | not selected: the edge has to run along the anchor. Each end of an ``add``
+# | line is attached to a node within ``tolerance``, or splits the nearest
+# edge
+# | within ``tolerance`` at the projection of the end, or becomes a new node.
+# | Split edges keep their attributes, with length and travel time shared out
+# by
+# | length."
+msgid "Anchors of ``remove`` and ``update`` select the edges that lie along them within ``tolerance``; an edge covered only in part is split at the ends of the anchor, and only the covered part is changed. Crossing streets are not selected: the edge has to run along the anchor. Each end of an ``add`` line is attached to a node within ``tolerance``, or splits the nearest edge or other added line there, or becomes a new node."
+msgstr "Якоря ``remove`` и ``update`` выбирают рёбра, которые лежат вдоль них в пределах ``tolerance``; ребро, покрытое лишь частично, разрезается по концам якоря, и меняется только покрытая часть. Пересекающие улицы не выбираются: ребро должно идти вдоль якоря. Каждый конец линии ``add`` присоединяется к узлу в пределах ``tolerance``, или делит там ближайшее ребро либо другую добавленную линию, или становится новым узлом."
+
+msgid "An added line that crosses an edge or another added line at the same level is joined to it: both are split at one node. The level is the number in ``layer``, otherwise 1 for a ``bridge``, -1 for a ``tunnel`` and 0 for the ground and for passages through buildings. Lines at different levels pass without a junction, and so do a major road and a line that is none (``separate_highways``), with a warning. A point of ``edits.nodes`` at the crossing joins them in any case. The ends of a bridge or a tunnel come down to the ground; a line on the ground is never attached below a bridge. Split lines keep their attributes, with length and travel time shared out by length."
+msgstr "Добавленная линия, которая пересекает ребро или другую добавленную линию на том же уровне, соединяется с ними: обе линии делятся в одном узле. Уровень — это число в ``layer``, иначе 1 для ``bridge``, -1 для ``tunnel`` и 0 для земли и проходов сквозь здания. Линии на разных уровнях проходят без перекрёстка; так же, но с предупреждением, расходятся крупная дорога и линия, которая ею не является (``separate_highways``). Точка из ``edits.nodes`` на пересечении соединяет их в любом случае. Концы моста и тоннеля спускаются на землю; линия на земле никогда не присоединяется под мостом. Разделённые линии сохраняют атрибуты, а длина и время в пути делятся пропорционально длине."
 
 msgid "Edits that cannot be bound are skipped and reported instead of raising, so a stored scenario still applies after the graph is rebuilt."
 msgstr "Правки, которые не удалось привязать, пропускаются и попадают в отчёт, а не вызывают исключение, поэтому сохранённый сценарий применяется и после новой сборки графа."
@@ -50,17 +66,34 @@ msgstr "Идентификаторы новых узлов: ``\"next\"`` про�
 msgid "Edit only edges whose ``type`` is one of these, and attach added lines only to their nodes, for example ``[\"walk\"]`` in an intermodal graph, so that a closed street does not remove the transit edges drawn along it."
 msgstr "Править только рёбра, чей ``type`` входит в этот список, и присоединять добавленные линии только к их узлам, например ``[\"walk\"]`` в интермодальном графе, чтобы перекрытая улица не удаляла рёбра транспорта, проложенные вдоль неё."
 
+msgid "``\"split\"`` makes junctions where added lines cross the network, as described above. ``\"ignore\"`` binds only the ends, by distance alone, without levels, warnings and ``edits.nodes``."
+msgstr "``\"split\"`` ставит перекрёстки там, где добавленные линии пересекают сеть, как описано выше. ``\"ignore\"`` привязывает только концы и только по расстоянию, без уровней, предупреждений и ``edits.nodes``."
+
+msgid "Water, railways, buildings and other places that a line on the ground should not cross; a line that does gets a warning. A bare shapely geometry is in EPSG:4326."
+msgstr "Вода, железные дороги, здания и другие места, которые линия на земле не должна пересекать; если пересекает, в отчёте будет предупреждение. Геометрия shapely без CRS читается в EPSG:4326."
+
+msgid "Values of ``highway`` that other streets do not cross at the same level."
+msgstr "Значения ``highway``, которые другие улицы не пересекают на одном уровне."
+
 msgid "Return type"
 msgstr "Тип результата"
 
-msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~iduedu.graph.editors.UrbanGraphChanges\\`\\, \\:py\\:class\\:\\`\\~pandas.DataFrame\\`\\]`"
-msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~iduedu.graph.editors.UrbanGraphChanges\\`\\, \\:py\\:class\\:\\`\\~pandas.DataFrame\\`\\]`"
+# | msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\
+# | \\\\\\[\\:py\\:class\\:\\`\\~iduedu.graph.editors.UrbanGraphChanges\\`\\,
+# | \\:py\\:class\\:\\`\\~pandas.DataFrame\\`\\]`"
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~iduedu.graph.editors.UrbanGraphChanges\\`\\, \\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\]`"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~iduedu.graph.editors.UrbanGraphChanges\\`\\, \\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\]`"
 
 msgid "Returns"
 msgstr "Результат"
 
-msgid "Pair ``(changes, report)``. ``changes`` is applied with :func:`apply_urban_graph_changes`. ``report`` has a row per skipped edit: ``kind`` (``\"add\"``, ``\"remove\"`` or ``\"update\"``), ``edit`` (its index), ``reason`` and ``coverage`` (the share of an anchor covered by the graph)."
-msgstr "Пара ``(changes, report)``. ``changes`` применяется функцией :func:`apply_urban_graph_changes`. В ``report`` по строке на каждую пропущенную правку: ``kind`` (``\"add\"``, ``\"remove\"`` или ``\"update\"``), ``edit`` (её индекс), ``reason`` и ``coverage`` (доля якоря, покрытая графом)."
+# | msgid "Pair ``(changes, report)``. ``changes`` is applied with
+# | :func:`apply_urban_graph_changes`. ``report`` has a row per skipped edit:
+# | ``kind`` (``\"add\"``, ``\"remove\"`` or ``\"update\"``), ``edit`` (its
+# | index), ``reason`` and ``coverage`` (the share of an anchor covered by the
+# | graph)."
+msgid "Pair ``(changes, report)``. ``changes`` is applied with :func:`apply_urban_graph_changes`. ``report`` is a GeoDataFrame in the CRS of the graph with a row per place: ``kind`` (``\"add\"``, ``\"remove\"``, ``\"update\"`` or ``\"node\"``), ``edit`` (its index), ``reason``, ``coverage`` (the share of the line covered by the graph), ``severity`` (``\"skipped\"``: not applied, ``\"warning\"``: applied, to be checked, ``\"info\"``), ``other`` and ``other_kind`` (the label of the edge or the added line it meets), ``options`` (what can be done) and ``geometry`` (the place)."
+msgstr "Пара ``(changes, report)``. ``changes`` применяется функцией :func:`apply_urban_graph_changes`. ``report`` — GeoDataFrame в CRS графа, по строке на место: ``kind`` (``\"add\"``, ``\"remove\"``, ``\"update\"`` или ``\"node\"``), ``edit`` (её индекс), ``reason``, ``coverage`` (доля линии, покрытая графом), ``severity`` (``\"skipped\"``: не применено, ``\"warning\"``: применено, стоит проверить, ``\"info\"``), ``other`` и ``other_kind`` (метка ребра или добавленной линии, с которой она встретилась), ``options`` (что можно сделать) и ``geometry`` (место)."
 
 msgid "Raises"
 msgstr "Исключения"

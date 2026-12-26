@@ -401,8 +401,9 @@ msgstr "Стабильные идентификаторы узлов int64, уп
 msgid ":py:obj:`resolve_graph_edits <iduedu.resolve_graph_edits>`"
 msgstr ":py:obj:`resolve_graph_edits <iduedu.resolve_graph_edits>`"
 
-msgid "Bind geometric edits to the current graph."
-msgstr "Привязывает геометрические правки к текущему графу."
+# | msgid "Bind geometric edits to the current graph."
+msgid "Bind geometric edits to the current graph and report the places to check."
+msgstr "Привязывает геометрические правки к текущему графу и сообщает о местах, которые стоит проверить."
 
 msgid "Routing"
 msgstr "Маршруты"
