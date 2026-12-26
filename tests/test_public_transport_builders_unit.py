@@ -380,7 +380,7 @@ def test_get_public_transport_graph_builds_in_the_given_crs(monkeypatch):
     route = _one_bus_route(TERRITORY)[0]["members"][:2]
     to_lcc = Transformer.from_crs(4326, LCC_RUSSIA, always_xy=True)
     expected = sorted(to_lcc.transform(m["lon"], m["lat"]) for m in route)
-    assert sorted((p.x, p.y) for p in stops) == pytest.approx(expected)
+    assert np.array(sorted((p.x, p.y) for p in stops)) == pytest.approx(np.array(expected))
     assert len(graph.edges_gdf) == len(default.edges_gdf)
 
 

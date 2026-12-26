@@ -116,6 +116,8 @@ Default weight for routing: `time_min`. Alternative: `length_meter`.
 iduedu/
   __init__.py        — re-exports everything from _api.py (public surface)
   _api.py            — single import hub; all public symbols come from here
+  example_data.py    — load_example(): ready data of one district (files of the repository, downloaded once)
+  _renamed.py        — renamed_parameters(): old keyword names accepted with a FutureWarning until 4.0
   config.py          — global config (OSM source, Overpass URL, cache, rate limits, logging)
   graph/
     urban_graph.py   — UrbanGraph class (data + adjacency matrix + method dispatch)
@@ -124,6 +126,7 @@ iduedu/
     editors.py       — subgraph_by_nodes, clip, join, relabel (also by coordinates), project_objects2urban_graph,
                        UrbanGraphChanges and apply_urban_graph_changes (delete, update, add)
     edits.py         — GraphEdits, resolve_graph_edits(): scenario edits stored as lines, bound to the graph
+    gaps.py          — find_network_gaps(), close_network_gaps(): footpaths that stop short of a nearby street
     transformers.py  — keep_largest_component, simplify_multiedges, to_directed/undirected
     simplify.py      — simplify_graph(): chains through nodes of degree two merged, two-way edges turned
     routes.py        — UrbanGraph.routes (route_key index, pruned to keys edges use); route_edges, route_stops,

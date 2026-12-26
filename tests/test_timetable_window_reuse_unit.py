@@ -163,11 +163,11 @@ def test_public_windows_equal_reduced_separate_searches(stat, cutoff):
         return values.astype(np.float32)
 
     opts = {"cutoff": cutoff, "stat": stat, "departure_time": (480, 500)}
-    actual = od_matrix(graph, origins_nodes=sources, destination_nodes=targets, distance_format="dense", **opts)
+    actual = od_matrix(graph, origin_nodes=sources, destination_nodes=targets, distance_format="dense", **opts)
     samples = [
         od_matrix(
             graph,
-            origins_nodes=sources,
+            origin_nodes=sources,
             destination_nodes=targets,
             distance_format="dense",
             cutoff=search_cutoff,

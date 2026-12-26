@@ -56,8 +56,19 @@ msgstr "Число категорий, энтропия Шеннона и чис
 msgid "Inputs"
 msgstr "Входные данные"
 
-msgid "Origins and objects are graph nodes. They are given as node ids (``origins_nodes``, ``object_nodes``) or as tables (``gdf_origins``, ``gdf_objects``). A table with a ``graph_node_id`` column (the name is set by ``graph_node_column``) is used as is; otherwise every geometry is matched to its nearest graph node by its representative point, a point inside the geometry. Travel costs are measured between those nodes. To measure from the entrance of a building on the nearest street, insert the objects into the graph with :func:`project_objects2urban_graph` first (see :doc:`../graph/operations`)."
-msgstr "Точки отправления и объекты — это узлы графа. Они задаются id узлов (``origins_nodes``, ``object_nodes``) или таблицами (``gdf_origins``, ``gdf_objects``). Таблица со столбцом ``graph_node_id`` (имя задаёт ``graph_node_column``) используется как есть; иначе каждая геометрия сопоставляется с ближайшим узлом графа по своей представительной точке, точке внутри геометрии. Стоимости пути измеряются между этими узлами. Чтобы мерить от входа в здание на ближайшей улице, сначала вставьте объекты в граф функцией :func:`project_objects2urban_graph` (см. :doc:`../graph/operations`)."
+# | msgid "Origins and objects are graph nodes. They are given as node ids
+# | (``origins_nodes``, ``object_nodes``) or as tables (``gdf_origins``,
+# | ``gdf_objects``). A table with a ``graph_node_id`` column (the name is set
+# | by ``graph_node_column``) is used as is; otherwise every geometry is
+# matched
+# | to its nearest graph node by its representative point, a point inside the
+# | geometry. Travel costs are measured between those nodes. To measure from
+# the
+# | entrance of a building on the nearest street, insert the objects into the
+# | graph with :func:`project_objects2urban_graph` first (see
+# | :doc:`../graph/operations`)."
+msgid "Origins and objects are graph nodes. They are given as node ids (``origin_nodes``, ``object_nodes``) or as tables (``gdf_origins``, ``gdf_objects``). A table with a ``graph_node_id`` column (the name is set by ``graph_node_column``) is used as is; otherwise every geometry is matched to its nearest graph node by its representative point, a point inside the geometry. Travel costs are measured between those nodes. To measure from the entrance of a building on the nearest street, insert the objects into the graph with :func:`project_objects2urban_graph` first (see :doc:`../graph/operations`)."
+msgstr "Точки отправления и объекты — это узлы графа. Они задаются id узлов (``origin_nodes``, ``object_nodes``) или таблицами (``gdf_origins``, ``gdf_objects``). Таблица со столбцом ``graph_node_id`` (имя задаёт ``graph_node_column``) используется как есть; иначе каждая геометрия сопоставляется с ближайшим узлом графа по своей представительной точке, точке внутри геометрии. Стоимости пути измеряются между этими узлами. Чтобы мерить от входа в здание на ближайшей улице, сначала вставьте объекты в граф функцией :func:`project_objects2urban_graph` (см. :doc:`../graph/operations`)."
 
 msgid "``weight`` is ``time_min`` (minutes, the default) or ``length_meter`` (metres), and ``cutoff`` is inclusive in the same units. ``direction=\"from\"`` measures the way from the origin to the object and ``direction=\"to\"`` the way back. The two differ on directed graphs, such as a drive graph with one-way streets or an intermodal graph with boarding waits."
 msgstr "``weight`` — это ``time_min`` (минуты, по умолчанию) или ``length_meter`` (метры), а ``cutoff`` включает границу и задаётся в тех же единицах. ``direction=\"from\"`` измеряет путь от точки отправления к объекту, а ``direction=\"to\"`` — обратный. Они различаются на ориентированных графах, например на автомобильном графе с односторонними улицами или на интермодальном графе с ожиданием посадки."

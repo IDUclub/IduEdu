@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in IduEdu gives an error or a wrong result
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you got and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal example
+      description: >
+        Code that reproduces the problem: the OSM relation id or polygon of the territory, or the example data of
+        `iduedu.load_example`. Paste the full traceback if there is one.
+      render: python
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Data source
+      options:
+        - Overpass API
+        - Local .osm.pbf file
+        - GTFS feed
+        - Other or none
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: "Output of: python -c \"import iduedu, geopandas, pandas, shapely, sys; print(sys.version, iduedu.__version__, geopandas.__version__, pandas.__version__, shapely.__version__)\""
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Ubuntu 24.04 / macOS 15 arm64 / Windows 11

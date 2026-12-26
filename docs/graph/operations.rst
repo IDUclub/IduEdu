@@ -1,6 +1,6 @@
 .. meta::
    :title: Clip, join, simplify and edit a city network graph
-   :description: Clip a network by a polygon, take subgraphs and connected components, join graphs, simplify edges, merge junctions, add or close streets for a scenario, and connect buildings and services to the nearest edges.
+   :description: Clip a network by a polygon, take subgraphs and connected components, join graphs, simplify edges, merge junctions, add or close streets for a scenario, find gaps in footpaths, and connect buildings and services to the nearest edges.
 
 Graph operations
 ================
@@ -33,6 +33,8 @@ buildings or stops to them. They return new graphs and leave the source unchange
        :func:`apply_urban_graph_changes`
    * - Scenario edits
      - :class:`GraphEdits`, :func:`resolve_graph_edits`, :class:`UrbanGraphChanges`
+   * - Gaps in footpaths
+     - :func:`find_network_gaps`, :func:`close_network_gaps`
    * - Storage and checks
      - :func:`read_urban_graph`, :func:`write_urban_graph`, :func:`validate_graph`
 
@@ -147,6 +149,27 @@ node to itself, is skipped and reported. :class:`UrbanGraphChanges` also sets ne
    graph, home_nodes = walk.project_objects(homes, 5 * 1000 / 60, max_dist=200)
    homes["graph_node_id"] = home_nodes               # used by od_matrix, aggregate_objects, ...
 
+Gaps
+----
+
+Footpaths of OpenStreetMap often stop a few metres before the next street, and a route then makes a long detour or
+does not exist. :func:`find_network_gaps` starts from every dead end and from every node cut off from the largest
+connected part, and looks for the nearest edge within ``max_gap`` metres that is far away along the network: at least
+``min_ratio`` times the gap and ``min_saving`` metres more. ``dead_ends_only=False`` starts from every node and also
+finds long detours between streets that pass each other. ``barriers`` holds what nobody walks through: a line that
+crosses a building, water, a fence or a railway is skipped, and the next nearest edge is tried. Edges tagged as a
+bridge or a tunnel are not joined to.
+
+The result is a table of straight lines to check on a map, shortest first. :func:`close_network_gaps` adds the lines
+you keep to the graph as edges in both directions and splits the edges they end in.
+
+.. code-block:: python
+
+   walk = iduedu.load_example("walk")
+   gaps = iduedu.find_network_gaps(walk, 10, barriers=buildings)     # buildings: a GeoDataFrame in any CRS
+   gaps[["gap_meter", "network_meter"]].describe()
+   joined = iduedu.close_network_gaps(walk, gaps)
+
 Storage and checks
 ------------------
 
@@ -189,6 +212,8 @@ Functions
     UrbanGraphChanges
     GraphEdits
     resolve_graph_edits
+    find_network_gaps
+    close_network_gaps
     read_urban_graph
     write_urban_graph
     validate_graph
@@ -233,6 +258,10 @@ Limitations
 - :func:`resolve_graph_edits` finds edges by distance: two streets closer than ``tolerance`` and running side by
   side are both selected by an anchor along one of them. Set ``tolerance`` below the distance between parallel
   carriageways, or limit the edits with ``edge_types``.
+
+- :func:`find_network_gaps` suggests, it does not prove: without ``barriers`` it also crosses walls, and a wide
+  ``max_gap`` joins the two sides of a street where a driveway ends at the kerb. Streets cut at the border of the
+  territory are dead ends as well.
 
 Example notebook
 ----------------

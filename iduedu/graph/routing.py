@@ -9,6 +9,7 @@ import pandas as pd
 from scipy import sparse
 
 from iduedu import _rust
+from iduedu._renamed import renamed_parameters
 from iduedu.config import config
 from iduedu.graph.graph_inputs import _positions, _targets, resolve_graph_nodes_input
 from iduedu.graph.routing_result import (
@@ -919,7 +920,7 @@ def _parallel_search(
     return _finish(output, distances, store, path_storage)
 
 
-def _resolve_od(graph, origins_nodes, destination_nodes, gdf_origins, gdf_destinations, graph_node_column):
+def _resolve_od(graph, origin_nodes, destination_nodes, gdf_origins, gdf_destinations, graph_node_column):
     if (gdf_origins is not None and graph_node_column not in gdf_origins.columns) or (
         gdf_destinations is not None and graph_node_column not in gdf_destinations.columns
     ):
@@ -928,10 +929,10 @@ def _resolve_od(graph, origins_nodes, destination_nodes, gdf_origins, gdf_destin
         )
     origins = resolve_graph_nodes_input(
         urban_graph=graph,
-        nodes=origins_nodes,
+        nodes=origin_nodes,
         gdf=gdf_origins,
         graph_node_column=graph_node_column,
-        nodes_name="origins_nodes",
+        nodes_name="origin_nodes",
         gdf_name="gdf_origins",
     )
     destinations = resolve_graph_nodes_input(
@@ -1182,12 +1183,13 @@ def _od_resolved(
     return _finish(output, distances, store, path_storage)
 
 
+@renamed_parameters(origins_nodes="origin_nodes")
 def od_matrix(
     urban_graph: UrbanGraph,
     *,
     gdf_origins: pd.DataFrame | None = None,
     gdf_destinations: pd.DataFrame | None = None,
-    origins_nodes: Iterable[Any] | None = None,
+    origin_nodes: Iterable[Any] | None = None,
     destination_nodes: Iterable[Any] | None = None,
     graph_node_column: str = "graph_node_id",
     weight: Literal["length_meter", "time_min"] = "time_min",
@@ -1213,7 +1215,7 @@ def od_matrix(
         urban_graph: Urban graph to search.
         gdf_origins: Origin objects, using graph_node_column or nearest geometries.
         gdf_destinations: Destination objects, with the same input conventions.
-        origins_nodes: Origin graph ids, as an alternative to gdf_origins.
+        origin_nodes: Origin graph ids, as an alternative to gdf_origins.
         destination_nodes: Destination graph ids, instead of gdf_destinations.
         graph_node_column: Explicit graph node id column in object tables.
         weight: Edge cost column: time_min (minutes) or length_meter (meters).
@@ -1274,7 +1276,7 @@ def od_matrix(
     cutoff = _resolve_cutoff(cutoff, threshold)
     _check_od_method(mode, method)
     origins, destinations = _resolve_od(
-        urban_graph, origins_nodes, destination_nodes, gdf_origins, gdf_destinations, graph_node_column
+        urban_graph, origin_nodes, destination_nodes, gdf_origins, gdf_destinations, graph_node_column
     )
     return _od_resolved(
         urban_graph,
@@ -1298,12 +1300,13 @@ def od_matrix(
     )
 
 
+@renamed_parameters(origins_nodes="origin_nodes")
 def iter_od_matrix(
     urban_graph: UrbanGraph,
     *,
     gdf_origins: pd.DataFrame | None = None,
     gdf_destinations: pd.DataFrame | None = None,
-    origins_nodes: Iterable[Any] | None = None,
+    origin_nodes: Iterable[Any] | None = None,
     destination_nodes: Iterable[Any] | None = None,
     graph_node_column: str = "graph_node_id",
     weight: Literal["length_meter", "time_min"] = "time_min",
@@ -1343,7 +1346,7 @@ def iter_od_matrix(
         raise ValueError("iter_od_matrix requires a positive batch_size")
     cutoff = _resolve_cutoff(cutoff, threshold)
     origins, destinations = _resolve_od(
-        urban_graph, origins_nodes, destination_nodes, gdf_origins, gdf_destinations, graph_node_column
+        urban_graph, origin_nodes, destination_nodes, gdf_origins, gdf_destinations, graph_node_column
     )
     if mode not in {"all_to_all", "pairwise"}:
         raise ValueError("mode must be 'all_to_all' or 'pairwise'")

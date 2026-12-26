@@ -514,7 +514,7 @@ def analysis_objects():
     xs, ys = node_xy(walk)
     position = {node: i for i, node in enumerate(walk.adjacency_nodelist)}
     residents = iduedu.aggregate_objects(
-        walk, 10, origins_nodes=walk.adjacency_nodelist, gdf_objects=homes, columns=["resident_number"]
+        walk, 10, origin_nodes=walk.adjacency_nodelist, gdf_objects=homes, columns=["resident_number"]
     )
 
     graph = intermodal_graph()

@@ -44,14 +44,16 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.Series\\``"
 msgid "Returns"
 msgstr "Результат"
 
-msgid "Series indexed like ``gdf`` with nearest node ids as values."
-msgstr "Series с тем же индексом, что ``gdf``, и идентификаторами ближайших узлов в значениях."
+# | msgid "Series indexed like ``gdf`` with nearest node ids as values."
+msgid "Series indexed like ``gdf_objects`` with nearest node ids as values."
+msgstr "Series с тем же индексом, что ``gdf_objects``, и идентификаторами ближайших узлов в значениях."
 
 msgid "Raises"
 msgstr "Исключения"
 
-msgid "If ``gdf`` is not a GeoDataFrame."
-msgstr "Если ``gdf`` — не GeoDataFrame."
+# | msgid "If ``gdf`` is not a GeoDataFrame."
+msgid "If ``gdf_objects`` is not a GeoDataFrame."
+msgstr "Если ``gdf_objects`` не GeoDataFrame."
 
 msgid "If graph or object geometries cannot be matched safely."
 msgstr "Если геометрии графа или объектов нельзя надёжно сопоставить."

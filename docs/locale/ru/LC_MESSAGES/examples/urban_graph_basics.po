@@ -17,6 +17,12 @@ msgstr ""
 msgid "UrbanGraph basics"
 msgstr "Основы UrbanGraph"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/urban_graph_basics.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/urban_graph_basics.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "`UrbanGraph` is the core IduEdu data model. It stores topology and geometry in two tables and builds SciPy CSR adjacency matrices for routing."
 msgstr "`UrbanGraph` — основная модель данных IduEdu. Она хранит топологию и геометрию в двух таблицах и строит матрицы смежности SciPy CSR для маршрутизации."
 

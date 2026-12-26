@@ -1,0 +1,82 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-26 20:19+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.find\\_network\\_gaps"
+msgstr "iduedu.find\\_network\\_gaps"
+
+msgid "Find places where the network stops short of a nearby street that is far away along the network."
+msgstr "Находит места, где сеть обрывается рядом с улицей, до которой по самой сети далеко."
+
+msgid "Footpaths of OpenStreetMap often end a few metres before the next path or street, and routes then make a long detour or do not exist. From every dead end, and from every node that is cut off from the largest connected part, the nearest edge within ``max_gap`` is taken for which the way along the network is long: at least ``min_ratio`` times the straight distance and ``min_saving`` metres more, or no way at all. One-way restrictions are ignored."
+msgstr "Дорожки в OpenStreetMap часто заканчиваются за несколько метров до следующей дорожки или улицы, и маршрут тогда делает большой крюк или не строится совсем. От каждого тупика и от каждого узла, отрезанного от наибольшей связной части, берётся ближайшее ребро в пределах ``max_gap``, путь до которого по сети длинный: не меньше ``min_ratio`` расстояний по прямой и на ``min_saving`` метров больше, либо пути нет вовсе. Одностороннее движение не учитывается."
+
+msgid "A gap is a suggestion to check, not a proven error: a fence, a wall or a steep slope may be the reason for it. Pass such obstacles as ``barriers``. A wide ``max_gap`` also joins the two sides of a street where a driveway ends at the kerb; pass the carriageways as barriers to leave them out. Edges tagged as a bridge or a tunnel are not joined to, because they pass above or below. Streets cut at the border of the territory look like dead ends too."
+msgstr "Разрыв — это место для проверки, а не доказанная ошибка: причиной может быть забор, стена или крутой склон. Такие препятствия передайте в ``barriers``. При большом ``max_gap`` соединяются и две стороны улицы там, где проезд кончается у бордюра; чтобы таких линий не было, передайте как препятствия проезжие части. К рёбрам с тегом моста или тоннеля линии не ведутся: они проходят выше или ниже. Улицы, обрезанные по границе территории, тоже выглядят как тупики."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Graph in a projected (metric) CRS with ``length_meter`` on the edges."
+msgstr "Граф в проекционной (метрической) CRS с ``length_meter`` на рёбрах."
+
+msgid "Longest gap, in metres."
+msgstr "Наибольшая длина разрыва в метрах."
+
+msgid "Least ratio of the distance along the network to the gap."
+msgstr "Наименьшее отношение расстояния по сети к длине разрыва."
+
+msgid "Least difference between the distance along the network and the gap, in metres."
+msgstr "Наименьшая разница между расстоянием по сети и длиной разрыва в метрах."
+
+msgid "Obstacles nobody walks through: buildings, water, fences, railways. A gap that crosses one is skipped, and the next nearest edge is tried. A bare shapely geometry is in EPSG:4326."
+msgstr "Препятствия, через которые не ходят: здания, вода, заборы, железные дороги. Разрыв, который пересекает препятствие, пропускается, и проверяется следующее по близости ребро. Геометрия shapely без CRS читается в EPSG:4326."
+
+msgid "``False`` starts from every node, which also finds long detours between streets that pass each other, for example between two sides of a road without a crossing."
+msgstr "``False`` начинает поиск от каждого узла и находит также большие крюки между улицами, которые проходят рядом, например между двумя сторонами дороги без перехода."
+
+msgid "Use only edges whose ``type`` is one of these, for example ``[\"walk\"]`` in an intermodal graph."
+msgstr "Использовать только рёбра с одним из этих ``type``, например ``[\"walk\"]`` в интермодальном графе."
+
+msgid "Number of threads; ``None`` uses all cores."
+msgstr "Число потоков; ``None`` использует все ядра."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "GeoDataFrame in the CRS of the graph, shortest gaps first, at most one row per start node. The columns are ``node`` (the start), ``edge`` (label of the edge in ``edges_gdf``), ``gap_meter``, ``network_meter`` (the distance along the network, ``inf`` without a way) and the straight line as ``geometry``."
+msgstr "GeoDataFrame в CRS графа, сначала самые короткие разрывы, не больше одной строки на начальный узел. Столбцы: ``node`` (начало), ``edge`` (метка ребра в ``edges_gdf``), ``gap_meter``, ``network_meter`` (расстояние по сети, ``inf``, если пути нет) и прямая линия в ``geometry``."
+
+msgid "Raises"
+msgstr "Исключения"
+
+msgid "If ``graph`` is not an ``UrbanGraph``."
+msgstr "Если ``graph`` не ``UrbanGraph``."
+
+msgid "If the CRS is missing or geographic, or a parameter is out of range."
+msgstr "Если CRS нет или она географическая, либо параметр вне допустимых значений."
+
+msgid "If ``edge_types`` is given and the edges have no ``type`` column."
+msgstr "Если задан ``edge_types``, а у рёбер нет столбца ``type``."
+
+msgid ":func:`close_network_gaps` adds the found lines to the graph."
+msgstr ":func:`close_network_gaps` добавляет найденные линии в граф."
+

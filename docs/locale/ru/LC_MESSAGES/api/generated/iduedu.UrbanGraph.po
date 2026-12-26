@@ -107,6 +107,13 @@ msgstr ":py:obj:`clip <iduedu.UrbanGraph.clip>`"
 msgid "Clip the graph by geometry and keep only nodes inside it."
 msgstr "Обрезает граф по геометрии и оставляет только узлы внутри неё."
 
+# | msgid ":py:obj:`copy <iduedu.UrbanGraph.copy>`"
+msgid ":py:obj:`close_gaps <iduedu.UrbanGraph.close_gaps>`"
+msgstr ":py:obj:`close_gaps <iduedu.UrbanGraph.close_gaps>`"
+
+msgid "Return a graph with the gaps of :meth:`find_gaps` added as edges that can be travelled both ways."
+msgstr "Возвращает граф, в который разрывы из :meth:`find_gaps` добавлены как рёбра, проходимые в обе стороны."
+
 msgid ":py:obj:`connected_components <iduedu.UrbanGraph.connected_components>`"
 msgstr ":py:obj:`connected_components <iduedu.UrbanGraph.connected_components>`"
 
@@ -154,6 +161,13 @@ msgstr ":py:obj:`empty <iduedu.UrbanGraph.empty>`"
 
 msgid "Create an empty graph with the requested topology metadata."
 msgstr "Создаёт пустой граф с заданными метаданными топологии."
+
+# | msgid ":py:obj:`from_nx_graph <iduedu.UrbanGraph.from_nx_graph>`"
+msgid ":py:obj:`find_gaps <iduedu.UrbanGraph.find_gaps>`"
+msgstr ":py:obj:`find_gaps <iduedu.UrbanGraph.find_gaps>`"
+
+msgid "Find places where the network stops short of a nearby street that is far away along the network."
+msgstr "Находит места, где сеть обрывается рядом с улицей, до которой по самой сети далеко."
 
 msgid ":py:obj:`from_nx_graph <iduedu.UrbanGraph.from_nx_graph>`"
 msgstr ":py:obj:`from_nx_graph <iduedu.UrbanGraph.from_nx_graph>`"
@@ -649,7 +663,9 @@ msgstr "Имя возвращаемой ``Series``."
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.Series\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.Series\\``"
 
-msgid "Series indexed like ``objects_gdf`` with nearest node ids as values."
+# | msgid "Series indexed like ``objects_gdf`` with nearest node ids as
+# values."
+msgid "Series indexed like ``gdf_objects`` with nearest node ids as values."
 msgstr "Series с тем же индексом, что ``objects_gdf``, и идентификаторами ближайших узлов в значениях."
 
 msgid "https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"
@@ -663,6 +679,14 @@ msgstr "Функциональный аналог: :func:`iduedu.unique_segments
 
 msgid "Functional equivalent: :func:`iduedu.consolidate_intersections`."
 msgstr "Функциональный аналог: :func:`iduedu.consolidate_intersections`."
+
+# | msgid "Functional equivalent: :func:`iduedu.diversity`."
+msgid "Functional equivalent: :func:`iduedu.find_network_gaps`."
+msgstr "Функциональный аналог: :func:`iduedu.find_network_gaps`."
+
+# | msgid "Functional equivalent: :func:`iduedu.centrality`."
+msgid "Functional equivalent: :func:`iduedu.close_network_gaps`."
+msgstr "Функциональный аналог: :func:`iduedu.close_network_gaps`."
 
 msgid "The method creates graph nodes for objects, projects their representative points onto nearest edges, splits those edges when needed and adds connector edges. It is convenient for in-memory preparation of buildings, services or other objects before OD-matrix calculations. For backend workflows where graph changes should be persisted separately, use :func:`iduedu.project_objects2urban_graph`."
 msgstr "Метод создаёт узлы графа для объектов, проецирует их представительные точки на ближайшие рёбра, при необходимости разбивает эти рёбра и добавляет соединительные рёбра. Это удобно для подготовки зданий, сервисов и других объектов в памяти перед расчётом OD-матриц. Для серверных сценариев, где изменения графа нужно сохранять отдельно, используйте :func:`iduedu.project_objects2urban_graph`."

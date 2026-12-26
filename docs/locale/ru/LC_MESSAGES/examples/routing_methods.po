@@ -17,6 +17,12 @@ msgstr ""
 msgid "Routes between two points"
 msgstr "Маршруты между двумя точками"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/routing_methods.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/routing_methods.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "This notebook compares the four point-to-point searches of `shortest_path`, runs them for many pairs with `od_matrix(mode=\"pairwise\")`, and contrasts the alternative routes of `alternative_paths` with the k shortest routes of `k_shortest_paths`. On a district graph of 22 thousand nodes every search takes about a millisecond; the differences between the methods grow with the graph, as the timings for the whole of Saint Petersburg on the routing page show."
 msgstr "Этот блокнот сравнивает четыре поиска между двумя точками в `shortest_path`, запускает их для многих пар через `od_matrix(mode=\"pairwise\")` и сопоставляет альтернативные маршруты `alternative_paths` с k кратчайшими маршрутами `k_shortest_paths`. На графе района из 22 тысяч узлов каждый поиск занимает около миллисекунды; разница между методами растёт с размером графа, как показывают замеры для всего Санкт-Петербурга на странице о маршрутах."
 

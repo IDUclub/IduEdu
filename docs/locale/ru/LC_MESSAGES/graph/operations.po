@@ -17,8 +17,12 @@ msgstr ""
 msgid "Clip, join, simplify and edit a city network graph"
 msgstr "Обрезка, соединение, упрощение и правка графа городской сети"
 
-msgid "Clip a network by a polygon, take subgraphs and connected components, join graphs, simplify edges, merge junctions, add or close streets for a scenario, and connect buildings and services to the nearest edges."
-msgstr "Обрезка сети полигоном, подграфы и компоненты связности, соединение графов, упрощение рёбер, объединение перекрёстков, новые и закрытые улицы в сценарии, привязка зданий и сервисов к ближайшим рёбрам."
+# | msgid "Clip a network by a polygon, take subgraphs and connected
+# components,
+# | join graphs, simplify edges, merge junctions, add or close streets for a
+# | scenario, and connect buildings and services to the nearest edges."
+msgid "Clip a network by a polygon, take subgraphs and connected components, join graphs, simplify edges, merge junctions, add or close streets for a scenario, find gaps in footpaths, and connect buildings and services to the nearest edges."
+msgstr "Обрезка сети полигоном, подграфы и компоненты связности, соединение графов, упрощение рёбер, объединение перекрёстков, новые и закрытые улицы в сценарии, поиск разрывов пешеходной сети, привязка зданий и сервисов к ближайшим рёбрам."
 
 msgid "Graph operations"
 msgstr "Операции с графами"
@@ -67,6 +71,12 @@ msgstr "Правки сценариев"
 
 msgid ":class:`GraphEdits`, :func:`resolve_graph_edits`, :class:`UrbanGraphChanges`"
 msgstr ":class:`GraphEdits`, :func:`resolve_graph_edits`, :class:`UrbanGraphChanges`"
+
+msgid "Gaps in footpaths"
+msgstr "Разрывы пешеходной сети"
+
+msgid ":func:`find_network_gaps`, :func:`close_network_gaps`"
+msgstr ":func:`find_network_gaps`, :func:`close_network_gaps`"
 
 msgid "Storage and checks"
 msgstr "Хранение и проверка"
@@ -135,6 +145,15 @@ msgstr "Якорь выбирает рёбра, которые идут вдол
 
 msgid "An anchor that the graph covers by less than ``min_coverage`` of its length, or an added line that would join a node to itself, is skipped and reported. :class:`UrbanGraphChanges` also sets new values on edges by key with ``edges_to_update``; :func:`apply_urban_graph_changes` deletes edges first, then updates, then adds."
 msgstr "Якорь, который граф покрывает меньше чем на ``min_coverage`` его длины, или добавленная линия, которая соединила бы узел с самим собой, пропускается и попадает в отчёт. :class:`UrbanGraphChanges` также задаёт новые значения рёбер по ключу через ``edges_to_update``; :func:`apply_urban_graph_changes` сначала удаляет рёбра, затем обновляет, затем добавляет."
+
+msgid "Gaps"
+msgstr "Разрывы"
+
+msgid "Footpaths of OpenStreetMap often stop a few metres before the next street, and a route then makes a long detour or does not exist. :func:`find_network_gaps` starts from every dead end and from every node cut off from the largest connected part, and looks for the nearest edge within ``max_gap`` metres that is far away along the network: at least ``min_ratio`` times the gap and ``min_saving`` metres more. ``dead_ends_only=False`` starts from every node and also finds long detours between streets that pass each other. ``barriers`` holds what nobody walks through: a line that crosses a building, water, a fence or a railway is skipped, and the next nearest edge is tried. Edges tagged as a bridge or a tunnel are not joined to."
+msgstr "Дорожки в OpenStreetMap часто обрываются за несколько метров до следующей улицы, и маршрут тогда делает большой крюк или не строится. :func:`find_network_gaps` начинает от каждого тупика и от каждого узла, отрезанного от наибольшей связной части, и ищет ближайшее ребро в пределах ``max_gap`` метров, до которого далеко по сети: не меньше ``min_ratio`` длин разрыва и на ``min_saving`` метров больше. С ``dead_ends_only=False`` поиск начинается от каждого узла и находит также большие крюки между улицами, которые проходят рядом. В ``barriers`` передаётся то, через что не ходят: линия, пересекающая здание, воду, забор или железную дорогу, пропускается, и проверяется следующее по близости ребро. К рёбрам с тегом моста или тоннеля линии не ведутся."
+
+msgid "The result is a table of straight lines to check on a map, shortest first. :func:`close_network_gaps` adds the lines you keep to the graph as edges in both directions and splits the edges they end in."
+msgstr "Результат — таблица прямых линий, которые стоит проверить на карте, сначала самые короткие. :func:`close_network_gaps` добавляет оставленные линии в граф как рёбра в обе стороны и делит рёбра, в которые они упираются."
 
 msgid ":func:`write_urban_graph` and :func:`read_urban_graph` store and read ``.urbangraph`` archives, and :func:`validate_graph` checks the tables after your own edits (see :doc:`urban_graph`)."
 msgstr ":func:`write_urban_graph` и :func:`read_urban_graph` записывают и читают архивы ``.urbangraph``, а :func:`validate_graph` проверяет таблицы после ваших правок (см. :doc:`urban_graph`)."
@@ -319,6 +338,20 @@ msgstr ":py:obj:`resolve_graph_edits <iduedu.resolve_graph_edits>`"
 msgid "Bind geometric edits to the current graph."
 msgstr "Привязывает геометрические правки к текущему графу."
 
+# | msgid ":py:obj:`join_urban_graphs <iduedu.join_urban_graphs>`"
+msgid ":py:obj:`find_network_gaps <iduedu.find_network_gaps>`"
+msgstr ":py:obj:`find_network_gaps <iduedu.find_network_gaps>`"
+
+msgid "Find places where the network stops short of a nearby street that is far away along the network."
+msgstr "Находит места, где сеть обрывается рядом с улицей, до которой по самой сети далеко."
+
+# | msgid ":py:obj:`clip_nx_graph <iduedu.clip_nx_graph>`"
+msgid ":py:obj:`close_network_gaps <iduedu.close_network_gaps>`"
+msgstr ":py:obj:`close_network_gaps <iduedu.close_network_gaps>`"
+
+msgid "Add the gaps found by :func:`find_network_gaps` to the graph as edges that can be travelled both ways."
+msgstr "Добавляет разрывы, найденные функцией :func:`find_network_gaps`, в граф как рёбра, проходимые в обе стороны."
+
 msgid ":py:obj:`read_urban_graph <iduedu.read_urban_graph>`"
 msgstr ":py:obj:`read_urban_graph <iduedu.read_urban_graph>`"
 
@@ -414,6 +447,9 @@ msgstr ":func:`project_objects2urban_graph` присоединяет кажды�
 
 msgid ":func:`resolve_graph_edits` finds edges by distance: two streets closer than ``tolerance`` and running side by side are both selected by an anchor along one of them. Set ``tolerance`` below the distance between parallel carriageways, or limit the edits with ``edge_types``."
 msgstr ":func:`resolve_graph_edits` находит рёбра по расстоянию: если две улицы идут рядом ближе ``tolerance``, якорь вдоль одной из них выбирает обе. Задайте ``tolerance`` меньше расстояния между параллельными проезжими частями или ограничьте правки через ``edge_types``."
+
+msgid ":func:`find_network_gaps` suggests, it does not prove: without ``barriers`` it also crosses walls, and a wide ``max_gap`` joins the two sides of a street where a driveway ends at the kerb. Streets cut at the border of the territory are dead ends as well."
+msgstr ":func:`find_network_gaps` предлагает, а не доказывает: без ``barriers`` линии проходят и сквозь стены, а при большом ``max_gap`` соединяются две стороны улицы там, где проезд кончается у бордюра. Улицы, обрезанные по границе территории, тоже становятся тупиками."
 
 msgid "Example notebook"
 msgstr "Пример в блокноте"

@@ -128,7 +128,7 @@ def test_urban_uses_routing_adjacency():
     graph = multigraph_with_parallel_edges()
     graph.update_adjacency_matrix(multigraph_rule="max")
     result = steiner_tree(graph, [[0], [2]])
-    assert result.links.cost.iloc[0] == od_matrix(graph, origins_nodes=[0], destination_nodes=[2]).iloc[0, 0] == 7
+    assert result.links.cost.iloc[0] == od_matrix(graph, origin_nodes=[0], destination_nodes=[2]).iloc[0, 0] == 7
     assert result.cost == result.edges.time_min.sum() == 3
 
 

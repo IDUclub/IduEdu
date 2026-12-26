@@ -17,8 +17,14 @@ msgstr ""
 msgid "Network analysis"
 msgstr "Анализ сети"
 
-msgid "This notebook measures the walk graph of Vasilyevsky Island: statistics of the whole network and of a grid of zones, measures around every node, residents within a walking time, the nearest objects, diversity and centralities. The buildings come from `data/spb_buildings.parquet`, which covers the south-eastern part of the island."
-msgstr "Этот блокнот измеряет пешеходный граф Васильевского острова: статистику всей сети и сетки зон, меры вокруг каждого узла, жителей в пределах времени ходьбы, ближайшие объекты, разнообразие и центральности. Здания взяты из `data/spb_buildings.parquet` и покрывают юго-восточную часть острова."
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/network_analysis.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/network_analysis.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "This notebook measures the walk graph of Vasilyevsky Island: statistics of the whole network and of a grid of zones, measures around every node, residents within a walking time, the nearest objects, diversity and centralities. The buildings come from `load_example(\"buildings\")` and cover the south-eastern part of the island."
+msgstr "Этот блокнот измеряет пешеходный граф Васильевского острова: статистику всей сети и сетки зон, меры вокруг каждого узла, жителей в пределах времени ходьбы, ближайшие объекты, разнообразие и центральности. Здания взяты из `load_example(\"buildings\")` и покрывают юго-восточную часть острова."
 
 msgid "Statistics of the whole network"
 msgstr "Статистика всей сети"

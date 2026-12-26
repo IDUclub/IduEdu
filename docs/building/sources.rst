@@ -48,6 +48,19 @@ estimated from the territory, so lengths are in metres. Ways and routes that tou
    boundary = iduedu.get_4326_boundary(osm_id=1114252)        # Vasilyevsky Island, Saint Petersburg
    walk = iduedu.get_walk_graph(territory=boundary, clip_by_territory=True)
 
+Example data
+------------
+
+:func:`load_example` returns ready data of this district without Overpass: the intermodal graph, the walk graph, the
+border, a table of buildings, or the path of the ``.osm.pbf`` file (0.8 MB) that the example notebooks read. The files
+are downloaded from the IduEdu repository once and cached.
+
+.. code-block:: python
+
+   graph = iduedu.load_example("graph")                      # walking and public transport
+   with iduedu.use_pbf(iduedu.load_example("osm")):          # any builder on the same file
+       drive = iduedu.get_drive_graph(osm_id=1114252)
+
 Overpass API
 ------------
 
@@ -154,6 +167,7 @@ Functions
     :nosignatures:
 
     get_4326_boundary
+    load_example
     use_pbf
     download_osm_pbf
     download_geofabrik_region

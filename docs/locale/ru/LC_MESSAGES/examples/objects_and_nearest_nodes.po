@@ -17,6 +17,12 @@ msgstr ""
 msgid "Objects, nearest nodes, and graph projection"
 msgstr "Объекты, ближайшие узлы и проецирование на граф"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/objects_and_nearest_nodes.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/objects_and_nearest_nodes.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "This notebook shows how to match external objects to a graph and how to project them onto nearest graph edges."
 msgstr "Этот ноутбук показывает, как сопоставить внешние объекты с графом и как спроецировать их на ближайшие рёбра графа."
 

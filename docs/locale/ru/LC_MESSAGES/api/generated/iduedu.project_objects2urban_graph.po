@@ -62,8 +62,9 @@ msgstr "Пара ``(changes, object2node_map)``. ``changes.nodes_gdf`` соде�
 msgid "Raises"
 msgstr "Исключения"
 
-msgid "If ``objects_gdf`` is not a GeoDataFrame."
-msgstr "Если ``objects_gdf`` — не GeoDataFrame."
+# | msgid "If ``objects_gdf`` is not a GeoDataFrame."
+msgid "If ``gdf_objects`` is not a GeoDataFrame."
+msgstr "Если ``gdf_objects`` не GeoDataFrame."
 
 msgid "If objects are empty or speed/distance parameters are invalid."
 msgstr "Если объектов нет или параметры скорости и расстояния некорректны."

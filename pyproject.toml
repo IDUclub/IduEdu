@@ -2,13 +2,52 @@
 name = "iduedu"
 # kept in sync with rust/Cargo.toml, iduedu/_version.py and CITATION.cff by python-semantic-release
 version = "3.9.0"
-description = "IduEdu is a Python package for the creation and manipulation of complex city networks from OpenStreetMap and GTFS feeds."
+description = "Street, public transport and multimodal city networks from OpenStreetMap and GTFS: shortest paths, travel time matrices and accessibility, with a Rust core"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 license = "BSD-3-Clause"
 license-files = ["LICENSE.txt"]
 authors = [
     { name = "DDonnyy", email = "63115678+DDonnyy@users.noreply.github.com" },
+]
+keywords = [
+    "OpenStreetMap",
+    "OSM",
+    "GTFS",
+    "public transport",
+    "transit",
+    "street network",
+    "multimodal network",
+    "intermodal routing",
+    "routing",
+    "shortest path",
+    "travel time matrix",
+    "origin-destination matrix",
+    "accessibility",
+    "network analysis",
+    "centrality",
+    "walkability",
+    "urban planning",
+    "transport planning",
+    "GIS",
+    "GeoPandas",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
+    "Typing :: Typed",
 ]
 dependencies = [
     "geopandas>=1.1.0,<2.0.0",
@@ -23,9 +62,21 @@ dependencies = [
     "tqdm>=4.67.0,<5.0.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/IDUclub/IduEdu"
+Documentation = "https://iduclub.github.io/IduEdu/"
+Repository = "https://github.com/IDUclub/IduEdu"
+Issues = "https://github.com/IDUclub/IduEdu/issues"
+Changelog = "https://github.com/IDUclub/IduEdu/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 elevation = [
     "rasterio>=1.4.0,<2.0.0",
+]
+examples = [
+    "matplotlib>=3.10.1,<4.0.0",
+    "pyarrow>=18.1.0,<26.0.0; python_version < '3.14'",
+    "pyarrow>=22.0.0,<26.0.0; python_version >= '3.14'",
 ]
 io = [
     "pyarrow>=18.1.0,<26.0.0; python_version < '3.14'",
@@ -147,6 +198,8 @@ exclude_lines = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-p tests --cov-branch"
+# what a dependency is about to remove fails here first (Pandas4Warning is a DeprecationWarning too)
+filterwarnings = ['error::DeprecationWarning:iduedu\..*']
 markers = [
     "unit: fast tests that do not touch network or external services",
     "integration: tests that exercise several package layers together",

@@ -38,7 +38,7 @@ def test_batched_sums_keep_the_input_order_and_duplicates(force_lanes):
     graph = grid_timetable_graph()
     objects = pd.DataFrame({"graph_node_id": [3, 9, 30, 45], "value": [2.0, 3.0, 7.0, 1.5]})
     origins = [48, 0, 24, 0, 17, 5, 48, 33, 11]
-    opts = {"origins_nodes": origins, "gdf_objects": objects, "columns": ["value"], "weight": "time_min"}
+    opts = {"origin_nodes": origins, "gdf_objects": objects, "columns": ["value"], "weight": "time_min"}
     force_lanes(1)
     expected = aggregate_objects(graph, 10, **opts)
     force_lanes(4)

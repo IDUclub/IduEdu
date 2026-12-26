@@ -48,6 +48,7 @@ from .editors import (
 )
 from .graph_inputs import nearest_edges, nearest_nodes, resolve_graph_nodes_input
 from .edits import GraphEdits, resolve_graph_edits
+from .gaps import close_network_gaps, find_network_gaps
 from .segments import unique_segments
 from .simplify import simplify_graph
 from .routes import route_edges, route_stops, routes_in_area

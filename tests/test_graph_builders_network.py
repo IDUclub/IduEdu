@@ -255,10 +255,10 @@ def test_mode_graph_routes_like_its_builder(street_graph, bounds, mode, builder)
     picked = common[np.random.default_rng(0).choice(len(common), size=min(200, len(common)), replace=False)]
     for weight, tolerance in (("length_meter", 0.05), ("time_min", 0.02)):
         expected = od_matrix(
-            reference, origins_nodes=ref_nodes[picked[:30]], destination_nodes=ref_nodes[picked], weight=weight
+            reference, origin_nodes=ref_nodes[picked[:30]], destination_nodes=ref_nodes[picked], weight=weight
         ).to_numpy()
         result = od_matrix(
-            graph, origins_nodes=nodes[picked[:30]], destination_nodes=nodes[picked], weight=weight
+            graph, origin_nodes=nodes[picked[:30]], destination_nodes=nodes[picked], weight=weight
         ).to_numpy()
         assert np.array_equal(np.isfinite(expected), np.isfinite(result))
         finite = np.isfinite(expected)

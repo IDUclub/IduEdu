@@ -17,6 +17,12 @@ msgstr ""
 msgid "Transport registry"
 msgstr "Реестр видов транспорта"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/transport_registry.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/transport_registry.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "Transport registries define public-transport mode parameters used to estimate edge travel time."
 msgstr "Реестры видов транспорта задают параметры видов общественного транспорта, по которым оценивается время в пути на рёбрах."
 

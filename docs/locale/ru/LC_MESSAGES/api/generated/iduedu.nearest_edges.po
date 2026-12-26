@@ -44,14 +44,20 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\
 msgid "Returns"
 msgstr "Результат"
 
-msgid "DataFrame indexed like ``gdf`` with columns ``edge`` (label of the edge in ``edges_gdf``), ``u``, ``v`` (and ``k`` for multigraphs), ``dist`` (distance from the object to the edge) and ``along`` (distance from the start of the edge geometry to the closest point on it). When several edges are equally near, one of them is returned."
-msgstr "DataFrame с тем же индексом, что у ``gdf``, и столбцами ``edge`` (метка ребра в ``edges_gdf``), ``u``, ``v`` (и ``k`` для мультиграфов), ``dist`` (расстояние от объекта до ребра) и ``along`` (расстояние от начала геометрии ребра до ближайшей к объекту точки на нём). Если несколько рёбер одинаково близки, возвращается одно из них."
+# | msgid "DataFrame indexed like ``gdf`` with columns ``edge`` (label of the
+# | edge in ``edges_gdf``), ``u``, ``v`` (and ``k`` for multigraphs), ``dist``
+# | (distance from the object to the edge) and ``along`` (distance from the
+# | start of the edge geometry to the closest point on it). When several edges
+# | are equally near, one of them is returned."
+msgid "DataFrame indexed like ``gdf_objects`` with columns ``edge`` (label of the edge in ``edges_gdf``), ``u``, ``v`` (and ``k`` for multigraphs), ``dist`` (distance from the object to the edge) and ``along`` (distance from the start of the edge geometry to the closest point on it). When several edges are equally near, one of them is returned."
+msgstr "DataFrame с тем же индексом, что у ``gdf_objects``, и столбцами ``edge`` (метка ребра в ``edges_gdf``), ``u``, ``v`` (и ``k`` для мультиграфов), ``dist`` (расстояние от объекта до ребра) и ``along`` (расстояние от начала геометрии ребра до ближайшей к объекту точки на нём). Если несколько рёбер одинаково близки, возвращается одно из них."
 
 msgid "Raises"
 msgstr "Исключения"
 
-msgid "If ``gdf`` is not a GeoDataFrame."
-msgstr "Если ``gdf`` не GeoDataFrame."
+# | msgid "If ``gdf`` is not a GeoDataFrame."
+msgid "If ``gdf_objects`` is not a GeoDataFrame."
+msgstr "Если ``gdf_objects`` не GeoDataFrame."
 
 msgid "If the graph has no edges or geometries cannot be matched safely."
 msgstr "Если в графе нет рёбер или геометрии нельзя надёжно сопоставить."

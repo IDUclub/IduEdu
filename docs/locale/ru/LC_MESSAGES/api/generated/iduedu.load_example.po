@@ -1,0 +1,73 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-26 20:19+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.load\\_example"
+msgstr "iduedu.load\\_example"
+
+msgid "Load example data of one district, Vasilyevsky Island in Saint Petersburg (OSM relation 1114252)."
+msgstr "Загружает данные одного района для примеров: Васильевский остров в Санкт-Петербурге (отношение OSM 1114252)."
+
+msgid "The OpenStreetMap extract (0.8 MB) and the buildings (0.2 MB) are downloaded from the IduEdu repository on the first call and kept in the ``examples`` folder of the cache (``config.overpass_cache_dir``), so later calls work offline. The graphs are built from the extract by the installed version; Overpass is not used."
+msgstr "Выгрузка OpenStreetMap (0,8 МБ) и здания (0,2 МБ) скачиваются из репозитория IduEdu при первом вызове и хранятся в папке ``examples`` кеша (``config.overpass_cache_dir``), поэтому дальше сеть не нужна. Графы строит из выгрузки установленная версия; Overpass не используется."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Which data to load:  - ``\"graph\"``: intermodal graph, walking and public transport, clipped by the district; - ``\"walk\"``: walk graph of the same area; - ``\"boundary\"``: border of the district (EPSG:4326); - ``\"buildings\"``: 1258 buildings in the south-east of the island with ``resident_number``,   ``living_area``, ``storeys_count`` and ``is_living`` (EPSG:4326); needs ``pyarrow``, which   ``pip install \"iduedu[examples]\"`` installs together with matplotlib; - ``\"osm\"``: path of the ``.osm.pbf`` file, for :func:`use_pbf` or ``config.set_osm_source``."
+msgstr "Which data to load:  - ``\"graph\"``: intermodal graph, walking and public transport, clipped by the district; - ``\"walk\"``: walk graph of the same area; - ``\"boundary\"``: border of the district (EPSG:4326); - ``\"buildings\"``: 1258 buildings in the south-east of the island with ``resident_number``,   ``living_area``, ``storeys_count`` and ``is_living`` (EPSG:4326); needs ``pyarrow``, which   ``pip install \"iduedu[examples]\"`` installs together with matplotlib; - ``\"osm\"``: path of the ``.osm.pbf`` file, for :func:`use_pbf` or ``config.set_osm_source``."
+
+msgid "Which data to load:"
+msgstr "Какие данные загрузить:"
+
+msgid "``\"graph\"``: intermodal graph, walking and public transport, clipped by the district;"
+msgstr "``\"graph\"``: интермодальный граф, пешком и на общественном транспорте, обрезанный по району;"
+
+msgid "``\"walk\"``: walk graph of the same area;"
+msgstr "``\"walk\"``: пешеходный граф той же территории;"
+
+msgid "``\"boundary\"``: border of the district (EPSG:4326);"
+msgstr "``\"boundary\"``: граница района (EPSG:4326);"
+
+msgid "``\"buildings\"``: 1258 buildings in the south-east of the island with ``resident_number``, ``living_area``, ``storeys_count`` and ``is_living`` (EPSG:4326); needs ``pyarrow``, which ``pip install \"iduedu[examples]\"`` installs together with matplotlib;"
+msgstr "``\"buildings\"``: 1258 зданий на юго-востоке острова с ``resident_number``, ``living_area``, ``storeys_count`` и ``is_living`` (EPSG:4326); нужен ``pyarrow``, который ``pip install \"iduedu[examples]\"`` ставит вместе с matplotlib;"
+
+msgid "``\"osm\"``: path of the ``.osm.pbf`` file, for :func:`use_pbf` or ``config.set_osm_source``."
+msgstr "``\"osm\"``: путь к файлу ``.osm.pbf`` для :func:`use_pbf` или ``config.set_osm_source``."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\` \\| \\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\` \\| \\:py\\:class\\:\\`\\~pathlib.Path\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\` \\| \\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\` \\| \\:py\\:class\\:\\`\\~pathlib.Path\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "An ``UrbanGraph`` for the graphs, a GeoDataFrame for the border and the buildings, a ``Path`` for the extract. The data contain OpenStreetMap data, © OpenStreetMap contributors, ODbL."
+msgstr "``UrbanGraph`` для графов, GeoDataFrame для границы и зданий, ``Path`` для выгрузки. Содержит данные OpenStreetMap, © участники OpenStreetMap, ODbL."
+
+msgid "Raises"
+msgstr "Исключения"
+
+msgid "If ``name`` is unknown."
+msgstr "Если имя ``name`` неизвестно."
+
+msgid "If a file cannot be downloaded."
+msgstr "Если файл не удаётся скачать."
+
+msgid "Examples"
+msgstr "Примеры"
+
