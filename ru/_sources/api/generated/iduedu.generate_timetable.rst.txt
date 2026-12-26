@@ -1,0 +1,6 @@
+﻿iduedu.generate\_timetable
+==========================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: generate_timetable

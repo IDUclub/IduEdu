@@ -1,0 +1,1463 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/analysis/centrality.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/centrality.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/centrality.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/analysis/centrality.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/centrality.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/centrality.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/analysis/elevation.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/elevation.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/elevation.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/analysis/elevation.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/elevation.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/elevation.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/analysis/flows.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/flows.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/flows.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/analysis/flows.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/flows.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/flows.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/analysis/objects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/objects.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/objects.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/analysis/objects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/objects.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/objects.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/analysis/statistics.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/statistics.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/statistics.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/analysis/statistics.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/statistics.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/statistics.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/analysis/steiner.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/steiner.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/steiner.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/analysis/steiner.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/steiner.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/steiner.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.GraphEdits.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.GraphEdits.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.GraphEdits.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.GraphEdits.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.GraphEdits.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.GraphEdits.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.PbfSource.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.PbfSource.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.PbfSource.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.PbfSource.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.PbfSource.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.PbfSource.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.ShortestPathResult.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.ShortestPathResult.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.ShortestPathResult.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.ShortestPathResult.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.ShortestPathResult.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.ShortestPathResult.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.SteinerTree.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.SteinerTree.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.SteinerTree.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.SteinerTree.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.SteinerTree.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.SteinerTree.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.TransportRegistry.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.TransportRegistry.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.TransportRegistry.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.TransportRegistry.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.TransportRegistry.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.TransportRegistry.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.TransportSpec.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.TransportSpec.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.TransportSpec.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.TransportSpec.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.TransportSpec.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.TransportSpec.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.UrbanGraph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.UrbanGraph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.UrbanGraph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.UrbanGraph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.UrbanGraph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.UrbanGraph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.UrbanGraphChanges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.UrbanGraphChanges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.UrbanGraphChanges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.UrbanGraphChanges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.UrbanGraphChanges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.UrbanGraphChanges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.add_elevation.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.add_elevation.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.add_elevation.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.add_elevation.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.add_elevation.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.add_elevation.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.aggregate_objects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.aggregate_objects.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.aggregate_objects.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.aggregate_objects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.aggregate_objects.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.aggregate_objects.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.alternative_paths.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.alternative_paths.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.alternative_paths.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.alternative_paths.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.alternative_paths.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.alternative_paths.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.apply_grade_speed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.apply_grade_speed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.apply_grade_speed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.apply_grade_speed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.apply_grade_speed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.apply_grade_speed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.apply_urban_graph_changes.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.apply_urban_graph_changes.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.apply_urban_graph_changes.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.apply_urban_graph_changes.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.apply_urban_graph_changes.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.apply_urban_graph_changes.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.assign_flows.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.assign_flows.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.assign_flows.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.assign_flows.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.assign_flows.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.assign_flows.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.centrality.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.centrality.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.centrality.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.centrality.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.centrality.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.centrality.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.clip_nx_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.clip_nx_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.clip_nx_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.clip_nx_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.clip_nx_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.clip_nx_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.clip_urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.clip_urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.clip_urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.clip_urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.clip_urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.clip_urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.close_network_gaps.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.close_network_gaps.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.close_network_gaps.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.close_network_gaps.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.close_network_gaps.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.close_network_gaps.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.consolidate_intersections.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.consolidate_intersections.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.consolidate_intersections.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.consolidate_intersections.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.consolidate_intersections.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.consolidate_intersections.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.coordinate_node_ids.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.coordinate_node_ids.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.coordinate_node_ids.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.coordinate_node_ids.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.coordinate_node_ids.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.coordinate_node_ids.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.deduplicate_across_feeds.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.deduplicate_across_feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.deduplicate_across_feeds.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.deduplicate_across_feeds.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.deduplicate_across_feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.deduplicate_across_feeds.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.dijkstra_parallel.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.dijkstra_parallel.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.dijkstra_parallel.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.dijkstra_parallel.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.dijkstra_parallel.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.dijkstra_parallel.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.diversity.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.diversity.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.diversity.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.diversity.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.diversity.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.diversity.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.download_geofabrik_region.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.download_geofabrik_region.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.download_geofabrik_region.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.download_geofabrik_region.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.download_geofabrik_region.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.download_geofabrik_region.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.download_osm_pbf.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.download_osm_pbf.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.download_osm_pbf.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.download_osm_pbf.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.download_osm_pbf.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.download_osm_pbf.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.edge_betweenness.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.edge_betweenness.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.edge_betweenness.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.edge_betweenness.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.edge_betweenness.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.edge_betweenness.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.edge_stats.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.edge_stats.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.edge_stats.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.edge_stats.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.edge_stats.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.edge_stats.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.find_geofabrik_region.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.find_geofabrik_region.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.find_geofabrik_region.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.find_geofabrik_region.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.find_geofabrik_region.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.find_geofabrik_region.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.find_network_gaps.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.find_network_gaps.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.find_network_gaps.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.find_network_gaps.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.find_network_gaps.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.find_network_gaps.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.gdf2graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gdf2graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gdf2graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gdf2graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gdf2graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gdf2graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.generate_timetable.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.generate_timetable.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.generate_timetable.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.generate_timetable.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.generate_timetable.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.generate_timetable.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.geofabrik_regions.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.geofabrik_regions.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.geofabrik_regions.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.geofabrik_regions.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.geofabrik_regions.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.geofabrik_regions.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_4326_boundary.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_4326_boundary.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_4326_boundary.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_4326_boundary.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_4326_boundary.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_4326_boundary.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_bike_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_bike_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_bike_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_bike_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_bike_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_bike_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_drive_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_drive_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_drive_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_drive_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_drive_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_drive_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_gtfs_public_transport_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_gtfs_public_transport_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_gtfs_public_transport_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_gtfs_public_transport_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_gtfs_public_transport_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_gtfs_public_transport_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_intermodal_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_intermodal_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_intermodal_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_intermodal_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_intermodal_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_intermodal_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_osm_features.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_osm_features.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_osm_features.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_osm_features.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_osm_features.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_osm_features.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_public_transport_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_public_transport_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_public_transport_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_public_transport_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_public_transport_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_public_transport_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_street_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_street_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_street_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_street_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_street_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_street_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_walk_drive_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_walk_drive_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_walk_drive_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_walk_drive_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_walk_drive_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_walk_drive_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.get_walk_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_walk_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_walk_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_walk_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.get_walk_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.get_walk_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.graph2gdf.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.graph2gdf.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.graph2gdf.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.graph2gdf.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.graph2gdf.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.graph2gdf.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.graph_stats.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.graph_stats.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.graph_stats.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.graph_stats.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.graph_stats.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.graph_stats.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.group_distances_csr.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.group_distances_csr.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.group_distances_csr.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.group_distances_csr.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.group_distances_csr.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.group_distances_csr.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.GTFSFeed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.GTFSFeed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.GTFSFeed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.GTFSFeed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.GTFSFeed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.GTFSFeed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.GTFSValidationError.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.GTFSValidationError.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.GTFSValidationError.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.GTFSValidationError.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.GTFSValidationError.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.GTFSValidationError.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.read_gtfs_feed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.read_gtfs_feed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.read_gtfs_feed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.read_gtfs_feed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.read_gtfs_feed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.read_gtfs_feed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.validate_gtfs_feed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.validate_gtfs_feed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.validate_gtfs_feed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.validate_gtfs_feed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.gtfs.validate_gtfs_feed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.gtfs.validate_gtfs_feed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.iter_od_matrix.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.iter_od_matrix.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.iter_od_matrix.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.iter_od_matrix.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.iter_od_matrix.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.iter_od_matrix.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.join_pt_walk_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.join_pt_walk_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_pt_walk_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_pt_walk_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.join_pt_walk_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_pt_walk_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.join_urban_graphs.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.join_urban_graphs.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_urban_graphs.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_urban_graphs.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.join_urban_graphs.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_urban_graphs.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.join_walk_drive_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.join_walk_drive_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_walk_drive_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_walk_drive_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.join_walk_drive_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.join_walk_drive_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.k_shortest_paths.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.k_shortest_paths.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.k_shortest_paths.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.k_shortest_paths.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.k_shortest_paths.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.k_shortest_paths.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.keep_largest_connected_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.keep_largest_connected_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.keep_largest_connected_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.keep_largest_connected_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.keep_largest_connected_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.keep_largest_connected_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.keep_largest_nx_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.keep_largest_nx_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.keep_largest_nx_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.keep_largest_nx_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.keep_largest_nx_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.keep_largest_nx_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_connected_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_connected_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_connected_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_connected_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_connected_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_connected_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_strongly_connected_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_strongly_connected_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_strongly_connected_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_strongly_connected_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_strongly_connected_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_strongly_connected_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_weakly_connected_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_weakly_connected_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_weakly_connected_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_weakly_connected_component.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.largest_weakly_connected_component.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.largest_weakly_connected_component.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.load_example.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.load_example.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.load_example.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.load_example.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.load_example.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.load_example.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.local_stats.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.local_stats.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.local_stats.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.local_stats.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.local_stats.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.local_stats.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.merge_gtfs_feeds.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.merge_gtfs_feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.merge_gtfs_feeds.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.merge_gtfs_feeds.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.merge_gtfs_feeds.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.merge_gtfs_feeds.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.mode_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.mode_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.mode_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.mode_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.mode_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.mode_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.multi_source_dijkstra.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.multi_source_dijkstra.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.multi_source_dijkstra.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.multi_source_dijkstra.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.multi_source_dijkstra.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.multi_source_dijkstra.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.multi_source_dijkstra_nearest_source.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.multi_source_dijkstra_nearest_source.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.multi_source_dijkstra_nearest_source.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.multi_source_dijkstra_nearest_source.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.multi_source_dijkstra_nearest_source.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.multi_source_dijkstra_nearest_source.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_edges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_edges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_edges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_edges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_edges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_edges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_nodes.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_nodes.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_nodes.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_nodes.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_nodes.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_nodes.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_objects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_objects.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_objects.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_objects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.nearest_objects.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nearest_objects.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.number_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.number_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.number_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.number_strongly_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.number_strongly_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_strongly_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_strongly_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.number_strongly_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_strongly_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.number_weakly_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.number_weakly_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_weakly_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_weakly_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.number_weakly_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.number_weakly_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.nx_graph2urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.nx_graph2urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nx_graph2urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nx_graph2urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.nx_graph2urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.nx_graph2urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.od_matrix.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.od_matrix.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.od_matrix.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.od_matrix.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.od_matrix.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.od_matrix.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.UnsupportedFilterError.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.UnsupportedFilterError.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.UnsupportedFilterError.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.UnsupportedFilterError.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.UnsupportedFilterError.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.UnsupportedFilterError.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.WayFilter.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.WayFilter.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.WayFilter.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.WayFilter.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.WayFilter.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.WayFilter.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.parse_way_filter.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.parse_way_filter.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.parse_way_filter.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.parse_way_filter.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.osm_pbf.parse_way_filter.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.osm_pbf.parse_way_filter.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.path_to_edges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.path_to_edges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.path_to_edges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.path_to_edges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.path_to_edges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.path_to_edges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.project_objects2urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.project_objects2urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.project_objects2urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.project_objects2urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.project_objects2urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.project_objects2urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.read_gml.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.read_gml.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.read_gml.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.read_gml.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.read_gml.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.read_gml.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.read_urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.read_urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.read_urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.read_urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.read_urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.read_urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.relabel_urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.relabel_urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.relabel_urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.relabel_urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.relabel_urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.relabel_urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.reproject_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.reproject_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.reproject_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.reproject_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.reproject_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.reproject_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.resolve_graph_edits.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.resolve_graph_edits.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.resolve_graph_edits.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.resolve_graph_edits.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.resolve_graph_edits.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.resolve_graph_edits.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.route_directness.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.route_directness.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_directness.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_directness.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.route_directness.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_directness.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.route_edges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.route_edges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_edges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_edges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.route_edges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_edges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.route_stops.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.route_stops.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_stops.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_stops.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.route_stops.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.route_stops.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.routes_in_area.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.routes_in_area.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.routes_in_area.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.routes_in_area.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.routes_in_area.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.routes_in_area.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.shortest_path.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.shortest_path.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.shortest_path.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.shortest_path.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.shortest_path.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.shortest_path.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.simplify_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.simplify_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.simplify_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.simplify_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.simplify_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.simplify_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.simplify_multiedges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.simplify_multiedges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.simplify_multiedges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.simplify_multiedges.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.simplify_multiedges.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.simplify_multiedges.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.single_source_dijkstra.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.single_source_dijkstra.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.single_source_dijkstra.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.single_source_dijkstra.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.single_source_dijkstra.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.single_source_dijkstra.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.single_source_dijkstra_path.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.single_source_dijkstra_path.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.single_source_dijkstra_path.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.single_source_dijkstra_path.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.single_source_dijkstra_path.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.single_source_dijkstra_path.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.snapshot_time.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.snapshot_time.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.snapshot_time.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.snapshot_time.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.snapshot_time.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.snapshot_time.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.split_by_polygons.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.split_by_polygons.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.split_by_polygons.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.split_by_polygons.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.split_by_polygons.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.split_by_polygons.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.steiner_tree.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.steiner_tree.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.steiner_tree.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.steiner_tree.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.steiner_tree.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.steiner_tree.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.steiner_tree_csr.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.steiner_tree_csr.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.steiner_tree_csr.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.steiner_tree_csr.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.steiner_tree_csr.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.steiner_tree_csr.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.streets_per_node.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.streets_per_node.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.streets_per_node.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.streets_per_node.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.streets_per_node.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.streets_per_node.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.strongly_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.strongly_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.strongly_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.strongly_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.strongly_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.strongly_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.subgraph_by_nodes.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.subgraph_by_nodes.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.subgraph_by_nodes.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.subgraph_by_nodes.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.subgraph_by_nodes.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.subgraph_by_nodes.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.to_directed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.to_directed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.to_directed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.to_directed.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.to_directed.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.to_directed.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.to_undirected.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.to_undirected.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.to_undirected.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.to_undirected.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.to_undirected.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.to_undirected.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.transport_stats.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.transport_stats.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.transport_stats.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.transport_stats.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.transport_stats.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.transport_stats.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.unique_segments.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.unique_segments.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.unique_segments.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.unique_segments.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.unique_segments.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.unique_segments.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.urban_graph2nx_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.urban_graph2nx_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.urban_graph2nx_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.urban_graph2nx_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.urban_graph2nx_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.urban_graph2nx_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.use_pbf.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.use_pbf.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.use_pbf.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.use_pbf.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.use_pbf.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.use_pbf.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.validate_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.validate_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.validate_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.validate_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.validate_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.validate_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.weakly_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.weakly_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.weakly_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.weakly_connected_components.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.weakly_connected_components.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.weakly_connected_components.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.write_gml.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.write_gml.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.write_gml.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.write_gml.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.write_gml.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.write_gml.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/api/generated/iduedu.write_urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.write_urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.write_urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.write_urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.write_urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.write_urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/building/features.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/features.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/features.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/building/features.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/features.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/features.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/building/gtfs.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/gtfs.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/gtfs.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/building/gtfs.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/gtfs.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/gtfs.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/building/intermodal.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/intermodal.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/intermodal.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/building/intermodal.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/intermodal.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/intermodal.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/building/public_transport.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/public_transport.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/public_transport.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/building/public_transport.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/public_transport.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/public_transport.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/building/sources.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/sources.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/sources.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/building/sources.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/sources.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/sources.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/building/streets.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/streets.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/streets.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/building/streets.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/streets.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/streets.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/configuration.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/configuration.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/configuration.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/configuration.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/configuration.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/connectivity.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/connectivity.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/connectivity.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/connectivity.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/connectivity.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/connectivity.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/elevation.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/elevation.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/elevation.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/elevation.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/elevation.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/elevation.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/get_any_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/get_any_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/get_any_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/get_any_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/get_any_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/get_any_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/graph_operations.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/graph_operations.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/graph_operations.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/graph_operations.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/graph_operations.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/graph_operations.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/gtfs_public_transport.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/gtfs_public_transport.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/gtfs_public_transport.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/gtfs_public_transport.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/gtfs_public_transport.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/gtfs_public_transport.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/index.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/index.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/index.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/index.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/index.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/index.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/network_analysis.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/network_analysis.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/network_analysis.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/network_analysis.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/network_analysis.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/network_analysis.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/objects_and_nearest_nodes.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/objects_and_nearest_nodes.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/objects_and_nearest_nodes.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/routing_methods.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/routing_methods.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/routing_methods.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/routing_methods.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/routing_methods.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/routing_methods.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/shortest_paths.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/shortest_paths.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/shortest_paths.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/shortest_paths.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/shortest_paths.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/shortest_paths.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/timetable_routing.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/timetable_routing.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/timetable_routing.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/timetable_routing.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/timetable_routing.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/timetable_routing.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/transport_registry.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/transport_registry.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/transport_registry.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/transport_registry.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/transport_registry.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/transport_registry.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/urban_graph_basics.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/examples/urban_graph_basics.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/urban_graph_basics.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/graph/operations.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/graph/operations.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/graph/operations.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/graph/operations.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/graph/operations.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/graph/operations.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/graph/urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/graph/urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/graph/urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/graph/urban_graph.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/graph/urban_graph.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/graph/urban_graph.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/performance.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/performance.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/performance.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/performance.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/performance.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/performance.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/routing/point_to_point.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/routing/point_to_point.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/routing/point_to_point.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/routing/point_to_point.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/routing/point_to_point.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/routing/point_to_point.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/routing/shortest_paths.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/routing/shortest_paths.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/routing/shortest_paths.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/routing/shortest_paths.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/routing/shortest_paths.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/routing/shortest_paths.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/routing/timetable.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/routing/timetable.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/routing/timetable.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/routing/timetable.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/routing/timetable.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/routing/timetable.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/upgrading.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/upgrading.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/upgrading.html"/>
+  </url>
+  <url>
+    <loc>https://iduclub.github.io/IduEdu/ru/upgrading.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/upgrading.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/upgrading.html"/>
+  </url>
+</urlset>

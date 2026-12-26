@@ -1,0 +1,6 @@
+﻿iduedu.group\_distances\_csr
+============================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: group_distances_csr
