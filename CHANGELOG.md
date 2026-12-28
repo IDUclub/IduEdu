@@ -2,6 +2,43 @@
 
 <!-- version list -->
 
+## v3.11.0 (2026-12-28)
+
+### Features
+
+- Trips by hour for walks, cars and transit, realistic walks, new documentation site
+  ([#57](https://github.com/IDUclub/IduEdu/pull/57),
+  [`6abf450`](https://github.com/IDUclub/IduEdu/commit/6abf450b16643f468156d01ff91f7a482d8d1a48))
+
+Trips of people and cars on the network, walks closer to how people walk, and a new documentation
+  site.
+
+**Trips by the hour (experimental).** `assign_trips` puts a table of trips (origin, destination,
+  departure, number) on a walk or transit network and returns the flows per period. With a timetable
+  it returns the load of every vehicle, with felt waiting and walking minutes, near-equal routes,
+  crowding, and full vehicles. `assign_traffic` finds the user equilibrium of car trips with
+  congestion, and `add_road_capacity` gives roads a capacity by class. The kernels are written in
+  Rust.
+
+**Checked against published data.** Car flows match the published equilibria of test networks. Rail
+  loads were compared with London (NUMBAT 2019), and trams, buses, cars, and pedestrians with Zurich
+  counts of 2017. The results and their limits are on the page "Trips by time of day".
+
+**Realistic walks.** Routes, matrices, betweenness, and flows accept a price for turns (`turn_cost`,
+  `turn_angle`). `route_spread` spreads people over near-equal routes, `find_courtyards` finds ways
+  through courtyards, and `add_felt_cost` adds factors for street classes. All of them are off by
+  default.
+
+**Fixes.** Roads for buses only (`highway=busway`) no longer enter the drive graphs. Reading a GTFS
+  calendar no longer raises a deprecation warning with NumPy 2.6.
+
+**Documentation.** The site has a new home page with maps, a page of first steps, a language switch
+  in the header, new method pages for trips and realistic walks, and a footbridge example. The
+  README is available in Russian. All pages, function descriptions, and notebooks were edited for
+  clarity, several outdated statements were corrected, and the Russian translation follows the new
+  text.
+
+
 ## v3.10.0 (2026-12-26)
 
 ### Continuous Integration
