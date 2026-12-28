@@ -26,18 +26,18 @@ msgstr "Объекты OSM"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid ":func:`get_osm_features` loads OpenStreetMap objects other than graphs, such as points of interest, buildings or land use, by their tags. It reads Overpass or a local ``.osm.pbf`` file, like the graph builders (:doc:`sources`), and returns the same table from both."
-msgstr ":func:`get_osm_features` загружает объекты OpenStreetMap, не относящиеся к графам, например точки интереса, здания или землепользование, по их тегам. Как и сборщики графов (:doc:`sources`), функция читает Overpass или локальный файл ``.osm.pbf`` и возвращает из обоих одну и ту же таблицу."
+msgid ":func:`get_osm_features` selects OpenStreetMap objects such as points of interest, buildings, and land use by their tags. Like the graph builders (:doc:`sources`), it reads from Overpass or a local ``.osm.pbf`` file. Both sources produce the same table."
+msgstr "Функция :func:`get_osm_features` отбирает по тегам объекты OpenStreetMap, например точки интереса, здания и объекты землепользования. Как и построители графов (:doc:`sources`), функция читает данные через Overpass или из локального файла ``.osm.pbf``. Оба источника дают одинаковую таблицу."
 
 msgid "Inputs"
 msgstr "Входные данные"
 
-msgid "``osm_id`` or ``territory``: the territory, as in the graph builders. A territory of several parts is searched part by part, not as its convex hull."
-msgstr "``osm_id`` или ``territory``: территория, как в сборщиках графов. Территория из нескольких частей просматривается по частям, а не по выпуклой оболочке."
+msgid "``osm_id`` or ``territory``: the territory, as in the graph builders. The function searches the individual parts of a multipart territory and excludes any gaps within its convex hull."
+msgstr "Параметр ``osm_id`` или ``territory`` задаёт территорию так же, как в построителях графов. Если территория состоит из нескольких частей, функция ищет объекты в каждой части отдельно и исключает промежутки внутри выпуклой оболочки территории."
 
 #, python-brace-format
-msgid "``tags``: the wanted tags in the OSMnx form: ``True`` for any value of a key, a string or number for one value, a list for any of several. The keys are alternatives: ``{\"amenity\": \"school\", \"building\": True}`` returns schools and buildings."
-msgstr "``tags``: нужные теги в форме OSMnx: ``True`` для любого значения ключа, строка или число для одного значения, список для любого из нескольких. Ключи являются альтернативами: ``{\"amenity\": \"school\", \"building\": True}`` возвращает и школы, и здания."
+msgid "``tags``: tags in OSMnx format. Use ``True`` for any value of a key, a string or number for one value, or a list for several accepted values. An object can match any of the keys, so ``{\"amenity\": \"school\", \"building\": True}`` returns schools and buildings."
+msgstr "Параметр ``tags`` задаёт теги в формате OSMnx. Укажите ``True`` для любого значения ключа, строку или число для одного значения, список для нескольких допустимых значений. Достаточно совпадения по любому ключу. Например, ``{\"amenity\": \"school\", \"building\": True}`` возвращает школы и здания."
 
 msgid "``filters``: Overpass tag filters such as ``'[\"shop\"][\"name\"]'``; every clause of one filter must hold, and an object matching any filter is returned. The supported clauses are listed in :doc:`sources`."
 msgstr "``filters``: фильтры тегов Overpass, например ``'[\"shop\"][\"name\"]'``; все условия одного фильтра должны выполняться, а возвращается объект, подходящий под любой фильтр. Поддерживаемые условия перечислены в :doc:`sources`."
@@ -45,8 +45,8 @@ msgstr "``filters``: фильтры тегов Overpass, например ``'[\"
 msgid "Method"
 msgstr "Метод"
 
-msgid "Every tag group and every part of the territory becomes one ``nwr[...](poly:\"...\"); out geom;`` statement of one Overpass query, cached on disk like the other queries. In pbf mode the Rust core reads the tagged nodes, the ways and the relations that match in one pass per element kind, with the geometry of the relation members, and selects those that intersect the territory."
-msgstr "Каждая группа тегов и каждая часть территории становятся одним оператором ``nwr[...](poly:\"...\"); out geom;`` одного запроса Overpass, который кэшируется на диске, как и остальные запросы. В режиме pbf ядро на Rust читает подходящие точки с тегами, линии и отношения за один проход по каждому виду элементов, вместе с геометрией участников отношений, и отбирает те, что пересекают территорию."
+msgid "Every tag group and every part of the territory becomes one ``nwr[...](poly:\"...\"); out geom;`` statement of one Overpass query, cached on disk like the other queries. In PBF mode, the Rust core makes one pass per element type (nodes, ways, and relations), reads matching elements and the geometry of relation members, and selects elements that intersect the territory."
+msgstr "Для каждой пары из группы тегов и части территории формируется один оператор ``nwr[...](poly:\"...\"); out geom;`` в общем запросе Overpass. Запрос кешируется на диске, как и другие запросы. В режиме PBF ядро на Rust делает по одному проходу для каждого типа элементов (узлов, линий и отношений), читает подходящие элементы и геометрию участников отношений, а затем отбирает элементы, которые пересекают территорию."
 
 msgid "The elements become geometries in EPSG:4326:"
 msgstr "Элементы превращаются в геометрии в EPSG:4326:"
@@ -90,11 +90,8 @@ msgstr "MultiLineString из его линий"
 msgid "Outputs"
 msgstr "Результат"
 
-msgid "A GeoDataFrame in EPSG:4326 with one row per object: ``osm_type`` (``node``, ``way`` or ``relation``), ``osm_id``, one column per tag key found and ``geometry``. Objects that match several tag groups appear once."
-msgstr "GeoDataFrame в EPSG:4326 с одной строкой на объект: ``osm_type`` (``node``, ``way`` или ``relation``), ``osm_id``, по столбцу на каждый найденный ключ тега и ``geometry``. Объекты, подходящие под несколько групп тегов, встречаются один раз."
-
-msgid "On a regional extract of 650 MB, the schools, the land use or the named shops of a city district take 6 to 15 s."
-msgstr "На региональной выгрузке в 650 МБ школы, землепользование или магазины с названиями одного района города читаются за 6–15 с."
+msgid "The function returns a GeoDataFrame in EPSG:4326 with one row per object. It contains ``osm_type`` (``node``, ``way``, or ``relation``), ``osm_id``, one column per tag key found, and ``geometry``. Objects that match several tag groups appear once. On a 650 MB regional extract, a query for schools, land use, or named shops in a city district takes 6 to 15 s."
+msgstr "Функция возвращает GeoDataFrame в EPSG:4326 с одной строкой на объект. В таблице есть ``osm_type`` (``node``, ``way`` или ``relation``), ``osm_id``, по столбцу на каждый найденный ключ тега и ``geometry``. Объекты, подходящие под несколько групп тегов, встречаются один раз. При работе с региональной выгрузкой объёмом 650 МБ запрос школ, объектов землепользования или магазинов с названиями в городском районе занимает от 6 до 15 с."
 
 msgid "Functions"
 msgstr "Функции"

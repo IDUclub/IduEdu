@@ -8,7 +8,7 @@ myst:
 # Configuration
 
 IduEdu keeps its runtime settings in one global object, `iduedu.config`. Downloaders and builders read it on
-every call, so a change applies to everything that runs after it in the same process. Most settings can also
+every call, so a change applies to all later calls in the same process. Most settings can also
 be given as environment variables, which are read once when `iduedu` is imported.
 
 ```python
@@ -35,7 +35,7 @@ config.set_rate_limit(min_interval=2.0, max_retries=5, backoff_base=2.0)
   instance's `/status` endpoint for a free slot and waits for it. Network errors and HTTP 429, 502, 503 and
   504 responses are retried up to `max_retries` times with an exponentially growing delay based on
   `backoff_base`; a 429 response honours the server's `Retry-After` header.
-- `config.user_agent` is sent with every request. Set it to something that identifies your project:
+- `config.user_agent` is sent with every request. Set it to a name that identifies your project, for example
   `config.user_agent = "my-project/1.0 (me@example.org)"`.
 - `config.proxies` (a `requests`-style mapping such as `{"https": "http://proxy:3128"}`) and
   `config.verify_ssl` are passed to every request.
@@ -46,7 +46,7 @@ instance.
 ## Overpass cache
 
 IduEdu caches raw Overpass JSON responses on disk: boundaries, street-network queries, route relations and
-their members. The cache is enabled by default and lives in `.iduedu_cache` relative to the current working
+their members. The cache is enabled by default and is stored in `.iduedu_cache` in the current working
 directory.
 
 ```python
@@ -61,7 +61,7 @@ fresh downloads, for example after OSM data you depend on has been edited.
 
 ## Historical snapshots
 
-Overpass can answer a query as OpenStreetMap stood at a given moment:
+Overpass can return the state of OpenStreetMap at a given moment:
 
 ```python
 from iduedu import config

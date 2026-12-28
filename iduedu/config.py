@@ -443,7 +443,7 @@ class Config:
     def set_rate_limit(
         self, *, min_interval: float | None = None, max_retries: int | None = None, backoff_base: float | None = None
     ):
-        """Configure Overpass request pacing and retry behavior.
+        """Configure Overpass request pacing and retry behaviour.
 
         Args:
             min_interval: Minimum delay between Overpass requests in seconds.

@@ -10,9 +10,9 @@ OSM features
 Overview
 --------
 
-:func:`get_osm_features` loads OpenStreetMap objects other than graphs, such as points of interest, buildings or
-land use, by their tags. It reads Overpass or a local ``.osm.pbf`` file, like the graph builders
-(:doc:`sources`), and returns the same table from both.
+:func:`get_osm_features` selects OpenStreetMap objects such as points of interest, buildings, and land use by
+their tags. Like the graph builders (:doc:`sources`), it reads from Overpass or a local ``.osm.pbf`` file. Both
+sources produce the same table.
 
 .. code-block:: python
 
@@ -23,21 +23,21 @@ land use, by their tags. It reads Overpass or a local ``.osm.pbf`` file, like th
 Inputs
 ------
 
-- ``osm_id`` or ``territory``: the territory, as in the graph builders. A territory of several parts is searched
-  part by part, not as its convex hull.
-- ``tags``: the wanted tags in the OSMnx form: ``True`` for any value of a key, a string or number for one value, a
-  list for any of several. The keys are alternatives: ``{"amenity": "school", "building": True}`` returns schools and
-  buildings.
+- ``osm_id`` or ``territory``: the territory, as in the graph builders. The function searches the individual parts
+  of a multipart territory and excludes any gaps within its convex hull.
+- ``tags``: tags in OSMnx format. Use ``True`` for any value of a key, a string or number for one value, or a
+  list for several accepted values. An object can match any of the keys, so
+  ``{"amenity": "school", "building": True}`` returns schools and buildings.
 - ``filters``: Overpass tag filters such as ``'["shop"]["name"]'``; every clause of one filter must hold, and an
   object matching any filter is returned. The supported clauses are listed in :doc:`sources`.
 
 Method
 ------
 
-Every tag group and every part of the territory becomes one ``nwr[...](poly:"..."); out geom;`` statement of
-one Overpass query, cached on disk like the other queries. In pbf mode the Rust core reads the tagged nodes, the
-ways and the relations that match in one pass per element kind, with the geometry of the relation members, and
-selects those that intersect the territory.
+Every tag group and every part of the territory becomes one ``nwr[...](poly:"..."); out geom;`` statement of one
+Overpass query, cached on disk like the other queries. In PBF mode, the Rust core makes one pass per element type
+(nodes, ways, and relations), reads matching elements and the geometry of relation members, and selects elements that
+intersect the territory.
 
 The elements become geometries in EPSG:4326:
 
@@ -63,10 +63,10 @@ The elements become geometries in EPSG:4326:
 Outputs
 -------
 
-A GeoDataFrame in EPSG:4326 with one row per object: ``osm_type`` (``node``, ``way`` or ``relation``),
-``osm_id``, one column per tag key found and ``geometry``. Objects that match several tag groups appear once.
-
-On a regional extract of 650 MB, the schools, the land use or the named shops of a city district take 6 to 15 s.
+The function returns a GeoDataFrame in EPSG:4326 with one row per object. It contains ``osm_type`` (``node``,
+``way``, or ``relation``), ``osm_id``, one column per tag key found, and ``geometry``. Objects that match several tag
+groups appear once. On a 650 MB regional extract, a query for schools, land use, or named shops in a city district
+takes 6 to 15 s.
 
 Functions
 ---------

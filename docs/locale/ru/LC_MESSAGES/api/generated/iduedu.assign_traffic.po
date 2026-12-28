@@ -1,0 +1,73 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-28 01:31+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.assign\\_traffic"
+msgstr "iduedu.assign\\_traffic"
+
+msgid "Load roads with car trips when travel times grow with the traffic, for every period of the day."
+msgstr "Распределяет автомобильные поездки по дорогам, время проезда которых растёт с потоком, для каждого периода суток."
+
+msgid "The minutes on a road grow with its flow ``x`` (vehicles per hour) as ``time_min * (1 + alpha * (x / capacity) ** beta)`` (the BPR function), and drivers spread until nobody can save time on another route: the user equilibrium. Every period is solved on its own, as if its flow lasted all along: queues do not pass from one period to the next, and a trip counts in the period in which it leaves."
+msgstr "Время проезда по дороге растёт с её потоком ``x`` (автомобилей в час) как ``time_min * (1 + alpha * (x / capacity) ** beta)`` (функция BPR), и водители распределяются так, что никто не может сэкономить время на другом маршруте: это равновесие пользователей. Каждый период считается отдельно, как если бы его поток держался всё время: очереди не переходят в следующий период, а поездка учитывается в том периоде, в котором началась."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Drive graph with ``time_min``, the travel time on an empty road."
+msgstr "Автомобильный граф со столбцом ``time_min``, временем проезда по пустой дороге."
+
+msgid "Table with ``origin``, ``destination``, ``trips`` (vehicle counts) and optionally ``departure``, as in :func:`assign_trips`. Without ``departure`` the trips are those of one period."
+msgstr "Таблица со столбцами ``origin``, ``destination``, ``trips`` (число транспортных средств) и необязательным столбцом ``departure``, как в :func:`assign_trips`. Без ``departure`` все поездки относятся к одному периоду."
+
+msgid "Vehicles per hour in one direction of every edge: a column of ``edges_gdf`` (``\"capacity\"`` as written by :func:`add_road_capacity` by default), a Series by edge label or an array. Missing values mean a road that is never congested."
+msgstr "Автомобилей в час в одном направлении каждого ребра: столбец ``edges_gdf`` (по умолчанию ``\"capacity\"``, который записывает :func:`add_road_capacity`), Series по меткам рёбер или массив. Пропуск означает дорогу, на которой не бывает заторов."
+
+msgid "Length in minutes of the periods; the flows of a period are divided by it to get hourly flows."
+msgstr "Длина периодов в минутах; потоки периода делятся на неё, чтобы получить потоки в час."
+
+msgid "The trips of a row leave evenly during this many minutes after ``departure``; None (default) for ``period_min``."
+msgstr "Поездки одной строки равномерно отправляются в течение стольких минут после ``departure``; None (по умолчанию) означает ``period_min``."
+
+msgid "Delay at capacity: 0.15 is 15 % more time. One number, or a value for every edge given like ``capacity``."
+msgstr "Задержка при полной загрузке: 0.15 означает на 15 % больше времени. Одно число или значение для каждого ребра в том же виде, что ``capacity``."
+
+msgid "How sharply the delay grows, at least 1; one number or a value for every edge."
+msgstr "Насколько резко растёт задержка, не меньше 1; одно число или значение для каждого ребра."
+
+msgid "Stop when the drivers would save at most this share of their time in all by changing routes."
+msgstr "Остановиться, когда все водители вместе, сменив маршруты, сэкономили бы не больше этой доли своего времени."
+
+msgid "Stop after this many rounds in any case (with a warning)."
+msgstr "Остановиться после стольких итераций в любом случае (с предупреждением)."
+
+msgid "Number of threads; ``None`` uses all cores."
+msgstr "Число потоков; ``None`` использует все ядра."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.trips.TripFlows\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.trips.TripFlows\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid ":class:`TripFlows` with flows in vehicles per period, ``time_uv``, ``time_vu`` and ``saturation`` (flow divided by capacity) of every edge in every period; ``cost`` of the trips is their time with the traffic."
+msgstr ":class:`TripFlows` с потоками в автомобилях за период, ``time_uv``, ``time_vu`` и ``saturation`` (поток, делённый на пропускную способность) каждого ребра в каждом периоде; ``cost`` поездок — их время с учётом заторов."
+
+msgid "Examples"
+msgstr "Примеры"
+

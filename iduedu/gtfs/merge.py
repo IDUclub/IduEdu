@@ -283,7 +283,7 @@ def deduplicate_across_feeds(
     platform_tolerance: float = 0.5,
     crs: Any | None = None,
 ) -> dict[str, int]:
-    """Count once what several merged feeds publish twice. Edits ``tables`` in place.
+    """Deduplicate platforms and trips published by multiple feeds. Edits ``tables`` in place.
 
     Catalogues overlap: two versions of one feed, a national feed and a city feed
     of the same operator, a mirror and its original. Merged with qualified
@@ -295,11 +295,11 @@ def deduplicate_across_feeds(
       passengers board; the graph builder makes them ``platform`` nodes, while the
       vehicle's stopping place is a separate node per pattern and is not touched.
       Platforms of *different* sources within ``platform_tolerance`` metres are one
-      platform. The default 0.5 m is measured: across 125 703 platforms of cities
+      platform. The default of 0.5 m is based on measurements. Across 125 703 platforms of cities
       merged from several feeds, 63% had another source's platform within 0.5 m
       (the same coordinate republished), while distinct platforms of one feed
       already occur 1-3 m apart. Stations, entrances, generic nodes and boarding
-      areas are never fused, nor platforms of one source.
+      areas are never fused. Platforms from the same source remain separate.
     * **Trips** -- after that, a trip of one source is a copy of a trip of another
       when both run the same ``route_type`` through the same platforms with the
       same arrival and departure times (in seconds), pickup and drop-off rules and,
@@ -378,10 +378,10 @@ def merge_gtfs_feeds(
     Args:
         sources: Paths to GTFS directories or ZIP archives, or already-read
             feeds. A single source is returned unchanged unless stop merging is
-            requested, so this function is a no-op where merging is not needed.
+            requested.
         prefixes: One prefix per source. Defaults to each source's file name,
             with a numeric suffix where two sources share one.
-        merge_stops_within: Distance in metres below which stops published by
+        merge_stops_within: Largest distance in metres at which stops published by
             different feeds are treated as the same place and fused into one
             node. ``None`` (the default) keeps every stop distinct: fusing stops
             changes the topology of the network, and doing it silently would make
@@ -397,8 +397,8 @@ def merge_gtfs_feeds(
             are treated as one when ``deduplicate`` is on.
         crs: Projected CRS in metres used for the distance test. Estimated from
             the stops when omitted.
-        validate: Run :func:`iduedu.gtfs.validate_gtfs_feed` on the result. Leave this on:
-            it is what makes the merge verifiable rather than merely plausible.
+        validate: Run :func:`iduedu.gtfs.validate_gtfs_feed` to check the merged feed. Leave validation enabled to
+            verify the result.
 
     Returns:
         A :class:`iduedu.gtfs.GTFSFeed` whose ``source`` names the merged inputs.

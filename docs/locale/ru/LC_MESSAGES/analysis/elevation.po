@@ -14,7 +14,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-# | msgid "Add node heights and edge grades to a graph."
 msgid "Add elevation and street grades to a network graph"
 msgstr "Высоты и уклоны улиц в графе сети"
 
@@ -27,8 +26,8 @@ msgstr "Рельеф"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid ":func:`add_elevation` gives every node a height and every edge its grade, its steepest grade and the metres it climbs and descends. :func:`apply_grade_speed` then rescales travel times with a speed model that depends on the grade, so that routes and accessibility account for hills. :func:`graph_stats` reports the heights and grades of a graph that carries them."
-msgstr ":func:`add_elevation` даёт каждому узлу высоту, а каждому ребру — уклон, наибольший уклон и метры подъёма и спуска. Затем :func:`apply_grade_speed` пересчитывает время в пути по модели скорости, зависящей от уклона, чтобы маршруты и доступность учитывали рельеф. :func:`graph_stats` выводит высоты и уклоны графа, у которого они есть."
+msgid ":func:`add_elevation` calculates node heights and the grade, steepest grade, ascent, and descent of each edge. :func:`apply_grade_speed` then adjusts travel times with a grade-dependent speed model, so routing and accessibility calculations account for slopes. :func:`graph_stats` summarizes the heights and grades of the graph."
+msgstr "Функция :func:`add_elevation` рассчитывает высоту каждого узла, а для каждого ребра определяет уклон, наибольший уклон, суммарный подъём и суммарный спуск. Затем :func:`apply_grade_speed` пересчитывает время в пути по модели скорости, зависящей от уклона, чтобы расчёт маршрутов и доступности учитывал рельеф. Функция :func:`graph_stats` рассчитывает сводные показатели высот и уклонов графа."
 
 msgid "Reading rasters needs the optional dependency rasterio:"
 msgstr "Для чтения растров нужна необязательная зависимость rasterio:"
@@ -57,8 +56,8 @@ msgstr "Метод"
 msgid "Heights and grades"
 msgstr "Высоты и уклоны"
 
-msgid "Every node gets the height of the source at its point, in the column ``elevation`` (metres). Every edge is sampled along its geometry at steps of at most ``sample_distance`` (20 m by default); the ends take the heights of their nodes. In the direction from ``u`` to ``v`` the edge gets:"
-msgstr "Каждый узел получает высоту источника в своей точке в столбце ``elevation`` (метры). Каждое ребро опрашивается вдоль геометрии с шагом не больше ``sample_distance`` (по умолчанию 20 м); концы берут высоты своих узлов. В направлении от ``u`` к ``v`` ребро получает:"
+msgid "The function samples heights at node locations and stores them in ``elevation`` (metres). Along each edge, the samples are at most ``sample_distance`` apart (20 m by default), and the endpoints use the node heights. In the direction from ``u`` to ``v`` the edge gets:"
+msgstr "Функция определяет высоту в точке каждого узла и записывает её в столбец ``elevation`` (в метрах). Вдоль ребра высоты измеряются с шагом не больше ``sample_distance`` (по умолчанию 20 м). На концах ребра используются высоты узлов. В направлении от ``u`` к ``v`` для ребра рассчитываются:"
 
 msgid "Column"
 msgstr "Столбец"
@@ -96,14 +95,14 @@ msgstr "У ребра, которое переваливает через хол
 msgid "Bridges and tunnels"
 msgstr "Мосты и тоннели"
 
-msgid "A bridge does not follow the river below it, and a tunnel does not follow the hill above it. Edges with a ``bridge`` or ``tunnel`` tag other than ``no`` (``structure_columns``) get a straight profile between their ends. A node that touches only such edges stands inside the structure: its height is interpolated between the ends of the structure, linearly along a chain of edges and as a mean weighted by inverse length at a junction. The ends of a structure are the nodes where it meets an ordinary edge, and they keep the height of the ground. The drive, walk and bike builders keep the ``bridge`` and ``tunnel`` tags and never merge a structure with the road it continues, so its ends stay nodes of the graph."
-msgstr "Мост не повторяет реку под ним, а тоннель — холм над ним. Рёбра с тегом ``bridge`` или ``tunnel`` со значением, отличным от ``no`` (``structure_columns``), получают прямой профиль между концами. Узел, к которому подходят только такие рёбра, стоит внутри сооружения: его высота интерполируется между концами сооружения, линейно вдоль цепочки рёбер и как среднее с весами, обратными длине, на развилке. Концы сооружения — это узлы, где оно встречается с обычным ребром, и они сохраняют высоту земли. Построители автомобильного, пешеходного и велосипедного графов сохраняют теги ``bridge`` и ``tunnel`` и никогда не сливают сооружение с продолжающей его дорогой, поэтому его концы остаются узлами графа."
+msgid "A bridge does not follow the river below it, and a tunnel does not follow the hill above it. Edges with a ``bridge`` or ``tunnel`` tag other than ``no`` (``structure_columns``) get a straight profile between their ends. A node incident only to such edges lies inside the structure. Its height is interpolated from the heights at the structure's ends, linearly along a chain of edges and by an inverse-length-weighted mean at a junction. The ends of a structure are the nodes where it meets an ordinary edge, and they keep the height of the ground. The drive, walk and bike builders keep the ``bridge`` and ``tunnel`` tags and never merge a structure with the road it continues, so its ends stay nodes of the graph."
+msgstr "Профиль моста не повторяет рельеф реки под ним, а профиль тоннеля не повторяет рельеф холма над ним. Рёбра с тегом ``bridge`` или ``tunnel`` со значением, отличным от ``no`` (``structure_columns``), получают прямолинейный профиль между концами. Узел, к которому примыкают только такие рёбра, лежит внутри сооружения. Его высоту находят по высотам концов сооружения линейной интерполяцией вдоль цепочки рёбер или как среднее с весами, обратными длинам, на развилке. На концах сооружения, где к нему примыкают обычные рёбра, сохраняется высота поверхности земли. При построении автомобильного, пешеходного и велосипедного графов теги ``bridge`` и ``tunnel`` сохраняются. Сооружение не объединяется с продолжающей его дорогой, поэтому его концы остаются узлами графа."
 
 msgid "Speed on slopes"
 msgstr "Скорость на склонах"
 
-msgid ":func:`apply_grade_speed` divides the time of every edge by the speed that the model gives for its grade, relative to the speed on flat ground. An edge that goes up and down is taken as a climb of ``ascent`` followed by a drop of ``descent``, both at the mean absolute grade ``(ascent + descent) / length``. An edge that serves both directions gets the mean of the two. The times before the change are kept in ``time_min_flat``, and a repeated call starts from them, so models can be swapped without rebuilding the graph."
-msgstr ":func:`apply_grade_speed` делит время каждого ребра на скорость, которую модель даёт для его уклона, относительно скорости на ровной поверхности. Ребро, идущее вверх и вниз, рассматривается как подъём на ``ascent`` и затем спуск на ``descent``, оба со средним уклоном по модулю ``(ascent + descent) / length``. Ребро, обслуживающее оба направления, получает среднее двух. Время до изменения сохраняется в ``time_min_flat``, и повторный вызов начинает с него, так что модели можно менять без перестроения графа."
+msgid ":func:`apply_grade_speed` divides the time of every edge by the speed that the model gives for its grade, relative to the speed on flat ground. An edge that goes up and down is taken as a climb of ``ascent`` followed by a drop of ``descent``, both at the mean absolute grade ``(ascent + descent) / length``. For an edge that serves both directions, the function takes the mean of the two travel times. It stores the original times in ``time_min_flat`` and reuses them on later calls so you can change models without rebuilding the graph."
+msgstr "Функция :func:`apply_grade_speed` делит время прохождения каждого ребра на отношение скорости для его уклона по модели к скорости на ровной поверхности. Если на ребре есть и подъём, и спуск, функция моделирует подъём на ``ascent``, за которым следует спуск на ``descent``. В обоих случаях используется средний уклон по модулю ``(ascent + descent) / length``. Для двустороннего ребра функция усредняет время прохождения в обоих направлениях. Исходное время сохраняется в ``time_min_flat`` и используется при повторных вызовах, поэтому модель можно менять без перестроения графа."
 
 msgid "``\"tobler\"``"
 msgstr "``\"tobler\"``"
@@ -124,8 +123,8 @@ msgstr "В ``model`` можно передать функцию, которая 
 msgid "Outputs"
 msgstr "Результаты"
 
-msgid ":func:`add_elevation` returns a new :class:`UrbanGraph` with ``elevation`` on the nodes and ``grade``, ``grade_max``, ``ascent`` and ``descent`` on the edges. Nodes outside the source get ``NaN``, and so do the edges that touch them. :func:`apply_grade_speed` returns a new graph with changed ``time_min`` and the column ``time_min_flat``. After :func:`add_elevation`, :func:`graph_stats` adds ``elevation_min``, ``elevation_max``, ``elevation_mean``, ``grade_mean`` (mean absolute grade weighted by length) and ``grade_max``. The walk graph of Saint Petersburg takes 3.1 s from a raster of 30 m."
-msgstr ":func:`add_elevation` возвращает новый :class:`UrbanGraph` с ``elevation`` на узлах и ``grade``, ``grade_max``, ``ascent`` и ``descent`` на рёбрах. Узлы вне источника получают ``NaN``, как и рёбра, которые их касаются. :func:`apply_grade_speed` возвращает новый граф с изменённым ``time_min`` и столбцом ``time_min_flat``. После :func:`add_elevation` :func:`graph_stats` добавляет ``elevation_min``, ``elevation_max``, ``elevation_mean``, ``grade_mean`` (средний уклон по модулю, взвешенный по длине) и ``grade_max``. Для пешеходного графа Санкт-Петербурга по растру 30 м это занимает 3,1 с."
+msgid ":func:`add_elevation` returns a new :class:`UrbanGraph` with ``elevation`` on the nodes and ``grade``, ``grade_max``, ``ascent`` and ``descent`` on the edges. Nodes outside the source get ``NaN``, and so do the edges that touch them. :func:`apply_grade_speed` returns a new graph with changed ``time_min`` and the column ``time_min_flat``. After :func:`add_elevation`, :func:`graph_stats` adds ``elevation_min``, ``elevation_max``, ``elevation_mean``, ``grade_mean`` (mean absolute grade weighted by length) and ``grade_max``. Adding elevations to the Saint Petersburg walk graph from a 30 m raster takes 3.1 s."
+msgstr "Функция :func:`add_elevation` возвращает новый :class:`UrbanGraph` со столбцом ``elevation`` у узлов и столбцами ``grade``, ``grade_max``, ``ascent`` и ``descent`` у рёбер. Узлы за пределами области покрытия источника и примыкающие к ним рёбра получают ``NaN``. Функция :func:`apply_grade_speed` возвращает новый граф с изменённым ``time_min`` и столбцом ``time_min_flat``. После вызова :func:`add_elevation` функция :func:`graph_stats` добавляет ``elevation_min``, ``elevation_max``, ``elevation_mean``, ``grade_mean`` (средний уклон по модулю, взвешенный по длине) и ``grade_max``. Добавление высот в пешеходный граф Санкт-Петербурга по растру с разрешением 30 м занимает 3,1 с."
 
 msgid "Functions"
 msgstr "Функции"
@@ -151,7 +150,6 @@ msgstr "Профиль высот пешего маршрута через мо�
 msgid "Left: a walk of 1.6 km on Vasilyevsky Island across a bridge of 546 m, with heights from the Copernicus GLO-30 raster of 30 m. The nodes follow the raster on the ground, and the bridge (shaded) gets a straight profile between its ends. GLO-30 is a surface model: in built-up blocks it measures roofs and trees, which gives the heights of 4 to 10 m on the first 700 m of the walk. Right: the speed relative to flat ground of the two models of :func:`apply_grade_speed`."
 msgstr "Слева: пеший маршрут длиной 1,6 км на Васильевском острове через мост длиной 546 м с высотами из растра Copernicus GLO-30 с ячейкой 30 м. На земле узлы следуют растру, а мост (затенён) получает прямой профиль между концами. GLO-30 — модель поверхности: в застроенных кварталах она измеряет крыши и деревья, отсюда высоты от 4 до 10 м на первых 700 м маршрута. Справа: скорость относительно ровной поверхности в двух моделях :func:`apply_grade_speed`."
 
-# | msgid "Elevation"
 msgid "Limitations"
 msgstr "Ограничения"
 

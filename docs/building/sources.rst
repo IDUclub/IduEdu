@@ -29,10 +29,9 @@ The OSM graph builders read OpenStreetMap from one of two sources, and the GTFS 
      - Public transport with timetable travel and waiting times
      - :func:`get_gtfs_public_transport_graph` (see :doc:`gtfs`)
 
-Every builder answers the same questions from either OSM source: the street ways of a network type, the
-public-transport route relations, the stop areas of the subway and the territory boundary. The filters and the
-selection by polygon are the same, so a graph built from a file equals the graph built from Overpass at the moment
-the file reflects.
+From either OSM source, the builders read street ways for a network type, public-transport route relations, subway stop
+areas, and the territory boundary. The filters and the selection by polygon are the same, so a graph built from a file
+matches the graph built from Overpass at the moment the file reflects, apart from the differences listed below.
 
 Territory
 ---------
@@ -64,10 +63,9 @@ are downloaded from the IduEdu repository once and cached.
 Overpass API
 ------------
 
-By default the builders send queries to the public Overpass instance. Responses are cached on disk in
-``.iduedu_cache``, requests are spaced and retried, and ``config.set_overpass_date`` answers a query as OpenStreetMap
-stood at a past moment. :doc:`../configuration` describes the endpoint, the cache, the pacing and the snapshot
-dates.
+By default, the builders query the public Overpass instance. They cache responses in ``.iduedu_cache``, space
+out requests, and retry requests. Use ``config.set_overpass_date`` to query a past OpenStreetMap snapshot.
+:doc:`../configuration` describes the endpoint, cache, request pacing, and snapshot dates.
 
 Local OSM files
 ---------------
@@ -119,8 +117,8 @@ file of Geofabrik. :func:`geofabrik_regions` lists the extracts with their outli
 Per-city files from a regional extract
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A query to a country-sized file scans all of it for every territory. :func:`split_by_polygons` cuts it into small
-city files in one pass, for all cities of the region at once:
+A query scans the entire country-sized file for each territory. :func:`split_by_polygons` extracts the
+city files from the regional extract in one pass:
 
 .. code-block:: python
 
@@ -154,7 +152,7 @@ Differences from Overpass
 - Only tag filters are supported (``["k"]``, ``[!"k"]``, ``["k"="v"]``, ``["k"!="v"]``, ``["k"~"re"]``,
   ``["k"!~"re"]``, with an optional ``,i`` flag on regular expressions); other Overpass syntax in ``custom_filter``
   raises :class:`~iduedu.osm_pbf.UnsupportedFilterError`. Regular expressions use the Python ``re`` module.
-- Data missing from the file cannot be found: members of a relation that are not in the file have no geometry. Use
+- Relation members missing from the file have no geometry. Use
   :func:`split_by_polygons` or a complete regional extract, and avoid a tight clip.
 - :func:`split_by_polygons` selects ways by location only when they carry one of ``way_keys``; a ``custom_filter``
   on other keys needs ``way_keys=None`` (or a list that includes them) when the city files are cut.
@@ -196,7 +194,7 @@ Limitations
   Overpass.
 - The Geofabrik extract of a large region is a large download (about 650 MB for the Northwestern Federal District
   of Russia); it is downloaded once and cached.
-- Graphs from Overpass and from a file of a different date differ by the edits made between them.
+- Graphs from Overpass and a file of a different date reflect any OpenStreetMap edits between the two snapshots.
 
 Example notebook
 ----------------

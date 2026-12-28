@@ -197,13 +197,13 @@ def require_clock(departure_time, arrival_time, max_transfers, min_transfer_min)
     return False
 
 
-def transfer_minutes(value: float | None) -> float:
+def transfer_minutes(value: float | None, name: str = "min_transfer_min") -> float:
     """Validate the transfer buffer and normalize its default to zero."""
     if value is None:
         return 0.0
-    if isinstance(value, Real) and not isinstance(value, bool) and value >= 0:
+    if isinstance(value, Real) and not isinstance(value, bool) and 0 <= value < np.inf:
         return float(value)
-    raise ValueError(f"min_transfer_min must be a non-negative number of minutes, got {value!r}")
+    raise ValueError(f"{name} must be a non-negative number of minutes, got {value!r}")
 
 
 def _column(frame: pd.DataFrame, name: str) -> pd.Series:
@@ -248,31 +248,20 @@ def _travel_edges(graph, edges: pd.DataFrame, patterns: np.ndarray) -> pd.DataFr
     return frame
 
 
-def compile_timetable(graph, csr_graph, *, backward: bool = False) -> tuple["_rust.TimetableGraph", float]:
-    """Bind ``graph.timetable`` to the arcs of ``csr_graph`` (the adjacency matrix of ``graph``).
+def timetable_legs(graph) -> tuple[pd.DataFrame, np.ndarray]:
+    """Trips between neighbouring stops as the kernels keep them, and the edge row of every segment.
 
-    With ``backward``, ``csr_graph`` is the transposed matrix and the clock runs backwards: a time ``t`` becomes
-    ``horizon - t``, so the latest trip arriving by ``t`` is the first trip leaving after ``horizon - t`` and the
-    forward kernel answers arrive-by questions. Returns the compiled graph and ``horizon``.
+    A segment collects the trips of one arc; its legs are sorted by departure. ``departure`` and ``arrival`` are
+    float32 minutes with the edits of travel times applied, ``edge`` is a row of ``edges_gdf``.
     """
-    timetable = getattr(graph, "timetable", None)
-    if timetable is None or len(timetable) == 0:
-        raise ValueError(
-            "the graph has no timetable; build it from GTFS with a single service day "
-            "(get_gtfs_public_transport_graph(..., service_date=...))"
-        )
-    if not graph.is_directed:
-        raise ValueError("searches with a timetable need a directed graph")
-    edges = graph.edges_gdf
-    nodes_index = graph.nodes_gdf.index
-    patterns = timetable["pattern_id"].unique()
-    travel = _travel_edges(graph, edges, patterns)
-
+    timetable, edges, nodes_index = graph.timetable, graph.edges_gdf, graph.nodes_gdf.index
+    travel = _travel_edges(graph, edges, timetable["pattern_id"].unique())
     trips = timetable.sort_values(["pattern_id", "trip_id", "stop_position"], kind="stable")
     following = trips.groupby(["pattern_id", "trip_id"], sort=False)[["stop_position", "arrival_min"]].shift(-1)
     legs = pd.DataFrame(
         {
             "pattern_id": trips["pattern_id"].to_numpy(),
+            "trip_id": trips["trip_id"].to_numpy(),
             "stop_position": trips["stop_position"].to_numpy(),
             "next_position": following["stop_position"].to_numpy(),
             "departure": trips["departure_min"].to_numpy(dtype=np.float64),
@@ -294,10 +283,38 @@ def compile_timetable(graph, csr_graph, *, backward: bool = False) -> tuple["_ru
     )
     departures = legs["departure"].to_numpy() + legs["shift"].to_numpy()
     arrivals = np.maximum(legs["arrival"].to_numpy() + legs["shift"].to_numpy() + legs["delta"].to_numpy(), departures)
-    order = np.argsort(legs["segment"].to_numpy(), kind="stable")
-    counts = np.bincount(legs["segment"].to_numpy()[order], minlength=len(first_of_arc))
+    legs["departure"], legs["arrival"] = departures.astype(np.float32), arrivals.astype(np.float32)
+    order = np.lexsort((legs["arrival"], legs["departure"], legs["segment"]))
+    return legs.iloc[order].reset_index(drop=True), travel["edge"].to_numpy()[first_of_arc]
+
+
+def compile_timetable(graph, csr_graph, *, backward: bool = False) -> tuple["_rust.TimetableGraph", float]:
+    """Bind ``graph.timetable`` to the arcs of ``csr_graph`` (the adjacency matrix of ``graph``).
+
+    With ``backward``, ``csr_graph`` is the transposed matrix and the clock runs backwards: a time ``t`` becomes
+    ``horizon - t``, so the latest trip arriving by ``t`` is the first trip leaving after ``horizon - t`` and the
+    forward kernel answers arrive-by questions. Returns the compiled graph and ``horizon``.
+    """
+    timetable = getattr(graph, "timetable", None)
+    if timetable is None or len(timetable) == 0:
+        raise ValueError(
+            "the graph has no timetable; build it from GTFS with a single service day "
+            "(get_gtfs_public_transport_graph(..., service_date=...))"
+        )
+    if not graph.is_directed:
+        raise ValueError("searches with a timetable need a directed graph")
+    return bind_legs(graph, csr_graph, *timetable_legs(graph), backward=backward)
+
+
+def bind_legs(graph, csr_graph, legs, segment_edges, *, backward: bool = False):
+    """The kernel's graph for :func:`timetable_legs` or a part of its rows (see :func:`compile_timetable`)."""
+    edges = graph.edges_gdf
+    nodes_index = graph.nodes_gdf.index
+    patterns = graph.timetable["pattern_id"].unique()
+    counts = np.bincount(legs["segment"].to_numpy(), minlength=len(segment_edges))
     seg_off = np.concatenate([[0], np.cumsum(counts)]).astype(np.int64)
-    departures, arrivals = departures[order], arrivals[order]
+    departures = legs["departure"].to_numpy(dtype=np.float64)
+    arrivals = legs["arrival"].to_numpy(dtype=np.float64)
     horizon = float(max(arrivals.max(initial=0.0), MIN_HORIZON_MIN) + MIN_HORIZON_MIN / 2)
     if backward:
         departures, arrivals = horizon - arrivals, horizon - departures
@@ -305,10 +322,10 @@ def compile_timetable(graph, csr_graph, *, backward: bool = False) -> tuple["_ru
     kind = _column(edges, "type").astype(object)
     pattern = pd.to_numeric(_column(edges, "pattern_id"), errors="coerce")
     boarding = np.flatnonzero((kind.eq("boarding") & pattern.isin(patterns)).to_numpy())
-    special = np.concatenate([travel["edge"].to_numpy()[first_of_arc], boarding]).astype(np.int64)
+    special = np.concatenate([segment_edges, boarding]).astype(np.int64)
     edge_kind = np.concatenate(
         [
-            np.arange(len(first_of_arc), dtype=np.int32),
+            np.arange(len(segment_edges), dtype=np.int32),
             np.full(len(boarding), BOARDING_KIND if backward else BOARDING_WAIT_KIND, dtype=np.int32),
         ]
     )

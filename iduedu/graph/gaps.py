@@ -42,18 +42,19 @@ def find_network_gaps(
     ``min_ratio`` times the straight distance and ``min_saving`` metres more, or no way at all. One-way
     restrictions are ignored.
 
-    A gap is a suggestion to check, not a proven error: a fence, a wall or a steep slope may be the reason for it.
-    Pass such obstacles as ``barriers``. A wide ``max_gap`` also joins the two sides of a street where a driveway ends
-    at the kerb; pass the carriageways as barriers to leave them out. Edges tagged as a bridge or a tunnel are not joined to, because they pass
-    above or below. Streets cut at the border of the territory look like dead ends too.
+    Check reported gaps before closing them. A fence, a wall, or a steep slope may explain the gap. Pass such
+    obstacles as ``barriers``. A large ``max_gap`` also finds gaps across a street where a driveway ends at the
+    kerb. To exclude these gaps, pass the carriageways as barriers. The search excludes edges tagged as bridges
+    or tunnels as connection targets because they pass above or below the gap. Streets clipped at the territory
+    boundary also appear as dead ends.
 
     Args:
         graph: Graph in a projected (metric) CRS with ``length_meter`` on the edges.
         max_gap: Longest gap, in metres.
         min_ratio: Least ratio of the distance along the network to the gap.
         min_saving: Least difference between the distance along the network and the gap, in metres.
-        barriers: Obstacles nobody walks through: buildings, water, fences, railways. A gap that crosses one is
-            skipped, and the next nearest edge is tried. A bare shapely geometry is in EPSG:4326.
+        barriers: Obstacles that prevent passage, such as buildings, water, fences, and railways. A gap that
+            crosses one is skipped, and the next nearest edge is tried. A bare Shapely geometry is in EPSG:4326.
         dead_ends_only: ``False`` starts from every node, which also finds long detours between streets that pass
             each other, for example between two sides of a road without a crossing.
         edge_types: Use only edges whose ``type`` is one of these, for example ``["walk"]`` in an intermodal graph.
@@ -129,7 +130,8 @@ def close_network_gaps(
 ) -> UrbanGraph:
     """Add the gaps found by :func:`find_network_gaps` to the graph as edges that can be travelled both ways.
 
-    The edge at the end of a gap is split there. Drop the rows of ``gaps`` that should stay open before the call.
+    The target edge is split where the new edge meets it. Drop the rows of ``gaps`` that should stay open before the
+    call.
 
     Args:
         graph: The graph the gaps were found in.

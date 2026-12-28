@@ -20,8 +20,8 @@ msgstr "iduedu.close\\_network\\_gaps"
 msgid "Add the gaps found by :func:`find_network_gaps` to the graph as edges that can be travelled both ways."
 msgstr "Добавляет разрывы, найденные функцией :func:`find_network_gaps`, в граф как рёбра, проходимые в обе стороны."
 
-msgid "The edge at the end of a gap is split there. Drop the rows of ``gaps`` that should stay open before the call."
-msgstr "Ребро, в которое упирается разрыв, делится в этой точке. Строки ``gaps``, которые соединять не нужно, удалите до вызова."
+msgid "The target edge is split where the new edge meets it. Drop the rows of ``gaps`` that should stay open before the call."
+msgstr "Целевое ребро делится в точке, где к нему примыкает новое ребро. Перед вызовом удалите из ``gaps`` строки с разрывами, которые нужно оставить открытыми."
 
 msgid "Parameters"
 msgstr "Параметры"

@@ -704,7 +704,7 @@ def project_objects2urban_graph(
         graph: Source urban graph.
         gdf_objects: Objects to connect to the graph. The index should be a stable
             object identifier, such as ``object_id`` or ``building_id``.
-        speed_m_per_min: Movement speed on created connector edges, in meters per
+        speed_m_per_min: Movement speed on created connector edges, in metres per
             minute. For 5 km/h use ``5 * 1000 / 60``.
         max_dist: Optional maximum distance from an object to the nearest edge. If
             ``None``, nearest edges are searched without a distance limit.

@@ -44,7 +44,9 @@ impl FlowDecay {
 }
 
 /// Flows of the cluster of `sources` added to `out` (one value per arc in CSR order), along the forest `f`
-/// grown from them. Destinations are the entries that end at their node, other than the sources.
+/// grown from them. Destinations are the entries that end at their node, other than the sources. In a graph
+/// whose nodes from `homes` on repeat the sources as destinations (the turn graph), such a node reached straight
+/// from a source is the source itself.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn cluster_flows<F: Forest>(
     f: &mut F,
@@ -55,16 +57,20 @@ pub(crate) fn cluster_flows<F: Forest>(
     decay: FlowDecay,
     cutoff: f32,
     min_flow: f64,
+    homes: usize,
     out: &mut [f64],
 ) {
-    f.grow(sources, cutoff);
+    f.grow(sources, &[], cutoff);
     let len = f.len();
     let cluster_flow: f64 = flows.iter().sum();
     let mut score_sum = 0.0f64;
     branch.clear();
     branch.resize(len, 0.0);
     for (e, b) in branch.iter_mut().enumerate() {
-        if f.parent(e).is_none() || !f.ends(e) {
+        let Some(parent) = f.parent(e) else {
+            continue;
+        };
+        if !f.ends(e) || (f.node(e) >= homes && f.parent(parent).is_none()) {
             continue;
         }
         let score = node_weights[f.node(e)] * decay.weight(f.cost(e) as f64);
@@ -141,6 +147,7 @@ pub fn assign_flows(
     decay: FlowDecay,
     cutoff: f32,
     min_flow: f64,
+    homes: usize,
 ) -> Vec<f64> {
     let n = g.n();
     sum_clusters(
@@ -166,6 +173,7 @@ pub fn assign_flows(
                 decay,
                 cutoff,
                 min_flow,
+                homes,
                 out,
             );
         },
@@ -198,6 +206,7 @@ mod tests {
             FlowDecay::Flat,
             f32::INFINITY,
             0.0,
+            usize::MAX,
         );
         assert_eq!(out, vec![10.0, 10.0]);
     }
@@ -216,6 +225,7 @@ mod tests {
             FlowDecay::Flat,
             3.0,
             0.0,
+            usize::MAX,
         );
         // Arc 0->1 (position 0) carries the cluster flow of 2.
         assert_eq!(out, vec![2.0, 0.0, 0.0]);
@@ -236,9 +246,29 @@ mod tests {
             FlowDecay::Flat,
             f32::INFINITY,
             0.01,
+            usize::MAX,
         );
         assert!((out[0] - 1.0).abs() < 1e-12);
         assert_eq!(out[1], 0.0);
+    }
+
+    #[test]
+    fn a_source_repeated_as_a_destination_is_not_its_own_destination() {
+        // Source 0 reaches its copy 2 at no cost and node 1, whose copy is 3: all the flow goes to 3.
+        let (indptr, indices, data) = ([0, 2, 3, 3, 3], [1, 2, 3], [1.0f32, 0.0, 0.0]);
+        let g = csr(&indptr, &indices, &data);
+        let out = assign_flows(
+            g,
+            &[0],
+            &[4.0],
+            &[0, 1],
+            &[0.0, 0.0, 1.0, 1.0],
+            FlowDecay::Flat,
+            f32::INFINITY,
+            0.0,
+            2,
+        );
+        assert_eq!(out, vec![4.0, 0.0, 4.0]);
     }
 
     #[test]
@@ -254,6 +284,7 @@ mod tests {
             FlowDecay::Flat,
             10.0,
             0.0,
+            usize::MAX,
         );
         assert_eq!(out, vec![0.0]);
     }

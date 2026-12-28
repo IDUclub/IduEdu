@@ -18,9 +18,11 @@ from iduedu.graph.routing import (
     _prepare_graph,
     _resolve_cutoff,
     _search_graph,
+    _turn_graph,
     _validate_options,
 )
 from iduedu.graph.timetable_routing import WindowStat, require_clock
+from iduedu.graph.turns import check_turns
 from iduedu.graph.urban_graph import UrbanGraph
 
 
@@ -76,6 +78,8 @@ def shortest_path(
     max_transfers: int | None = None,
     min_transfer_min: float | None = None,
     stat: WindowStat | None = None,
+    turn_cost: float | None = None,
+    turn_angle: float = 45.0,
 ) -> tuple[float, list[Any]]:
     """Return the cost and the node route of one shortest path from source_node to target_node.
 
@@ -83,7 +87,7 @@ def shortest_path(
         urban_graph: Urban graph to search.
         source_node: Graph id of the start node.
         target_node: Graph id of the end node.
-        weight: Edge cost column: time_min (minutes) or length_meter (meters).
+        weight: Edge cost column: time_min (minutes) or length_meter (metres).
         cutoff: Inclusive maximum cost, or None for no limit.
         method: ``auto`` picks bidirectional for static costs and Dijkstra for a timetable.
             ``bidirectional`` searches from both ends with static costs and
@@ -102,6 +106,10 @@ def shortest_path(
         max_transfers: Maximum transfers after the first boarding.
         min_transfer_min: Minimum time in minutes before each boarding after the first.
         stat: Reserved for window statistics. Point-to-point searches take a single time.
+        turn_cost: Price of one turn in the units of ``weight``: 30 with ``length_meter`` makes a turn as unwelcome
+            as 30 more metres. Turns at nodes and bends inside an edge count alike, bends within 15 m, as at
+            a crossing, count as one; costs and ``cutoff`` include them. None (default) makes turns free. Not with a timetable, ``astar`` or ``alt``.
+        turn_angle: Smallest change of direction that counts as a turn, in degrees.
 
     Returns:
         ``(cost, path)``: the cost in the units of ``weight`` and the node ids from
@@ -122,9 +130,14 @@ def shortest_path(
         stat=stat,
         method=method,
     )
+    turns = check_turns(turn_cost, turn_angle, clock is not None)
+    if turns is not None and method not in ("auto", "bidirectional"):
+        raise ValueError(f"turn_cost needs method='auto' or 'bidirectional', got {method!r}")
     if clock is None:
         method = "bidirectional" if method == "auto" else method
-        return _pair_route(urban_graph, source_node, target_node, weight=weight, cutoff=cutoff, method=method)
+        return _pair_route(
+            urban_graph, source_node, target_node, weight=weight, cutoff=cutoff, method=method, turns=turns
+        )
     backward = arrival_time is not None
     source, target = _path_positions(urban_graph, source_node, target_node, backward=backward)
     cost, route = clock.shortest_pair(
@@ -170,7 +183,7 @@ def k_shortest_paths(
         source_node: Graph id of the start node.
         target_node: Graph id of the end node.
         k: Maximum number of paths, at least 1.
-        weight: Edge cost column: time_min (minutes) or length_meter (meters).
+        weight: Edge cost column: time_min (minutes) or length_meter (metres).
         cutoff: Inclusive maximum cost of a path, or None for no limit.
         max_workers: Worker threads for the searches of each step (default: one per CPU).
 
@@ -228,13 +241,15 @@ def alternative_paths(
     max_transfers: int | None = None,
     min_transfer_min: float | None = None,
     stat: WindowStat | None = None,
+    turn_cost: float | None = None,
+    turn_angle: float = 45.0,
 ) -> pd.DataFrame:
     """Return up to k distinct routes from source_node to target_node by the penalty method.
 
     The shortest route comes first. Then the costs of the edges it uses are
     multiplied by ``penalty`` in both directions and the search runs again, so
     the next route leaves those streets wherever a detour exists; every route
-    found is penalised in turn. A route is kept when its real cost is at most
+    found is penalized in turn. A route is kept when its real cost is at most
     ``max_cost_ratio`` times the shortest one and at most ``max_overlap`` of
     that cost runs on the streets of a route kept earlier. Unlike
     :func:`k_shortest_paths`, whose routes on a street graph often differ by a
@@ -251,12 +266,16 @@ def alternative_paths(
         source_node: Graph id of the start node.
         target_node: Graph id of the end node.
         k: Maximum number of routes, at least 1. At most ``4 * k`` searches run.
-        weight: Edge cost column: time_min (minutes) or length_meter (meters).
+        weight: Edge cost column: time_min (minutes) or length_meter (metres).
         penalty: Factor applied to the edges of every route found, above 1.
         max_overlap: Largest share of a route's cost on the streets of an
             earlier route, from 0 (nothing shared) to 1 (no limit).
         max_cost_ratio: Largest cost of a route relative to the shortest one, at least 1.
         cutoff: Inclusive maximum cost of a route, or None for no limit.
+        turn_cost: Price of one turn in the units of ``weight``: 30 with ``length_meter`` makes a turn as unwelcome
+            as 30 more metres. Turns at nodes and bends inside an edge count alike, bends within 15 m, as at
+            a crossing, count as one; costs and ``cutoff`` include them. None (default) makes turns free. Not with a timetable.
+        turn_angle: Smallest change of direction that counts as a turn, in degrees.
 
     Returns:
         DataFrame indexed by ``rank`` (0 is the shortest route, then by cost)
@@ -287,12 +306,18 @@ def alternative_paths(
         min_transfer_min=min_transfer_min,
         stat=stat,
     )
+    turns = check_turns(turn_cost, turn_angle, clock is not None)
     backward = arrival_time is not None
     if clock is None:
         matrix = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
         source, target = _path_positions(urban_graph, source_node, target_node, backward=backward)
+        if turns is None:
+            with_turns, reverse = None, _csr_graph(urban_graph, reverse=True)
+        else:
+            with_turns = _turn_graph(urban_graph, weight, turns)
+            matrix, reverse, target = with_turns.csr, with_turns.reverse, target + with_turns.homes
         costs, overlaps, flat, offsets = matrix.alternatives(
-            _csr_graph(urban_graph, reverse=True),
+            reverse,
             source,
             target,
             int(k),
@@ -301,6 +326,8 @@ def alternative_paths(
             float(max_cost_ratio),
             _cutoff_float(cutoff),
         )
+        if with_turns is not None:
+            flat, offsets = with_turns.routes(flat, offsets)
     else:
         source, target = _path_positions(urban_graph, source_node, target_node, backward=backward)
         costs, overlaps, flat, offsets = clock.alternatives(

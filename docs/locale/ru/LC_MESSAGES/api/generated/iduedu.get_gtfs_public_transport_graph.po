@@ -20,23 +20,11 @@ msgstr "iduedu.get\\_gtfs\\_public\\_transport\\_graph"
 msgid "Build a static public-transport ``UrbanGraph`` from a local GTFS feed."
 msgstr "Строит статический ``UrbanGraph`` общественного транспорта по локальному фиду GTFS."
 
-msgid "Boarding weights use the first-iteration half-headway heuristic. Scheduled services use half the mean gap between consecutive departures of the same route pattern at the same stop. ``frequencies.txt`` uses ``headway_secs / 120``."
-msgstr "Веса посадки рассчитываются эвристикой половины интервала первой итерации. Для движения по расписанию берётся половина среднего интервала между соседними отправлениями одного варианта маршрута с одной остановки. Для ``frequencies.txt`` — ``headway_secs / 120``."
+msgid "For scheduled service, the boarding weight is half the mean gap between consecutive departures for the same route pattern and stop on the same day. For ``frequencies.txt``, it is ``headway_secs / 120``."
+msgstr "Для движения по расписанию вес посадки равен половине среднего интервала между последовательными отправлениями одного варианта маршрута с одной остановки в один и тот же день. Для ``frequencies.txt`` вес равен ``headway_secs / 120``."
 
-# | msgid "A gap is a gap between departures of the same day. With
-# | ``service_date`` the graph is that day's timetable. Without it each
-# | pattern-stop gets the **average day's** wait: the wait of every service
-# day
-# | of ``service_period`` -- or of the feed's own calendar, at most 366 days
-# | from its start -- computed on that day's trips alone, then averaged with
-# | every calendar day weighing the same, over the days the pattern-stop runs.
-# | Trips running on none of those days are left out. A feed without
-# | ``calendar``/``calendar_dates`` is taken as a single day."
-msgid "A gap is a gap between departures of the same day. With ``service_date`` the graph is that day's timetable. Without it each pattern-stop gets the **average day's** wait: the wait of every service day of ``service_period`` -- or of the feed's own calendar, at most the 366 days around its busiest week -- computed on that day's trips alone, then averaged with every calendar day weighing the same, over the days the pattern-stop runs. Trips running on none of those days are left out. A feed without ``calendar``/``calendar_dates`` is taken as a single day."
-msgstr "Интервал считается только между отправлениями одного дня. С ``service_date`` граф строится по расписанию этого дня. Без него каждая пара «шаблон — остановка» получает ожидание **среднего дня**: ожидание каждого дня обслуживания из ``service_period`` (или из собственного календаря фида, не больше 366 дней вокруг самой загруженной недели) считается только по рейсам этого дня, а затем усредняется по дням, в которые ходит шаблон, с одинаковым весом каждого календарного дня. Рейсы, которые не ходят ни в один из этих дней, отбрасываются. Фид без ``calendar``/``calendar_dates`` считается одним днём."
-
-msgid "``start_time``/``end_time`` bound the departures within each day; ``None`` means unbounded."
-msgstr "``start_time``/``end_time`` ограничивают отправления внутри каждого дня; ``None`` означает отсутствие ограничения."
+msgid "With ``service_date``, the graph represents that day. Without it, the **average day** wait for each pattern-stop is calculated from the trips for each service day, then averaged with equal weight across the days when the pattern-stop runs. The days come from ``service_period`` or the feed calendar, which is limited to 366 days around its busiest week. The graph excludes trips that run on none of those days. ``start_time`` and ``end_time`` bound the departures within each day. A bound of ``None`` leaves that end open."
+msgstr "При заданном ``service_date`` граф представляет указанный день. Если дата не задана, время ожидания для **среднего дня** рассчитывается отдельно для каждой пары «вариант маршрута и остановка». Сначала ожидание рассчитывается по рейсам каждого дня движения, затем усредняется с одинаковыми весами по дням, когда этот вариант маршрута обслуживает остановку. Дни берутся из ``service_period`` или из календаря фида. Календарь ограничивается 366 днями вокруг недели с наибольшей интенсивностью движения. Граф исключает рейсы, которые не выполняются ни в один из этих дней. Параметры ``start_time`` и ``end_time`` ограничивают время отправления в пределах каждого дня. Значение ``None`` означает отсутствие соответствующей границы."
 
 msgid "Parameters"
 msgstr "Параметры"
@@ -50,8 +38,8 @@ msgstr "Необязательная дата обслуживания, испо
 msgid "Optional ``(first, last)`` dates, both inclusive, to average the waits over instead of the feed's own calendar (for example a reference week). Cannot be combined with ``service_date``."
 msgstr "Необязательные даты ``(first, last)``, обе включительно, по которым усредняется ожидание вместо собственного календаря фида (например, эталонная неделя). Нельзя сочетать с ``service_date``."
 
-msgid "Optional explicit days to average the waits over, e.g. a reference week plus the own weeks of merged sources not in service then. Every day still holds only its own trips, so days of different years do not mix. Cannot be combined with ``service_date`` or ``service_period``."
-msgstr "Необязательный явный список дней для усреднения ожидания, например эталонная неделя плюс собственные недели объединённых источников, не действовавших в ту неделю. Каждый день по-прежнему содержит только свои рейсы, поэтому дни разных лет не смешиваются. Нельзя сочетать с ``service_date`` или ``service_period``."
+msgid "Optional explicit days to average the waits over, e.g. a reference week plus the own weeks of merged sources not in service then. Each daily wait uses only that day's trips, even when dates span multiple years. Cannot be combined with ``service_date`` or ``service_period``."
+msgstr "Необязательный список дней для усреднения времени ожидания. Например, можно указать эталонную неделю и отдельные недели для объединённых источников, по которым в эталонную неделю движения не было. Для расчёта ожидания каждого дня используются только рейсы этого дня, даже если даты относятся к разным годам. Параметр нельзя сочетать с ``service_date`` или ``service_period``."
 
 msgid "Inclusive departure-time bound. ``None`` means unbounded."
 msgstr "Нижняя граница времени отправления, включительно. ``None`` — без ограничения."
@@ -80,7 +68,6 @@ msgstr "Тип результата"
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\``"
 
-# | msgid "Return type"
 msgid "Returns"
 msgstr "Результат"
 

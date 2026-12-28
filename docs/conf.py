@@ -31,28 +31,15 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_autodoc_typehints",
     "sphinx_design",
+    "navigation",
     "discover",  # _ext/discover.py: page descriptions, sitemap.xml, llms.txt, redirects
 ]
 
-html_theme = "furo"
+html_theme = "shibuya"
 html_static_path = ["_static"]
-html_css_files = ["iduedu.css"]
+html_css_files = ["iduedu.css", "home.css"]
 html_js_files = ["lightbox.js"]
 templates_path = ["_templates"]
-# the language switch sits under the logo; the other entries are furo's defaults
-html_sidebars = {
-    "**": [
-        "sidebar/brand.html",
-        "sidebar/lang.html",
-        "sidebar/search.html",
-        "sidebar/scroll-start.html",
-        "sidebar/navigation.html",
-        "sidebar/ethical-ads.html",
-        "sidebar/scroll-end.html",
-        "sidebar/variant-selector.html",
-    ]
-}
-
 # Two languages: English sources, Russian translations in locale/ru/LC_MESSAGES/<page>.po (one catalogue per
 # page). Build the Russian site with ``-D language=ru`` into html/ru; ``python docs/i18n.py update`` adds new or
 # changed text to the catalogues and ``python docs/i18n.py check`` fails while anything is left untranslated.
@@ -63,11 +50,23 @@ gettext_location = False
 gettext_uuid = False
 
 html_theme_options = {
-    "top_of_page_buttons": [],
+    "light_logo": "_static/iduedulogo.svg",
+    "dark_logo": "_static/iduedulogo.svg",
+    "accent_color": "cyan",
+    "color_mode": "light",
+    "github_url": "https://github.com/IDUclub/IduEdu",
+    "globaltoc_expand_depth": 1,
 }
 
 
-html_logo = "_static/iduedulogo.svg"
+html_context = {
+    "source_type": "github",
+    "source_user": "IDUclub",
+    "source_repo": "IduEdu",
+    "source_version": "main",
+    "source_docs_path": "/docs/",
+}
+
 html_favicon = "_static/iduedufavicon.svg"
 
 myst_enable_extensions = ["colon_fence", "deflist", "substitution", "attrs_block", "attrs_inline"]

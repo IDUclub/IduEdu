@@ -234,7 +234,7 @@ def download_osm_pbf(
 
     The territory is given as in the graph builders. The smallest Geofabrik extract covering it is chosen
     automatically (or set with ``region``), downloaded once and cached, and the territory is cut out of it
-    with :func:`~iduedu.osm_pbf.split_by_polygons`: the file holds everything the graph builders read for
+    with :func:`~iduedu.osm_pbf.split_by_polygons`: the file contains the OSM data the graph builders need for
     that territory, including public-transport routes leaving it and, for ``osm_id``, the boundary relation,
     so ``get_*_graph(osm_id=...)`` works on it in pbf mode.
 

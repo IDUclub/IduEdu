@@ -10,9 +10,9 @@ Intermodal graphs
 Overview
 --------
 
-An intermodal graph lets a route walk to a stop, wait, ride, change and walk on to the destination. It joins a walk
-graph and a public-transport graph at the platforms: every platform is attached to the nearest walkable street, so
-the shortest path decides by itself where walking ends and riding begins.
+An intermodal graph represents trips that combine walking, waiting, riding, and transfers. It joins the walk
+and public-transport graphs by attaching platforms to the nearest walkable street. The shortest-path search
+can then choose where to board or alight.
 
 .. list-table::
    :header-rows: 1
@@ -56,8 +56,9 @@ Inputs
    Keep the largest connected component of the joined graph. Public-transport nodes dropped with smaller
    components are logged by type, because they mean that a mode lost its connection to the streets.
 
-Both graphs must be in the same CRS. :func:`get_intermodal_graph` builds them for the same territory, so they are;
-for :func:`join_pt_walk_graph` pass the CRS of the walk graph to the second builder.
+Both graphs must use the same CRS. :func:`get_intermodal_graph` uses a common CRS when it builds both for the
+same territory. When preparing graphs for :func:`join_pt_walk_graph`, pass the walk graph's CRS to the
+public-transport builder.
 
 Method
 ------
@@ -65,26 +66,25 @@ Method
 1. The two graphs are built; :func:`get_intermodal_graph` runs both builders in parallel.
 2. The walk graph is made directed, with every walking edge in both directions, because public-transport edges
    have a direction.
-3. Every platform-like node of the public-transport graph (``platform``, ``subway_entry_exit``,
-   ``station_entry_exit``) is projected onto the nearest walking edge within ``max_dist`` with
-   :func:`project_objects2urban_graph`. The pieces share the original walking edge's length and time in proportion
-   to their geometric lengths. With ``add_link_edge``, a link edge at walking speed joins the platform to the
-   projection point.
-4. Projected platforms take the ids of their walk nodes and keep their attributes; the other public-transport
-   nodes get new ids after those of the walk graph. Public-transport edges are renumbered to match, and the two
-   edge tables are joined.
+3. Every platform-like node of the public-transport graph (``platform`` and the entrances and exits of stations and the
+   subway) is projected onto the nearest walking edge within ``max_dist`` with :func:`project_objects2urban_graph`. The
+   pieces share the original walking edge's length and time in proportion to their geometric lengths. With
+   ``add_link_edge``, a link edge at walking speed joins the platform to the projection point.
+4. Projected platforms take the ids of their walk nodes and keep their attributes; the other public-transport nodes keep
+   their ids and get new ones only where the walk graph already uses the same id. Public-transport edges are renumbered
+   to match, and the two edge tables are joined.
 5. With ``keep_largest_subgraph`` the largest connected component is kept.
 
-Waiting is part of the graph: a ``boarding`` edge from a platform to a route carries the wait of that route, so a
-change between routes costs a walk between platforms, where needed, and a new wait (:doc:`public_transport`).
+A ``boarding`` edge from a platform to a route carries that route's waiting time. A transfer therefore includes
+a new wait and, where needed, a walk between platforms (:doc:`public_transport`).
 
 Outputs
 -------
 
-A directed :class:`UrbanGraph` of type ``intermodal`` whose edges have ``type`` ``walk`` or a public-transport type,
-and ``oneway``. Every walking edge is stored once per direction. Routing functions work on it like on any other
-graph, by ``time_min`` for travel times. For Vasilyevsky Island the joined graph has 23 665 nodes and 32 329 edges,
-with all 251 platforms attached to the streets.
+Both functions return a directed :class:`UrbanGraph` of type ``intermodal``. Edges have ``oneway`` and a ``type`` of
+``walk`` or a public-transport type. The graph stores every walking edge once per direction. Routing functions use
+``time_min`` to compute travel times, as on other graphs. For Vasilyevsky Island the joined graph has 23 665 nodes and
+32 329 edges, with all 251 platforms attached to the streets.
 
 Functions
 ---------
@@ -112,7 +112,7 @@ Figures
 Limitations
 -----------
 
-- Boarding waits are averages; the graph does not know when the next departure leaves.
+- Average boarding waits do not specify the time of the next departure.
 - A platform farther than ``max_dist`` from any walkable street stays unconnected and, with
   ``keep_largest_subgraph``, is dropped with its routes when nothing else connects them.
 - Changes between routes at one platform are free apart from the wait; walks inside large interchanges follow the

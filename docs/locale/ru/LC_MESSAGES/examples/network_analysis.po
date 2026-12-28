@@ -29,51 +29,51 @@ msgstr "Этот блокнот измеряет пешеходный граф �
 msgid "Statistics of the whole network"
 msgstr "Статистика всей сети"
 
-msgid "`graph_stats` counts streets, not stored edges: an undirected connection between two nodes once, with lengths taken on the unique segments of the geometry."
-msgstr "`graph_stats` считает улицы, а не хранимые рёбра: неориентированную связь между двумя узлами один раз, с длинами по уникальным отрезкам геометрии."
+msgid "`graph_stats` counts each undirected connection between two nodes once and measures length along unique geometry segments."
+msgstr "Функция `graph_stats` учитывает каждую неориентированную связь между двумя узлами один раз и измеряет длину по уникальным отрезкам геометрии."
 
 msgid "Statistics by zone"
 msgstr "Статистика по зонам"
 
-msgid "`zones` measures every zone separately. Here the zones are squares of 500 m; squares with less than half of their area on land are left out, because their densities are unstable."
-msgstr "`zones` измеряет каждую зону отдельно. Здесь зоны — квадраты по 500 м; квадраты, у которых на суше меньше половины площади, отброшены, потому что плотности в них неустойчивы."
+msgid "Use `zones` to calculate statistics separately for each zone. This example uses 500 m squares and excludes those with less than half their area on land because their densities are unstable."
+msgstr "Используйте `zones`, чтобы рассчитать статистику отдельно для каждой зоны. В этом примере зоны представляют собой квадраты со стороной 500 м. Квадраты, у которых на суше лежит меньше половины площади, исключены, поскольку оценки плотности для них неустойчивы."
 
 msgid "Measures around every node"
 msgstr "Меры вокруг каждого узла"
 
-msgid "`local_stats` runs a cut-off search from every node; several radii come from the same searches."
-msgstr "`local_stats` запускает поиск с отсечкой от каждого узла; несколько радиусов считаются по одним и тем же поискам."
+msgid "`local_stats` runs a cut-off search from every node and reuses the searches for multiple radii."
+msgstr "Функция `local_stats` запускает поиск с отсечкой от каждого узла и использует результаты одного поиска для нескольких радиусов."
 
 msgid "Residents within a walking time"
 msgstr "Жители в пределах времени ходьбы"
 
-msgid "`aggregate_objects` counts objects and sums their columns within one or several travel costs of every origin. Here every node of the graph is an origin and the residential buildings are the objects; the buildings are matched to their nearest nodes."
-msgstr "`aggregate_objects` считает объекты и суммирует их столбцы в пределах одной или нескольких стоимостей пути от каждой точки отправления. Здесь точками отправления служат все узлы графа, а объектами — жилые здания; здания сопоставляются с ближайшими узлами."
+msgid "`aggregate_objects` counts objects and sums their columns within one or several travel costs of every origin. Here every graph node is an origin, and each residential building is matched to its nearest node."
+msgstr "Функция `aggregate_objects` подсчитывает объекты и суммирует значения их столбцов в пределах одного или нескольких порогов стоимости пути от каждой точки отправления. Здесь точками отправления служат все узлы графа, а каждое жилое здание сопоставляется с ближайшим узлом."
 
-msgid "With `decay` every building counts with a weight that falls with the walking time. The exponential decay leaves a weight of 0.018 at the cutoff by default."
-msgstr "С `decay` каждое здание учитывается с весом, который убывает со временем ходьбы. Экспоненциальное затухание по умолчанию оставляет на отсечке вес 0,018."
+msgid "With `decay`, each building has a weight that decreases with walking time. By default, exponential decay assigns a weight of 0.018 at the cutoff."
+msgstr "При заданном `decay` каждое здание учитывается с весом, который уменьшается с увеличением времени ходьбы. Экспоненциальное затухание по умолчанию даёт на пороге вес 0,018."
 
 msgid "The nearest objects"
 msgstr "Ближайшие объекты"
 
-msgid "`nearest_objects` stops the search of every origin once `k` objects are found. As an example, 25 non-residential buildings stand in for services, and every residential building looks for its three nearest ones."
-msgstr "`nearest_objects` останавливает поиск каждой точки отправления, как только найдено `k` объектов. Для примера 25 нежилых зданий играют роль сервисов, и каждое жилое здание ищет три ближайших из них."
+msgid "`nearest_objects` stops searching from each origin once it finds `k` objects. This example uses 25 non-residential buildings as services and finds the three closest to each residential building."
+msgstr "Функция `nearest_objects` прекращает поиск от каждой точки отправления, как только находит `k` объектов. В примере 25 нежилых зданий представляют объекты обслуживания. Для каждого жилого здания функция находит три ближайших объекта."
 
 msgid "Diversity"
 msgstr "Разнообразие"
 
-msgid "`diversity` measures how mixed the categories of the objects in reach are. Here the category is the height class of a building; `hill_c` is the effective number of equally common classes (the inverse Simpson index by default)."
-msgstr "`diversity` измеряет, насколько смешаны категории объектов в пределах досягаемости. Здесь категория — класс высотности здания; `hill_c` — эффективное число одинаково частых классов (по умолчанию обратный индекс Симпсона)."
+msgid "`diversity` measures category diversity among reachable objects. Here buildings are grouped by height, and `hill_c` is the effective number of equally common height classes (the inverse Simpson index by default)."
+msgstr "Функция `diversity` измеряет разнообразие категорий среди достижимых объектов. В примере здания сгруппированы по высоте, а `hill_c` показывает эффективное число одинаково распространённых классов высотности (по умолчанию используется обратный индекс Симпсона)."
 
 msgid "Centrality"
 msgstr "Центральность"
 
-msgid "`centrality` computes reach, harmonic closeness and gravity within thresholds measured by `length_meter`; `edge_betweenness` counts the shortest paths within a threshold along every edge."
-msgstr "`centrality` считает охват, гармоническую близость и гравитацию в пределах порогов по `length_meter`; `edge_betweenness` считает кратчайшие пути в пределах порога вдоль каждого ребра."
+msgid "`centrality` computes reach, harmonic closeness, and gravity within thresholds measured by `length_meter`. For each edge, `edge_betweenness` counts the shortest paths within a threshold that use it."
+msgstr "Функция `centrality` рассчитывает охват, гармоническую близость и гравитацию в пределах порогов по `length_meter`. Для каждого ребра функция `edge_betweenness` подсчитывает кратчайшие пути в пределах порога, которые проходят по этому ребру."
 
 msgid "Your own area"
 msgstr "Своя территория"
 
-msgid "Replace `OSM_ID` with the id of an OSM boundary relation, or pass `territory=` a shapely polygon in EPSG:4326 or a GeoDataFrame. Measures near the border of a graph are biased, because the network beyond it is missing: build the graph for a larger area and pass the study area as `area=` to `graph_stats` and `centrality`. For many runs on one region, read a local OSM file instead of Overpass with `iduedu.use_pbf(...)` (see the data sources page)."
-msgstr "Замените `OSM_ID` на id отношения границы OSM или передайте в `territory=` полигон shapely в EPSG:4326 или GeoDataFrame. Меры у границы графа смещены, потому что сети за границей нет: стройте граф для большей территории и передавайте исследуемую территорию как `area=` в `graph_stats` и `centrality`. Для многих расчётов по одному региону читайте локальный файл OSM вместо Overpass через `iduedu.use_pbf(...)` (см. страницу об источниках данных)."
+msgid "Replace `OSM_ID` with the id of an OSM boundary relation, or pass a Shapely polygon in EPSG:4326 or a GeoDataFrame as `territory=`. Measures near the graph boundary are biased because the graph omits the network beyond it. Build the graph for a larger area and pass the study area as `area=` to `graph_stats` and `centrality`. For many runs on one region, read a local OSM file instead of Overpass with `iduedu.use_pbf(...)` (see the data sources page)."
+msgstr "Замените `OSM_ID` на идентификатор отношения границы OSM или передайте полигон Shapely в EPSG:4326 либо GeoDataFrame через `territory=`. Показатели у границы графа смещены, поскольку граф не включает сеть за границей. Постройте граф для большей территории и передайте исследуемую территорию через `area=` в функции `graph_stats` и `centrality`. Для многократных расчётов по одному региону читайте локальный файл OSM вместо Overpass с помощью `iduedu.use_pbf(...)` (см. страницу об источниках данных)."
 

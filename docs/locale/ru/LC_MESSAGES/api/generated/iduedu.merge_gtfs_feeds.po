@@ -26,14 +26,14 @@ msgstr "Идентификаторы дополняются источником
 msgid "Parameters"
 msgstr "Параметры"
 
-msgid "Paths to GTFS directories or ZIP archives, or already-read feeds. A single source is returned unchanged unless stop merging is requested, so this function is a no-op where merging is not needed."
-msgstr "Пути к папкам или ZIP-архивам GTFS либо уже прочитанные фиды. Единственный источник возвращается без изменений, если не запрошено слияние остановок, поэтому там, где объединение не нужно, функция ничего не делает."
+msgid "Paths to GTFS directories or ZIP archives, or already-read feeds. A single source is returned unchanged unless stop merging is requested."
+msgstr "Пути к каталогам или ZIP-архивам GTFS либо уже прочитанные фиды. Единственный источник возвращается без изменений, если слияние остановок не запрошено."
 
 msgid "One prefix per source. Defaults to each source's file name, with a numeric suffix where two sources share one."
 msgstr "По одному префиксу на источник. По умолчанию — имя файла каждого источника, с числовым суффиксом, если у двух источников оно совпадает."
 
-msgid "Distance in metres below which stops published by different feeds are treated as the same place and fused into one node. ``None`` (the default) keeps every stop distinct: fusing stops changes the topology of the network, and doing it silently would make an inferred transfer indistinguishable from a published one. Values around 15--25 m suit feeds from different agencies; the 1 m used for OSM platforms is far too tight here, because two agencies survey the same kerb independently."
-msgstr "Расстояние в метрах, ближе которого остановки разных фидов считаются одним местом и сливаются в один узел. ``None`` (по умолчанию) оставляет все остановки раздельными: слияние меняет топологию сети, а молчаливое слияние сделало бы выведенную пересадку неотличимой от опубликованной. Для фидов разных перевозчиков подходят значения около 15–25 м; 1 м, используемый для платформ OSM, здесь слишком мал, потому что два перевозчика снимают один и тот же бордюр независимо."
+msgid "Largest distance in metres at which stops published by different feeds are treated as the same place and fused into one node. ``None`` (the default) keeps every stop distinct: fusing stops changes the topology of the network, and doing it silently would make an inferred transfer indistinguishable from a published one. Values around 15--25 m suit feeds from different agencies; the 1 m used for OSM platforms is far too tight here, because two agencies survey the same kerb independently."
+msgstr "Максимальное расстояние в метрах, при котором остановки, опубликованные в разных фидах, считаются одним местом и сливаются в один узел. Значение ``None`` (по умолчанию) оставляет все остановки раздельными. Слияние меняет топологию сети. Если выполнять его без явного указания, пересадки, полученные при слиянии, нельзя будет отличить от опубликованных. Для фидов разных перевозчиков подходят значения около 15–25 м. Порог 1 м, используемый для платформ OSM, здесь слишком мал, поскольку разные перевозчики определяют координаты одного и того же бордюра независимо."
 
 msgid "Count once what several sources publish twice: fuse platforms of different sources within ``duplicate_platform_tolerance`` metres and drop trips another source already runs identically. See :func:`deduplicate_across_feeds`. Off by default: it changes the feed."
 msgstr "Учесть один раз то, что несколько источников публикуют дважды: слить платформы разных источников в пределах ``duplicate_platform_tolerance`` метров и отбросить рейсы, которые другой источник уже выполняет так же. См. :func:`deduplicate_across_feeds`. По умолчанию выключено: это изменяет фид."
@@ -44,8 +44,8 @@ msgstr "Расстояние в метрах, в пределах которог
 msgid "Projected CRS in metres used for the distance test. Estimated from the stops when omitted."
 msgstr "Проецированная система координат в метрах для проверки расстояний. Если не задана, подбирается по остановкам."
 
-msgid "Run :func:`iduedu.gtfs.validate_gtfs_feed` on the result. Leave this on: it is what makes the merge verifiable rather than merely plausible."
-msgstr "Запустить :func:`iduedu.gtfs.validate_gtfs_feed` на результате. Не отключайте: именно это делает объединение проверяемым, а не просто правдоподобным."
+msgid "Run :func:`iduedu.gtfs.validate_gtfs_feed` to check the merged feed. Leave validation enabled to verify the result."
+msgstr "Чтобы проверить объединённый фид, запустите :func:`iduedu.gtfs.validate_gtfs_feed`. Оставьте проверку включённой, чтобы убедиться в корректности результата."
 
 msgid "Return type"
 msgstr "Тип результата"

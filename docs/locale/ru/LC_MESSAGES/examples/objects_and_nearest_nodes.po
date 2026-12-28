@@ -29,14 +29,14 @@ msgstr "Этот ноутбук показывает, как сопостави�
 msgid "Create simulated objects near roads"
 msgstr "Создание имитационных объектов рядом с дорогами"
 
-msgid "The example below creates a small synthetic object layer. We take several road segments, place points on them, and then shift those points perpendicular to the road. This imitates buildings or services located near, but not directly on, the road centerline."
-msgstr "Пример ниже создаёт небольшой синтетический слой объектов. Мы берём несколько отрезков дорог, ставим на них точки и сдвигаем эти точки перпендикулярно дороге. Так имитируются здания или сервисы, расположенные рядом с осью дороги, но не на ней."
+msgid "The example below creates a small synthetic object layer. We take several road segments, place points on them, and then shift those points perpendicular to the road. This imitates buildings or services located near, but off, the road centreline."
+msgstr "В примере ниже создаётся небольшой синтетический слой объектов. На нескольких отрезках дорог размещаются точки, которые затем сдвигаются перпендикулярно дороге. Так моделируются здания или объекты обслуживания, расположенные рядом с осью дороги, но не на ней."
 
 msgid "Nearest graph nodes"
 msgstr "Ближайшие узлы графа"
 
-msgid "`nearest_nodes` maps each object geometry to the nearest existing graph node. This is fast and useful for coarse object-to-graph matching, but it does not change graph topology."
-msgstr "`nearest_nodes` сопоставляет каждую геометрию объекта с ближайшим существующим узлом графа. Это быстро и полезно для грубой привязки объектов к графу, но топологию графа не меняет."
+msgid "`nearest_nodes` maps each object geometry to the nearest existing graph node. Use this fast method for coarse object matching without changing the graph topology."
+msgstr "Функция `nearest_nodes` сопоставляет геометрию каждого объекта с ближайшим существующим узлом графа. Используйте этот быстрый метод для приблизительной привязки объектов без изменения топологии графа."
 
 msgid "Project objects with link edges"
 msgstr "Проецирование объектов с соединительными рёбрами"

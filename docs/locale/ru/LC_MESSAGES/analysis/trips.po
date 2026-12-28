@@ -1,0 +1,616 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-28 01:31+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Simulate pedestrian, car and public transport flows by hour from an origin-destination table"
+msgstr "Моделирование потоков пешеходов, автомобилей и пассажиров по часам из матрицы корреспонденций"
+
+msgid "Put an origin-destination table with departure times on a city network: people on streets, congested car traffic at user equilibrium and passengers in every bus, tram and train by hour, with full vehicles."
+msgstr "Распределите матрицу корреспонденций со временем отправления по сети города: люди на улицах, автомобили с заторами в равновесии и пассажиры каждого автобуса, трамвая и поезда по часам с учётом полных рейсов."
+
+msgid "Trips by time of day"
+msgstr "Поездки по часам"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "When it is known who goes where and when, these functions put the trips on the network and sum them by the hour:"
+msgstr "Когда известно, кто, куда и когда едет, эти функции распределяют поездки по сети и складывают их по часам:"
+
+msgid "Trips"
+msgstr "Поездки"
+
+msgid "Function"
+msgstr "Функция"
+
+msgid "Result for every hour"
+msgstr "Результат для каждого часа"
+
+msgid "On foot"
+msgstr "Пешком"
+
+msgid ":func:`assign_trips` on a walk graph"
+msgstr ":func:`assign_trips` на пешеходном графе"
+
+msgid "People on every street"
+msgstr "Число людей на каждой улице"
+
+msgid "By car"
+msgstr "На автомобиле"
+
+msgid ":func:`assign_traffic` on a drive graph"
+msgstr ":func:`assign_traffic` на автомобильном графе"
+
+msgid "Vehicles, travel times and the share of the capacity taken on every road, with traffic jams"
+msgstr "Число автомобилей, время проезда и занятая доля пропускной способности каждой дороги с учётом заторов"
+
+msgid "By public transport"
+msgstr "На общественном транспорте"
+
+msgid ":func:`assign_trips` on an intermodal graph with a timetable"
+msgstr ":func:`assign_trips` на интермодальном графе с расписанием"
+
+msgid "Passengers in every vehicle between every two stops, how full every route is, people walking to the stops"
+msgstr "Число пассажиров каждого рейса между соседними остановками, заполненность каждого маршрута, пешеходы на пути к остановкам"
+
+msgid "Table of fourteen bus routes by hour, green when vehicles are empty and red when they are full"
+msgstr "Таблица четырнадцати автобусных маршрутов по часам: зелёные ячейки — пустые рейсы, красные — полные"
+
+msgid "Share of the places taken on the busiest section of the fourteen fullest routes, by hour. Central Saint Petersburg with made-up trips."
+msgstr "Доля занятых мест на самом загруженном участке четырнадцати самых заполненных маршрутов по часам. Центр Санкт-Петербурга, поездки придуманы."
+
+msgid ":func:`assign_trips` and :func:`assign_traffic` are experimental: their parameters and defaults can still change. They were compared with published loads and counts of two cities (see below)."
+msgstr ":func:`assign_trips` и :func:`assign_traffic` экспериментальные: их параметры и значения по умолчанию ещё могут измениться. Их результаты сравнены с опубликованной загрузкой и подсчётами двух городов (см. ниже)."
+
+msgid "Inputs"
+msgstr "Входные данные"
+
+msgid "The trips are one table with a row for every pair of places and departure time:"
+msgstr "Поездки задаются одной таблицей, в которой на каждую пару мест и время отправления приходится строка:"
+
+msgid "Column"
+msgstr "Столбец"
+
+msgid "Meaning"
+msgstr "Значение"
+
+msgid "``origin``, ``destination``"
+msgstr "``origin``, ``destination``"
+
+msgid "Ids of graph nodes"
+msgstr "Идентификаторы узлов графа"
+
+msgid "``departure``"
+msgstr "``departure``"
+
+msgid "Start of the interval in which the trips leave: ``\"08:00\"``, a time or minutes after midnight. Without this column the trips are not split by time."
+msgstr "Начало интервала, в течение которого отправляются поездки: ``\"08:00\"``, время или минуты после полуночи. Без этого столбца поездки не делятся по времени."
+
+msgid "``trips``"
+msgstr "``trips``"
+
+msgid "People, or vehicles for :func:`assign_traffic`; fractions are fine"
+msgstr "Число людей, а для :func:`assign_traffic` — автомобилей; значения могут быть дробными"
+
+msgid "The trips of a row leave evenly during ``interval_min`` minutes. The default is ``period_min``, the length of the periods of the result (60 minutes); a table by half-hours takes ``interval_min=30``. Other columns, such as the purpose of the trip, stay in the result. Walks, car trips, and public transport trips go into separate tables, because each of them uses its own graph."
+msgstr "Поездки одной строки отправляются равномерно в течение ``interval_min`` минут. По умолчанию это ``period_min``, длина периодов результата (60 минут); для таблицы по получасам задайте ``interval_min=30``. Остальные столбцы, например цель поездки, сохраняются в результате. Пешие, автомобильные поездки и поездки на общественном транспорте передаются отдельными таблицами, потому что для каждого способа нужен свой граф."
+
+msgid "A square matrix of daily trips and the share of every hour become such a table in three lines:"
+msgstr "Квадратная матрица поездок за сутки и доли часов превращаются в такую таблицу тремя строками:"
+
+msgid "IduEdu does not estimate the trips. They come from a survey, from mobile phone data, or from a model based on residents, jobs, and shops. `docs/city_day.py <https://github.com/IDUclub/IduEdu/blob/main/docs/city_day.py>`__ makes up such a day from the buildings of Saint Petersburg with a gravity model; the maps and the table of routes on this page show its result."
+msgstr "IduEdu не оценивает сами поездки. Их берут из опроса, из данных мобильных операторов или из модели по жителям, рабочим местам и магазинам. `docs/city_day.py <https://github.com/IDUclub/IduEdu/blob/main/docs/city_day.py>`__ составляет условный день по зданиям Санкт-Петербурга с помощью гравитационной модели; карты и таблица маршрутов на этой странице показывают его результат."
+
+msgid "Cars need ``capacity``, the number of vehicles per hour that a road lets through in one direction. :func:`add_road_capacity` takes it from the class of the road and the number of lanes. Public transport needs a timetable, from GTFS or from :func:`generate_timetable`, and the places in one vehicle by mode or by route."
+msgstr "Для автомобилей нужна пропускная способность ``capacity``: сколько машин в час дорога пропускает в одном направлении. :func:`add_road_capacity` определяет её по классу дороги и числу полос. Для общественного транспорта нужны расписание (из GTFS или от :func:`generate_timetable`) и число мест в одном рейсе по виду транспорта или по маршруту."
+
+msgid "Method"
+msgstr "Метод"
+
+msgid "**On foot.** Every trip takes the cheapest path. ``turn_cost`` and ``route_spread`` work as in :doc:`realistic_walks`. A trip counts in the period in which it leaves."
+msgstr "**Пешком.** Каждая поездка идёт по самому дешёвому пути. ``turn_cost`` и ``route_spread`` работают так же, как описано на странице :doc:`realistic_walks`. Поездка учитывается в том периоде, в котором началась."
+
+msgid "**By car.** The time on a road grows with the number of vehicles on it:"
+msgstr "**На автомобиле.** Время проезда по дороге растёт с числом автомобилей на ней:"
+
+#, python-brace-format
+msgid "t = t_0 \\left(1 + \\alpha \\left(\\frac{x}{c}\\right)^\\beta\\right)"
+msgstr "t = t_0 \\left(1 + \\alpha \\left(\\frac{x}{c}\\right)^\\beta\\right)"
+
+#, python-format
+msgid "Here :math:`t_0` is the time on the empty road, :math:`x` the flow and :math:`c` the capacity in vehicles per hour, :math:`\\alpha = 0.15` and :math:`\\beta = 4` (Bureau of Public Roads, 1964); ``alpha`` and ``beta`` can also differ from road to road. Drivers change routes until nobody can save time, which is the user equilibrium (Sheffi, 1985). The bi-conjugate Frank–Wolfe method (Mitradjieva and Lindberg, 2013) approaches it step by step and stops at the relative distance ``gap``. With 0.0001 all drivers together could still save 0.01 % of their time."
+msgstr "Здесь :math:`t_0` обозначает время проезда по пустой дороге, :math:`x` поток, а :math:`c` пропускную способность в автомобилях в час; :math:`\\alpha = 0.15` и :math:`\\beta = 4` (Bureau of Public Roads, 1964). ``alpha`` и ``beta`` можно задать и для каждой дороги отдельно. Водители меняют маршруты, пока никто уже не может сэкономить время. Такое состояние называется равновесием пользователей (Sheffi, 1985). Бисопряжённый метод Франк — Вульфа (Mitradjieva and Lindberg, 2013) приближается к нему шаг за шагом и останавливается на относительном расстоянии ``gap``. При 0.0001 все водители вместе могли бы сэкономить ещё 0,01 % своего времени."
+
+msgid "**By public transport.** People leave every ``step_min`` minutes of the interval, walk to a stop, wait, and ride in the vehicles of the timetable, so the load is known for every vehicle. A passenger counts in the hour when they pass an edge, which can be later than the hour of departure."
+msgstr "**На общественном транспорте.** Люди выходят каждые ``step_min`` минут интервала, идут до остановки, ждут и едут рейсами из расписания, поэтому загрузка известна для каждого рейса. Пассажир учитывается в том часе, когда он проезжает ребро, а этот час может быть позже часа отправления."
+
+msgid "By default everybody takes the route that arrives first. In practice a minute of waiting or walking feels longer than a minute on board, and a transfer is unwelcome in itself. The following parameters set how long a trip feels, and people then take the route that feels shortest:"
+msgstr "По умолчанию каждый едет путём, который раньше всех приводит к цели. На деле минута ожидания или ходьбы кажется длиннее минуты в салоне, а пересадка неприятна сама по себе. Следующие параметры задают, насколько долгой ощущается поездка, и тогда люди выбирают путь, который кажется самым коротким:"
+
+msgid "Parameter"
+msgstr "Параметр"
+
+msgid "Try first"
+msgstr "С чего начать"
+
+msgid "``transfer_penalty``"
+msgstr "``transfer_penalty``"
+
+msgid "Minutes that one transfer adds to the trip"
+msgstr "Сколько минут добавляет к поездке одна пересадка"
+
+msgid "5"
+msgstr "5"
+
+msgid "``wait_weight``"
+msgstr "``wait_weight``"
+
+msgid "Minutes on board that feel as long as a minute of waiting"
+msgstr "Сколько минут в салоне ощущаются как минута ожидания"
+
+msgid "1.5"
+msgstr "1,5"
+
+msgid "``walk_weight``"
+msgstr "``walk_weight``"
+
+msgid "Minutes on board that feel as long as a minute on foot"
+msgstr "Сколько минут в салоне ощущаются как минута пешком"
+
+msgid "2"
+msgstr "2"
+
+msgid "``route_tolerance``"
+msgstr "``route_tolerance``"
+
+msgid "Routes that feel up to this many minutes longer than the best one are also taken; the closer to it, the more often"
+msgstr "Люди едут и путями, которые кажутся дольше лучшего не больше чем на столько минут; чем путь ближе к лучшему, тем чаще"
+
+msgid "``crowding``"
+msgstr "``crowding``"
+
+msgid "Minutes in an empty vehicle that feel as long as a minute in a full one"
+msgstr "Сколько минут в пустом салоне ощущаются как минута в полном"
+
+msgid "1.8"
+msgstr "1,8"
+
+msgid "The first four values were chosen on the published loads of London and carry over to Zurich in part (see below). For comparison, a review of 606 studies puts a minute of walking or waiting at 1.5 to 1.75 minutes on board (Wardman et al., 2026). The value of ``crowding`` follows measurements in a metro: standing adds 26.5 % to the felt time and every passenger per square metre another 11.9 % (Hörcher et al., 2017), which makes about 1.8 in a full vehicle. The parameters affect only the choice of the route; ``cost`` in the result stays the real time."
+msgstr "Первые четыре значения подобраны по опубликованной загрузке Лондона и отчасти переносятся на Цюрих (см. ниже). Для сравнения, по обзору 606 исследований минута ходьбы или ожидания равна 1,5–1,75 минуты в салоне (Wardman et al., 2026). Значение ``crowding`` следует измерениям в метро: поездка стоя кажется дольше на 26,5 %, а каждый пассажир на квадратный метр добавляет ещё 11,9 % (Hörcher et al., 2017), что для полного салона даёт около 1,8. Параметры влияют только на выбор пути, а ``cost`` в результате остаётся настоящим временем."
+
+msgid "Without ``vehicle_capacity`` vehicles take everybody, and the result shows the demand: a load of 1.5 means that half as many places again are needed. With ``vehicle_capacity`` a vehicle takes only as many people as it has places, and the others wait for the next one or choose another route. The choice then depends on the loads, and the loads depend on the choice, so the trips are loaded repeatedly. Each time people take into account which vehicles were full before, until fewer than one in a thousand changes the vehicle."
+msgstr "Без ``vehicle_capacity`` рейсы забирают всех, и результат показывает спрос: загрузка 1,5 означает, что мест нужно в полтора раза больше. С ``vehicle_capacity`` в рейс садится не больше людей, чем в нём мест, а остальные ждут следующего или выбирают другой путь. Тогда выбор зависит от загрузки, а загрузка от выбора, поэтому поездки распределяются несколько раз. Каждый раз люди учитывают, какие рейсы раньше были полны, пока рейс не меняет меньше одного человека из тысячи."
+
+msgid "For one destination a single pass over the timetable, from the last vehicle to the first, finds the best continuation from every stop at every moment. A second pass, forwards in time, moves the people of all origins along these routes and splits them over the routes within ``route_tolerance`` (after Briem et al., 2017). The computing time therefore grows mostly with the number of destinations."
+msgstr "Для одного пункта назначения один проход по расписанию, от последнего рейса к первому, находит лучшее продолжение пути от каждой остановки в каждый момент. Второй проход, вперёд по времени, ведёт по этим путям людей из всех мест отправления и делит их между путями в пределах ``route_tolerance`` (по Briem et al., 2017). Поэтому время расчёта растёт в основном с числом пунктов назначения."
+
+msgid "Map of central Saint Petersburg with transport lines from green to red at eight in the morning"
+msgstr "Карта центра Санкт-Петербурга в восемь утра: линии транспорта от зелёного к красному"
+
+msgid "Public transport between 8 and 9: green lines are empty, red ones are full."
+msgstr "Общественный транспорт с 8 до 9: зелёные линии пустые, красные полные."
+
+msgid "The same map at one in the afternoon, mostly green and yellow"
+msgstr "Та же карта в час дня: в основном зелёный и жёлтый"
+
+msgid "The same lines between 13 and 14."
+msgstr "Те же линии с 13 до 14."
+
+msgid "Map of central Saint Petersburg with roads from green to red at eight in the morning"
+msgstr "Карта центра Санкт-Петербурга в восемь утра: дороги от зелёного к красному"
+
+msgid "Roads between 8 and 9: from free (green) to at capacity (red)."
+msgstr "Дороги с 8 до 9: от свободных (зелёные) до загруженных полностью (красные)."
+
+msgid "Outputs"
+msgstr "Результаты"
+
+msgid "Both functions return :class:`TripFlows`:"
+msgstr "Обе функции возвращают :class:`TripFlows`:"
+
+msgid "``flow``, ``flow_uv`` and ``flow_vu``: tables of edges by periods, in both directions together and in each."
+msgstr "``flow``, ``flow_uv`` и ``flow_vu``: таблицы «рёбра × периоды» в обоих направлениях вместе и в каждом отдельно."
+
+msgid "``trips``: the input with ``cost`` (minutes with waiting and traffic), ``served`` (the share that arrives) and ``boardings``."
+msgstr "``trips``: исходная таблица со столбцами ``cost`` (минуты с ожиданием и заторами), ``served`` (доля добравшихся) и ``boardings`` (число посадок)."
+
+msgid "``vehicles``: every vehicle between every two stops with its times, ``passengers`` and ``boarded``."
+msgstr "``vehicles``: каждый рейс между каждыми соседними остановками со временем, числом пассажиров ``passengers`` и вошедших ``boarded``."
+
+msgid ":meth:`TripFlows.route_loads`: every route in every period, with the passengers, vehicles and places on its busiest section and ``load``, the share of places taken."
+msgstr ":meth:`TripFlows.route_loads`: каждый маршрут в каждом периоде: пассажиры, рейсы и места на самом загруженном участке и ``load``, доля занятых мест."
+
+msgid "``time_uv``, ``time_vu``, ``saturation`` and ``convergence`` of car traffic."
+msgstr "``time_uv``, ``time_vu``, ``saturation`` и ``convergence`` для автомобилей."
+
+msgid "On 16 threads the day of the pictures (18 hours, about 1.5 million rows in each of the two larger tables) takes 3 s on foot (91 000 nodes), 7 s by car (4 300 nodes) and 10 s by public transport (101 000 nodes, 21 700 vehicle trips). With the places in the vehicles, crowding and ``route_tolerance`` the trips are loaded twelve times, which takes 110 s."
+msgstr "На 16 потоках день с картинок (18 часов, около 1,5 миллиона строк в каждой из двух больших таблиц) считается 3 с для пешеходов (91 000 узлов), 7 с для автомобилей (4 300 узлов) и 10 с для общественного транспорта (101 000 узлов, 21 700 рейсов). С местами в салоне, теснотой и ``route_tolerance`` поездки распределяются двенадцать раз, это 110 с."
+
+msgid "How well it matches"
+msgstr "Насколько это совпадает с данными"
+
+msgid "The checks below answer two separate questions. The test networks show whether the equilibrium of the cars is computed correctly. London and Zurich show how close the calculated loads come to real ones."
+msgstr "Проверки ниже отвечают на два разных вопроса. Тестовые сети показывают, правильно ли вычислено равновесие автомобилей. Лондон и Цюрих показывают, насколько рассчитанная загрузка близка к настоящей."
+
+msgid "**Test networks for cars.** Traffic assignment is usually checked on networks with published equilibrium flows (Transportation Networks for Research). With the parameters given for every road, ``gap=1e-5`` gives:"
+msgstr "**Тестовые сети для автомобилей.** Распределение потоков обычно проверяют на сетях с опубликованным равновесием (Transportation Networks for Research). С параметрами, заданными для каждой дороги, и ``gap=1e-5`` получается:"
+
+msgid "Network"
+msgstr "Сеть"
+
+msgid "Roads"
+msgstr "Дороги"
+
+msgid "Time, s"
+msgstr "Время, с"
+
+msgid "Difference of flows"
+msgstr "Расхождение потоков"
+
+msgid "Excess of the objective"
+msgstr "Превышение целевой функции"
+
+msgid "Sioux Falls"
+msgstr "Су-Фолс"
+
+msgid "76"
+msgstr "76"
+
+msgid "0.1"
+msgstr "0,1"
+
+msgid "0.06 %"
+msgstr "0,06 %"
+
+msgid "0.00005 %"
+msgstr "0,00005 %"
+
+msgid "Anaheim"
+msgstr "Анахайм"
+
+msgid "914"
+msgstr "914"
+
+msgid "0.02"
+msgstr "0,02"
+
+msgid "0.33 %"
+msgstr "0,33 %"
+
+msgid "0.0002 %"
+msgstr "0,0002 %"
+
+msgid "Barcelona"
+msgstr "Барселона"
+
+msgid "2522"
+msgstr "2522"
+
+msgid "0.3"
+msgstr "0,3"
+
+msgid "0.22 %"
+msgstr "0,22 %"
+
+msgid "0.0001 %"
+msgstr "0,0001 %"
+
+msgid "Winnipeg"
+msgstr "Виннипег"
+
+msgid "2836"
+msgstr "2836"
+
+msgid "0.4"
+msgstr "0,4"
+
+msgid "0.58 %"
+msgstr "0,58 %"
+
+msgid "Chicago Sketch"
+msgstr "Чикаго (эскизная сеть)"
+
+msgid "2950"
+msgstr "2950"
+
+msgid "0.6"
+msgstr "0,6"
+
+msgid "0.04 %"
+msgstr "0,04 %"
+
+msgid "The difference is the sum of absolute differences divided by the sum of all flows. In Winnipeg most of it comes from two equally long ways around a block. Their time does not depend on the flow, so any split between them is an equilibrium. On the roads with delays the difference is 0.08 %."
+msgstr "Расхождение равно сумме модулей разностей, делённой на сумму всех потоков. В Виннипеге большая его часть приходится на два одинаково длинных пути вокруг квартала. Время на них не зависит от потока, поэтому любое деление между ними тоже равновесие. На дорогах с задержками расхождение равно 0,08 %."
+
+msgid "**London: rail.** Transport for London publishes an ordinary weekday, Saturday, and Sunday of 2019 in its rail network, with the trips between all stations by quarter of an hour, the trains, and the passengers on every link (NUMBAT). We rebuilt the trains from their frequencies and the running times from the published journey times, put the trips on them (5.2 million on the weekday), and compared the passengers on 1070 links. The parameters of the section Method were chosen on the weekday, and Saturday and Sunday check them:"
+msgstr "**Лондон: рельсовый транспорт.** Транспортное управление Лондона публикует обычные будний день, субботу и воскресенье 2019 года в своей рельсовой сети: поездки между всеми станциями по четвертям часа, поезда и пассажиров на каждом перегоне (NUMBAT). Мы восстановили поезда по их частоте, а время хода по опубликованному времени поездок, распределили по поездам поездки (5,2 миллиона в будний день) и сравнили число пассажиров на 1070 перегонах. Параметры из раздела «Метод» подобраны по будням, а суббота и воскресенье служат их проверкой:"
+
+msgid "Weekday"
+msgstr "Будний день"
+
+msgid "Saturday"
+msgstr "Суббота"
+
+msgid "Sunday"
+msgstr "Воскресенье"
+
+msgid "Difference of loads over the day, first arrival"
+msgstr "Расхождение загрузки за день: самый ранний приезд"
+
+msgid "18 %"
+msgstr "18 %"
+
+msgid "19 %"
+msgstr "19 %"
+
+msgid "17 %"
+msgstr "17 %"
+
+msgid "Difference of loads over the day, with the parameters"
+msgstr "Расхождение загрузки за день, с параметрами"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "13 %"
+msgstr "13 %"
+
+msgid "12 %"
+msgstr "12 %"
+
+msgid "Difference of loads hour by hour, first arrival"
+msgstr "Расхождение загрузки по часам: самый ранний приезд"
+
+msgid "22 %"
+msgstr "22 %"
+
+msgid "21 %"
+msgstr "21 %"
+
+msgid "Difference of loads hour by hour, with the parameters"
+msgstr "Расхождение загрузки по часам, с параметрами"
+
+msgid "15 %"
+msgstr "15 %"
+
+msgid "16 %"
+msgstr "16 %"
+
+msgid ":math:`R^2` of the links over the day, with the parameters"
+msgstr ":math:`R^2` по перегонам за день с этими параметрами"
+
+msgid "0.98"
+msgstr "0,98"
+
+msgid "0.96"
+msgstr "0,96"
+
+msgid "Calculated against published passengers on the links of the London rail network, and the busiest link by hour"
+msgstr "Рассчитанное и опубликованное число пассажиров на перегонах рельсовой сети Лондона и самый загруженный перегон по часам"
+
+msgid "London rail, an ordinary weekday of 2019: calculated and published passengers."
+msgstr "Рельсовая сеть Лондона, обычный будний день 2019 года: рассчитанное (Calculated) и опубликованное (Published) число пассажиров. Слева все перегоны, справа самый загруженный по часам."
+
+msgid "With the parameters people board 1.62 trains per trip on the weekday; the published number is 1.53, and the first arrival gives 2.02. In the morning peak direct trips take a median of 1.6 minutes longer than published, and trips with one change 2.5 minutes longer. Most of the improvement comes from the price of a transfer and the weights of waiting and walking. ``route_tolerance`` hardly changes the difference, because people of many stations and minutes are spread over the lines anyway. It matters where few trips choose between almost equal routes."
+msgstr "С параметрами люди в будний день садятся в 1,62 поезда за поездку; опубликованное число равно 1,53, а самый ранний приезд даёт 2,02. В утренний пик поездки без пересадок по медиане на 1,6 минуты дольше опубликованных, а поездки с одной пересадкой на 2,5 минуты. Больше всего помогают цена пересадки и веса ожидания и ходьбы. ``route_tolerance`` почти не меняет расхождение, потому что люди с разных станций и в разные минуты и так распределены по линиям. Этот параметр важен там, где немногие поездки выбирают между почти равными путями."
+
+#, python-format
+msgid "This comparison has four limits. The length of the changes on foot was chosen on the same weekday. The published loads are themselves an estimate from ticket data. One trip in six was left out because it uses National Rail stations outside the data, and trams were left out because their frequencies are not published. The data contain no information on crowding and full trains, so these parameters were not checked. The largest error is on the Overground to Watford, which gets 2.5 times its published passengers, because the fast trains parallel to it are missing from the data. Without the 3 % of trips that are published to be over 12 minutes faster than any route in our network, it gets 1.4 times."
+msgstr "У этого сравнения четыре ограничения. Длина переходов пешком подобрана по тому же будню. Опубликованная загрузка сама является оценкой по данным билетов. Каждая шестая поездка не вошла, потому что использует станции National Rail, которых нет в данных, а трамваи не вошли, потому что их частота не опубликована. В данных нет сведений о тесноте и полных поездах, поэтому эти параметры не проверены. Самая большая ошибка у линии Overground до Уотфорда: она получает в 2,5 раза больше пассажиров, чем опубликовано, потому что в данных нет идущих рядом быстрых поездов. Без 3 % поездок, которые по опубликованным данным больше чем на 12 минут быстрее любого пути в нашей сети, она получает в 1,4 раза больше."
+
+msgid "**Zurich: trams, buses, cars, and walks.** The city has passenger, traffic, and pedestrian counts for 2017, and Switzerland publishes the trips of an average working day between 7978 zones by public transport, by car, by goods vehicle, and on foot. We put these trips on the timetable of 19 September 2017 and on the streets of OpenStreetMap, with the parameters found in London and nothing fitted to Zurich."
+msgstr "**Цюрих: трамваи, автобусы, машины и пешеходы.** В городе есть подсчёты пассажиров, машин и пешеходов за 2017 год, а Швейцария публикует поездки среднего рабочего дня между 7978 зонами на общественном транспорте, на машинах, на грузовом транспорте и пешком. Мы наложили эти поездки на расписание 19 сентября 2017 года и на улицы OpenStreetMap с параметрами, найденными в Лондоне, и ничего не подгоняли под Цюрих."
+
+msgid "Calculated against counted passengers of trams and buses and calculated against counted cars in Zurich"
+msgstr "Расчётные и измеренные пассажиры трамваев и автобусов, расчётные и измеренные машины в Цюрихе"
+
+msgid "Zurich, 2017: every point is a section between two stops (left) or a street (right)."
+msgstr "Цюрих, 2017 год: каждая точка – перегон между двумя остановками (слева) или улица (справа)."
+
+msgid "Trams and buses were compared on 1552 sections between neighbouring stops, each in one direction, with 882 000 trips a day:"
+msgstr "Трамваи и автобусы сравнивались на 1552 перегонах между соседними остановками, каждый в одном направлении, с 882 000 поездок в день:"
+
+msgid "First arrival"
+msgstr "Первое прибытие"
+
+msgid "With the parameters"
+msgstr "С параметрами"
+
+msgid "Boardings, calculated to counted"
+msgstr "Посадки, расчёт к замеру"
+
+msgid "1.67"
+msgstr "1,67"
+
+msgid "1.01"
+msgstr "1,01"
+
+msgid "Passengers on the sections, calculated to counted"
+msgstr "Пассажиры на перегонах, расчёт к замеру"
+
+msgid "0.92"
+msgstr "0,92"
+
+msgid "1.29"
+msgstr "1,29"
+
+msgid "Difference of loads"
+msgstr "Расхождение загрузки"
+
+msgid "42 %"
+msgstr "42 %"
+
+msgid "41 %"
+msgstr "41 %"
+
+msgid "Difference of loads with the totals made equal"
+msgstr "Расхождение загрузки при выравненных суммах"
+
+msgid "43 %"
+msgstr "43 %"
+
+msgid "29 %"
+msgstr "29 %"
+
+msgid ":math:`R^2` of the sections"
+msgstr ":math:`R^2` по перегонам"
+
+msgid "0.58"
+msgstr "0,58"
+
+msgid "0.87"
+msgstr "0,87"
+
+msgid "The parameters of London give the right number of boardings and distribute the passengers over the network much closer to the counts, but the calculated rides are too long, most of all on the buses of the suburbs. With ``walk_weight=1.5`` the passengers on the sections fall to 1.11 times the counts and the boardings to 0.85. :math:`R^2` stays between 0.84 and 0.87 with all the weights we tried except ``walk_weight=1``."
+msgstr "Параметры Лондона дают верное число посадок и распределяют пассажиров по сети намного ближе к подсчётам, но рассчитанные поездки слишком длинные, сильнее всего на автобусах пригородов. С ``walk_weight=1.5`` пассажиров на перегонах становится в 1,11 раза больше, чем по подсчётам, а посадок выходит 0,85 от них. :math:`R^2` остаётся между 0,84 и 0,87 при всех весах, которые мы пробовали, кроме ``walk_weight=1``."
+
+msgid "Cars were compared on 69 streets, with all vehicles in both directions:"
+msgstr "Машины сравнивались на 69 улицах, весь транспорт в обе стороны:"
+
+msgid "7 to 8"
+msgstr "С 7 до 8"
+
+msgid "12 to 13"
+msgstr "С 12 до 13"
+
+msgid "17 to 18"
+msgstr "С 17 до 18"
+
+msgid "Vehicles, calculated to counted"
+msgstr "Машины, расчёт к замеру"
+
+msgid "0.94"
+msgstr "0,94"
+
+msgid "0.97"
+msgstr "0,97"
+
+msgid "Difference"
+msgstr "Расхождение"
+
+msgid "35 %"
+msgstr "35 %"
+
+msgid "32 %"
+msgstr "32 %"
+
+msgid ":math:`R^2` of the streets"
+msgstr ":math:`R^2` по улицам"
+
+msgid "0.48"
+msgstr "0,48"
+
+msgid "0.57"
+msgstr "0,57"
+
+msgid "0.52"
+msgstr "0,52"
+
+#, python-format
+msgid "The total traffic is within 6 % of the counts, while the differences on single streets add up to a third of it. If drivers ignored the delays, the difference between 17 and 18 would be 39 %. The official Swiss model, which was calibrated on traffic counts, differs by 21 % on the same streets and at the same hour. Our calculation has no traffic lights, no delays at turns, and only rough capacities by road class."
+msgstr "Общий поток отличается от подсчётов не больше чем на 6 %, а расхождения на отдельных улицах в сумме доходят до трети потока. Если бы водители не учитывали задержки, расхождение с 17 до 18 было бы 39 %. Официальная модель Швейцарии, откалиброванная по подсчётам транспорта, расходится на тех же улицах и в тот же час на 21 %. В нашем расчёте нет светофоров и задержек на поворотах, а пропускная способность задана лишь приблизительно по классу дороги."
+
+#, python-format
+msgid "Pedestrians were compared at 22 places with counters. The rank correlation with the counts is 0.5 (95 % interval 0.2 to 0.7), and the total is 0.8 of the counts; two thirds of the calculated pedestrians at these places are on the way to a stop. The places are too few to choose parameters, and :doc:`realistic_walks` compares more cities."
+msgstr "Пешеходы сравнивались в 22 местах со счётчиками. Ранговая корреляция с подсчётами равна 0,5 (95 %-й интервал от 0,2 до 0,7), а общее число составляет 0,8 от подсчётов; две трети рассчитанных пешеходов в этих местах идут к остановке. Для выбора параметров мест слишком мало, а больше городов сравнивает страница :doc:`realistic_walks`."
+
+msgid "The Swiss trips are themselves an estimate, partly fitted to counts. They are given for the whole day, and we distributed them over the hours in proportion to the counts. The streets are those of 2026. The flows are therefore suited to comparing variants and finding the busiest places; numbers for a single street or route need a check against local counts."
+msgstr "Швейцарские поездки сами являются оценкой, отчасти подогнанной под подсчёты. Они даны за весь день, и мы распределили их по часам пропорционально подсчётам. Улицы взяты 2026 года. Поэтому потоки подходят, чтобы сравнивать варианты и находить самые загруженные места, а числа для отдельной улицы или маршрута нужно сверять с местными подсчётами."
+
+msgid "Functions"
+msgstr "Функции"
+
+msgid ":py:obj:`assign_trips <iduedu.assign_trips>`"
+msgstr ":py:obj:`assign_trips <iduedu.assign_trips>`"
+
+msgid "Load a network with given trips and return the flows by time of day."
+msgstr "Распределяет заданные поездки по сети и возвращает потоки по времени суток."
+
+msgid ":py:obj:`assign_traffic <iduedu.assign_traffic>`"
+msgstr ":py:obj:`assign_traffic <iduedu.assign_traffic>`"
+
+msgid "Load roads with car trips when travel times grow with the traffic, for every period of the day."
+msgstr "Распределяет автомобильные поездки по дорогам, время проезда которых растёт с потоком, для каждого периода суток."
+
+msgid ":py:obj:`add_road_capacity <iduedu.add_road_capacity>`"
+msgstr ":py:obj:`add_road_capacity <iduedu.add_road_capacity>`"
+
+msgid "Add the capacity of roads, in vehicles per hour and direction, to the edges of a drive graph."
+msgstr "Добавляет рёбрам автомобильного графа пропускную способность в автомобилях в час в одном направлении."
+
+msgid ":py:obj:`TripFlows <iduedu.TripFlows>`"
+msgstr ":py:obj:`TripFlows <iduedu.TripFlows>`"
+
+msgid "Loads of a network by trips: the result of :func:`assign_trips` and :func:`assign_traffic`."
+msgstr "Нагрузка сети от поездок: результат :func:`assign_trips` и :func:`assign_traffic`."
+
+msgid "Limitations"
+msgstr "Ограничения"
+
+msgid "The way of travelling is fixed by the input tables: a jam does not move people from cars to the metro, and a full bus does not move people to cars."
+msgstr "Способ передвижения задан входными таблицами: из-за затора люди не пересаживаются с машин на метро, а из-за полного автобуса не пересаживаются на машины."
+
+msgid "People know the timetable and how full the vehicles usually are; delays are not modelled. Waiting at a stop is not limited."
+msgstr "Люди знают расписание и то, насколько полны рейсы обычно; опоздания не моделируются. Число ожидающих на остановке не ограничено."
+
+#, python-format
+msgid "With ``vehicle_capacity`` single vehicles can end up slightly above their places; a warning appears when the excess is more than 0.5 % of the passengers. With ``crowding`` and ``route_tolerance`` the loads settle in about half as many loadings."
+msgstr "С ``vehicle_capacity`` в отдельных рейсах может оказаться немного больше людей, чем мест; если превышение больше 0,5 % пассажиров, появляется предупреждение. С ``crowding`` и ``route_tolerance`` загрузка сходится примерно за вдвое меньшее число повторов."
+
+msgid "Every period of car traffic is solved separately, so a queue from 8 to 9 does not pass on to the next hour. Traffic lights and delays at turns are not modelled, and traffic jams do not slow down buses."
+msgstr "Каждый период движения автомобилей рассчитывается отдельно, поэтому очередь с 8 до 9 не переходит на следующий час. Светофоры и задержки на поворотах не моделируются, а заторы не замедляют автобусы."
+
+msgid "Trips are given by departure; arrival deadlines are not supported."
+msgstr "Поездки задаются временем отправления; срок прибытия не поддерживается."
+
+msgid "Capacities by road class are rough and should be replaced with measured ones where these exist."
+msgstr "Пропускная способность по классу дороги приблизительна, и там, где есть измеренная, её следует заменить."
+
+msgid "References"
+msgstr "Литература"
+
+msgid "Briem, L., Buck, S., Ebhart, H., Mallig, N., Strasser, B., Vortisch, P., Wagner, D. and Zündorf, T. (2017). `Efficient traffic assignment for public transit networks <https://drops.dagstuhl.de/opus/volltexte/2017/7610>`__. *16th International Symposium on Experimental Algorithms (SEA 2017)*."
+msgstr "Briem, L., Buck, S., Ebhart, H., Mallig, N., Strasser, B., Vortisch, P., Wagner, D. and Zündorf, T. (2017). `Efficient traffic assignment for public transit networks <https://drops.dagstuhl.de/opus/volltexte/2017/7610>`__. *16th International Symposium on Experimental Algorithms (SEA 2017)*."
+
+msgid "Hörcher, D., Graham, D. J. and Anderson, R. J. (2017). `Crowding cost estimation with large scale smart card and vehicle location data <https://ideas.repec.org/a/eee/transb/v95y2017icp105-125.html>`__. *Transportation Research Part B*, 95, 105–125."
+msgstr "Hörcher, D., Graham, D. J. and Anderson, R. J. (2017). `Crowding cost estimation with large scale smart card and vehicle location data <https://ideas.repec.org/a/eee/transb/v95y2017icp105-125.html>`__. *Transportation Research Part B*, 95, 105–125."
+
+msgid "Wardman, M., Murphy, P., Ojeda-Cabral, M., Mitrani, A., Neki, K. and Humphreys, R. M. (2026). `Value of time multipliers for walk time, wait time, service headway, displacement time, reliability and congested travel time <https://eprints.whiterose.ac.uk/id/eprint/239301/>`__. *Transportation Research Part A*, 207."
+msgstr "Wardman, M., Murphy, P., Ojeda-Cabral, M., Mitrani, A., Neki, K. and Humphreys, R. M. (2026). `Value of time multipliers for walk time, wait time, service headway, displacement time, reliability and congested travel time <https://eprints.whiterose.ac.uk/id/eprint/239301/>`__. *Transportation Research Part A*, 207."
+
+msgid "Swiss Federal Office for Spatial Development ARE (2020). `Verkehrsmodellierung im UVEK, data of 2017 <https://doi.org/10.5281/zenodo.3834830>`__. CC BY 4.0."
+msgstr "Федеральное управление территориального развития Швейцарии ARE (2020). `Verkehrsmodellierung im UVEK, данные 2017 года <https://doi.org/10.5281/zenodo.3834830>`__. CC BY 4.0."
+
+msgid "City of Zurich. `Passengers of the VBZ <https://data.stadt-zuerich.ch/dataset/vbz_fahrgastzahlen_ogd>`__, `traffic counts by hour <https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031>`__ and `counts of pedestrians and cyclists <https://data.stadt-zuerich.ch/dataset/ted_taz_verkehrszaehlungen_werte_fussgaenger_velo>`__."
+msgstr "Город Цюрих. `Пассажиры VBZ <https://data.stadt-zuerich.ch/dataset/vbz_fahrgastzahlen_ogd>`__, `подсчёты транспорта по часам <https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031>`__ и `подсчёты пешеходов и велосипедистов <https://data.stadt-zuerich.ch/dataset/ted_taz_verkehrszaehlungen_werte_fussgaenger_velo>`__."
+
+msgid "Transport for London. `NUMBAT: rail demand of a typical day <https://crowding.data.tfl.gov.uk/>`__. Powered by TfL Open Data."
+msgstr "Transport for London. `NUMBAT: спрос на рельсовый транспорт в обычный день <https://crowding.data.tfl.gov.uk/>`__. Powered by TfL Open Data."
+
+msgid "Transportation Networks for Research Core Team. `Transportation Networks for Research <https://github.com/bstabler/TransportationNetworks>`__."
+msgstr "Transportation Networks for Research Core Team. `Transportation Networks for Research <https://github.com/bstabler/TransportationNetworks>`__."
+
+msgid "Bureau of Public Roads (1964). *Traffic Assignment Manual*. U.S. Department of Commerce."
+msgstr "Bureau of Public Roads (1964). *Traffic Assignment Manual*. U.S. Department of Commerce."
+
+msgid "MATSim. `Capacities by OpenStreetMap road class <https://github.com/matsim-org/matsim-libs/blob/main/contribs/osm/src/main/java/org/matsim/contrib/osm/networkReader/LinkProperties.java>`__."
+msgstr "MATSim. `Пропускная способность по классам дорог OpenStreetMap <https://github.com/matsim-org/matsim-libs/blob/main/contribs/osm/src/main/java/org/matsim/contrib/osm/networkReader/LinkProperties.java>`__."
+
+msgid "Mitradjieva, M. and Lindberg, P. O. (2013). The stiff is moving: conjugate direction Frank–Wolfe methods with applications to traffic assignment. *Transportation Science*, 47(2), 280–293."
+msgstr "Mitradjieva, M. and Lindberg, P. O. (2013). The stiff is moving: conjugate direction Frank–Wolfe methods with applications to traffic assignment. *Transportation Science*, 47(2), 280–293."
+
+msgid "Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*. Prentice-Hall."
+msgstr "Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*. Prentice-Hall."
+

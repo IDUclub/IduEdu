@@ -14,7 +14,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-# | msgid "Public transport from GTFS"
 msgid "Build a public transport graph from GTFS in Python"
 msgstr "Граф общественного транспорта из GTFS на Python"
 
@@ -27,8 +26,8 @@ msgstr "Общественный транспорт из GTFS"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid ":func:`get_gtfs_public_transport_graph` builds a static public-transport :class:`UrbanGraph` from a local `GTFS Schedule <https://gtfs.org/documentation/schedule/reference/>`__ feed. Travel times between stops are the scheduled times, and waiting times at boarding come from the gaps between departures, so the graph follows the timetable of the city for the chosen days and hours."
-msgstr ":func:`get_gtfs_public_transport_graph` строит статический граф общественного транспорта :class:`UrbanGraph` по локальному фиду `GTFS Schedule <https://gtfs.org/documentation/schedule/reference/>`__. Время в пути между остановками берётся из расписания, а время ожидания посадки — из интервалов между отправлениями, поэтому граф следует расписанию города в выбранные дни и часы."
+msgid ":func:`get_gtfs_public_transport_graph` builds a static public-transport :class:`UrbanGraph` from a local `GTFS Schedule <https://gtfs.org/documentation/schedule/reference/>`__ feed. The graph uses scheduled travel times between stops and estimates boarding waits from gaps between departures on the selected days and hours."
+msgstr "Функция :func:`get_gtfs_public_transport_graph` строит статический граф общественного транспорта :class:`UrbanGraph` по локальному фиду `GTFS Schedule <https://gtfs.org/documentation/schedule/reference/>`__. Время в пути между остановками берётся из расписания, а время ожидания посадки оценивается по интервалам между отправлениями в выбранные дни и часы."
 
 msgid "The source may be a directory of ``*.txt`` tables, a ZIP archive, a feed already read with :func:`~iduedu.gtfs.read_gtfs_feed`, or a list of those merged into one feed (see `Merging several feeds`_)."
 msgstr "Источником может быть каталог таблиц ``*.txt``, ZIP-архив, фид, уже прочитанный функцией :func:`~iduedu.gtfs.read_gtfs_feed`, или список таких источников, объединяемых в один фид (см. `Merging several feeds`_)."
@@ -48,11 +47,11 @@ msgstr "Дни и часы обслуживания"
 msgid "``service_date`` selects one day through ``calendar.txt`` and ``calendar_dates.txt``. It accepts a Python ``date`` or ``datetime``, ``YYYY-MM-DD`` or ``YYYYMMDD``. ``start_time`` (inclusive) and ``end_time`` (exclusive) select the departures of a time window; both accept GTFS time strings, Python ``time`` values or seconds. An end time earlier than the start time selects an overnight window."
 msgstr "``service_date`` выбирает один день по ``calendar.txt`` и ``calendar_dates.txt``. Он принимает ``date`` или ``datetime`` Python, ``YYYY-MM-DD`` или ``YYYYMMDD``. ``start_time`` (включительно) и ``end_time`` (не включая) выбирают отправления в окне времени; оба принимают строки времени GTFS, значения ``time`` Python или секунды. Время окончания раньше времени начала задаёт ночное окно."
 
-msgid "Without ``service_date`` the graph holds every route pattern that runs on at least one day, and its waiting times are those of the *average day*. Every service day is computed on its own trips, and the waits are averaged over the days a pattern runs, with every calendar day weighing the same. The days are those of the feed calendar (at most 366 days from its start) or of ``service_period=(first, last)``, for example one reference week. A gap between departures is always a gap within one day: a weekday departure at 08:00 and a Saturday departure at 08:10 do not make a wait of 10 minutes. ``start_time`` and ``end_time`` apply within each day, for example ``start_time=\"06:00\", end_time=\"22:00\"`` for daytime service."
-msgstr "Без ``service_date`` граф содержит все варианты маршрутов, которые работают хотя бы в один день, а время ожидания в нём — это время *среднего дня*. Каждый день обслуживания считается по своим рейсам, и время ожидания усредняется по дням работы варианта маршрута, причём каждый календарный день весит одинаково. Дни берутся из календаря фида (не более 366 дней от его начала) или из ``service_period=(first, last)``, например одной эталонной недели. Интервал между отправлениями всегда берётся внутри одного дня: отправление в будний день в 08:00 и в субботу в 08:10 не дают ожидания в 10 минут. ``start_time`` и ``end_time`` действуют внутри каждого дня, например ``start_time=\"06:00\", end_time=\"22:00\"`` для дневного обслуживания."
+msgid "Without ``service_date`` the graph holds every route pattern that runs on at least one day, and its waiting times are those of the *average day*. The builder estimates waits separately for each service day and gives equal weight to each day the pattern runs. It uses the feed calendar (at most the 366 days around its busiest week) or ``service_period=(first, last)``, for example one reference week. Gaps are measured within each service day. A weekday departure at 08:00 and a Saturday departure at 08:10 do not create a 10-minute wait. ``start_time`` and ``end_time`` apply within each day, for example ``start_time=\"06:00\", end_time=\"22:00\"`` for daytime service."
+msgstr "Без ``service_date`` граф содержит все варианты маршрутов, которые работают хотя бы в один день, а время ожидания соответствует *среднему дню*. Построитель оценивает ожидание отдельно для каждого дня обслуживания и при усреднении даёт одинаковый вес каждому дню работы варианта маршрута. Дни берутся из календаря фида (не более 366 дней вокруг недели с наибольшим объёмом движения) или из ``service_period=(first, last)``, например из одной эталонной недели. Интервалы измеряются внутри каждого дня обслуживания. Отправление в будний день в 08:00 и в субботу в 08:10 не дают ожидания в 10 минут. Параметры ``start_time`` и ``end_time`` действуют внутри каждого дня. Например, ``start_time=\"06:00\", end_time=\"22:00\"`` задаёт дневной период обслуживания."
 
-msgid "``service_dates=[...]`` lists the days explicitly, for example a reference week plus the weeks of merged sources that were not in service then. Every day still holds only its own trips, so days of different years do not mix. ``service_date``, ``service_period`` and ``service_dates`` cannot be combined. A feed without ``calendar.txt`` and ``calendar_dates.txt`` is taken as a single day."
-msgstr "``service_dates=[...]`` перечисляет дни явно, например эталонную неделю и недели объединённых источников, которые тогда не работали. Каждый день по-прежнему содержит только свои рейсы, поэтому дни разных лет не смешиваются. ``service_date``, ``service_period`` и ``service_dates`` нельзя сочетать. Фид без ``calendar.txt`` и ``calendar_dates.txt`` считается одним днём."
+msgid "``service_dates=[...]`` lists the days explicitly, for example a reference week plus the weeks of merged sources that were not in service then. Every day still holds only its own trips, so days of different years do not mix. ``service_date``, ``service_period`` and ``service_dates`` cannot be combined. A feed must contain ``calendar.txt``, ``calendar_dates.txt``, or both."
+msgstr "Параметр ``service_dates=[...]`` перечисляет дни явно. Например, можно указать эталонную неделю и недели из объединяемых источников, данные которых не охватывают эталонную неделю. Каждый день по-прежнему содержит только свои рейсы, поэтому дни разных лет не смешиваются. Параметры ``service_date``, ``service_period`` и ``service_dates`` нельзя сочетать. Фид должен содержать ``calendar.txt``, ``calendar_dates.txt`` или оба файла."
 
 msgid "Route types"
 msgstr "Типы маршрутов"
@@ -75,24 +74,23 @@ msgstr "Время ожидания"
 msgid "Boarding edges carry the expected wait:"
 msgstr "Рёбра посадки несут ожидаемое время ожидания:"
 
-msgid "scheduled service waits half of the mean gap between consecutive departures of the *line* at the stop on the same day, averaged over days as described above. A line is the route leaving the stop for the same next stop: all its patterns count (branches on their shared section, short workings, expresses), so the wait is that of the line a rider waits for. The next stop decides the direction, not ``direction_id``;"
-msgstr "для рейсов по расписанию ожидание равно половине среднего интервала между соседними отправлениями *линии* с остановки в один и тот же день, усреднённой по дням, как описано выше. Линия — это маршрут, отправляющийся с остановки к одной и той же следующей остановке: учитываются все её варианты (ветви на общем участке, укороченные рейсы, экспрессы), поэтому ожидание — это ожидание той линии, которую ждёт пассажир. Направление определяет следующая остановка, а не ``direction_id``;"
+msgid "For scheduled service, the wait is half the mean gap between consecutive departures of the *line* at the stop on the same day, averaged over days as described above. A line includes all patterns of the route leaving for the same next stop, including branches on their shared section, short workings, and expresses. Direction is determined by the next stop independently of ``direction_id``."
+msgstr "Для рейсов по расписанию ожидание равно половине среднего интервала между соседними отправлениями *линии* с остановки в один и тот же день. Оценки по дням усредняются, как описано выше. Линия включает все варианты маршрута, которые ведут к одной и той же следующей остановке, в том числе ветви на общем участке, укороченные рейсы и экспрессы. Направление определяет следующая остановка независимо от ``direction_id``."
 
-msgid "``frequencies.txt`` service waits ``headway_secs / 120`` minutes, averaged by duration when frequency periods overlap the window;"
-msgstr "для рейсов из ``frequencies.txt`` ожидание равно ``headway_secs / 120`` минут, с усреднением по длительности, когда периоды частот пересекают окно;"
+msgid "For service defined in ``frequencies.txt``, the wait is ``headway_secs / 120`` minutes, averaged by duration when frequency periods overlap the window."
+msgstr "Для рейсов, заданных в ``frequencies.txt``, ожидание равно ``headway_secs / 120`` минут. Если периоды действия интервалов пересекают заданное окно, ожидание усредняется по длительности."
 
-msgid "a pattern stop with a single departure has no gap to estimate, so its boarding edge is left out by default; ``single_departure_wait_min`` keeps it with the given wait."
-msgstr "у остановки варианта маршрута с единственным отправлением нет интервала для оценки, поэтому по умолчанию её ребро посадки не создаётся; ``single_departure_wait_min`` сохраняет его с заданным ожиданием."
+msgid "A pattern stop with a single departure has no gap to estimate. The builder omits its boarding edge by default. Set ``single_departure_wait_min`` to keep the edge with the specified wait."
+msgstr "Если на остановке варианта маршрута только одно отправление, интервал оценить нельзя. По умолчанию построитель не создаёт ребро посадки на этой остановке. Задайте ``single_departure_wait_min``, чтобы сохранить ребро с указанным временем ожидания."
 
 msgid "Boarding and alighting edges have ``length_meter = 0``, and alighting also ``time_min = 0``. GTFS waits come from the feed and do not use the averages of :class:`TransportRegistry`."
 msgstr "У рёбер посадки и высадки ``length_meter = 0``, а у высадки также ``time_min = 0``. Ожидание GTFS берётся из фида и не использует средние значения :class:`TransportRegistry`."
 
-# | msgid "Tables"
 msgid "Timetable"
 msgstr "Расписание"
 
-msgid "With one service day (``service_date``, or a period or list that resolves to one day) and ``timetable=True``, the default, the graph also carries ``graph.timetable``: the arrival and departure of every trip of that day at every stop of its pattern, over the whole day rather than the ``start_time``–``end_time`` window, with ``frequencies.txt`` trips expanded into one trip per departure. Travel edges then have ``stop_position`` and ``timetable_base_min``, and a pattern stop with departures that day but none in the window keeps its boarding edge with an infinite static wait: only searches by timetable use it. The routing and analysis functions follow the timetable when given ``departure_time`` or ``arrival_time`` (see :doc:`../routing/timetable`)."
-msgstr "Если выбран один сервисный день (через ``service_date``, период или список, задающий один день) и включён параметр ``timetable=True`` (по умолчанию), граф также содержит ``graph.timetable``. В таблице указано время прибытия и отправления каждого рейса на каждой остановке его паттерна за весь день, включая время за пределами окна ``start_time``–``end_time``. По данным ``frequencies.txt`` создаётся отдельный рейс для каждого отправления. У рёбер движения появляются ``stop_position`` и ``timetable_base_min``. Если на остановке паттерна в этот день есть отправления, но все они вне окна, её ребро посадки сохраняется с бесконечным статическим ожиданием. Это ребро используется только при поиске по расписанию. Функции маршрутизации и анализа учитывают расписание, если задано ``departure_time`` или ``arrival_time`` (см. :doc:`../routing/timetable`)."
+msgid "With one service day (``service_date``, or a period or list that resolves to one day) and ``timetable=True``, the default, the graph also carries ``graph.timetable``: the arrival and departure of every trip of that day at every stop of its pattern, including departures outside the ``start_time``–``end_time`` window, with ``frequencies.txt`` trips expanded into one trip per departure. Travel edges then have ``stop_position`` and ``timetable_base_min``, and a pattern stop with departures that day but none in the window keeps its boarding edge with an infinite static wait: only searches by timetable use it. The routing and analysis functions follow the timetable when given ``departure_time`` or ``arrival_time`` (see :doc:`../routing/timetable`)."
+msgstr "Если выбран один день обслуживания (через ``service_date``, период или список, задающий один день) и включён параметр ``timetable=True`` (по умолчанию), граф также содержит ``graph.timetable``. В таблице указано время прибытия и отправления каждого рейса этого дня на каждой остановке его паттерна, включая отправления за пределами окна ``start_time``–``end_time``. По данным ``frequencies.txt`` создаётся отдельный рейс для каждого отправления. У рёбер движения появляются ``stop_position`` и ``timetable_base_min``. Если на остановке паттерна в этот день есть отправления, но все они вне окна, её ребро посадки сохраняется с бесконечным статическим временем ожидания. Ребро используется только при поиске по расписанию. Функции маршрутизации и анализа учитывают расписание, если задано ``departure_time`` или ``arrival_time`` (см. :doc:`../routing/timetable`)."
 
 msgid "Geometry and distance"
 msgstr "Геометрия и расстояние"
@@ -115,14 +113,14 @@ msgstr "Остановка, у которой указана ``parent_station``,
 msgid "Merging several feeds"
 msgstr "Объединение нескольких фидов"
 
-msgid "A city is often published as several feeds, and every feed numbers its own routes, trips and stops. A list of sources is merged with :func:`merge_gtfs_feeds` before the graph is built:"
-msgstr "Город часто публикуется в нескольких фидах, и каждый фид нумерует свои маршруты, рейсы и остановки. Список источников объединяется функцией :func:`merge_gtfs_feeds` до построения графа:"
+msgid "A city's timetable is often published in several feeds, each with its own identifiers for routes, trips, and stops. A list of sources is merged with :func:`merge_gtfs_feeds` before the graph is built:"
+msgstr "Расписание города часто публикуется в нескольких фидах, у каждого из которых свои идентификаторы маршрутов, рейсов и остановок. Функция :func:`merge_gtfs_feeds` объединяет источники из списка до построения графа:"
 
 msgid ":func:`merge_gtfs_feeds` qualifies every identifier by its source, so route ``1`` of one feed and route ``1`` of another stay distinct. Call it directly to choose the prefixes or to fuse the stops that different agencies publish for the same place:"
 msgstr ":func:`merge_gtfs_feeds` уточняет каждый идентификатор его источником, поэтому маршрут ``1`` одного фида и маршрут ``1`` другого остаются разными. Вызовите её напрямую, чтобы выбрать префиксы или слить остановки, которые разные перевозчики публикуют для одного места:"
 
-msgid "Stops stay distinct by default: fusing them changes the network, and an inferred transfer would look like a published one. Distances of 15 to 25 m suit feeds from different agencies."
-msgstr "По умолчанию остановки остаются разными: слияние меняет сеть, а выведенная пересадка выглядела бы как опубликованная. Для фидов разных перевозчиков подходят расстояния от 15 до 25 м."
+msgid "Stops stay distinct by default because merging them changes the network and makes an inferred transfer indistinguishable from a published one. Distances of 15 to 25 m suit feeds from different agencies."
+msgstr "По умолчанию остановки остаются раздельными. Слияние меняет сеть, и тогда пересадку, найденную при слиянии, невозможно отличить от опубликованной. Для фидов разных перевозчиков подходят расстояния от 15 до 25 м."
 
 msgid "Feeds gathered from several catalogues often overlap: two versions of one feed, a national and a city feed of the same operator, a mirror and its original. ``deduplicate=True`` counts that service once. Platforms of different sources closer than ``duplicate_platform_tolerance`` (0.5 m by default, the same coordinate published again, while distinct platforms of one feed already occur 1 to 3 m apart) become one platform, and a trip that another source already runs through the same platforms at the same times is dropped. Platforms of one feed are never fused with each other, and neither are stations, entrances or boarding areas."
 msgstr "Фиды, собранные из нескольких каталогов, часто пересекаются: две версии одного фида, общенациональный и городской фид одного перевозчика, зеркало и оригинал. ``deduplicate=True`` учитывает такое обслуживание один раз. Платформы разных источников, лежащие ближе ``duplicate_platform_tolerance`` (по умолчанию 0,5 м: та же координата, опубликованная повторно, тогда как разные платформы одного фида бывают в 1–3 м друг от друга), становятся одной платформой, а рейс, который другой источник уже выполняет через те же платформы в то же время, отбрасывается. Платформы одного фида никогда не сливаются друг с другом, как и станции, входы и посадочные зоны."
@@ -133,39 +131,15 @@ msgstr ":func:`deduplicate_across_feeds` применяет те же прави
 msgid "Outputs"
 msgstr "Результаты"
 
-# | msgid "A directed :class:`UrbanGraph` with the node and edge types of the
-# | OSM public-transport graph (:doc:`public_transport`): platforms, route
-# | stops, travel edges by mode, ``boarding`` and ``alighting`` edges, and for
-# | stations with pathways ``pathway`` and ``station_link`` edges. To walk to
-# | the stops, build the walk graph first and give its CRS to the GTFS
-# builder:"
-# | stations with pathways ``pathway`` and ``station_link`` edges."
-msgid "A directed :class:`UrbanGraph` with the node and edge types of the OSM public-transport graph (:doc:`public_transport`): platforms, route stops, travel edges by mode, ``boarding`` and ``alighting`` edges, and for stations with pathways ``pathway`` and ``station_link`` edges. Nodes made from ``stops.txt`` keep ``gtfs_stop_id``, ``name`` (the ``stop_name``, also kept as ``stop_name``), ``stop_code``, ``platform_code`` and ``wheelchair_boarding`` when the feed gives them; route stops have the ``gtfs_stop_id`` and ``name`` of their stop."
-msgstr "Ориентированный :class:`UrbanGraph` с теми же типами узлов и рёбер, что у графа общественного транспорта OSM (:doc:`public_transport`): платформы, остановки маршрутов, рёбра движения по видам транспорта, рёбра ``boarding`` и ``alighting``, а у станций с переходами — рёбра ``pathway`` и ``station_link``. Узлы, построенные из ``stops.txt``, хранят ``gtfs_stop_id``, ``name`` (``stop_name``, который также остаётся в ``stop_name``), ``stop_code``, ``platform_code`` и ``wheelchair_boarding``, если они есть в фиде; у остановок маршрутов — ``gtfs_stop_id`` и ``name`` их остановки."
+msgid "The builder returns a directed :class:`UrbanGraph` with the node and edge types of the OSM public-transport graph (:doc:`public_transport`). It contains platforms, route stops, travel edges by mode, and ``boarding`` and ``alighting`` edges. Stations with pathways also have ``pathway`` and ``station_link`` edges. Nodes made from ``stops.txt`` keep ``gtfs_stop_id``, ``name`` (the ``stop_name``, also kept as ``stop_name``), ``stop_code``, ``platform_code`` and ``wheelchair_boarding`` when the feed gives them; route stops have the ``gtfs_stop_id`` and ``name`` of their stop."
+msgstr "Построитель возвращает ориентированный :class:`UrbanGraph` с теми же типами узлов и рёбер, что у графа общественного транспорта OSM (:doc:`public_transport`). В графе есть платформы, остановки маршрутов, рёбра движения по видам транспорта и рёбра ``boarding`` и ``alighting``. У станций с переходами также есть рёбра ``pathway`` и ``station_link``. Узлы, построенные по ``stops.txt``, хранят ``gtfs_stop_id``, ``name`` (значение ``stop_name``, которое также сохраняется в ``stop_name``), ``stop_code``, ``platform_code`` и ``wheelchair_boarding``, если эти данные есть в фиде. В узле остановки маршрута хранятся ``gtfs_stop_id`` и ``name`` соответствующей остановки."
 
-# | msgid "A route of the graph is a *pattern*: the trips of a GTFS route in
 # one
-# | direction that call at the same stops with the same pickup and drop-off
-# | rules and follow the same shape. Its key is
-# | ``gtfs:<feed_id>:<route_id>:<direction_id>:<hash>``, the hash taken over
 # the
-# | shape and the stop sequence, so it stays the same while the feed does.
-# | ``feed_id`` defaults to the file or directory name of the feed without
-# | ``.zip``; give each feed a stable name of its own when keys of several
 # feeds
-# | are stored together. Route stops and their edges carry the ``route_key``
 # of
-# | their pattern, platforms the keys of the patterns calling there, and
-# | ``graph.routes`` has one row per pattern: ``ref`` and ``name``
-# | (``route_short_name`` and ``route_long_name``), ``from`` and ``to`` (the
-# | first and last stops), ``operator`` (the agency), ``colour``, the GTFS
 # route
-# | as ``line_key`` and ``line_name``, ``gtfs_route_id``, ``direction_id``,
-# | ``shape_id``, ``stops`` and ``interval_min``, the mean time between
-# | departures at the first stop (twice its boarding wait).
 # :func:`route_edges`,
-# | :func:`route_stops` and :func:`routes_in_area` work as on the OSM graph
-# | (:doc:`public_transport`)."
 msgid "A route of the graph is a *pattern*: the trips of a GTFS route in one direction that call at the same stops with the same pickup and drop-off rules and follow the same shape. Its key is ``gtfs:<feed_id>:<route_id>:<direction_id>:<hash>``, the hash taken over the shape and the stop sequence, so it stays the same while the feed does. ``feed_id`` defaults to the file or directory name of the feed without ``.zip``; give each feed a stable name of its own when keys of several feeds are stored together. A merged feed has keys of its own: its ``feed_id`` joins the source names with ``+``, its route and stop ids carry the prefix of their source, and stops of different sources may have been merged, so a route has another key there than in a graph of its source alone, for example ``gtfs:si+subway:si:S66:1:<hash>``. Route stops and their edges carry the ``route_key`` of their pattern, platforms the keys of the patterns calling there, and ``graph.routes`` has one row per pattern: ``ref`` and ``name`` (``route_short_name`` and ``route_long_name``), ``from`` and ``to`` (the first and last stops), ``operator`` (the agency), ``colour``, the GTFS route as ``line_key`` and ``line_name``, ``gtfs_route_id``, ``direction_id``, ``shape_id``, ``stops`` and ``interval_min``, the mean time between departures at the first stop (twice its boarding wait). :func:`route_edges`, :func:`route_stops` and :func:`routes_in_area` work as on the OSM graph (:doc:`public_transport`)."
 msgstr "Маршрут графа — это *паттерн*: рейсы маршрута GTFS в одном направлении, которые останавливаются на одних и тех же остановках с одинаковыми правилами посадки и высадки и идут по одной форме (shape). Его ключ — ``gtfs:<feed_id>:<route_id>:<direction_id>:<hash>``, где хеш берётся по форме и последовательности остановок, поэтому ключ не меняется, пока не меняется фид. ``feed_id`` по умолчанию — имя файла или каталога фида без ``.zip``; дайте каждому фиду своё постоянное имя, если ключи нескольких фидов хранятся вместе. У объединённого фида свои ключи: его ``feed_id`` соединяет имена источников через ``+``, идентификаторы маршрутов и остановок несут префикс своего источника, а остановки разных источников могли быть склеены, поэтому ключ маршрута там другой, чем в графе одного его источника, например ``gtfs:si+subway:si:S66:1:<hash>``. Остановки маршрута и их рёбра несут ``route_key`` своего паттерна, платформы — ключи паттернов, которые на них останавливаются, а в ``graph.routes`` по строке на паттерн: ``ref`` и ``name`` (``route_short_name`` и ``route_long_name``), ``from`` и ``to`` (первая и последняя остановки), ``operator`` (перевозчик), ``colour``, маршрут GTFS в виде ``line_key`` и ``line_name``, ``gtfs_route_id``, ``direction_id``, ``shape_id``, ``stops`` и ``interval_min`` — средний интервал между отправлениями с первой остановки (удвоенное ожидание посадки). :func:`route_edges`, :func:`route_stops` и :func:`routes_in_area` работают так же, как на графе OSM (:doc:`public_transport`)."
 
@@ -190,8 +164,8 @@ msgstr "Объединяет несколько фидов GTFS в один, п�
 msgid ":py:obj:`deduplicate_across_feeds <iduedu.deduplicate_across_feeds>`"
 msgstr ":py:obj:`deduplicate_across_feeds <iduedu.deduplicate_across_feeds>`"
 
-msgid "Count once what several merged feeds publish twice."
-msgstr "Учесть один раз то, что несколько объединённых фидов публикуют дважды."
+msgid "Deduplicate platforms and trips published by multiple feeds."
+msgstr "Удалите дубликаты платформ и рейсов, опубликованных в нескольких фидах."
 
 msgid ":py:obj:`read_gtfs_feed <iduedu.gtfs.read_gtfs_feed>`"
 msgstr ":py:obj:`read_gtfs_feed <iduedu.gtfs.read_gtfs_feed>`"
@@ -220,10 +194,7 @@ msgstr "Возникает, когда фид GTFS нельзя преобраз
 msgid "Limitations"
 msgstr "Ограничения"
 
-# | msgid "The graph is static: a wait is an average over the selected days
 # and
-# | hours, and routes are found without the times of individual departures.
-# | ``transfers.txt`` and timed transfers are not used."
 msgid "The static weights are averages over the selected days and hours; the times of individual departures are used only by searches with a time (:doc:`../routing/timetable`), and only for one service day. ``transfers.txt`` and timed transfers are not used."
 msgstr "Статические веса — средние по выбранным дням и часам. Время отдельных отправлений используется только при поиске с заданным временем (:doc:`../routing/timetable`) и только для одного сервисного дня. ``transfers.txt`` и пересадки по времени не используются."
 

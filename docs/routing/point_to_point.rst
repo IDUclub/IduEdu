@@ -10,10 +10,10 @@ Routes between two points
 Overview
 --------
 
-A route between two nodes does not need the costs to the whole network. :func:`shortest_path` finds one shortest
-route with one of four searches that differ in how many nodes they visit before they reach the target, and
-:func:`od_matrix` with ``mode="pairwise"`` runs the same searches for many pairs. :func:`alternative_paths` returns
-several routes along different streets, and :func:`k_shortest_paths` the k cheapest routes without loops.
+For a route between two nodes, the search can stop without computing costs to the whole network.
+:func:`shortest_path` finds one shortest route using one of four methods that visit different numbers of
+nodes. :func:`od_matrix` with ``mode="pairwise"`` uses the same methods for many pairs. :func:`alternative_paths`
+returns routes along different streets, and :func:`k_shortest_paths` returns the k cheapest routes without loops.
 
 .. code-block:: python
 
@@ -42,8 +42,8 @@ several routes have the same cost, different methods can return different ones.
    that reaches a node already seen by the other side gives a candidate route. The search stops once the next costs
    of the two sides add up to at least the cost of the best candidate (bidirectional search, Pohl, 1971). Each side
    covers about half of the route cost, so on the walk graph of Saint Petersburg a query runs 1.2 to 3.4 times
-   faster than one search from the source, the more so the closer the target. The method needs nothing beyond the
-   graph and works with any weight.
+   faster than a search from the source alone, with larger gains for closer targets. The method needs no
+   input beyond the graph and works with any weight.
 
 ``"astar"``
    A search from the source that settles nodes in order of their cost plus an estimate of the cost that remains to
@@ -62,12 +62,12 @@ several routes have the same cost, different methods can return different ones.
    Harrelson, 2005). Sixteen nodes are chosen as landmarks, each the node farthest from the landmarks chosen before,
    which places them at the edges of the graph. For every landmark ``L`` the costs from ``L`` to every node and from
    every node to ``L`` are computed once. The triangle inequality bounds the remaining cost from ``v`` to the target
-   ``t`` from below by ``d(L, t) - d(L, v)`` and by ``d(v, L) - d(t, L)``; the estimate is the largest of these
-   bounds over the landmarks. It follows the costs of the network, subway included, so it stays sharp on
-   intermodal graphs and needs no coordinates. The tables are built on the first call and kept with the graph
-   until its nodes, edges or weight change. They take 4 bytes per node and landmark, twice as much on a directed
-   graph, which needs the costs in both directions (33 MB and 0.7 s for the undirected walk graph of Saint
-   Petersburg, 518 thousand nodes). The method pays off when one graph answers many queries.
+   ``t`` from below by ``d(L, t) - d(L, v)`` and by ``d(v, L) - d(t, L)``; the estimate is the largest of these bounds
+   over the landmarks. Since the estimate uses network costs, including subway costs, it stays close to the actual cost
+   on intermodal graphs and requires no coordinates. The tables are built on the first call and kept with the graph
+   until its nodes, edges or weight change. They take 4 bytes per node and landmark, twice as much on a directed graph,
+   which needs the costs in both directions (33 MB and 0.7 s for the undirected walk graph of Saint Petersburg, 518
+   thousand nodes).
 
 .. figure:: https://raw.githubusercontent.com/IDUclub/IduEdu/assets/routing_search_space.png
    :alt: Nodes settled by Dijkstra, the bidirectional search, A* and ALT for one walking route
@@ -120,22 +120,23 @@ distance).
      - 23.7
      - 5.1
 
-The default ``method="auto"`` runs the bidirectional search on static costs and Dijkstra with a departure or
-arrival time (see :doc:`timetable`). The bidirectional search needs no preparation, works on any graph and weight,
-and is faster than Dijkstra on every graph of the table. On random pairs across a city it gains less, because a
-search from one end of the city is already cut off by the city border. ALT is the fastest on the street graphs once its tables exist; on
-the intermodal graph it is as fast as the bidirectional search on pairs 10 km apart and 1.4 times faster on random
-pairs. A* is worth its coordinates on walk and drive graphs measured by length.
+The default ``method="auto"`` runs the bidirectional search on static costs and Dijkstra with a departure or arrival
+time (see :doc:`timetable`). The bidirectional search needs no preparation, works on any graph and weight, and is faster
+than Dijkstra on every graph of the table. On random pairs across a city it gains less, because a search from one end of
+the city is already cut off by the city border. ALT is the fastest on the street graphs once its tables exist, so it
+pays off when one graph is queried many times. On the intermodal graph it is close to the bidirectional search on pairs
+10 km apart and 1.4 times faster on random pairs. A* uses coordinates to speed up distance-based searches on walk and
+drive graphs.
 
 Pairwise tables
 ~~~~~~~~~~~~~~~
 
 :func:`od_matrix` and :func:`iter_od_matrix` with ``mode="pairwise"`` take a ``method`` argument. ``"dijkstra"`` runs
-one search per unique origin that stops once all destinations paired with it are settled, which suits origins
-with many destinations. ``"bidirectional"``, ``"astar"`` and ``"alt"`` run one point-to-point search per pair. The
-default ``"auto"`` chooses ``"bidirectional"`` when most origins occur once and ``"dijkstra"`` when they repeat.
-All-to-all tables always run one Dijkstra search per source (see :doc:`shortest_paths`).
-:func:`single_source_dijkstra_path` runs the bidirectional search too.
+one search per unique origin that stops once all destinations paired with it are settled, which suits origins with many
+destinations. ``"bidirectional"``, ``"astar"`` and ``"alt"`` run one point-to-point search per pair. The default
+``"auto"`` chooses ``"bidirectional"`` when most origins occur once and ``"dijkstra"`` when they repeat. All-to-all
+tables run one Dijkstra search per source (see :doc:`shortest_paths`) or, with ``method="ch"``, use a contraction
+hierarchy. :func:`single_source_dijkstra_path` runs the bidirectional search too.
 
 Alternative routes
 ------------------
@@ -147,13 +148,13 @@ Alternative routes
    street, and the search runs again on the new costs. The next route leaves the streets already taken wherever a
    detour exists and keeps them where it does not, for example on a bridge.
 3. A route is kept when its real cost is at most ``max_cost_ratio`` times the cost of the shortest route (1.4 by
-   default) and at most ``max_overlap`` of its real cost (0.7 by default) runs on the streets of a route kept
-   before. Every route found is penalised, kept or not.
+   default) and at most ``max_overlap`` of its real cost (0.7 by default) runs on the streets of a route kept before.
+   Every route found is penalized, kept or not.
 4. The search stops after ``k`` routes or ``4 * k`` searches.
 
-The result is a table indexed by ``rank`` (0 is the shortest route, then by cost) with the columns ``dist`` (real
-cost in the units of ``weight``), ``overlap`` (the largest share of that cost on the streets of another route of
-the table) and ``path`` (node ids). A street here is an edge of the graph: on a walk graph the sidewalk on the
+The result is a table indexed by ``rank`` in order of cost, starting at 0 for the shortest route. It has columns
+``dist`` (real cost in the units of ``weight``), ``overlap`` (the largest share of that cost on the streets of another
+route of the table) and ``path`` (node ids). A street here is an edge of the graph: on a walk graph the pavement on the
 other side of an avenue is another street, so a route along it counts as different.
 
 k shortest routes
@@ -167,13 +168,12 @@ next route. Spur nodes are taken from the node where a route left its parent onw
 searches of one route run in parallel, each a bidirectional search. The result has the columns ``dist`` and
 ``path`` under the ``rank`` index.
 
-These are the next cheapest routes exactly. In a sparse network, such as a railway network or intercity roads,
-they run along different lines. In a dense street graph the next cheapest route is the same route with a small
-change: crossing at the next pedestrian crossing, taking the other sidewalk. For a walk of 4.9 km in Saint
-Petersburg the three cheapest routes differ by 1.7 m, while :func:`alternative_paths` returns routes of 4.9, 5.3
-and 5.5 km with 0 to 12 % of shared streets. On the same graph a query takes 2 to 8 ms with
-:func:`alternative_paths`, and 0.57 s with :func:`k_shortest_paths` for ``k=3`` on a route of 536 nodes, which
-needs a spur search from almost every node of the route.
+The result is exact, so no cheaper loopless route is left out. In a sparse network, such as railways or intercity roads,
+the next cheapest routes follow different links. In a dense street graph, the difference can be as small as using the
+next pedestrian crossing or the opposite pavement. For a walk of 4.9 km in Saint Petersburg the three cheapest routes
+differ by 1.7 m, while :func:`alternative_paths` returns routes of 4.9, 5.3 and 5.5 km with 0 to 12 % of shared streets.
+On the same graph a query takes 2 to 8 ms with :func:`alternative_paths`, and 0.57 s with :func:`k_shortest_paths` for
+``k=3`` on a route of 536 nodes, which needs a spur search from almost every node of the route.
 
 .. figure:: https://raw.githubusercontent.com/IDUclub/IduEdu/assets/routing_alternatives.png
    :alt: Three routes of k_shortest_paths and of alternative_paths for one walk

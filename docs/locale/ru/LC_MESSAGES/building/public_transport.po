@@ -14,7 +14,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-# | msgid "Public transport from OpenStreetMap"
 msgid "Build a public transport graph from OpenStreetMap routes"
 msgstr "Граф общественного транспорта по маршрутам OpenStreetMap"
 
@@ -27,8 +26,8 @@ msgstr "Общественный транспорт по OpenStreetMap"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid ":func:`get_public_transport_graph` builds the bus, trolleybus, tram, subway, monorail and share-taxi routes of a territory from the route relations of OpenStreetMap. Travel times between stops come from a speed model of every mode, and waiting times at boarding from the averages of the transport registry. For timetable travel and waiting times use a GTFS feed (:doc:`gtfs`); to walk to and between stops, join the graph with a walk graph (:doc:`intermodal`)."
-msgstr ":func:`get_public_transport_graph` строит автобусные, троллейбусные, трамвайные маршруты, маршруты метро, монорельса и маршрутных такси территории по отношениям маршрутов OpenStreetMap. Время в пути между остановками берётся из модели скорости каждого вида транспорта, а время ожидания посадки — из средних значений реестра транспорта. Для времени движения и ожидания по расписанию используйте фид GTFS (:doc:`gtfs`); чтобы ходить к остановкам и между ними, соедините граф с пешеходным (:doc:`intermodal`)."
+msgid ":func:`get_public_transport_graph` builds the bus, trolleybus, tram, subway, monorail and share-taxi routes of a territory from the route relations of OpenStreetMap. Travel times between stops come from a speed model for each mode. Boarding waits use the averages in the transport registry. For times based on a timetable, use a GTFS feed (:doc:`gtfs`). To route on foot to and between stops, join the public-transport graph with a walk graph (:doc:`intermodal`)."
+msgstr "Функция :func:`get_public_transport_graph` строит автобусные, троллейбусные и трамвайные маршруты, а также маршруты метро, монорельса и маршрутных такси на заданной территории по отношениям маршрутов OpenStreetMap. Время в пути между остановками определяется моделью скорости для каждого вида транспорта. Для расчёта ожидания посадки используются средние значения из реестра транспорта. Для расчёта времени по расписанию используйте фид GTFS (:doc:`gtfs`). Чтобы строить пешие маршруты к остановкам и между ними, соедините граф общественного транспорта с пешеходным графом (:doc:`intermodal`)."
 
 msgid "Inputs"
 msgstr "Входные данные"
@@ -36,10 +35,7 @@ msgstr "Входные данные"
 msgid "``osm_id`` or ``territory``"
 msgstr "``osm_id`` или ``territory``"
 
-# | msgid "The territory, see :doc:`sources`. Every route relation that
 # touches
-# | it is read with all its stops, also those outside;
-# | ``clip_by_territory=True`` cuts the graph at the boundary."
 msgid "The territory, see :doc:`sources`. Every route relation that touches it is read with all its stops, also those outside; ``clip_by_territory=True`` cuts the graph at the boundary, and the routes table then keeps only the routes with an edge inside."
 msgstr "Территория, см. :doc:`sources`. Каждое отношение маршрута, касающееся её, читается со всеми остановками, в том числе внешними; ``clip_by_territory=True`` обрезает граф по границе, и тогда в таблице маршрутов остаются только маршруты, у которых есть ребро внутри."
 
@@ -55,7 +51,6 @@ msgstr "``transport_registry``"
 msgid "The speed and waiting-time parameters of every mode, ``DEFAULT_REGISTRY`` by default. Trains need a registry that defines them, such as ``DEFAULT_REGISTRY_W_TRAIN``. See `Transport registry`_."
 msgstr "Параметры скорости и ожидания для каждого вида транспорта, по умолчанию ``DEFAULT_REGISTRY``. Поездам нужен реестр, в котором они определены, например ``DEFAULT_REGISTRY_W_TRAIN``. См. `Transport registry`_."
 
-# | msgid "``bus``"
 msgid "``crs``"
 msgstr "``crs``"
 
@@ -68,68 +63,31 @@ msgstr "Метод"
 msgid "Graph structure"
 msgstr "Устройство графа"
 
-# | msgid "Every route gets its own chain of *route stops*, one node per stop
 # of
-# | the route, connected by travel edges whose ``type`` is the mode (``bus``,
-# | ``tram``, ...) and whose ``route`` is the route number. Routes that stop
 # at
-# | the same place share a *platform* node, the place where passengers wait. A
-# | ``boarding`` edge leads from the platform to the route stop and carries
 # the
-# | waiting time of the mode; an ``alighting`` edge leads back at no cost. A
-# | transfer between routes therefore passes through a platform and pays the
-# | wait of the route boarded."
-# | ``tram``, ...), whose ``route`` is the route number and whose
 # ``route_key``
-# | names the route (see `Routes`_). Routes that stop at the same place share
 # a
-# | *platform* node, the place where passengers wait. A ``boarding`` edge
 # leads
-# | from the platform to the route stop and carries the waiting time of the
-# | mode; an ``alighting`` edge leads back at no cost. A transfer between
 # routes
-# | therefore passes through a platform and pays the wait of the route
 # boarded."
 msgid "Every route gets its own chain of *route stops*, one node per stop of the route, connected by travel edges whose ``type`` is the mode (``bus``, ``tram``, ...), whose ``route`` is the route number and whose ``route_key`` names the route (see `Routes`_). Routes that stop at the same place share a *platform* node, the place where passengers wait: platforms in one cell of a metre grid (coordinates rounded to whole metres) are one node at the first of them, and so are the stops of one route in one cell. Every edge is drawn to the nodes it joins, and an edge between stops merged into one node is left out. A ``boarding`` edge leads from the platform to the route stop and carries the waiting time of the mode; an ``alighting`` edge leads back at no cost. A transfer between routes therefore passes through a platform and pays the wait of the route boarded."
 msgstr "Каждый маршрут получает свою цепочку *остановок маршрута*, по узлу на каждую остановку, соединённых рёбрами движения, у которых ``type`` — вид транспорта (``bus``, ``tram``, ...), ``route`` — номер маршрута, а ``route_key`` — ключ маршрута (см. `Маршруты`_). Маршруты, останавливающиеся в одном месте, делят узел *платформы*, где ждут пассажиры: платформы в одной клетке метровой сетки (координаты, округлённые до целых метров) становятся одним узлом в точке первой из них, как и остановки одного маршрута в одной клетке. Каждое ребро проводится к узлам, которые оно соединяет, а ребро между остановками, склеенными в один узел, не включается. Ребро ``boarding`` ведёт от платформы к остановке маршрута и несёт время ожидания этого вида транспорта; ребро ``alighting`` ведёт обратно бесплатно. Поэтому пересадка между маршрутами проходит через платформу и оплачивает ожидание маршрута, на который садятся."
 
-# | msgid "Outputs"
-# | msgid "Routes"
 msgid "Route paths"
 msgstr "Пути маршрутов"
 
-# | msgid "Every route, the subway included, is drawn from its relation by one
-# | kernel of the Rust core, all routes at once. The member ways are joined in
-# | the order the relation lists them. Pieces that share no vertex are ordered
-# | and turned so that the straight joins between them are as short as
-# possible
-# | in total, and a join longer than 1 km is not drawn: the route is cut there
-# | into parts. Each platform is paired with one of its two nearest stops
-# within
-# | 100 m, the closest pairs first. A stop left without a platform gets one 7
-# m
-# | beside the path (a subway stop takes the platform its stop area links it
-# to,
-# | when there is one), and a platform without a stop serves as its own stop.
-# | Stops are projected onto the path and ordered along it; a part is turned
-# | round when at least three stops within 100 m of it clearly list the
-# opposite
-# | direction. Travel edges follow the path between consecutive stops, and
-# their
-# | speed limit is the length-weighted speed of the ways under them. A route
-# | whose path cannot be drawn is left out with a warning."
-msgid "Every route, the subway included, is drawn from its relation by one kernel of the Rust core, all routes at once. The member ways are joined in the order the relation lists them. Pieces that share no vertex are ordered and turned so that the straight joins between them are as short as possible in total, and a join longer than 1 km is not drawn: the route is cut there into parts. Each platform is paired with one of its two nearest stops within 100 m, the closest pairs first. A stop left without a platform gets one 7 m beside the path (a subway stop takes the platform its stop area links it to, when there is one), and a platform without a stop serves as its own stop. Stops are projected onto the path and ordered along it; a part is turned round when at least three stops within 100 m of it clearly list the opposite direction. Travel edges follow the path between consecutive stops, and their speed limit is the length-weighted speed of the ways under them. A route whose path cannot be drawn is left out with a warning, and so is a route with a single stop in the data, a fragment of a route mostly outside it: boarding there leads nowhere."
-msgstr "Каждый маршрут, включая метро, строится по своему отношению одним ядром Rust, все маршруты сразу. Пути-участники соединяются в том порядке, в каком их перечисляет отношение. Куски без общей вершины упорядочиваются и разворачиваются так, чтобы прямые вставки между ними были в сумме как можно короче, а вставка длиннее 1 км не проводится: маршрут в этом месте разрезается на части. Каждая платформа сопоставляется с одной из двух ближайших остановок в пределах 100 м, начиная с самых близких пар. Остановка, оставшаяся без платформы, получает платформу в 7 м сбоку от пути (остановка метро берёт платформу, с которой её связывает stop area, если такая есть), а платформа без остановки служит остановкой сама. Остановки проецируются на путь и упорядочиваются вдоль него; часть маршрута разворачивается, если не меньше трёх остановок в пределах 100 м от неё явно перечислены в обратном направлении. Рёбра движения идут по пути между соседними остановками, а их ограничение скорости равно средней по длине скорости путей под ними. Маршрут, путь которого построить нельзя, пропускается с предупреждением; пропускается и маршрут с единственной остановкой в данных, обрывок маршрута, почти целиком лежащего вне их: посадка там никуда не ведёт."
+msgid "One Rust kernel constructs paths from the relations for all routes at once, including subway routes. The member ways are joined in the order the relation lists them. Pieces that share no vertex are ordered and turned so that the straight joins between them are as short as possible in total, and a join longer than 1 km is not drawn: the route is cut there into parts. Each platform is paired with one of its two nearest stops within 100 m, the closest pairs first. A stop left without a platform gets one 7 m beside the path (a subway stop takes the platform its stop area links it to, when there is one), and a platform without a stop serves as its own stop. Stops are projected onto the path and ordered along it; a part is turned round when at least three stops within 100 m of it clearly list the opposite direction. Travel edges follow the path between consecutive stops, and their speed limit is the length-weighted speed of the ways under them. The builder issues a warning and omits routes whose paths cannot be constructed and routes with a single stop in the data. A single stop can be a fragment of a route that mostly lies outside the territory and offers no ride."
+msgstr "Одно ядро на Rust строит пути по отношениям сразу для всех маршрутов, включая метро. Линии, входящие в отношение, соединяются в том порядке, в каком их перечисляет отношение. Фрагменты без общей вершины упорядочиваются и разворачиваются так, чтобы суммарная длина прямых соединений между ними была наименьшей. Соединение длиннее 1 км не строится, и маршрут в этом месте разбивается на части. Каждая платформа сопоставляется с одной из двух ближайших остановок в радиусе 100 м, начиная с самых близких пар. Для остановки без платформы создаётся платформа в 7 м сбоку от пути. Для остановки метро используется платформа, с которой её связывает зона остановки, если такая платформа есть. Платформа без остановки сама служит остановкой. Остановки проецируются на путь и упорядочиваются вдоль него. Часть маршрута разворачивается, если порядок как минимум трёх остановок в пределах 100 м от неё явно соответствует противоположному направлению. Рёбра движения следуют по пути между соседними остановками. Ограничение скорости на ребре рассчитывается как средняя скорость на соответствующих линиях, взвешенная по длине. Построитель предупреждает о пропуске маршрутов, для которых не удалось построить путь или для которых в данных есть только одна остановка. Единственная остановка может быть фрагментом маршрута, который большей частью проходит за пределами территории и по которому в пределах территории проехать нельзя."
 
 msgid "The subway is built from the stop areas of its stations. Station entrances (``subway_entry_exit`` nodes) are linked to the station by ``subway_entrance`` and ``subway_exit`` edges. Their length is the slanted distance from the entrance down to the station, the straight distance combined with the ``depth`` tag of the station, and their time is that length at 0.75 m/s, the speed of an escalator. Stations of one interchange are linked by ``subway_transfer`` edges of 1.5 times their straight distance at 5 km/h. When a station lacks mapped entrances or exits, its node becomes a ``platform`` and is joined to the walk graph directly."
 msgstr "Метро строится по зонам остановок его станций. Входы станций (узлы ``subway_entry_exit``) связаны со станцией рёбрами ``subway_entrance`` и ``subway_exit``. Их длина — наклонное расстояние от входа вниз до станции, то есть расстояние по прямой вместе с тегом ``depth`` станции, а время — эта длина при скорости эскалатора 0,75 м/с. Станции одного пересадочного узла связаны рёбрами ``subway_transfer`` длиной в 1,5 расстояния по прямой при скорости 5 км/ч. Если у станции нет нанесённых входов или выходов, её узел становится ``platform`` и присоединяется к пешеходному графу напрямую."
 
-# | msgid "Outputs"
 msgid "Routes"
 msgstr "Маршруты"
 
-msgid "A route here is one *variant* of a line: one ``type=route`` relation of OpenStreetMap, such as bus 3 towards the station. Its key is ``osm:r<relation id>``, stable between builds while the relation exists. The route stops, travel edges and boarding and alighting edges of a route carry its ``route_key``, and a platform lists the keys of every route calling there. The key, not the number, decides which stops belong together: bus 3 there and back, or bus 3 and tram 3, have chains of their own even where they stop at the same points."
-msgstr "Маршрут здесь — один *вариант* линии: одно отношение OpenStreetMap ``type=route``, например автобус 3 в сторону вокзала. Его ключ — ``osm:r<id отношения>``, он не меняется между сборками, пока отношение существует. Остановки, рёбра движения и рёбра посадки и высадки маршрута несут его ``route_key``, а платформа перечисляет ключи всех маршрутов, которые на ней останавливаются. Какие остановки относятся друг к другу, решает ключ, а не номер: у автобуса 3 туда и обратно или у автобуса 3 и трамвая 3 свои цепочки, даже где они останавливаются в одних и тех же точках."
+msgid "A route here is one *variant* of a line: one ``type=route`` relation of OpenStreetMap, such as bus 3 towards the station. Its key is ``osm:r<relation id>``, stable between builds while the relation exists. The route stops, travel edges and boarding and alighting edges of a route carry its ``route_key``, and a platform lists the keys of every route calling there. Route stops are grouped by key. The two directions of bus 3, for example, have separate chains even where they stop at the same points, as do bus 3 and tram 3."
+msgstr "Под маршрутом здесь понимается один *вариант* линии, заданный одним отношением OpenStreetMap ``type=route``, например маршрут автобуса 3 в сторону вокзала. Ключ ``osm:r<relation id>`` не меняется при повторном построении графа, пока существует отношение. Остановки, рёбра движения и рёбра посадки и высадки маршрута хранят его ``route_key``. Платформа хранит ключи всех маршрутов, которые на ней останавливаются. Остановки маршрутов группируются по ключу. Например, у каждого из двух направлений автобуса 3 своя цепочка остановок, даже там, где остановки совпадают. У автобуса 3 и трамвая 3 также отдельные цепочки."
 
 msgid "The graph keeps a table of its routes, ``graph.routes``, one row per route and indexed by ``route_key``: the ``mode``, the tags of the relation (``ref``, ``name``, ``from``, ``to``, ``network``, ``operator``, ``colour``, ``interval``; set others with ``config.set_transport_route_attr``), ``osm_id``, the raw ``osm_route`` value, and the line, the ``route_master`` relation that lists the route, as ``line_key`` (``osm:r<master id>``) and ``line_name``. The table holds attributes only: the geometry, the stops in their order, the length and the travel time of a route come from its edges, with :func:`route_edges` and :func:`route_stops`. :func:`routes_in_area` finds the routes with an edge or a stop in an area."
 msgstr "Граф хранит таблицу своих маршрутов ``graph.routes``, по строке на маршрут, с индексом ``route_key``: ``mode``, теги отношения (``ref``, ``name``, ``from``, ``to``, ``network``, ``operator``, ``colour``, ``interval``; другие задаются через ``config.set_transport_route_attr``), ``osm_id``, исходное значение ``osm_route`` и линию — отношение ``route_master``, в которое входит маршрут, — в виде ``line_key`` (``osm:r<id линии>``) и ``line_name``. В таблице только атрибуты: геометрия, остановки по порядку, длина и время в пути маршрута берутся из его рёбер с помощью :func:`route_edges` и :func:`route_stops`. :func:`routes_in_area` находит маршруты с ребром или остановкой в области."
@@ -149,14 +107,12 @@ msgstr "если ``L < span``, транспорт не успевает набр
 msgid "When ``long_speed_kmh`` and ``speed_half_length_m`` are set, the free speed grows with the segment length from ``base_speed_kmh`` towards ``long_speed_kmh``:"
 msgstr "Если заданы ``long_speed_kmh`` и ``speed_half_length_m``, свободная скорость растёт с длиной перегона от ``base_speed_kmh`` к ``long_speed_kmh``:"
 
-msgid "It is halfway at ``L = speed_half_length_m``. Timetables of every mode show this growth: a long stretch between stops runs on roads and tracks built for speed. A posted road limit does not raise the free speed; it is honoured only where it is lower, so a motorway does not make a bus faster. Fitting the free speed as ``base + coef * limit`` against published timetables showed that the two terms cannot be told apart, and leaving the limit term out improved the accuracy for every mode measured."
-msgstr "Половина роста достигается при ``L = speed_half_length_m``. Расписания всех видов транспорта показывают этот рост: длинный перегон проходит по дорогам и путям, построенным для скорости. Знак ограничения скорости не повышает свободную скорость; он учитывается только там, где он ниже, поэтому автомагистраль не делает автобус быстрее. Подбор свободной скорости в виде ``base + coef * limit`` по опубликованным расписаниям показал, что эти два члена нельзя разделить, а отказ от члена с ограничением повысил точность для каждого измеренного вида транспорта."
+msgid "The free speed is halfway between the two values at ``L = speed_half_length_m``. Timetables of every mode show this growth. Longer segments use roads and tracks built for higher speeds. A posted road limit does not raise the free speed; it is honoured only where it is lower, so a motorway does not make a bus faster. Fitting the free speed as ``base + coef * limit`` against published timetables showed that the two terms cannot be told apart, and leaving the limit term out improved the accuracy for every mode measured."
+msgstr "При ``L = speed_half_length_m`` свободная скорость находится ровно посередине между двумя значениями. Этот рост виден в расписаниях всех видов транспорта. Более длинные перегоны проходят по дорогам и путям, рассчитанным на более высокую скорость. Дорожное ограничение учитывается только тогда, когда оно ниже свободной скорости, поэтому сама по себе автомагистраль не повышает скорость автобуса. Подбор свободной скорости в виде ``base + coef * limit`` по опубликованным расписаниям показал, что вклады двух слагаемых нельзя определить по отдельности. Исключение слагаемого с ограничением повысило точность для каждого исследованного вида транспорта."
 
 msgid "Transport registry"
 msgstr "Реестр видов транспорта"
 
-# | msgid "A :class:`TransportRegistry` holds one :class:`TransportSpec` per
-# | mode:"
 msgid "A :class:`TransportRegistry` holds a base :class:`TransportSpec` for each mode:"
 msgstr ":class:`TransportRegistry` хранит базовую :class:`TransportSpec` для каждого вида транспорта:"
 
@@ -295,53 +251,19 @@ msgstr "21,5"
 msgid "0.365"
 msgstr "0,365"
 
-msgid "Speeds and dwell times are fitted on every published GTFS segment that has its own geometry (``shapes.txt``), about 859 000 segments in 239 cities, minimising the error in scheduled minutes with every city weighing the same, and cross-validated on held-out cities. A free speed that grows with the segment length is used for trams and trains, where it carries over to unseen cities; buses, subways and trolleybuses keep one free speed, because the growing form does not improve them. Waiting times are medians across cities of the average-day timetable wait over regular services (06:00 to 22:00, a line counted towards the same next stop). Too few cities publish a timetable for monorails or share taxis, so these two borrow the subway and bus profiles."
-msgstr "Скорости и время стоянки подобраны по всем опубликованным перегонам GTFS со своей геометрией (``shapes.txt``), около 859 000 перегонов в 239 городах, минимизацией ошибки в минутах расписания при одинаковом весе каждого города, с перекрёстной проверкой на отложенных городах. Свободная скорость, растущая с длиной перегона, используется для трамваев и поездов, где она переносится на новые города; автобусы, метро и троллейбусы сохраняют одну свободную скорость, потому что растущая форма их не улучшает. Время ожидания — медианы по городам ожидания среднего дня по расписанию для регулярных рейсов (с 06:00 до 22:00, линия считается по одной и той же следующей остановке). Расписания монорельса и маршрутных такси публикуют слишком немногие города, поэтому эти два вида берут профили метро и автобуса."
+msgid "Speeds and dwell times are fitted on every published GTFS segment that has its own geometry (``shapes.txt``), about 859 000 segments in 239 cities, minimising the error in scheduled minutes with every city weighing the same, and cross-validated on held-out cities. A free speed that grows with the segment length is used for trams and trains, where it carries over to unseen cities; buses, subways and trolleybuses keep one free speed, because the growing form does not improve them. Waiting times are medians across cities of the average-day timetable wait over regular services (06:00 to 22:00, a line counted towards the same next stop). Too few cities publish a timetable for monorails or share taxis, so monorails use the subway profile and share taxis use the bus profile."
+msgstr "Скорости и время стоянки подобраны по всем опубликованным перегонам GTFS со своей геометрией (``shapes.txt``). Выборка включает около 859 000 перегонов в 239 городах. При подборе минимизировали ошибку в минутах относительно расписания, давая каждому городу одинаковый вес, и проводили перекрёстную проверку на отложенных городах. Для трамваев и поездов свободная скорость растёт с длиной перегона, поскольку такая зависимость работает и в городах, не участвовавших в подборе. Для автобусов, метро и троллейбусов свободная скорость постоянна, поскольку зависимость от длины не повышает точность. Время ожидания рассчитывается как медиана по городам времени ожидания среднего дня по расписанию регулярных рейсов (с 06:00 до 22:00, в одну линию включаются рейсы до одной и той же следующей остановки). Слишком мало городов публикуют расписания монорельса и маршрутных такси, поэтому для монорельса используется профиль метро, а для маршрутных такси профиль автобуса."
 
 msgid "A custom registry changes the speeds or the waits of the modes:"
 msgstr "Собственный реестр меняет скорости или ожидание видов транспорта:"
 
-msgid "Mode names are normalised (lower case, stripped). ``registry.update(\"bus\", name=\"express_bus\")`` renames a mode, and ``registry.ensure(\"ferry\")`` creates a mode with default parameters when it is missing. :func:`get_intermodal_graph` passes the registry on through ``pt_kwargs``."
+msgid "Mode names are normalized (lower case, stripped). ``registry.update(\"bus\", name=\"express_bus\")`` renames a mode, and ``registry.ensure(\"ferry\")`` creates a mode with default parameters when it is missing. :func:`get_intermodal_graph` passes the registry on through ``pt_kwargs``."
 msgstr "Имена видов транспорта нормализуются (нижний регистр, без пробелов по краям). ``registry.update(\"bus\", name=\"express_bus\")`` переименовывает вид, а ``registry.ensure(\"ferry\")`` создаёт вид с параметрами по умолчанию, если его нет. :func:`get_intermodal_graph` передаёт реестр дальше через ``pt_kwargs``."
 
 msgid "Outputs"
 msgstr "Результаты"
 
-# | msgid "A directed :class:`UrbanGraph` of type ``public_transport``. Nodes
-# | have ``type`` (``platform``, the mode of a route stop, ``subway_station``,
-# | ``subway_platform``, ``subway_entry_exit``), ``route`` and ``name``;
-# subway
-# | stations also ``depth``. Edges have ``type`` (the mode, ``boarding``,
-# | ``alighting``, ``subway_entrance``, ``subway_exit``, ``subway_station``,
-# | ``subway_transfer``), ``route``, ``length_meter``, ``time_min`` and
-# | ``oneway``. Boarding and alighting edges have ``length_meter = 0``.
-# | :func:`transport_stats` summarises stops, routes and stop spacing by
-# mode."
-# | ``subway_platform``, ``subway_entry_exit``), ``route``, ``route_key`` (the
-# | key of the route of a route stop, the list of keys of the routes at a
-# | platform) and ``name``; subway stations also ``depth``. Edges have
-# ``type``
-# | (the mode, ``boarding``, ``alighting``, ``subway_entrance``,
-# | ``subway_exit``, ``subway_station``, ``subway_transfer``), ``route``,
-# | ``route_key`` (missing on the edges of stations), ``length_meter``,
-# | ``time_min`` and ``oneway``. Boarding and alighting edges have
-# | ``length_meter = 0``. ``graph.routes`` is the table of its routes (see
-# | `Routes`_). :func:`transport_stats` summarises stops, routes and stop
-# | spacing by mode."
-# | platform) and the tags of the OSM object a node is made from: ``name``,
-# | ``ref`` (a stop code or an entrance number), ``local_ref`` (a platform or
-# | track number) and ``wheelchair`` when tagged, and ``osm_id``, the object's
-# | path on openstreetmap.org such as ``node/123`` or ``way/456``. A platform
-# | made up from its stop takes the stop's tags but no ``osm_id``; subway
-# | stations also have ``depth``. Edges have ``type`` (the mode, ``boarding``,
-# | ``subway_transfer``), ``route``, ``route_key`` (missing on the edges of
-# | stations), ``length_meter``, ``time_min`` and ``oneway``. Boarding and
-# | alighting edges have ``length_meter = 0``. ``graph.routes`` is the table
-# of
-# | its routes (see `Routes`_). :func:`transport_stats` summarises stops,
-# routes
-# | and stop spacing by mode."
-msgid "A directed :class:`UrbanGraph` of type ``public_transport``. Nodes have ``type`` (``platform``, the mode of a route stop, ``subway_station``, ``subway_platform``, ``subway_entry_exit``), ``route``, ``route_key`` (the key of the route of a route stop, the list of keys of the routes at a platform) and the tags of the OSM object a node is made from: ``name``, ``ref`` (a stop code or an entrance number), ``local_ref`` (a platform or track number) and ``wheelchair`` when tagged, and ``osm_id``, the object's path on openstreetmap.org such as ``node/123`` or ``way/456``. A platform made up from its stop takes the stop's tags but no ``osm_id``; subway stations also have ``depth``. Edges have ``type`` (the mode, ``boarding``, ``alighting``, ``subway_entrance``, ``subway_exit``, ``subway_station``, ``subway_transfer``), ``route``, ``route_key`` (missing on the edges of stations), ``length_meter``, ``time_min`` and ``oneway``. ``length_meter`` is the length of the geometry on travel edges only. Boarding, alighting and ``subway_station`` edges have ``length_meter = 0``, while their geometry is the straight segment between their nodes; ``subway_entrance`` and ``subway_exit`` edges have the slanted escalator length and ``subway_transfer`` edges 1.5 times the straight distance (see `Method`_). ``graph.routes`` is the table of its routes (see `Routes`_). :func:`transport_stats` summarises stops, routes and stop spacing by mode."
+msgid "A directed :class:`UrbanGraph` of type ``public_transport``. Nodes have ``type`` (``platform``, the mode of a route stop, ``subway_station``, ``subway_platform``, ``subway_entry_exit``), ``route``, ``route_key`` (the key of the route of a route stop, the list of keys of the routes at a platform) and the tags of the OSM object a node is made from: ``name``, ``ref`` (a stop code or an entrance number), ``local_ref`` (a platform or track number) and ``wheelchair`` when tagged, and ``osm_id``, the object's path on openstreetmap.org such as ``node/123`` or ``way/456``. A platform made up from its stop takes the stop's tags but no ``osm_id``; subway stations also have ``depth``. Edges have ``type`` (the mode, ``boarding``, ``alighting``, ``subway_entrance``, ``subway_exit``, ``subway_station``, ``subway_transfer``), ``route``, ``route_key`` (missing on the edges of stations), ``length_meter``, ``time_min`` and ``oneway``. ``length_meter`` is the length of the geometry on travel edges only. Boarding, alighting and ``subway_station`` edges have ``length_meter = 0``, while their geometry is the straight segment between their nodes; ``subway_entrance`` and ``subway_exit`` edges have the slanted escalator length and ``subway_transfer`` edges 1.5 times the straight distance (see `Method`_). ``graph.routes`` is the table of its routes (see `Routes`_). :func:`transport_stats` summarizes stops, routes and stop spacing by mode."
 msgstr "Ориентированный :class:`UrbanGraph` типа ``public_transport``. Узлы имеют ``type`` (``platform``, вид транспорта остановки маршрута, ``subway_station``, ``subway_platform``, ``subway_entry_exit``), ``route``, ``route_key`` (ключ маршрута у остановки маршрута, список ключей маршрутов у платформы) и теги объекта OSM, из которого построен узел: ``name``, ``ref`` (код остановки или номер входа), ``local_ref`` (номер платформы или пути) и ``wheelchair``, если они заданы, а также ``osm_id`` — путь объекта на openstreetmap.org, например ``node/123`` или ``way/456``. Платформа, достроенная по своей остановке, получает теги остановки, но не ``osm_id``; станции метро также имеют ``depth``. Рёбра имеют ``type`` (вид транспорта, ``boarding``, ``alighting``, ``subway_entrance``, ``subway_exit``, ``subway_station``, ``subway_transfer``), ``route``, ``route_key`` (нет у рёбер станций), ``length_meter``, ``time_min`` и ``oneway``. ``length_meter`` равна длине геометрии только у рёбер движения. У рёбер посадки, высадки и ``subway_station`` ``length_meter = 0``, хотя их геометрия — прямой отрезок между узлами; у рёбер ``subway_entrance`` и ``subway_exit`` это наклонная длина эскалатора, а у рёбер ``subway_transfer`` — расстояние по прямой, умноженное на 1,5 (см. `Метод`_). ``graph.routes`` — таблица его маршрутов (см. `Маршруты`_). :func:`transport_stats` сводит остановки, маршруты и расстояния между остановками по видам транспорта."
 
 msgid "Functions"
@@ -359,7 +281,6 @@ msgstr ":py:obj:`route_edges <iduedu.route_edges>`"
 msgid "Travel edges of one route in the order of travel."
 msgstr "Рёбра движения одного маршрута в порядке следования."
 
-# | msgid ":py:obj:`TransportSpec <iduedu.TransportSpec>`"
 msgid ":py:obj:`route_stops <iduedu.route_stops>`"
 msgstr ":py:obj:`route_stops <iduedu.route_stops>`"
 
@@ -375,16 +296,12 @@ msgstr "Маршруты графа, у которых есть ребро дв�
 msgid ":py:obj:`TransportSpec <iduedu.TransportSpec>`"
 msgstr ":py:obj:`TransportSpec <iduedu.TransportSpec>`"
 
-# | msgid "Configuration of a single public-transport mode used to estimate
-# | travel time on graph edges."
 msgid "Configuration of a public-transport mode or service used to estimate travel time on graph edges."
 msgstr "Параметры вида общественного транспорта или варианта сообщения для оценки времени в пути на рёбрах графа."
 
 msgid ":py:obj:`TransportRegistry <iduedu.TransportRegistry>`"
 msgstr ":py:obj:`TransportRegistry <iduedu.TransportRegistry>`"
 
-# | msgid "Registry of available public-transport modes and their
-# | specifications."
 msgid "Registry of public-transport specifications for modes and service variants."
 msgstr "Реестр спецификаций видов общественного транспорта и вариантов сообщения."
 
@@ -409,8 +326,8 @@ msgstr "Маршруты полны настолько, насколько по�
 msgid "The subway model needs mapped stop areas; entrances without a ``depth`` tag on the station are taken at ground level."
 msgstr "Модели метро нужны нанесённые зоны остановок; входы станции без тега ``depth`` считаются на уровне земли."
 
-msgid "The graph has one projected CRS, the UTM zone of the centre of the territory. Over a country it stretches lengths far from that zone; build such areas in parts. The routes alone of a large area, without its streets, are cut out of a regional extract with ``split_by_polygons(..., way_keys=())`` or ``download_osm_pbf(..., way_keys=())``."
-msgstr "У графа одна проекционная система координат — зона UTM центра территории. На территории размером со страну она искажает длины вдали от этой зоны; такие территории стройте по частям. Одни маршруты большой территории, без её улиц, вырезаются из регионального экстракта через ``split_by_polygons(..., way_keys=())`` или ``download_osm_pbf(..., way_keys=())``."
+msgid "The graph has one projected CRS, by default the UTM zone of the centre of the territory. Over a country it stretches lengths far from that zone; pass a ``crs`` that fits the whole area or build it in parts. The routes alone of a large area, without its streets, are cut out of a regional extract with ``split_by_polygons(..., way_keys=())`` or ``download_osm_pbf(..., way_keys=())``."
+msgstr "Граф использует одну проекционную систему координат, по умолчанию зону UTM центра территории. На территории размером со страну такая проекция завышает длины вдали от этой зоны. Задайте ``crs``, подходящую для всей территории, или постройте граф по частям. Чтобы вырезать из региональной выгрузки только маршруты большой территории, без её улиц, используйте ``split_by_polygons(..., way_keys=())`` или ``download_osm_pbf(..., way_keys=())``."
 
 msgid "Example notebook"
 msgstr "Пример в блокноте"

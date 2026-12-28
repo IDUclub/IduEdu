@@ -76,7 +76,7 @@ def snapshot_time(path: str | os.PathLike) -> dt.datetime | None:
     """Return the moment an OSM file reflects, from its header, as an aware UTC ``datetime``.
 
     Geofabrik and other replication-based extracts store it as ``osmosis_replication_timestamp``.
-    Returns ``None`` when the header carries none.
+    Returns ``None`` when the header contains no timestamp.
 
     Raises:
         FileNotFoundError: When ``path`` does not exist.
@@ -483,9 +483,9 @@ class PbfSource:
         (``out tags``), the route masters of the subway routes (``out body``), the ``stop_area_members``
         section marker and all their members (``out center``).
 
-        One difference in shape: a way member of a ground route relation carries its ``geometry`` as a
-        read-only ``(k, 2)`` lon/lat array, shared by all the routes along the way, not as a list of
-        ``{"lat", "lon"}`` dicts; the route parser reads both.
+        For a way member of a ground route relation, ``geometry`` is a read-only ``(k, 2)`` lon/lat array shared
+        by all routes along that way. The route parser accepts both this array and Overpass lists of
+        ``{"lat", "lon"}`` dicts.
         """
         types = sorted(set(public_transport_types))
         if not types:

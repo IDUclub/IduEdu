@@ -489,7 +489,11 @@ def test_way_filter_network_presets():
     assert not walk({"highway": "residential", "sidewalk": "separate"})
     assert not drive({"highway": "unclassified", "motor_vehicle": "no"})
     assert not walk({"highway": "motorway"}) and drive({"highway": "motorway"})
-    assert parse_way_filter(Network.DRIVE_SERVICE.filter)({"highway": "service"})
+    drive_service = parse_way_filter(Network.DRIVE_SERVICE.filter)
+    assert drive_service({"highway": "service"})
+    # Roads for buses only, under the current tag and the older one.
+    for highway in ("busway", "bus_guideway"):
+        assert not drive({"highway": highway}) and not drive_service({"highway": highway})
 
 
 def test_way_filter_selection_matches_the_hand_written_sets(city):

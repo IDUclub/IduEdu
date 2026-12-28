@@ -17,8 +17,9 @@ from scipy import sparse
 from shapely.geometry.base import BaseGeometry
 
 from iduedu.graph.graph_inputs import area_in_crs
-from iduedu.graph.routing import _prepare_graph, _search_graph
+from iduedu.graph.routing import _prepare_graph, _search_graph, _turn_graph
 from iduedu.graph.timetable_routing import WindowStat, clock_window, reduce_clock, require_clock
+from iduedu.graph.turns import check_spread, check_turns, felt_graphs
 from iduedu.graph.urban_graph import UrbanGraph
 from iduedu.graph.within import band_betas, band_label, cost_bands, sum_within, value_rows
 
@@ -88,18 +89,18 @@ def centrality(  # pylint: disable=too-many-locals
 ) -> pd.DataFrame:
     """Centralities of the nodes of a graph within travel-cost thresholds.
 
-    Measures, for a node ``i``, the other nodes ``j`` within the threshold at cost ``d`` and their weights
-    ``w`` (1 without ``node_weights``):
+    For a node ``i``, the measures use the other nodes ``j`` within the cost threshold, their travel costs ``d``,
+    and their weights ``w`` (1 without ``node_weights``):
 
     - ``reach``: ``Σ w``, how much is within the threshold;
     - ``harmonic``: ``Σ w / d``, closeness that favours near nodes (nodes at cost 0 are left out);
-    - ``gravity``: ``Σ w · exp(-beta · d)``, the same with an exponential decay;
+    - ``gravity``: ``Σ w · exp(-beta · d)``, weights scaled by exponential decay;
     - ``betweenness``: how many shortest paths no longer than the threshold pass through the node, each
       weighted by ``w`` of both of its ends. A path shared by several equally short routes is split between
       them, end points are not counted, and on undirected graphs every pair of nodes counts once.
 
-    Reach, harmonic and gravity come from one cut-off search per reported node. Betweenness needs a search
-    from every node of the graph, which takes much longer; ``sample`` estimates it from a random part of them.
+    One cut-off search per reported node computes reach, harmonic closeness, and gravity. Betweenness requires a
+    search from every graph node and takes much longer. Use ``sample`` to estimate it from randomly selected nodes.
 
     Args:
         urban_graph: Graph to measure.
@@ -204,13 +205,29 @@ def centrality(  # pylint: disable=too-many-locals
 
 
 def _betweenness(  # pylint: disable=too-many-arguments
-    urban_graph, bands, weight, weights, sample, seed, edges, max_workers, *, clock=None, window=None
+    urban_graph,
+    bands,
+    weight,
+    weights,
+    sample,
+    seed,
+    edges,
+    max_workers,
+    *,
+    clock=None,
+    window=None,
+    turns=None,
+    spread=None,
 ):
     """Betweenness sums ``(nodes × bands, arcs × bands | None)`` in matrix order, scaled and halved as needed.
 
     With ``clock`` (the time keywords of :func:`_search_graph`) the paths follow the timetable; over a
     ``window`` the sums of every departure time are reduced by its statistic.
     """
+    if spread is not None or turns is not None:
+        return _felt_betweenness(
+            urban_graph, bands, weight, weights, sample, seed, max_workers, turns=turns, spread=spread
+        )
     csr = _prepare_graph(urban_graph, weight=weight, cutoff=None, reverse=False)
     sources, scale = _sample(csr.n_nodes, sample, seed)
     args = (
@@ -238,6 +255,26 @@ def _betweenness(  # pylint: disable=too-many-arguments
     return nodes_sum * scale, None if arcs_sum is None else arcs_sum * scale
 
 
+def _felt_betweenness(  # pylint: disable=too-many-arguments,too-many-locals
+    urban_graph, bands, weight, weights, sample, seed, max_workers, *, turns, spread
+):
+    """:func:`_betweenness` of the arcs with a price for turns and trips spread over near-shortest routes."""
+    csr = _prepare_graph(urban_graph, weight=weight, cutoff=None, reverse=False)
+    graph = None if turns is None else _turn_graph(urban_graph, weight, turns)
+    if graph is not None:
+        weights = graph.node_values(np.ones(csr.n_nodes) if weights is None else np.asarray(weights))
+    values = None if weights is None else np.ascontiguousarray(weights, dtype=np.float32)
+    total, runs = 0.0, 0
+    for run, searched in enumerate(felt_graphs(urban_graph, weight, csr, graph, spread, seed)):
+        # Every run takes its own sources: the mean then depends less on the sample.
+        sources, scale = _sample(csr.n_nodes, sample, None if seed is None else seed + run)
+        _, arcs = searched.betweenness(
+            sources, np.ascontiguousarray(bands, dtype=np.float32), values, True, max_workers
+        )
+        total, runs = total + (arcs if graph is None else graph.on_arcs(arcs)) * scale, runs + 1
+    return None, total / runs / (1.0 if urban_graph.is_directed else 2.0)
+
+
 def _forward_clock(departure_time, arrival_time, max_transfers, min_transfer_min, stat, what):
     """Clock keywords and window of a search that leaves at ``departure_time`` (None: static)."""
     window = clock_window(departure_time, arrival_time, stat)
@@ -262,11 +299,15 @@ def edge_betweenness(  # pylint: disable=too-many-locals
     max_transfers: int | None = None,
     min_transfer_min: float | None = None,
     stat: WindowStat | None = None,
+    turn_cost: float | None = None,
+    turn_angle: float = 45.0,
+    route_spread: float | None = None,
+    route_samples: int = 20,
 ) -> pd.DataFrame:
     """Betweenness of the edges of a graph: how many shortest paths within a threshold run along each edge.
 
-    Paths are counted as in :func:`centrality`. An edge that can be travelled both ways carries the paths of
-    both directions. Among parallel edges only the cheapest one carries paths; equally cheap ones share them.
+    Paths are counted as in :func:`centrality`. The count for a two-way edge includes paths in both directions. Among
+    parallel edges, paths count only towards the cheapest edge, with the count split among ties.
 
     Args:
         urban_graph: Graph to measure.
@@ -281,15 +322,36 @@ def edge_betweenness(  # pylint: disable=too-many-locals
         max_transfers: With a time, the most transfers between vehicles (None: any).
         min_transfer_min: Minimum transfer time as in :func:`iduedu.single_source_dijkstra`.
         stat: Reduce the values over a departure window as in :func:`iduedu.single_source_dijkstra`.
+        turn_cost: Price of one turn in the units of ``weight``: 30 with ``length_meter`` makes a turn as unwelcome
+            as 30 more metres. Turns at nodes and bends inside an edge count alike, bends within 15 m, as at
+            a crossing, count as one; costs and ``cutoff`` include them. None (default) makes turns free. Not with a timetable.
+        turn_angle: Smallest change of direction that counts as a turn, in degrees.
+        route_spread: Spread the trips over several near-shortest routes. People see a street of cost ``c`` as costing
+            ``c`` give or take ``sqrt(route_spread * c)``: 10 with ``length_meter`` is 100 m for a walk of 1 km. The
+            result is the mean of ``route_samples`` runs with such costs. None (default) uses the shortest paths.
+        route_samples: Number of runs with ``route_spread``; the time grows with it.
 
     Returns:
         DataFrame indexed like ``edges_gdf`` with one column ``betweenness_<cutoff>`` per threshold.
     """
     clock, window = _forward_clock(departure_time, None, max_transfers, min_transfer_min, stat, "betweenness")
+    turns = check_turns(turn_cost, turn_angle, clock is not None)
+    spread = check_spread(route_spread, route_samples, clock is not None)
     bands = cost_bands(cutoffs)
     weights = _node_weights(urban_graph, node_weights)
     _, arcs_sum = _betweenness(
-        urban_graph, bands, weight, weights, sample, seed, True, max_workers, clock=clock, window=window
+        urban_graph,
+        bands,
+        weight,
+        weights,
+        sample,
+        seed,
+        True,
+        max_workers,
+        clock=clock,
+        window=window,
+        turns=turns,
+        spread=spread,
     )
     forward, backward = arcs_to_edges(urban_graph, weight, arcs_sum)
     values = forward + backward

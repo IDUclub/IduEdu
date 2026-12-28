@@ -35,8 +35,8 @@ msgstr "`subgraph_by_nodes` сохраняет исходные идентифи
 msgid "Clip by geometry"
 msgstr "Обрезка по геометрии"
 
-msgid "`clip` keeps nodes inside a polygon and then keeps edges whose endpoints remain in the graph. As `territory` in the graph builders, a bare shapely polygon is read in EPSG:4326 (longitude, latitude); a polygon in other coordinates goes in a GeoSeries or GeoDataFrame with its CRS, and is reprojected to the graph CRS."
-msgstr "`clip` оставляет узлы внутри полигона, а затем рёбра, оба конца которых остались в графе. Как и `territory` в функциях построения графов, полигон shapely сам по себе читается в EPSG:4326 (долгота, широта); полигон в других координатах передаётся в GeoSeries или GeoDataFrame со своей системой координат и перепроецируется в систему координат графа."
+msgid "`clip` keeps nodes inside a polygon and then keeps edges whose endpoints remain in the graph. As with `territory` in the graph builders, a bare Shapely polygon uses EPSG:4326 (longitude, latitude). For other coordinates, supply a GeoSeries or GeoDataFrame with its CRS. The polygon is reprojected to the graph CRS."
+msgstr "Метод `clip` оставляет узлы внутри полигона, а затем сохраняет рёбра, оба конца которых остались в графе. Как и для `territory` в функциях построения графов, полигон Shapely без указания системы координат интерпретируется в EPSG:4326 (долгота, широта). Если координаты заданы в другой системе, передайте GeoSeries или GeoDataFrame с указанием этой системы. Полигон будет перепроецирован в систему координат графа."
 
 msgid "Multiedge simplification"
 msgstr "Упрощение кратных рёбер"
@@ -47,8 +47,8 @@ msgstr "`simplify_multiedges` сводит кратные рёбра, выбир
 msgid "Directed and undirected views"
 msgstr "Ориентированный и неориентированный вид"
 
-msgid "Use these transformations when an algorithm needs a specific direction model."
-msgstr "Используйте эти преобразования, когда алгоритму нужна определённая модель направлений."
+msgid "Convert the graph when an algorithm requires directed or undirected edges."
+msgstr "Преобразуйте граф, если алгоритму нужны ориентированные или неориентированные рёбра."
 
 msgid "Joining compatible graphs"
 msgstr "Объединение совместимых графов"

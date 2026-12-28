@@ -1,0 +1,264 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-27 23:38+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Realistic pedestrian routes: turns, courtyards and several ways"
+msgstr "Реалистичные пешеходные маршруты: повороты, дворы и несколько путей"
+
+msgid "Make walking routes and pedestrian flows closer to how people walk: a price for turns, courtyards found from buildings, factors of street classes, trips from homes to shops and stops, several near-shortest routes."
+msgstr "Как приблизить пешеходные маршруты и потоки к тому, как ходят люди: цена поворотов, дворы по контурам зданий, множители классов улиц, поездки от домов к магазинам и остановкам, несколько маршрутов, близких к кратчайшему."
+
+msgid "Realistic walks"
+msgstr "Реалистичные прогулки"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "The shortest path is a rough model of a walk. It turns at every corner to save a metre, cuts through courtyards, and takes everybody along one line between two places. Four options bring routes and flows closer to how people walk. They are off by default and can be combined:"
+msgstr "Кратчайший путь грубо описывает прогулку. Он сворачивает на каждом углу ради одного метра, срезает через дворы и ведёт всех между двумя местами по одной линии. Четыре возможности приближают маршруты и потоки к тому, как ходят люди. По умолчанию они выключены, и их можно сочетать:"
+
+msgid "What people do"
+msgstr "Что делают люди"
+
+msgid "How to include it"
+msgstr "Как это учесть"
+
+msgid "Walk to shops and stops"
+msgstr "Ходить к магазинам и остановкам"
+
+msgid ":func:`assign_flows` with residents as sources and destinations as ``node_weights``"
+msgstr ":func:`assign_flows` с жителями в источниках и пунктами назначения в ``node_weights``"
+
+msgid "Avoid turns"
+msgstr "Избегают поворотов"
+
+msgid "``turn_cost`` of :func:`shortest_path`, :func:`alternative_paths`, :func:`od_matrix`, :func:`edge_betweenness` and :func:`assign_flows`"
+msgstr "``turn_cost`` в :func:`shortest_path`, :func:`alternative_paths`, :func:`od_matrix`, :func:`edge_betweenness` и :func:`assign_flows`"
+
+msgid "Avoid courtyards, steps or driveways"
+msgstr "Избегают дворов, лестниц или проездов"
+
+msgid ":func:`find_courtyards` and :func:`add_felt_cost`, then ``weight=\"felt_cost\"``"
+msgstr ":func:`find_courtyards` и :func:`add_felt_cost`, затем ``weight=\"felt_cost\"``"
+
+msgid "Take different routes between the same places"
+msgstr "Ходят между одними и теми же местами по-разному"
+
+msgid "``route_spread`` of :func:`edge_betweenness` and :func:`assign_flows`"
+msgstr "``route_spread`` в :func:`edge_betweenness` и :func:`assign_flows`"
+
+msgid "Streets of Vasilyevsky Island coloured by the number of walks from homes to shops and stops"
+msgstr "Улицы Васильевского острова, раскрашенные по числу прогулок от домов к магазинам и остановкам"
+
+msgid "Inputs"
+msgstr "Входные данные"
+
+msgid "``turn_cost``: price of one turn in the units of ``weight`` (metres or minutes). ``turn_angle`` is the smallest change of direction that counts, 45° by default."
+msgstr "``turn_cost``: цена одного поворота в единицах ``weight`` (метры или минуты). ``turn_angle`` — наименьшее изменение направления, которое считается поворотом, по умолчанию 45°."
+
+msgid "``route_spread``: how much the felt cost of a street varies between people. The felt cost of a walk of cost ``c`` has the mean ``c`` and the standard deviation ``sqrt(route_spread * c)``, which is 100 m for a walk of 1 km with ``route_spread=10``. The flows are averaged over ``route_samples`` runs, 20 by default."
+msgstr "``route_spread``: насколько ощущаемая стоимость улицы различается у разных людей. Ощущаемая стоимость прогулки со стоимостью ``c`` имеет среднее ``c`` и стандартное отклонение ``sqrt(route_spread * c)``, то есть 100 м для прогулки в 1 км при ``route_spread=10``. Потоки усредняются по ``route_samples`` расчётам, по умолчанию по 20."
+
+#, python-brace-format
+msgid "``buildings``: footprints, for example ``get_osm_features(territory=area, tags={\"building\": True})``."
+msgstr "``buildings``: контуры зданий, например ``get_osm_features(territory=area, tags={\"building\": True})``."
+
+msgid "``streets``: the drive graph of the same place. Pavements in OpenStreetMap are often drawn apart from the street, and then the walk graph alone does not show where the streets run."
+msgstr "``streets``: автомобильный граф того же места. В OpenStreetMap тротуары часто нарисованы отдельно от улицы, и тогда по одному пешеходному графу не видно, где проходят улицы."
+
+msgid "Method"
+msgstr "Метод"
+
+msgid "**Turns.** An ordinary search over nodes cannot add a price for a turn, because it does not store the direction from which a node was reached. IduEdu searches a larger graph whose states are the directed edges; a step between two edges costs the second edge plus ``turn_cost`` when the direction changes by at least ``turn_angle``. Bends inside an edge count too, after deviations of up to 5 m are smoothed out, so merging or splitting edges does not make turns free. Boardings and rides have no turns."
+msgstr "**Повороты.** Обычный поиск по узлам не может добавить цену поворота, потому что не хранит направление, с которого путь пришёл в узел. IduEdu ищет в большем графе, состояниями которого служат направленные рёбра. Шаг между двумя рёбрами стоит как второе ребро плюс ``turn_cost``, если направление меняется хотя бы на ``turn_angle``. Изгибы внутри ребра тоже считаются после сглаживания отклонений до 5 м, поэтому слияние или деление рёбер не делает повороты бесплатными. У посадок и поездок поворотов нет."
+
+msgid "Where pavements and crossings are drawn as separate lines, a path across a street bends twice, although people do not feel this as two turns. Bends within 15 m therefore count as one manoeuvre: the direction after the short edges is compared with the direction before them. Crossing a street straight on or changing its side costs nothing, and turning off after the crossing costs one turn."
+msgstr "Там, где тротуары и переходы нарисованы отдельными линиями, путь через улицу изгибается дважды, хотя люди не ощущают это как два поворота. Поэтому изгибы в пределах 15 м считаются одним манёвром: направление после коротких рёбер сравнивается с направлением до них. Переход улицы прямо или смена стороны ничего не стоит, а поворот после перехода стоит одного поворота."
+
+msgid "**Courtyards.** A point is in a courtyard when a building stands within 40 m and no street is visible within 60 m, that is, the straight line to the nearest street crosses a building or there is no such street. An edge is a courtyard when more than half of the points along it are in one."
+msgstr "**Дворы.** Точка находится во дворе, если в пределах 40 м стоит здание, а в пределах 60 м не видно ни одной улицы, то есть прямая до ближайшей улицы пересекает здание или такой улицы нет. Ребро считается двором, если во дворе лежит больше половины точек вдоль него."
+
+msgid "**Several routes.** Every run draws the felt cost of each street from a gamma distribution with the mean ``c`` and the variance ``route_spread * c``, finds the shortest paths and adds up the trips. Near-equal routes share the trips and long detours get almost none (the probit-type assignment of Sheffi, 1985). To list distinct routes between two points, use :func:`alternative_paths`."
+msgstr "**Несколько маршрутов.** В каждом расчёте ощущаемая стоимость каждой улицы берётся из гамма-распределения со средним ``c`` и дисперсией ``route_spread * c``, затем находятся кратчайшие пути и складываются поездки. Почти равные маршруты делят поездки, а длинным обходам не достаётся почти ничего (пробит-распределение, Sheffi, 1985). Чтобы перечислить разные маршруты между двумя точками, используйте :func:`alternative_paths`."
+
+msgid "Outputs"
+msgstr "Результаты"
+
+msgid "Costs returned with ``turn_cost`` or a felt cost include the added prices, and ``cutoff`` and the decay apply to these costs. For the real length or time of a route, sum ``length_meter`` or ``time_min`` over :func:`path_to_edges`."
+msgstr "Стоимости, полученные с ``turn_cost`` или с ощущаемой стоимостью, включают добавленные цены, и к этим же стоимостям применяются ``cutoff`` и затухание. Чтобы узнать настоящую длину или время маршрута, сложите ``length_meter`` или ``time_min`` по :func:`path_to_edges`."
+
+msgid "Where the values come from"
+msgstr "Откуда взяты значения"
+
+msgid "In a model of 776 walks recorded in Toronto, a turn weighs as much as 32 to 33 more metres, and a street with pavements on both sides feels a third shorter (Lue, 2017). The factor 1.5 for courtyards is an assumption of the same size. The factors of street classes are assumptions too and can be replaced with your own."
+msgstr "В модели по 776 прогулкам, записанным в Торонто, поворот равен 32–33 лишним метрам, а улица с тротуарами на обеих сторонах ощущается на треть короче (Lue, 2017). Множитель 1,5 для дворов является допущением того же порядка. Множители классов улиц тоже допущения, и их можно заменить своими."
+
+# of
+msgid "We compared the options with pedestrian counts at 100 places in Melbourne, 115 in Sydney and 160 in Toulouse. The table gives the rank correlation between the counts and the modelled walks up to 1500 m on the busiest path within 20 m of a counting place:"
+msgstr "Мы сравнили варианты с подсчётами пешеходов в 100 местах Мельбурна, 115 местах Сиднея и 160 местах Тулузы. В таблице приведена ранговая корреляция между подсчётами и расчётными прогулками до 1500 м на самом загруженном пути в пределах 20 м от места подсчёта:"
+
+msgid "Routes"
+msgstr "Маршруты"
+
+msgid "Melbourne"
+msgstr "Мельбурн"
+
+msgid "Sydney"
+msgstr "Сидней"
+
+msgid "Toulouse"
+msgstr "Тулуза"
+
+msgid "Between all nodes, shortest paths"
+msgstr "Между всеми узлами, кратчайшие пути"
+
+msgid "0.45"
+msgstr "0,45"
+
+msgid "0.75"
+msgstr "0,75"
+
+msgid "0.70"
+msgstr "0,70"
+
+msgid "Between buildings, shops and stops, shortest paths"
+msgstr "Между зданиями, магазинами и остановками, кратчайшие пути"
+
+msgid "0.68"
+msgstr "0,68"
+
+msgid "0.78"
+msgstr "0,78"
+
+msgid "0.76"
+msgstr "0,76"
+
+msgid "The same with ``turn_cost=10``"
+msgstr "То же с ``turn_cost=10``"
+
+msgid "0.80"
+msgstr "0,80"
+
+msgid "0.77"
+msgstr "0,77"
+
+msgid "The same with ``turn_cost=33``"
+msgstr "То же с ``turn_cost=33``"
+
+msgid "0.79"
+msgstr "0,79"
+
+msgid "The same with courtyards × 1.5"
+msgstr "То же, дворы × 1,5"
+
+msgid "0.65"
+msgstr "0,65"
+
+msgid "The same with ``route_spread=3``"
+msgstr "То же с ``route_spread=3``"
+
+msgid "0.72"
+msgstr "0,72"
+
+msgid "The same with ``route_spread=10``"
+msgstr "То же с ``route_spread=10``"
+
+msgid "0.66"
+msgstr "0,66"
+
+msgid "0.71"
+msgstr "0,71"
+
+msgid "Real origins and destinations matter most. They raise the correlation by 0.11 on average over the three cities."
+msgstr "Важнее всего настоящие места отправления и назначения. С ними корреляция выше в среднем по трём городам на 0,11."
+
+msgid "A small price for turns raises it in each of the three cities, by 0.015 on average. This is close to the error of the comparison, and a price of 33 does no better."
+msgstr "Небольшая цена поворота повышает корреляцию в каждом из трёх городов, в среднем на 0,015. Это близко к погрешности сравнения, а цена 33 не даёт лучшего результата."
+
+msgid "Courtyards × 1.5 did not raise it in any of the three cities. Only about a dozen counting places stand in a courtyard, so these counts cannot confirm or reject the factor."
+msgstr "Множитель 1,5 для дворов не повысил корреляцию ни в одном из трёх городов. Во дворах находится лишь около десятка мест подсчёта, поэтому такие данные не могут ни подтвердить, ни отвергнуть этот множитель."
+
+msgid "``route_spread=10`` lowers it, and 3 leaves it about the same. The option shows the alternatives to the shortest route; it does not make the flows closer to the counts."
+msgstr "``route_spread=10`` снижает корреляцию, а 3 почти её не меняет. Параметр показывает варианты кратчайшего маршрута и не приближает потоки к подсчётам."
+
+msgid "The length of a manoeuvre, 15 m, was chosen on the same counts; 25 m matched about equally well. Basel was added afterwards with all values fixed. Its 25 counters confirm the main result, with a correlation of 0.37 between all nodes and 0.70 between buildings, shops, and stops. ``turn_cost=10`` and ``route_spread=3`` changed nothing there, ``turn_cost=33`` gave 0.67, and courtyards × 1.5 gave 0.65. In Dublin the walks did not match the 25 counters with any option (0.24 at best). The values should therefore be checked against local counts where these exist."
+msgstr "Длина манёвра 15 м выбрана по тем же подсчётам; 25 м совпадали примерно так же хорошо. Базель добавлен потом, когда все значения уже были зафиксированы. Его 25 счётчиков подтверждают главный результат: корреляция равна 0,37 для прогулок между всеми узлами и 0,70 для прогулок между зданиями, магазинами и остановками. ``turn_cost=10`` и ``route_spread=3`` там ничего не изменили, ``turn_cost=33`` дал 0,67, а множитель 1,5 для дворов дал 0,65. В Дублине прогулки не совпали с 25 счётчиками ни при одном варианте (не больше 0,24). Поэтому сверяйте значения с местными подсчётами там, где они есть."
+
+msgid "Functions"
+msgstr "Функции"
+
+msgid ":py:obj:`find_courtyards <iduedu.find_courtyards>`"
+msgstr ":py:obj:`find_courtyards <iduedu.find_courtyards>`"
+
+msgid "Find the edges that run through courtyards: behind the buildings, out of sight of any street."
+msgstr "Находит рёбра, которые идут дворами: за домами, откуда не видно ни одной улицы."
+
+msgid ":py:obj:`add_felt_cost <iduedu.add_felt_cost>`"
+msgstr ":py:obj:`add_felt_cost <iduedu.add_felt_cost>`"
+
+msgid "Add an edge column with the cost of streets as people feel it, to route by with ``weight=column``."
+msgstr "Добавляет столбец рёбер со стоимостью улиц, какой её ощущают люди; маршруты по нему строит ``weight=column``."
+
+msgid ":py:obj:`assign_flows <iduedu.assign_flows>`"
+msgstr ":py:obj:`assign_flows <iduedu.assign_flows>`"
+
+msgid "Assign flows from sources to attractive nodes along shortest paths and sum them on the edges."
+msgstr "Распределяет потоки от источников по привлекательным узлам вдоль кратчайших путей и суммирует их на рёбрах."
+
+msgid ":py:obj:`edge_betweenness <iduedu.edge_betweenness>`"
+msgstr ":py:obj:`edge_betweenness <iduedu.edge_betweenness>`"
+
+msgid "Betweenness of the edges of a graph: how many shortest paths within a threshold run along each edge."
+msgstr "Промежуточность рёбер графа: сколько кратчайших путей в пределах порога проходит по каждому ребру."
+
+msgid "Limitations"
+msgstr "Ограничения"
+
+msgid "A crossing longer than 15 m drawn as one line counts as a street of its own, so crossing a wide avenue can still cost two turns."
+msgstr "Переход длиннее 15 м, нарисованный одной линией, считается отдельной улицей, поэтому пересечение широкого проспекта всё ещё может стоить двух поворотов."
+
+msgid "With ``turn_cost`` the searched graph is several times larger, and routes, matrices and flows take about five times longer."
+msgstr "С ``turn_cost`` граф для поиска в несколько раз больше, и маршруты, матрицы и потоки считаются примерно в пять раз дольше."
+
+msgid "``turn_cost`` and ``route_spread`` do not work with a timetable; :func:`od_matrix` with ``turn_cost`` gives distances only."
+msgstr "``turn_cost`` и ``route_spread`` не работают с расписанием; :func:`od_matrix` с ``turn_cost`` возвращает только расстояния."
+
+msgid "Courtyards are found from geometry alone, so a closed yard, a dark passage, and a pleasant garden get the same factor."
+msgstr "Дворы находятся только по геометрии, поэтому закрытый двор, тёмная арка и приятный сад получают один и тот же множитель."
+
+msgid "References"
+msgstr "Литература"
+
+msgid "Lue, G. (2017). *Estimating a Toronto pedestrian route choice model using smartphone GPS data*. University of Toronto. `Slides <https://uttri.utoronto.ca/files/2017/02/Gregory-Lue-Thesis-Presentation.pdf>`__."
+msgstr "Lue, G. (2017). *Estimating a Toronto pedestrian route choice model using smartphone GPS data*. University of Toronto. `Слайды <https://uttri.utoronto.ca/files/2017/02/Gregory-Lue-Thesis-Presentation.pdf>`__."
+
+msgid "City of Melbourne. `Pedestrian Counting System <https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/>`__."
+msgstr "City of Melbourne. `Pedestrian Counting System <https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-monthly-counts-per-hour/>`__."
+
+msgid "City of Sydney. `Walking counts <https://www.cityofsydney.nsw.gov.au/public-health-safety-programs/walking-counts>`__."
+msgstr "City of Sydney. `Walking counts <https://www.cityofsydney.nsw.gov.au/public-health-safety-programs/walking-counts>`__."
+
+msgid "Toulouse Métropole. `Comptages piétons <https://data.toulouse-metropole.fr/explore/dataset/comptages-pietons/>`__."
+msgstr "Toulouse Métropole. `Comptages piétons <https://data.toulouse-metropole.fr/explore/dataset/comptages-pietons/>`__."
+
+msgid "Canton of Basel-Stadt. `Traffic counts of bicycles and pedestrians <https://data.bs.ch/explore/dataset/100013/>`__."
+msgstr "Canton of Basel-Stadt. `Traffic counts of bicycles and pedestrians <https://data.bs.ch/explore/dataset/100013/>`__."
+
+msgid "Dublin City Council. `Dublin city centre footfall counters <https://data.gov.ie/dataset/dublin-city-centre-footfall-counters>`__."
+msgstr "Dublin City Council. `Dublin city centre footfall counters <https://data.gov.ie/dataset/dublin-city-centre-footfall-counters>`__."
+
+msgid "Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*. Prentice-Hall."
+msgstr "Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*. Prentice-Hall."
+

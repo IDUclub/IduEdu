@@ -44,8 +44,8 @@ msgstr "Исходные объекты, заданные так же, либо"
 msgid "origin node ids."
 msgstr "идентификаторы исходных узлов."
 
-msgid "Numeric column of ``gdf_objects`` that weighs the objects instead of counting them."
-msgstr "Числовой столбец ``gdf_objects``, который задаёт вес объектов вместо их подсчёта."
+msgid "Numeric column of ``gdf_objects`` used to weight objects. The default counts them equally."
+msgstr "Числовой столбец ``gdf_objects``, задающий вес объектов. По умолчанию все объекты учитываются с одинаковым весом."
 
 msgid "Order ``q`` of the Hill number: 0 counts categories, 1 gives ``exp`` of the Shannon entropy, 2 (the default) the inverse Simpson index."
 msgstr "Порядок ``q`` числа Хилла: 0 считает категории, 1 даёт ``exp`` от энтропии Шеннона, 2 (по умолчанию) — обратный индекс Симпсона."

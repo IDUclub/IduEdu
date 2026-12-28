@@ -65,8 +65,8 @@ msgstr "Общественный транспорт со временем дви
 msgid ":func:`get_gtfs_public_transport_graph` (see :doc:`gtfs`)"
 msgstr ":func:`get_gtfs_public_transport_graph` (см. :doc:`gtfs`)"
 
-msgid "Every builder answers the same questions from either OSM source: the street ways of a network type, the public-transport route relations, the stop areas of the subway and the territory boundary. The filters and the selection by polygon are the same, so a graph built from a file equals the graph built from Overpass at the moment the file reflects."
-msgstr "Каждый построитель отвечает на одни и те же вопросы из любого источника OSM: линии улиц типа сети, отношения маршрутов общественного транспорта, зоны остановок метро и граница территории. Фильтры и выбор по полигону одинаковы, поэтому граф, построенный по файлу, совпадает с графом, построенным через Overpass на момент, который отражает файл."
+msgid "From either OSM source, the builders read street ways for a network type, public-transport route relations, subway stop areas, and the territory boundary. The filters and the selection by polygon are the same, so a graph built from a file matches the graph built from Overpass at the moment the file reflects, apart from the differences listed below."
+msgstr "Из обоих источников OSM построители читают линии улиц для заданного типа сети, отношения маршрутов общественного транспорта, зоны остановок метро и границу территории. Фильтры и отбор по полигону одинаковы, поэтому граф по файлу совпадает с графом из Overpass на дату снимка в файле с учётом различий, перечисленных ниже."
 
 msgid "Territory"
 msgstr "Территория"
@@ -74,7 +74,6 @@ msgstr "Территория"
 msgid "Every builder takes the territory as ``osm_id`` (an OSM relation, for example a municipal boundary) or as ``territory``: a shapely polygon in EPSG:4326 (longitude, latitude) or a GeoDataFrame in any CRS. :func:`get_4326_boundary` returns the polygon the builders use. The graph is built in a local projected CRS estimated from the territory, so lengths are in metres. Ways and routes that touch the polygon are read whole; ``clip_by_territory=True`` cuts the edges at the boundary."
 msgstr "Каждый построитель принимает территорию как ``osm_id`` (отношение OSM, например муниципальную границу) или как ``territory``: полигон shapely в EPSG:4326 (долгота, широта) или GeoDataFrame в любой системе координат. :func:`get_4326_boundary` возвращает полигон, который используют построители. Граф строится в локальной проекционной системе координат, оценённой по территории, поэтому длины в метрах. Линии и маршруты, касающиеся полигона, читаются целиком; ``clip_by_territory=True`` обрезает рёбра по границе."
 
-# | msgid "Example notebook"
 msgid "Example data"
 msgstr "Данные для примеров"
 
@@ -84,8 +83,8 @@ msgstr ":func:`load_example` возвращает готовые данные э
 msgid "Overpass API"
 msgstr "Overpass API"
 
-msgid "By default the builders send queries to the public Overpass instance. Responses are cached on disk in ``.iduedu_cache``, requests are spaced and retried, and ``config.set_overpass_date`` answers a query as OpenStreetMap stood at a past moment. :doc:`../configuration` describes the endpoint, the cache, the pacing and the snapshot dates."
-msgstr "По умолчанию построители отправляют запросы к публичному экземпляру Overpass. Ответы кэшируются на диске в ``.iduedu_cache``, запросы разносятся по времени и повторяются, а ``config.set_overpass_date`` отвечает на запрос так, как OpenStreetMap выглядел в прошлый момент. :doc:`../configuration` описывает адрес сервера, кэш, темп запросов и даты снимков."
+msgid "By default, the builders query the public Overpass instance. They cache responses in ``.iduedu_cache``, space out requests, and retry requests. Use ``config.set_overpass_date`` to query a past OpenStreetMap snapshot. :doc:`../configuration` describes the endpoint, cache, request pacing, and snapshot dates."
+msgstr "По умолчанию построители отправляют запросы к публичному серверу Overpass. Они кешируют ответы в ``.iduedu_cache``, выдерживают интервалы между запросами и повторяют запросы. Используйте ``config.set_overpass_date``, чтобы запросить снимок OpenStreetMap на прошлую дату. На странице :doc:`../configuration` описаны адрес сервера, кеш, интервалы между запросами и даты снимков."
 
 msgid "Local OSM files"
 msgstr "Локальные файлы OSM"
@@ -94,7 +93,7 @@ msgid "The Rust core of IduEdu reads ``.osm.pbf`` files with no further dependen
 msgstr "Rust-ядро IduEdu читает файлы ``.osm.pbf`` без других зависимостей. Читается только ``.osm.pbf``; файлы ``.osm`` или ``.opl`` сначала преобразуйте, например командой ``osmium cat city.osm -o city.osm.pbf``."
 
 msgid "The environment variables ``IDUEDU_OSM_SOURCE=pbf`` and ``IDUEDU_PBF_PATH=/data/city.osm.pbf`` do the same at import time. In pbf mode the Overpass cache is not used and ``overpass_date`` is ignored: the file is the snapshot, and :func:`snapshot_time` returns the moment it reflects, read from its header (``osmosis_replication_timestamp``, set in Geofabrik extracts)."
-msgstr "Переменные окружения ``IDUEDU_OSM_SOURCE=pbf`` и ``IDUEDU_PBF_PATH=/data/city.osm.pbf`` делают то же при импорте. В режиме pbf кэш Overpass не используется, а ``overpass_date`` игнорируется: файл сам является снимком, и :func:`snapshot_time` возвращает момент, который он отражает, из его заголовка (``osmosis_replication_timestamp``, задаётся в выгрузках Geofabrik)."
+msgstr "Переменные окружения ``IDUEDU_OSM_SOURCE=pbf`` и ``IDUEDU_PBF_PATH=/data/city.osm.pbf`` делают то же при импорте. В режиме pbf кеш Overpass не используется, а ``overpass_date`` игнорируется: файл сам является снимком, и :func:`snapshot_time` возвращает момент, который он отражает, из его заголовка (``osmosis_replication_timestamp``, задаётся в выгрузках Geofabrik)."
 
 msgid "Downloading from Geofabrik"
 msgstr "Загрузка из Geofabrik"
@@ -103,13 +102,13 @@ msgid ":func:`download_osm_pbf` takes the territory in the same form as the buil
 msgstr ":func:`download_osm_pbf` принимает территорию в том же виде, что и построители, и возвращает небольшой файл этой территории. Она выбирает наименьшую выгрузку `Geofabrik <https://download.geofabrik.de/>`__, покрывающую территорию, скачивает её один раз (прерванное скачивание продолжается, а сумма md5, публикуемая Geofabrik, проверяется) и вырезает территорию функцией :func:`split_by_polygons`. :func:`use_pbf` принимает те же аргументы, скачивает файл и читает из него внутри блока."
 
 msgid "With ``region`` the boundary of ``osm_id`` is read from the extract and no Overpass request is made; without it the boundary is fetched once through Overpass to choose the extract. ``territory`` needs neither. Extracts and cut files are cached under ``config.overpass_cache_dir`` (``geofabrik/`` and ``geofabrik/territories/``). An existing cut file is returned without a download, and a cached extract is reused until ``update=True`` asks for the newer file of Geofabrik. :func:`geofabrik_regions` lists the extracts with their outlines, and :func:`find_geofabrik_region` names the smallest one that covers a territory."
-msgstr "С ``region`` граница ``osm_id`` читается из выгрузки, и запрос к Overpass не делается; без него граница один раз запрашивается через Overpass, чтобы выбрать выгрузку. ``territory`` не нужно ни то ни другое. Выгрузки и вырезанные файлы кэшируются в ``config.overpass_cache_dir`` (``geofabrik/`` и ``geofabrik/territories/``). Существующий вырезанный файл возвращается без скачивания, а кэшированная выгрузка используется, пока ``update=True`` не запросит более новый файл Geofabrik. :func:`geofabrik_regions` перечисляет выгрузки с их контурами, а :func:`find_geofabrik_region` называет наименьшую, покрывающую территорию."
+msgstr "С ``region`` граница ``osm_id`` читается из выгрузки, и запрос к Overpass не делается; без него граница один раз запрашивается через Overpass, чтобы выбрать выгрузку. ``territory`` не нужно ни то ни другое. Выгрузки и вырезанные файлы кешируются в ``config.overpass_cache_dir`` (``geofabrik/`` и ``geofabrik/territories/``). Существующий вырезанный файл возвращается без скачивания, а кешированная выгрузка используется, пока ``update=True`` не запросит более новый файл Geofabrik. :func:`geofabrik_regions` перечисляет выгрузки с их контурами, а :func:`find_geofabrik_region` называет наименьшую, покрывающую территорию."
 
 msgid "Per-city files from a regional extract"
 msgstr "Файлы городов из региональной выгрузки"
 
-msgid "A query to a country-sized file scans all of it for every territory. :func:`split_by_polygons` cuts it into small city files in one pass, for all cities of the region at once:"
-msgstr "Запрос к файлу размером со страну просматривает его целиком для каждой территории. :func:`split_by_polygons` за один проход режет его на небольшие файлы городов, сразу для всех городов региона:"
+msgid "A query scans the entire country-sized file for each territory. :func:`split_by_polygons` extracts the city files from the regional extract in one pass:"
+msgstr "Для каждой территории запрос просматривает файл размером со страну целиком. Функция :func:`split_by_polygons` извлекает файлы городов из региональной выгрузки за один проход:"
 
 msgid "Each city file keeps, complete and with their tags:"
 msgstr "Каждый файл города сохраняет полностью и с тегами:"
@@ -141,8 +140,8 @@ msgstr "Точки на границе полигона считаются вн�
 msgid "Only tag filters are supported (``[\"k\"]``, ``[!\"k\"]``, ``[\"k\"=\"v\"]``, ``[\"k\"!=\"v\"]``, ``[\"k\"~\"re\"]``, ``[\"k\"!~\"re\"]``, with an optional ``,i`` flag on regular expressions); other Overpass syntax in ``custom_filter`` raises :class:`~iduedu.osm_pbf.UnsupportedFilterError`. Regular expressions use the Python ``re`` module."
 msgstr "Поддерживаются только фильтры по тегам (``[\"k\"]``, ``[!\"k\"]``, ``[\"k\"=\"v\"]``, ``[\"k\"!=\"v\"]``, ``[\"k\"~\"re\"]``, ``[\"k\"!~\"re\"]``, с необязательным флагом ``,i`` для регулярных выражений); другой синтаксис Overpass в ``custom_filter`` вызывает :class:`~iduedu.osm_pbf.UnsupportedFilterError`. Регулярные выражения используют модуль Python ``re``."
 
-msgid "Data missing from the file cannot be found: members of a relation that are not in the file have no geometry. Use :func:`split_by_polygons` or a complete regional extract, and avoid a tight clip."
-msgstr "Данные, которых нет в файле, найти нельзя: члены отношения, отсутствующие в файле, не имеют геометрии. Используйте :func:`split_by_polygons` или полную региональную выгрузку и избегайте узкой обрезки."
+msgid "Relation members missing from the file have no geometry. Use :func:`split_by_polygons` or a complete regional extract, and avoid a tight clip."
+msgstr "У участников отношения, отсутствующих в файле, нет геометрии. Используйте :func:`split_by_polygons` или полную региональную выгрузку и избегайте обрезки вплотную к границе территории."
 
 msgid ":func:`split_by_polygons` selects ways by location only when they carry one of ``way_keys``; a ``custom_filter`` on other keys needs ``way_keys=None`` (or a list that includes them) when the city files are cut."
 msgstr ":func:`split_by_polygons` отбирает линии по положению, только если у них есть один из ``way_keys``; ``custom_filter`` по другим ключам требует ``way_keys=None`` (или списка, который их включает) при нарезке файлов городов."
@@ -156,7 +155,6 @@ msgstr ":py:obj:`get_4326_boundary <iduedu.get_4326_boundary>`"
 msgid "Normalize a territory boundary to a single EPSG:4326 Polygon."
 msgstr "Приводит границу территории к одному полигону Polygon в EPSG:4326."
 
-# | msgid ":py:obj:`download_osm_pbf <iduedu.download_osm_pbf>`"
 msgid ":py:obj:`load_example <iduedu.load_example>`"
 msgstr ":py:obj:`load_example <iduedu.load_example>`"
 
@@ -239,10 +237,10 @@ msgid "A file reflects one moment; for another date, download a newer extract or
 msgstr "Файл отражает один момент; для другой даты скачайте более новую выгрузку или используйте ``config.set_overpass_date`` с Overpass."
 
 msgid "The Geofabrik extract of a large region is a large download (about 650 MB for the Northwestern Federal District of Russia); it is downloaded once and cached."
-msgstr "Выгрузка Geofabrik для большого региона — это большой файл (около 650 МБ для Северо-Западного федерального округа России); он скачивается один раз и кэшируется."
+msgstr "Выгрузка Geofabrik для большого региона — это большой файл (около 650 МБ для Северо-Западного федерального округа России); он скачивается один раз и кешируется."
 
-msgid "Graphs from Overpass and from a file of a different date differ by the edits made between them."
-msgstr "Графы из Overpass и из файла другой даты различаются на правки, сделанные между ними."
+msgid "Graphs from Overpass and a file of a different date reflect any OpenStreetMap edits between the two snapshots."
+msgstr "В графах из Overpass и из файла с другой датой отражаются правки OpenStreetMap, внесённые между двумя снимками."
 
 msgid "Example notebook"
 msgstr "Пример в блокноте"

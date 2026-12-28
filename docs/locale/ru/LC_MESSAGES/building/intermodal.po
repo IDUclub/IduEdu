@@ -26,8 +26,8 @@ msgstr "Интермодальные графы"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid "An intermodal graph lets a route walk to a stop, wait, ride, change and walk on to the destination. It joins a walk graph and a public-transport graph at the platforms: every platform is attached to the nearest walkable street, so the shortest path decides by itself where walking ends and riding begins."
-msgstr "Интермодальный граф позволяет маршруту дойти до остановки, подождать, проехать, пересесть и дойти до цели. Он соединяет пешеходный граф и граф общественного транспорта на платформах: каждая платформа присоединяется к ближайшей пешеходной улице, и кратчайший путь сам решает, где кончается ходьба и начинается поездка."
+msgid "An intermodal graph represents trips that combine walking, waiting, riding, and transfers. It joins the walk and public-transport graphs by attaching platforms to the nearest walkable street. The shortest-path search can then choose where to board or alight."
+msgstr "Интермодальный граф описывает поездки, которые сочетают ходьбу, ожидание, проезд и пересадки. Он объединяет пешеходный граф и граф общественного транспорта, присоединяя платформы к ближайшим улицам, доступным для ходьбы. При поиске кратчайшего пути можно выбрать, где сесть и где выйти."
 
 msgid "Function"
 msgstr "Функция"
@@ -80,8 +80,8 @@ msgstr "``keep_largest_subgraph``"
 msgid "Keep the largest connected component of the joined graph. Public-transport nodes dropped with smaller components are logged by type, because they mean that a mode lost its connection to the streets."
 msgstr "Сохранить наибольшую компоненту связности объединённого графа. Узлы общественного транспорта, отброшенные вместе с меньшими компонентами, записываются в журнал по типам: это значит, что вид транспорта потерял связь с улицами."
 
-msgid "Both graphs must be in the same CRS. :func:`get_intermodal_graph` builds them for the same territory, so they are; for :func:`join_pt_walk_graph` pass the CRS of the walk graph to the second builder."
-msgstr "Оба графа должны быть в одной системе координат. :func:`get_intermodal_graph` строит их для одной территории, поэтому так и есть; для :func:`join_pt_walk_graph` передайте систему координат пешеходного графа второму построителю."
+msgid "Both graphs must use the same CRS. :func:`get_intermodal_graph` uses a common CRS when it builds both for the same territory. When preparing graphs for :func:`join_pt_walk_graph`, pass the walk graph's CRS to the public-transport builder."
+msgstr "Оба графа должны быть в одной системе координат. Функция :func:`get_intermodal_graph` строит оба графа для одной территории в общей системе координат. При подготовке графов для :func:`join_pt_walk_graph` передайте систему координат пешеходного графа построителю графа общественного транспорта."
 
 msgid "Method"
 msgstr "Метод"
@@ -92,23 +92,23 @@ msgstr "Строятся два графа; :func:`get_intermodal_graph` зап�
 msgid "The walk graph is made directed, with every walking edge in both directions, because public-transport edges have a direction."
 msgstr "Пешеходный граф делается ориентированным, с каждым пешеходным ребром в обоих направлениях, потому что у рёбер общественного транспорта есть направление."
 
-msgid "Every platform-like node of the public-transport graph (``platform``, ``subway_entry_exit``, ``station_entry_exit``) is projected onto the nearest walking edge within ``max_dist`` with :func:`project_objects2urban_graph`. The pieces share the original walking edge's length and time in proportion to their geometric lengths. With ``add_link_edge``, a link edge at walking speed joins the platform to the projection point."
-msgstr "Каждый узел графа общественного транспорта, похожий на платформу (``platform``, ``subway_entry_exit``, ``station_entry_exit``), проецируется на ближайшее пешеходное ребро в пределах ``max_dist`` функцией :func:`project_objects2urban_graph`. Длина и время прохождения исходного пешеходного ребра распределяются между фрагментами пропорционально их геометрической длине. С ``add_link_edge`` соединительное ребро со скоростью пешехода связывает платформу с точкой проекции."
+msgid "Every platform-like node of the public-transport graph (``platform`` and the entrances and exits of stations and the subway) is projected onto the nearest walking edge within ``max_dist`` with :func:`project_objects2urban_graph`. The pieces share the original walking edge's length and time in proportion to their geometric lengths. With ``add_link_edge``, a link edge at walking speed joins the platform to the projection point."
+msgstr "Функция :func:`project_objects2urban_graph` проецирует каждый узел, выполняющий роль платформы в графе общественного транспорта (``platform``, входы и выходы станций и метро), на ближайшее пешеходное ребро в пределах ``max_dist``. Длина и время прохождения исходного ребра распределяются между фрагментами пропорционально их геометрической длине. При ``add_link_edge`` соединительное ребро со скоростью пешехода связывает платформу с точкой проекции."
 
-msgid "Projected platforms take the ids of their walk nodes and keep their attributes; the other public-transport nodes get new ids after those of the walk graph. Public-transport edges are renumbered to match, and the two edge tables are joined."
-msgstr "Спроецированные платформы получают id своих пешеходных узлов и сохраняют свои атрибуты; остальные узлы общественного транспорта получают новые id после id пешеходного графа. Рёбра общественного транспорта перенумеровываются соответственно, и две таблицы рёбер объединяются."
+msgid "Projected platforms take the ids of their walk nodes and keep their attributes; the other public-transport nodes keep their ids and get new ones only where the walk graph already uses the same id. Public-transport edges are renumbered to match, and the two edge tables are joined."
+msgstr "Спроецированные платформы получают идентификаторы соответствующих пешеходных узлов и сохраняют свои атрибуты. У остальных узлов общественного транспорта идентификаторы меняются только при совпадении с идентификатором в пешеходном графе. Идентификаторы в рёбрах общественного транспорта обновляются с учётом этих изменений, после чего таблицы рёбер объединяются."
 
 msgid "With ``keep_largest_subgraph`` the largest connected component is kept."
 msgstr "С ``keep_largest_subgraph`` сохраняется наибольшая компонента связности."
 
-msgid "Waiting is part of the graph: a ``boarding`` edge from a platform to a route carries the wait of that route, so a change between routes costs a walk between platforms, where needed, and a new wait (:doc:`public_transport`)."
-msgstr "Ожидание входит в граф: ребро ``boarding`` от платформы к маршруту несёт ожидание этого маршрута, поэтому пересадка между маршрутами стоит перехода между платформами, где он нужен, и нового ожидания (:doc:`public_transport`)."
+msgid "A ``boarding`` edge from a platform to a route carries that route's waiting time. A transfer therefore includes a new wait and, where needed, a walk between platforms (:doc:`public_transport`)."
+msgstr "Ребро ``boarding`` от платформы к маршруту учитывает время ожидания этого маршрута. Поэтому пересадка включает новое ожидание и, при необходимости, переход между платформами пешком (:doc:`public_transport`)."
 
 msgid "Outputs"
 msgstr "Результаты"
 
-msgid "A directed :class:`UrbanGraph` of type ``intermodal`` whose edges have ``type`` ``walk`` or a public-transport type, and ``oneway``. Every walking edge is stored once per direction. Routing functions work on it like on any other graph, by ``time_min`` for travel times. For Vasilyevsky Island the joined graph has 23 665 nodes and 32 329 edges, with all 251 platforms attached to the streets."
-msgstr "Ориентированный :class:`UrbanGraph` типа ``intermodal``, рёбра которого имеют ``type`` ``walk`` или тип общественного транспорта, а также ``oneway``. Каждое пешеходное ребро хранится по одному разу на направление. Функции маршрутизации работают с ним как с любым другим графом, по ``time_min`` для времени в пути. Для Васильевского острова объединённый граф содержит 23 665 узлов и 32 329 рёбер, и все 251 платформы присоединены к улицам."
+msgid "Both functions return a directed :class:`UrbanGraph` of type ``intermodal``. Edges have ``oneway`` and a ``type`` of ``walk`` or a public-transport type. The graph stores every walking edge once per direction. Routing functions use ``time_min`` to compute travel times, as on other graphs. For Vasilyevsky Island the joined graph has 23 665 nodes and 32 329 edges, with all 251 platforms attached to the streets."
+msgstr "Обе функции возвращают ориентированный :class:`UrbanGraph` типа ``intermodal``. У рёбер есть ``oneway`` и ``type`` со значением ``walk`` или типом общественного транспорта. Каждое пешеходное ребро хранится по одному разу для каждого направления. Функции маршрутизации вычисляют время в пути по ``time_min``, как и на других графах. Для Васильевского острова объединённый граф содержит 23 665 узлов и 32 329 рёбер. К улицам присоединены все платформы (251)."
 
 msgid "Functions"
 msgstr "Функции"
@@ -137,8 +137,8 @@ msgstr "Слева: объединённый граф вокруг станци�
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "Boarding waits are averages; the graph does not know when the next departure leaves."
-msgstr "Время ожидания посадки — среднее; граф не знает, когда уходит следующий рейс."
+msgid "Average boarding waits do not specify the time of the next departure."
+msgstr "По среднему времени ожидания посадки нельзя узнать время следующего отправления."
 
 msgid "A platform farther than ``max_dist`` from any walkable street stays unconnected and, with ``keep_largest_subgraph``, is dropped with its routes when nothing else connects them."
 msgstr "Платформа дальше ``max_dist`` от любой пешеходной улицы остаётся неприсоединённой и с ``keep_largest_subgraph`` отбрасывается вместе со своими маршрутами, если их больше ничто не связывает."

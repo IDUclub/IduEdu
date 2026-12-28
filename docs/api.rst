@@ -110,8 +110,8 @@ Routing
 Network analysis
 ----------------
 
-:doc:`analysis/statistics`, :doc:`analysis/objects`, :doc:`analysis/centrality`, :doc:`analysis/flows`,
-:doc:`analysis/steiner`, :doc:`analysis/elevation`
+:doc:`analysis/statistics`, :doc:`analysis/objects`, :doc:`analysis/centrality`, :doc:`analysis/flows`, :doc:`analysis/realistic_walks`,
+:doc:`analysis/trips`, :doc:`analysis/steiner`, :doc:`analysis/elevation`
 
 .. autosummary::
     :nosignatures:
@@ -128,6 +128,12 @@ Network analysis
     centrality
     edge_betweenness
     assign_flows
+    find_courtyards
+    add_felt_cost
+    assign_trips
+    assign_traffic
+    add_road_capacity
+    TripFlows
     SteinerTree
     steiner_tree
     steiner_tree_csr

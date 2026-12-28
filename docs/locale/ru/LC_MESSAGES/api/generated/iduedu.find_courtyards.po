@@ -1,0 +1,56 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-27 23:38+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.find\\_courtyards"
+msgstr "iduedu.find\\_courtyards"
+
+msgid "Find the edges that run through courtyards: behind the buildings, out of sight of any street."
+msgstr "Находит рёбра, которые идут дворами: за домами, откуда не видно ни одной улицы."
+
+msgid "OpenStreetMap uses ``footway`` for both courtyard paths and pavements. A place on an edge is taken for a courtyard when a building stands within ``building_distance`` and no street can be seen within ``street_distance``, that is, the straight line to the nearest street crosses a building or there is no such street. An edge qualifies when more than half of its sample points, spaced 20 m apart, qualify."
+msgstr "В OpenStreetMap тег ``footway`` обозначает и дворовые дорожки, и тротуары. Точка на ребре считается дворовой, если в пределах ``building_distance`` есть здание, а в пределах ``street_distance`` не видно ни одной улицы. Это означает, что прямая до ближайшей улицы пересекает здание или такой улицы в пределах заданного расстояния нет. Ребро считается дворовым, если условие выполняется более чем для половины точек, взятых на ребре с шагом 20 м."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Walking graph in a metric CRS."
+msgstr "Пешеходный граф в метрической системе координат."
+
+msgid "Building footprints in any CRS."
+msgstr "Контуры зданий в любой системе координат."
+
+# with
+msgid "More streets, as a drive graph or lines in any CRS; rows with a ``highway`` column are limited to street classes, from ``motorway`` to ``living_street`` and ``pedestrian``. The edges of ``urban_graph`` of these classes always count. They leave out streets whose pavements are drawn separately: pass the drive graph of the same place."
+msgstr "Дополнительные улицы: автомобильный граф или линии в любой CRS; строки со столбцом ``highway`` ограничиваются классами улиц, от ``motorway`` до ``living_street`` и ``pedestrian``. Рёбра ``urban_graph`` этих классов учитываются всегда. В них нет улиц, тротуары которых нарисованы отдельно: передайте автомобильный граф того же места."
+
+msgid "How far a street may be, in metres."
+msgstr "На каком расстоянии может быть улица, в метрах."
+
+msgid "How near a building must be, in metres. Paths in parks have none."
+msgstr "Как близко должно стоять здание, в метрах. Рядом с дорожками в парках зданий нет."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.Series\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.Series\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "Boolean Series indexed like ``edges_gdf``."
+msgstr "Логический Series с индексом ``edges_gdf``."
+

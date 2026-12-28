@@ -168,7 +168,7 @@ def get_bike_graph(  # pylint: disable=too-many-locals
             junction; segments are merged only when they carry the same tags.
         clip_by_territory (bool): If True, clips edges by the exact boundary geometry before graph construction.
         keep_largest_subgraph (bool): If True, returns only the largest strongly connected component.
-        bike_speed (float): Cycling speed on flat ground in meters per minute.
+        bike_speed (float): Cycling speed on flat ground in metres per minute.
         max_lts (int | None): Keep only edges with a level of traffic stress up to this one, for example 2 for
             the network that most adults are willing to ride.
         allow_footways (bool): If True, footways and pedestrian streets are used also without an explicit

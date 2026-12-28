@@ -32,24 +32,16 @@ msgstr "Идентификатор начального узла графа."
 msgid "Graph id of the end node."
 msgstr "Идентификатор конечного узла графа."
 
-msgid "Edge cost column: time_min (minutes) or length_meter (meters)."
+msgid "Edge cost column: time_min (minutes) or length_meter (metres)."
 msgstr "Столбец стоимости рёбер: time_min (минуты) или length_meter (метры)."
 
 msgid "Inclusive maximum cost, or None for no limit."
 msgstr "Наибольшая стоимость включительно или None без ограничения."
 
-# | msgid "``bidirectional`` (default) searches from both ends at once and
 # stops
-# | where they meet. ``astar`` searches from the start towards the
 # straight-line
-# | direction of the end; it needs point geometries of the nodes. ``alt`` is
 # A*
-# | with an estimate from the costs to and from a few landmark nodes; their
-# | tables are built on the first call and kept with the graph, so it pays off
-# | for many queries on one graph. ``dijkstra`` is a one-sided search that
-# | at the end. All return a shortest path; they differ in speed only, and a
 # tie
-# | between paths of equal cost may be resolved differently."
 msgid "``auto`` picks bidirectional for static costs and Dijkstra for a timetable. ``bidirectional`` searches from both ends with static costs and stops where they meet. ``astar`` searches from the start towards the straight-line direction of the end; it needs point geometries of the nodes. ``alt`` is A* with an estimate from the costs to and from a few landmark nodes; their tables are built on the first call and kept with the graph, so it pays off for many queries on one graph. ``dijkstra`` is a one-sided search that stops at the end. All return a shortest path; they differ in speed only, and a tie between paths of equal cost may be resolved differently. With a timetable, A* uses minimum run times and ALT builds its landmark tables with the same travel times and zero boarding costs."
 msgstr "``auto`` выбирает двунаправленный поиск для статических стоимостей и алгоритм Дейкстры для расписания. ``bidirectional`` ищет сразу с обоих концов по статическим стоимостям и останавливается там, где поиски встретились. ``astar`` ищет от начала, предпочитая направление на конечную точку по прямой; ему нужны точечные геометрии узлов. ``alt`` — A* с оценкой по стоимостям до нескольких узлов-ориентиров и от них; их таблицы строятся при первом вызове и хранятся вместе с графом, поэтому метод выгоден при многих запросах к одному графу. ``dijkstra`` — поиск с одной стороны, который останавливается на конечном узле. Все методы возвращают кратчайший путь и отличаются только скоростью; из нескольких путей равной стоимости разные методы могут выбрать разные. С расписанием A* использует минимальное время в пути, а ALT строит таблицы ориентиров по тем же временам в пути и с нулевой стоимостью посадки."
 
@@ -67,6 +59,13 @@ msgstr "Минимальное время в минутах перед кажд�
 
 msgid "Reserved for window statistics. Point-to-point searches take a single time."
 msgstr "Зарезервирован для статистики по окну. Поиск между двумя точками принимает одно время."
+
+# nodes
+msgid "Price of one turn in the units of ``weight``: 30 with ``length_meter`` makes a turn as unwelcome as 30 more metres. Turns at nodes and bends inside an edge count alike, bends within 15 m, as at a crossing, count as one; costs and ``cutoff`` include them. None (default) makes turns free. Not with a timetable, ``astar`` or ``alt``."
+msgstr "Цена одного поворота в единицах ``weight``: 30 при ``length_meter`` делает поворот таким же нежелательным, как 30 лишних метров. Повороты в узлах и изгибы внутри ребра считаются одинаково, изгибы в пределах 15 м, как на переходе через улицу, считаются за один; стоимости и ``cutoff`` их включают. При None (по умолчанию) повороты бесплатны. Нельзя сочетать с расписанием, ``astar`` и ``alt``."
+
+msgid "Smallest change of direction that counts as a turn, in degrees."
+msgstr "Наименьшее изменение направления, которое считается поворотом, в градусах."
 
 msgid "Returns"
 msgstr "Результат"

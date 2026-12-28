@@ -26,8 +26,8 @@ msgstr "Объекты вокруг точек отправления"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid "These functions answer what lies near a place along the network: the nearest school of every home, the number of residents within a 10-minute walk of every street corner, how mixed the shops around a station are."
-msgstr "Эти функции отвечают на вопрос, что лежит рядом с местом по сети: ближайшая школа для каждого дома, число жителей в 10 минутах ходьбы от каждого перекрёстка, насколько разнообразны магазины вокруг станции."
+msgid "These functions measure access along the network from each origin. For example, you can find the closest school to each home, count residents within a 10-minute walk of each street corner, or measure shop diversity around each station."
+msgstr "Эти функции оценивают доступность объектов по сети из каждой точки отправления. Например, можно найти ближайшую школу для каждого дома, посчитать жителей в пределах 10 минут ходьбы от каждого перекрёстка или оценить разнообразие магазинов вокруг каждой станции."
 
 msgid "Function"
 msgstr "Функция"
@@ -56,22 +56,11 @@ msgstr "Число категорий, энтропия Шеннона и чис
 msgid "Inputs"
 msgstr "Входные данные"
 
-# | msgid "Origins and objects are graph nodes. They are given as node ids
-# | (``origins_nodes``, ``object_nodes``) or as tables (``gdf_origins``,
-# | ``gdf_objects``). A table with a ``graph_node_id`` column (the name is set
-# | by ``graph_node_column``) is used as is; otherwise every geometry is
-# matched
-# | to its nearest graph node by its representative point, a point inside the
-# | geometry. Travel costs are measured between those nodes. To measure from
-# the
-# | entrance of a building on the nearest street, insert the objects into the
-# | graph with :func:`project_objects2urban_graph` first (see
-# | :doc:`../graph/operations`)."
-msgid "Origins and objects are graph nodes. They are given as node ids (``origin_nodes``, ``object_nodes``) or as tables (``gdf_origins``, ``gdf_objects``). A table with a ``graph_node_id`` column (the name is set by ``graph_node_column``) is used as is; otherwise every geometry is matched to its nearest graph node by its representative point, a point inside the geometry. Travel costs are measured between those nodes. To measure from the entrance of a building on the nearest street, insert the objects into the graph with :func:`project_objects2urban_graph` first (see :doc:`../graph/operations`)."
-msgstr "Точки отправления и объекты — это узлы графа. Они задаются id узлов (``origin_nodes``, ``object_nodes``) или таблицами (``gdf_origins``, ``gdf_objects``). Таблица со столбцом ``graph_node_id`` (имя задаёт ``graph_node_column``) используется как есть; иначе каждая геометрия сопоставляется с ближайшим узлом графа по своей представительной точке, точке внутри геометрии. Стоимости пути измеряются между этими узлами. Чтобы мерить от входа в здание на ближайшей улице, сначала вставьте объекты в граф функцией :func:`project_objects2urban_graph` (см. :doc:`../graph/operations`)."
+msgid "Supply origins and objects as node ids (``origin_nodes``, ``object_nodes``) or as tables (``gdf_origins``, ``gdf_objects``). If a table has a ``graph_node_id`` column (named by ``graph_node_column``), the functions use those nodes. Otherwise, they match each geometry to the node nearest its representative point, which lies inside the geometry. Travel costs are measured between those nodes. To measure from the entrance of a building on the nearest street, insert the objects into the graph with :func:`project_objects2urban_graph` first (see :doc:`../graph/operations`)."
+msgstr "Задайте точки отправления и объекты идентификаторами узлов (``origin_nodes``, ``object_nodes``) или таблицами (``gdf_origins``, ``gdf_objects``). Если в таблице есть столбец ``graph_node_id`` (имя задаёт ``graph_node_column``), функции используют указанные в нём узлы. Иначе для каждой геометрии функции находят узел, ближайший к её представительной точке, которая лежит внутри геометрии. Стоимость пути измеряется между найденными узлами. Чтобы вести расчёт от входа в здание на ближайшей улице, сначала вставьте объекты в граф функцией :func:`project_objects2urban_graph` (см. :doc:`../graph/operations`)."
 
-msgid "``weight`` is ``time_min`` (minutes, the default) or ``length_meter`` (metres), and ``cutoff`` is inclusive in the same units. ``direction=\"from\"`` measures the way from the origin to the object and ``direction=\"to\"`` the way back. The two differ on directed graphs, such as a drive graph with one-way streets or an intermodal graph with boarding waits."
-msgstr "``weight`` — это ``time_min`` (минуты, по умолчанию) или ``length_meter`` (метры), а ``cutoff`` включает границу и задаётся в тех же единицах. ``direction=\"from\"`` измеряет путь от точки отправления к объекту, а ``direction=\"to\"`` — обратный. Они различаются на ориентированных графах, например на автомобильном графе с односторонними улицами или на интермодальном графе с ожиданием посадки."
+msgid "``weight`` is ``time_min`` (minutes, the default) or ``length_meter`` (metres), and ``cutoff`` is inclusive in the same units. ``direction=\"from\"`` measures travel from origins to objects, and ``direction=\"to\"`` measures travel from objects to origins. The directions differ on directed graphs, such as a drive graph with one-way streets or an intermodal graph with boarding waits."
+msgstr "Параметр ``weight`` принимает ``time_min`` (минуты, по умолчанию) или ``length_meter`` (метры). Порог ``cutoff`` задаётся в тех же единицах и включает граничное значение. При ``direction=\"from\"`` стоимость пути измеряется от точек отправления к объектам, при ``direction=\"to\"`` от объектов к точкам отправления. Стоимости могут различаться на ориентированных графах, например на автомобильном графе с односторонними улицами или интермодальном графе с ожиданием посадки."
 
 msgid "On a graph with a timetable, ``departure_time`` or ``arrival_time`` (a time or a window with ``stat``) and ``max_transfers`` make the searches follow the trips (see :doc:`../routing/timetable`). With ``direction=\"from\"`` the departure is from the origins and the arrival at the objects; with ``direction=\"to\"`` the reverse. Sums over a window are reduced with ``stat``, so ``\"mean\"`` gives the time-averaged count; :func:`nearest_objects` takes a single time only."
 msgstr "На графе с расписанием параметры ``departure_time`` или ``arrival_time`` (одно время или окно с ``stat``) и ``max_transfers`` задают поиск с учётом рейсов (см. :doc:`../routing/timetable`). При ``direction=\"from\"`` отправляются из исходных точек и прибывают к объектам, при ``direction=\"to\"`` — наоборот. Суммы для отдельных моментов окна сводятся с помощью ``stat``, поэтому ``\"mean\"`` даёт среднее по времени число объектов. :func:`nearest_objects` принимает только одно время."
@@ -88,8 +77,8 @@ msgstr ":func:`nearest_objects` запускает один поиск от ка
 msgid "Sums within a travel cost"
 msgstr "Суммы в пределах стоимости пути"
 
-msgid ":func:`aggregate_objects` adds up the objects within ``cutoff`` of every origin. It searches from the smaller side. With fewer origins than objects, one cut-off search from every origin collects the objects it settles. With fewer objects, one search from every object runs on the reversed graph and hands the values of the object to every origin it reaches. Both give the same numbers. Several cutoffs are computed from the same searches. Many origins close to each other share searches as in :func:`centrality`."
-msgstr ":func:`aggregate_objects` суммирует объекты в пределах ``cutoff`` от каждой точки отправления. Поиск идёт с меньшей стороны. Если точек отправления меньше, чем объектов, один поиск с отсечкой от каждой точки собирает найденные объекты. Если объектов меньше, один поиск от каждого объекта идёт по обращённому графу и передаёт значения объекта каждой достигнутой точке отправления. Оба способа дают одинаковые числа. Несколько отсечек считаются по одним и тем же поискам. Многие близкие друг к другу точки отправления делят поиски, как в :func:`centrality`."
+msgid ":func:`aggregate_objects` adds up the objects within ``cutoff`` of every origin. It searches from the smaller side. With fewer origins than objects, the function searches from each origin and collects objects within the cutoff. With fewer objects, the function searches from each object on the reversed graph and adds its values to each origin it reaches. Both search directions produce the same results, and the function uses the same searches for several cutoffs. Many origins close to each other share searches as in :func:`centrality`."
+msgstr "Функция :func:`aggregate_objects` суммирует значения объектов в пределах ``cutoff`` от каждой точки отправления. Направление поиска зависит от того, чего меньше: точек отправления или объектов. Если точек отправления меньше, функция ищет от каждой точки и собирает объекты в пределах порога. Если объектов меньше, функция ищет от каждого объекта по обращённому графу и прибавляет значения объекта к итогам каждой достигнутой точки отправления. Оба направления поиска дают одинаковый результат, и для нескольких порогов функция использует одни и те же поиски. Для большого числа близких друг к другу точек отправления часть вычислений выполняется совместно, как в :func:`centrality`."
 
 msgid "With ``decay`` every object counts with a weight that falls with its travel cost ``d``:"
 msgstr "С ``decay`` каждый объект учитывается с весом, который убывает со стоимостью пути до него ``d``:"
@@ -163,8 +152,8 @@ msgstr "Индекс как у точек отправления; для каж�
 msgid "Indexed like the origins; for every cutoff ``c`` the columns ``richness_c``, ``shannon_c`` and ``hill_c``"
 msgstr "Индекс как у точек отправления; для каждой отсечки ``c`` столбцы ``richness_c``, ``shannon_c`` и ``hill_c``"
 
-msgid "On the walk graph of Vasilyevsky Island (22 289 nodes), the residents of 433 homes within 5, 10 and 15 minutes of every node take 0.03 s on 16 threads, and the three nearest of 251 public-transport platforms for 1 258 buildings take 0.01 s."
-msgstr "На пешеходном графе Васильевского острова (22 289 узлов) жители 433 домов в пределах 5, 10 и 15 минут от каждого узла считаются за 0,03 с в 16 потоках, а три ближайшие из 251 остановочной платформы для 1 258 зданий — за 0,01 с."
+msgid "On the walk graph of Vasilyevsky Island (22 289 nodes), counting residents of 433 homes within 5, 10, and 15 minutes of every node takes 0.03 s on 16 threads. Finding the three nearest of 251 public-transport platforms for 1 258 buildings takes 0.01 s."
+msgstr "На пешеходном графе Васильевского острова (22 289 узлов) подсчёт жителей 433 домов в пределах 5, 10 и 15 минут от каждого узла занимает 0,03 с в 16 потоках. Поиск трёх ближайших из 251 остановочной платформы для 1 258 зданий занимает 0,01 с."
 
 msgid "Functions"
 msgstr "Функции"

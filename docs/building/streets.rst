@@ -72,9 +72,9 @@ Inputs
    every node can be reached from every other.
 
 ``network_type`` and ``custom_filter``
-   The Overpass way filter. ``"drive"`` reads the roads for cars, ``"drive_service"`` adds service roads,
-   ``"walk"`` reads every way a pedestrian may use, ``"bike"`` every way a bicycle may use. ``"custom"`` takes
-   your own filter in ``custom_filter``.
+   The Overpass way filter. ``"drive"`` reads roads for cars and excludes bus-only roads. ``"drive_service"``
+   adds service roads. ``"walk"`` reads every way a pedestrian may use, and ``"bike"`` reads every way a bicycle
+   may use. ``"custom"`` takes your own filter in ``custom_filter``.
 
 ``osm_edge_tags``
    The OSM tags kept as edge columns; by default those of ``config.drive_useful_edges_attr``,
@@ -86,15 +86,14 @@ Method
 Edges and tags
 ~~~~~~~~~~~~~~
 
-Every OSM way is cut into its straight segments, and the drive and bike graphs get the direction of every segment
-from the ``oneway`` tag. With ``simplify=True`` the segments are joined back into edges at the points where exactly
-two segments meet, carry the same values of every tag the builder reads and their directions agree. Segments of
-ways open both ways always agree: where two such ways are drawn head to head or tail to tail, one of them is
-written the other way round (its ends swap and its line is reversed), so the edge stays one continuous line from
-``u`` to ``v``. Segments of one-way ways are joined only where one ends and the next starts, and never with
-segments of two-way ways. An edge therefore runs from junction to junction and ends earlier wherever a tag
-changes, so it always has the tags of all its ways and never a mix of different ways. The merging runs in the
-Rust core, in the same kernel as :func:`simplify_graph`.
+Every OSM way is cut into its straight segments, and the drive and bike graphs get the direction of every segment from
+the ``oneway`` tag. With ``simplify=True``, the builder merges segments at points where exactly two meet, provided their
+directions agree and all tags the builder reads have the same values. Segments of ways open both ways always agree:
+where two such ways are drawn head to head or tail to tail, one of them is written the other way round (its ends swap
+and its line is reversed), so the edge stays one continuous line from ``u`` to ``v``. Segments of one-way ways are
+joined only where one ends and the next starts, and never with segments of two-way ways. An edge therefore runs between
+junctions unless a tag changes before the next junction. The merging runs in the Rust core, in the same kernel as
+:func:`simplify_graph`.
 
 The builder reads three groups of tags:
 
@@ -131,19 +130,19 @@ split where the speed limit or the road class changes.
 Drive graphs
 ~~~~~~~~~~~~
 
-The speed of an edge is the number in its ``maxspeed`` tag, or the default speed of its ``highway`` class:
-110 km/h on motorways, 90 km/h on trunk roads and on motorway and trunk links, 60 km/h on primary, secondary and
-tertiary roads and their links, 40 km/h on residential and unclassified streets and 20 km/h on living streets. ``category`` (``federal``, ``regional`` or ``local``) is derived
-from the class; for a way with several classes the lowest category and the lowest speed are taken. The travel time
-is the length over that speed, a free-flow time without traffic or junction delays.
+The speed of an edge is the number in its ``maxspeed`` tag, or the default speed of its ``highway`` class: 110 km/h on
+motorways, 90 km/h on trunk roads and on motorway and trunk links, 60 km/h on primary, secondary and tertiary roads and
+their links, 40 km/h on residential and unclassified streets and 20 km/h on living streets. ``category`` (``federal``,
+``regional`` or ``local``) is derived from the class; for a way with several classes the lowest category and the lowest
+speed are taken. The travel time is the length over that speed, a free-flow time without traffic or junction delays.
 
 Walk graphs
 ~~~~~~~~~~~
 
-A walk graph is undirected: every way can be walked both ways. It holds streets and their sidewalks, footways,
-paths, steps and pedestrian areas as OSM draws them, so a street with mapped sidewalks appears as three parallel
-lines. The travel time is the length over ``walk_speed`` in metres per minute; :func:`apply_grade_speed` makes it
-depend on the slope (see :doc:`../analysis/elevation`).
+A walk graph is undirected: every way can be walked both ways. It holds streets and their pavements, footways, paths,
+steps and pedestrian areas as OSM draws them, so a street with mapped pavements appears as three parallel lines. The
+travel time is the length over ``walk_speed`` in metres per minute; :func:`apply_grade_speed` makes it depend on the
+slope (see :doc:`../analysis/elevation`).
 
 Bike graphs
 ~~~~~~~~~~~
@@ -160,10 +159,10 @@ Every edge gets the kind of cycling infrastructure, ``cycle_infra``:
 - ``lane``: a marked lane on the carriageway (``cycleway*=lane``, or a shared bus lane);
 - ``mixed``: riding with the traffic.
 
-and the level of traffic stress, ``lts``, from 1 (anyone rides here) to 4 (only the most confident riders). The
-levels follow a simplified form of the criteria of Mekuria, Furth and Nixon (2012) for the tags OpenStreetMap has:
-the infrastructure, the speed limit (``maxspeed`` or the default of the class) and the number of lanes (``lanes``,
-2 when absent).
+Each edge also has a level of traffic stress, ``lts``, from 1 (suitable for any rider) to 4 (suitable only for
+the most confident riders). The levels apply simplified criteria from Mekuria, Furth, and Nixon (2012) to
+the available OSM tags for infrastructure, speed limit (``maxspeed`` or the road class default), and lane count
+(``lanes``, 2 when absent).
 
 .. list-table::
    :header-rows: 1
@@ -215,11 +214,11 @@ Walking and driving in one graph
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 :func:`get_walk_drive_graph` reads the streets once for walking and driving and joins the graphs of the two modes
-with :func:`join_walk_drive_graph`. The modes stay two layers: every place both of them reach has a walking node and
-a driving node. A ``car_access`` edge leads from walking to driving and takes ``access_time_min`` (1 minute by
-default), a ``parking`` edge leads back and takes ``parking_time_min`` (2 minutes by default). Giving each edge of the
-street network the time of its faster mode would let a car cross a park on a footway; with two layers a trip leaves
-the car there and pays for it.
+with :func:`join_walk_drive_graph`. The modes stay two layers: every place both of them reach has a walking node and a
+driving node. A ``car_access`` edge leads from walking to driving and takes ``access_time_min`` (1 minute by default). A
+``parking`` edge leads back and takes ``parking_time_min`` (2 minutes by default). Using the faster mode on each street
+edge would let a car cross a park on a footway. The two layers require the trip to include the parking time before
+continuing on foot.
 
 Origins, destinations and platforms belong to the walking layer: :func:`nearest_nodes`, :func:`nearest_edges`,
 :func:`project_objects2urban_graph` and :func:`join_pt_walk_graph` never match an object to a driving node. A trip
@@ -240,8 +239,8 @@ Outputs
 
 Every builder returns an :class:`UrbanGraph` in the local projected CRS of the territory. Nodes are the ends of the
 edges; edges have ``u``, ``v``, ``k``, ``geometry``, ``length_meter``, ``time_min``, the kept tags, ``bridge`` and
-``tunnel``. Drive edges add ``oneway`` and ``category``; bike edges add ``oneway``, ``cycle_infra``, ``lts`` and,
-with ``elevation``, ``grade``, ``grade_max``, ``ascent`` and ``descent``.
+``tunnel``. Drive edges add ``oneway`` and, unless ``add_road_category=False``, ``category``; bike edges add ``oneway``,
+``cycle_infra``, ``lts`` and, with ``elevation``, ``grade``, ``grade_max``, ``ascent`` and ``descent``.
 
 For Vasilyevsky Island the walk graph has 22 289 nodes and 29 149 edges with ``simplify=True``, and 38 727 nodes and
 45 587 edges with ``simplify=False``. The drive graph has 1 381 directed edges.
@@ -301,10 +300,10 @@ Limitations
 - A missing ``maxspeed`` tag takes the default of the road class, which may differ from the local rule.
 - The level of traffic stress uses only the tags OpenStreetMap has. Parking lanes, the width of a lane, traffic
   volume and intersections are not taken into account.
-- In a walk-drive graph a car can be taken and left at every place both modes reach: parking bans, car parks and
-  prices are not known, and the two times are the same everywhere. A trip may also take a car again after parking it,
-  at the price of both times.
-- A walk graph reflects what is mapped: sidewalks drawn as separate ways, or only the street centre lines.
+- In a walk-drive graph, a trip can switch modes wherever both modes have a node. The graph models neither parking
+  bans, car parks, nor prices, and uses the same access and parking times everywhere. A trip may also resume
+  driving after parking, with both time costs applied.
+- A walk graph reflects what is mapped: pavements drawn as separate ways, or only the street centre lines.
 
 References
 ----------

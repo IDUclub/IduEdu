@@ -69,8 +69,8 @@ class GraphEdits:
             when the graph has it) from the edge length unless ``time_min`` is given. ``direction`` works as in
             ``remove``.
         nodes: Points in any CRS where a junction is wanted; other columns become attributes of the new nodes. A
-            point at a crossing joins the lines there at any levels, a point on a street splits it, and a point
-            away from everything becomes a separate node.
+            point at a crossing joins the lines at any level, a point on a street splits the street, and a point
+            away from all lines and streets becomes a separate node.
 
     Raises:
         TypeError: If a table is not a GeoDataFrame.
@@ -193,12 +193,13 @@ def resolve_graph_edits(
     An added line that crosses an edge or another added line at the same level is joined to it: both are split at
     one node. The level is the number in ``layer``, otherwise 1 for a ``bridge``, -1 for a ``tunnel`` and 0 for the
     ground and for passages through buildings. Lines at different levels pass without a junction, and so do a major
-    road and a line that is none (``separate_highways``), with a warning. A point of ``edits.nodes`` at the crossing
-    joins them in any case. The ends of a bridge or a tunnel come down to the ground; a line on the ground is never
-    attached below a bridge. Split lines keep their attributes, with length and travel time shared out by length.
+    road and a line outside the major-road classes (``separate_highways``), with a warning. A point of ``edits.nodes``
+    at the crossing joins them in any case. Bridge and tunnel endpoints connect at ground level. A ground-level line
+    is never attached below a bridge. Split lines keep their attributes, with length and travel time apportioned
+    by the length of each piece.
 
-    Edits that cannot be bound are skipped and reported instead of raising, so a stored scenario still applies
-    after the graph is rebuilt.
+    Edits that cannot be bound are skipped and reported without raising an exception, so a stored scenario can
+    still be applied after the graph is rebuilt.
 
     Args:
         graph: Graph in a projected CRS; ``tolerance`` is in its units.

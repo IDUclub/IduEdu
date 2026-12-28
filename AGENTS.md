@@ -153,6 +153,15 @@ iduedu/
     centrality.py    — centrality() (reach, harmonic, gravity, betweenness) and edge_betweenness()
     flows.py         — assign_flows(): trips from clusters of sources spread over destinations and summed
                        on the edges along shortest-path forests
+    trips.py         — assign_trips(): a table of trips (origin, destination, departure, trips) on the network by
+                       period, in vehicles with a timetable (TripFlows, route_loads)
+    passengers.py    — VehicleLoads: people in vehicles with felt minutes, near-equal ways, crowding and full
+                       vehicles; settle() repeats the loading until the loads agree with the places
+    traffic.py       — assign_traffic(): car trips at user equilibrium (BPR, bi-conjugate Frank–Wolfe),
+                       add_road_capacity()
+    turns.py         — TurnGraph: turn_cost of routes, matrices, betweenness and flows (states are the arcs);
+                       route_spread: runs with randomly felt street costs
+    street_appeal.py — find_courtyards() from buildings and streets, add_felt_cost(): factors of street classes
     steiner.py       — steiner_tree(), steiner_tree_csr(): connect terminal groups at low total cost
     elevation.py     — add_elevation() (raster, points or contours; grades, bridges and tunnels), apply_grade_speed()
     io.py            — .urbangraph archive read/write
@@ -208,6 +217,9 @@ rust/                — Rust core, compiled into iduedu._rust (see rust/README.
                        one-way edges head to tail
   src/flows.rs       — flow assignment: one multi-source search per cluster (the shared dijkstra.rs one), flows
                        carried back along the tree, clusters in parallel
+  src/trips.rs       — given trips summed on the arcs by period: one search per origin
+  src/passengers.rs  — people in the vehicles of a timetable: per 8 destinations a pass back in time for the best
+                       ways on and a pass forwards that carries and splits the people; boarding shares of full vehicles
   src/steiner.rs     — Mehlhorn group Steiner forest: Voronoi boundaries, Kruskal and path expansion
   src/split.rs       — split_edges(): pieces and endpoint cut positions for object projection in graph/editors.py
   src/pt_routes.rs   — public-transport routes (ground and subway), all at once: ways stitched into paths,
@@ -267,7 +279,8 @@ Object factories for unit tests: `tests/factories.py`.
 
 English is the source; Russian lives in gettext catalogues `docs/locale/ru/LC_MESSAGES/<page>.po` (pages, notebook
 markdown and the docstrings autodoc shows). `docs/conf.py` sets `locale_dirs`, one catalogue per page and the
-language switch (`docs/_templates/sidebar/lang.html`: the Russian site is the `ru/` subdirectory of the English one).
+language switch in the header of the Shibuya theme (`docs/_ext/navigation.py`: the Russian site is the `ru/`
+subdirectory of the English one).
 **Whenever English text changes — a page, a notebook text cell, a public docstring — run `docs/i18n.py update`,
 translate every empty or `#, fuzzy` entry (keep markup, roles, literals and links; decimal commas in Russian prose)
 and finish with `docs/i18n.py check`.** Containers of nested lists (`Text:  - a - b`) stay identical to the
@@ -283,12 +296,16 @@ function goes into the table of `docs/llms.md`; the English build warns when one
 
 ### Documentation pages and figures
 
-Pages are grouped as `docs/building/`, `docs/graph/`, `docs/routing/` and `docs/analysis/`; a method page has the
+The main page (`docs/index.rst`, layout in `docs/_static/home.css`) shows six maps from `docs/home_maps.py` (output in
+`docs/home/`, committed); installation and first examples are in `docs/start.rst`. Method pages are grouped as
+`docs/building/`, `docs/graph/`, `docs/routing/` and `docs/analysis/`; a method page has the
 sections Overview, Inputs, Method, Outputs, Functions (autosummary with `:toctree: ../api/generated`), Figures,
 Limitations, References and Example notebook. Figures come from `docs/figures/make_figures.py` (output in the
 git-ignored `docs/figures/out/`) and are published on the `assets` branch, linked as
 `https://raw.githubusercontent.com/IDUclub/IduEdu/assets/<name>.png`. Notebooks in `docs/examples/` are stored with
 their outputs (`nb_execution_mode = "off"`).
+
+`README_RU.md` mirrors `README.md`. Update both when changing either one.
 
 ### Coding conventions
 
@@ -300,7 +317,7 @@ their outputs (`nb_execution_mode = "off"`).
   `exc.name == "networkx"` before re-raising
 - Compiled kernels live in the Rust crate `rust/` (`csr.rs`, `dijkstra.rs`, `components.rs`, bindings in `lib.rs`)
   and are called only through the `graph/` layer (`adjacency.py`, `routing.py`, `timetable_routing.py`,
-  `components.py`, `within.py`, `centrality.py`, `flows.py`, `steiner.py`, `simplify.py`, `editors.py`), `osm_pbf/` (`reader.py`,
+  `components.py`, `within.py`, `centrality.py`, `flows.py`, `trips.py`, `passengers.py`, `traffic.py`, `steiner.py`, `simplify.py`, `editors.py`), `osm_pbf/` (`reader.py`,
   `extract.py`), the edge merging of `drive_walk_builders.py` and the route parser of `overpass/parsers.py`, never
   directly from builders or the public API. Keep `iduedu/_rust.pyi` in sync with the bindings. Kernels release the GIL
   and run parallel work on rayon; `max_workers` maps to the number of rayon threads

@@ -32,8 +32,8 @@ msgstr "Идентификатор узла-источника в графе."
 msgid "Requested target ids, or None for all reachable nodes. Explicit targets retain their order, including unreachable targets."
 msgstr "Запрошенные идентификаторы целей или None для всех достижимых узлов. Явно заданные цели сохраняют свой порядок, включая недостижимые."
 
-msgid "Non-negative edge cost; time_min uses minutes, length_meter meters."
-msgstr "Неотрицательная стоимость рёбер; time_min — в минутах, length_meter — в метрах."
+msgid "Non-negative edge cost in minutes for time_min or metres for length_meter."
+msgstr "Неотрицательная стоимость рёбер в минутах для time_min или в метрах для length_meter."
 
 msgid "Inclusive maximum total cost. None means no limit."
 msgstr "Максимальная общая стоимость включительно. None — без ограничения."
@@ -56,9 +56,6 @@ msgstr "Формат ``\"frame\"`` по умолчанию возвращает 
 msgid "Leave the sources at this time of the service day (``\"08:00\"``, ``\"25:10:00\"``, a ``datetime.time`` or minutes after midnight) and follow ``urban_graph.timetable``: a travel edge is taken by the next trip, and costs are minutes after the departure. Needs ``weight=\"time_min\"``, a directed graph with a timetable and ``reverse=False``. None (default) uses the static weights."
 msgstr "Время отправления из источников в пределах сервисного дня (``\"08:00\"``, ``\"25:10:00\"``, значение ``datetime.time`` или минуты после полуночи). При поиске по ``urban_graph.timetable`` по ребру движения едут ближайшим рейсом, а стоимость выражается в минутах с момента отправления. Требуются ``weight=\"time_min\"``, ориентированный граф с расписанием и ``reverse=False``. При None (по умолчанию) используются статические веса."
 
-# | msgid "With ``departure_time`` or ``arrival_time``, the most transfers a
-# | route may make (None: any). Costs are those of the best routes within that
-# | limit; routes are not returned with a limit yet."
 msgid "With ``departure_time`` or ``arrival_time``, the most transfers a route may make (None: any)."
 msgstr "При ``departure_time`` или ``arrival_time`` задаёт максимальное число пересадок на маршруте (None — без ограничения)."
 

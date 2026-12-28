@@ -20,8 +20,8 @@ msgstr "iduedu.edge\\_betweenness"
 msgid "Betweenness of the edges of a graph: how many shortest paths within a threshold run along each edge."
 msgstr "Промежуточность рёбер графа: сколько кратчайших путей в пределах порога проходит по каждому ребру."
 
-msgid "Paths are counted as in :func:`centrality`. An edge that can be travelled both ways carries the paths of both directions. Among parallel edges only the cheapest one carries paths; equally cheap ones share them."
-msgstr "Пути считаются так же, как в :func:`centrality`. Ребро, по которому можно ехать в обе стороны, несёт пути обоих направлений. Среди параллельных рёбер пути несёт только самое дешёвое; одинаково дешёвые делят их между собой."
+msgid "Paths are counted as in :func:`centrality`. The count for a two-way edge includes paths in both directions. Among parallel edges, paths count only towards the cheapest edge, with the count split among ties."
+msgstr "Пути учитываются так же, как в :func:`centrality`. Для двустороннего ребра учитываются пути в обоих направлениях. Из параллельных рёбер пути учитываются только на ребре с наименьшей стоимостью. При равной минимальной стоимости вклад путей делится между такими рёбрами."
 
 msgid "Parameters"
 msgstr "Параметры"
@@ -58,6 +58,19 @@ msgstr "Минимальное время пересадки, как в :func:`i
 
 msgid "Reduce the values over a departure window as in :func:`iduedu.single_source_dijkstra`."
 msgstr "Сводит значения по окну отправления по правилам :func:`iduedu.single_source_dijkstra`."
+
+# nodes
+msgid "Price of one turn in the units of ``weight``: 30 with ``length_meter`` makes a turn as unwelcome as 30 more metres. Turns at nodes and bends inside an edge count alike, bends within 15 m, as at a crossing, count as one; costs and ``cutoff`` include them. None (default) makes turns free. Not with a timetable."
+msgstr "Цена одного поворота в единицах ``weight``: 30 при ``length_meter`` делает поворот таким же нежелательным, как 30 лишних метров. Повороты в узлах и изгибы внутри ребра считаются одинаково, изгибы в пределах 15 м, как на переходе через улицу, считаются за один; стоимости и ``cutoff`` их включают. При None (по умолчанию) повороты бесплатны. Нельзя сочетать с расписанием."
+
+msgid "Smallest change of direction that counts as a turn, in degrees."
+msgstr "Наименьшее изменение направления, которое считается поворотом, в градусах."
+
+msgid "Spread the trips over several near-shortest routes. People see a street of cost ``c`` as costing ``c`` give or take ``sqrt(route_spread * c)``: 10 with ``length_meter`` is 100 m for a walk of 1 km. The result is the mean of ``route_samples`` runs with such costs. None (default) uses the shortest paths."
+msgstr "Распределяет поездки по нескольким маршрутам, близким к кратчайшему. Улица стоимостью ``c`` ощущается как ``c`` плюс-минус ``sqrt(route_spread * c)``: 10 при ``length_meter`` — это 100 м на прогулку в 1 км. Результат — среднее по ``route_samples`` расчётам с такими стоимостями. None (по умолчанию) — только кратчайшие пути."
+
+msgid "Number of runs with ``route_spread``; the time grows with it."
+msgstr "Число расчётов при ``route_spread``; время растёт вместе с ним."
 
 msgid "Return type"
 msgstr "Тип результата"

@@ -29,14 +29,14 @@ msgstr "`UrbanGraph` — основная модель данных IduEdu. Он
 msgid "Nodes and edges"
 msgstr "Узлы и рёбра"
 
-msgid "The node index is the graph node id. Edges reference node ids through `u` and `v`; multigraph edges also use `k`."
-msgstr "Индекс узлов — идентификатор узла графа. Рёбра ссылаются на идентификаторы узлов через `u` и `v`; рёбра мультиграфа используют также `k`."
+msgid "The node index contains graph node IDs. Edges reference node IDs through `u` and `v`. Multigraph edges also use `k`."
+msgstr "Индекс таблицы узлов содержит идентификаторы узлов графа. Рёбра ссылаются на них через `u` и `v`. Для рёбер мультиграфа также используется `k`."
 
 msgid "Validation and copying"
 msgstr "Проверка и копирование"
 
-msgid "`validate` checks table contracts. `copy` returns an independent graph object and preserves adjacency cache state when it exists."
-msgstr "`validate` проверяет требования к таблицам. `copy` возвращает независимый объект графа и сохраняет состояние кеша смежности, если он есть."
+msgid "`validate` checks the node and edge tables. `copy` returns an independent graph object and preserves adjacency cache state when it exists."
+msgstr "Метод `validate` проверяет таблицы узлов и рёбер. Метод `copy` возвращает независимый объект графа и сохраняет состояние кеша смежности, если кеш существует."
 
 msgid "Adjacency matrix cache"
 msgstr "Кеш матрицы смежности"

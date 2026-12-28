@@ -14,6 +14,7 @@ pub mod components;
 pub mod csr;
 pub mod dijkstra;
 pub mod flows;
+mod passengers;
 pub mod pbf;
 pub mod pbf_write;
 pub mod penalty;
@@ -22,6 +23,7 @@ mod split;
 mod steiner;
 pub mod timetable;
 mod timetable_paths;
+pub mod trips;
 pub mod yen;
 
 use std::collections::HashMap;
@@ -1422,7 +1424,7 @@ impl CsrGraph {
     /// attraction per node. A destination weighs ``node_weights[node] * decay(cost)`` with ``decay`` one of
     /// ``"gaussian"`` (``mean``, ``std``), ``"exp"`` (``beta``) or ``"flat"``. An arc keeps the flow of a
     /// cluster when it exceeds ``min_flow`` or when the arc leaves a source and the flow is positive.
-    #[pyo3(signature = (sources, source_flows, cluster_offsets, node_weights, decay="gaussian", mean=None, std=None, beta=None, cutoff=None, min_flow=0.0, n_threads=None))]
+    #[pyo3(signature = (sources, source_flows, cluster_offsets, node_weights, decay="gaussian", mean=None, std=None, beta=None, cutoff=None, min_flow=0.0, n_threads=None, homes=None))]
     #[allow(clippy::too_many_arguments)]
     fn assign_flows<'py>(
         &self,
@@ -1438,6 +1440,7 @@ impl CsrGraph {
         cutoff: Option<f32>,
         min_flow: f64,
         n_threads: Option<usize>,
+        homes: Option<usize>,
     ) -> PyResult<Bound<'py, PyArray1<f64>>> {
         let g = self.view();
         let (s, flows, offsets, w) = (
@@ -1456,10 +1459,61 @@ impl CsrGraph {
         )?;
         let out = py.detach(|| {
             in_pool(n_threads, || {
-                flows::assign_flows(g, s, flows, offsets, w, decay, cutoff, min_flow)
+                flows::assign_flows(
+                    g,
+                    s,
+                    flows,
+                    offsets,
+                    w,
+                    decay,
+                    cutoff,
+                    min_flow,
+                    homes.unwrap_or(usize::MAX),
+                )
             })
         })?;
         Ok(out.into_pyarray(py))
+    }
+
+    /// Load given trips: group ``g`` leaves ``origins[g]`` with the rows ``offsets[g]:offsets[g + 1]`` of
+    /// ``destinations`` and ``flows``. Returns the trips of every arc, shape ``(n_arcs, n_columns)``, where row
+    /// ``r`` counts in the column ``columns[r]``, and the cost of every row (infinite: not reached).
+    #[pyo3(signature = (origins, offsets, destinations, flows, columns, n_columns, cutoff=None, n_threads=None))]
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    fn load_trips<'py>(
+        &self,
+        py: Python<'py>,
+        origins: PyReadonlyArray1<'py, i32>,
+        offsets: PyReadonlyArray1<'py, i64>,
+        destinations: PyReadonlyArray1<'py, i32>,
+        flows: PyReadonlyArray1<'py, f64>,
+        columns: PyReadonlyArray1<'py, u32>,
+        n_columns: usize,
+        cutoff: Option<f32>,
+        n_threads: Option<usize>,
+    ) -> PyResult<(Bound<'py, PyArray2<f64>>, Bound<'py, PyArray1<f32>>)> {
+        let g = self.view();
+        let trips = trips::Trips {
+            origins: origins.as_slice()?,
+            offsets: offsets.as_slice()?,
+            destinations: destinations.as_slice()?,
+            flows: flows.as_slice()?,
+        };
+        let cutoff = check_trips(g.n(), &trips, cutoff)?;
+        let columns = columns.as_slice()?;
+        if columns.len() != trips.flows.len() || columns.iter().any(|&c| c as usize >= n_columns) {
+            return Err(PyValueError::new_err(
+                "columns must hold one value below n_columns per row",
+            ));
+        }
+        let (arcs, costs) = py.detach(|| {
+            in_pool(n_threads, || {
+                trips::load(g, trips, columns, n_columns, cutoff)
+            })
+        })?;
+        let arcs = Array2::from_shape_vec((g.indices.len(), n_columns), arcs)
+            .expect("one value per arc and column");
+        Ok((arcs.into_pyarray(py), costs.into_pyarray(py)))
     }
 }
 
@@ -2050,6 +2104,30 @@ fn split_edges<'py>(
     ))
 }
 
+/// Shared checks of the rows of trips; returns the cutoff.
+fn check_trips(n: usize, trips: &trips::Trips, cutoff: Option<f32>) -> PyResult<f32> {
+    check_nodes(trips.origins, n, "origins")?;
+    check_nodes(trips.destinations, n, "destinations")?;
+    check_offsets(trips.offsets, trips.destinations.len(), "offsets")?;
+    if trips.offsets.len() != trips.origins.len() + 1 {
+        return Err(PyValueError::new_err(
+            "offsets must have one value more than origins",
+        ));
+    }
+    if trips.flows.len() != trips.destinations.len()
+        || trips.flows.iter().any(|f| !f.is_finite() || *f < 0.0)
+    {
+        return Err(PyValueError::new_err(
+            "flows must hold one finite non-negative value per destination",
+        ));
+    }
+    let cutoff = cutoff.unwrap_or(f32::INFINITY);
+    if cutoff.is_nan() || cutoff < 0.0 {
+        return Err(PyValueError::new_err("cutoff must be non-negative"));
+    }
+    Ok(cutoff)
+}
+
 /// Shared checks of the flow bindings: the decay of a destination weight and the cutoff.
 #[allow(clippy::type_complexity)]
 fn flow_args(
@@ -2390,6 +2468,149 @@ struct TimetableGraph {
     scratch: Mutex<Vec<TdScratch>>,
     lower_weights: OnceLock<Vec<f32>>,
     landmarks: OnceLock<alt::Landmarks>,
+}
+
+type PassengerMovesPy<'py> = (
+    Bound<'py, PyArray1<i32>>,
+    Bound<'py, PyArray1<i32>>,
+    Bound<'py, PyArray1<f64>>,
+);
+type PassengerDetailsPy<'py> = (
+    Bound<'py, PyArray1<f64>>,
+    Bound<'py, PyArray1<f64>>,
+    Bound<'py, PyArray1<f64>>,
+    Bound<'py, PyArray2<f64>>,
+);
+type PassengerLoadsPy<'py> = (
+    Bound<'py, PyArray1<f64>>,
+    Bound<'py, PyArray1<f64>>,
+    Bound<'py, PyArray1<f64>>,
+    Bound<'py, PyArray1<f64>>,
+    PassengerMovesPy<'py>,
+    Option<PassengerDetailsPy<'py>>,
+);
+
+/// A timetable and its walking links for destination-based passenger assignment.
+#[pyclass]
+struct Passengers {
+    network: passengers::Network,
+}
+
+#[pymethods]
+impl Passengers {
+    /// Return leg loads, refusal moves and optional row metrics and arc loads.
+    #[pyo3(signature = (row_origin, row_departure, row_destination, row_flow, feel, share, hope, wait_weight, walk_weight, transfer_price, min_transfer, tolerance, cutoff, period, detailed, n_threads=None))]
+    #[allow(clippy::too_many_arguments)]
+    fn load<'py>(
+        &self,
+        py: Python<'py>,
+        row_origin: PyReadonlyArray1<'py, u32>,
+        row_departure: PyReadonlyArray1<'py, f32>,
+        row_destination: PyReadonlyArray1<'py, u32>,
+        row_flow: PyReadonlyArray1<'py, f64>,
+        feel: PyReadonlyArray1<'py, f32>,
+        share: PyReadonlyArray1<'py, f32>,
+        hope: PyReadonlyArray1<'py, f32>,
+        wait_weight: f32,
+        walk_weight: f32,
+        transfer_price: f32,
+        min_transfer: f32,
+        tolerance: f32,
+        cutoff: f32,
+        period: (f64, f64, usize),
+        detailed: bool,
+        n_threads: Option<usize>,
+    ) -> PyResult<PassengerLoadsPy<'py>> {
+        let rows = passengers::Rows {
+            origin: row_origin.as_slice()?,
+            departure: row_departure.as_slice()?,
+            destination: row_destination.as_slice()?,
+            flow: row_flow.as_slice()?,
+        };
+        let prices = passengers::Prices {
+            feel: feel.as_slice()?,
+            share: share.as_slice()?,
+            hope: hope.as_slice()?,
+            wait_weight,
+            walk_weight,
+            transfer_price,
+            min_transfer,
+            tolerance,
+            cutoff,
+        };
+        let (start, minutes, count) = period;
+        let period = passengers::Period {
+            start,
+            minutes,
+            count,
+        };
+        let loads = py
+            .detach(|| {
+                in_pool(n_threads, || {
+                    self.network.load(rows, prices, period, detailed)
+                })
+            })?
+            .map_err(PyValueError::new_err)?;
+        let (from, to, flow) = loads.moves;
+        let details = loads.details.map(|details| {
+            let arcs = Array2::from_shape_vec((self.network.n_arcs(), count), details.arcs)
+                .expect("one value per arc and period");
+            (
+                details.served.into_pyarray(py),
+                details.cost.into_pyarray(py),
+                details.boardings.into_pyarray(py),
+                arcs.into_pyarray(py),
+            )
+        });
+        Ok((
+            loads.riders.into_pyarray(py),
+            loads.boarded.into_pyarray(py),
+            loads.refused.into_pyarray(py),
+            loads.alighted.into_pyarray(py),
+            (
+                from.into_pyarray(py),
+                to.into_pyarray(py),
+                flow.into_pyarray(py),
+            ),
+            details,
+        ))
+    }
+
+    /// Fit boarding shares to the places available on each leg using the previous loads.
+    #[allow(clippy::too_many_arguments)]
+    fn fit_shares<'py>(
+        &self,
+        py: Python<'py>,
+        riders: PyReadonlyArray1<'py, f64>,
+        boarded: PyReadonlyArray1<'py, f64>,
+        refused: PyReadonlyArray1<'py, f64>,
+        moves: (
+            PyReadonlyArray1<'py, i32>,
+            PyReadonlyArray1<'py, i32>,
+            PyReadonlyArray1<'py, f64>,
+        ),
+        alighted: PyReadonlyArray1<'py, f64>,
+        room: PyReadonlyArray1<'py, f64>,
+        share: PyReadonlyArray1<'py, f32>,
+    ) -> PyResult<Bound<'py, PyArray1<f32>>> {
+        let fit = passengers::Fit {
+            riders: riders.as_slice()?,
+            boarded: boarded.as_slice()?,
+            refused: refused.as_slice()?,
+            moves: (
+                moves.0.as_slice()?,
+                moves.1.as_slice()?,
+                moves.2.as_slice()?,
+            ),
+            alighted: alighted.as_slice()?,
+            room: room.as_slice()?,
+            share: share.as_slice()?,
+        };
+        Ok(py
+            .detach(|| self.network.fit_shares(fit))
+            .map_err(PyValueError::new_err)?
+            .into_pyarray(py))
+    }
 }
 
 impl TimetableGraph {
@@ -3146,6 +3367,7 @@ impl TimetableGraph {
                             decay,
                             cutoff,
                             min_flow,
+                            usize::MAX,
                             out,
                         );
                     },
@@ -3153,6 +3375,41 @@ impl TimetableGraph {
             })
         })?;
         Ok(out.into_pyarray(py))
+    }
+
+    /// Prepare vehicle legs and walking links for destination-based passenger assignment.
+    #[pyo3(signature = (departures, arrivals, next_leg, pattern, origins, destinations, max_walk, n_threads=None))]
+    #[allow(clippy::too_many_arguments)]
+    fn passengers(
+        &self,
+        py: Python<'_>,
+        departures: PyReadonlyArray1<'_, f32>,
+        arrivals: PyReadonlyArray1<'_, f32>,
+        next_leg: PyReadonlyArray1<'_, i32>,
+        pattern: PyReadonlyArray1<'_, i32>,
+        origins: PyReadonlyArray1<'_, i32>,
+        destinations: PyReadonlyArray1<'_, i32>,
+        max_walk: f32,
+        n_threads: Option<usize>,
+    ) -> PyResult<Passengers> {
+        let schedule = passengers::Schedule {
+            departures: departures.as_slice()?,
+            arrivals: arrivals.as_slice()?,
+            next_leg: next_leg.as_slice()?,
+            pattern: pattern.as_slice()?,
+            origins: origins.as_slice()?,
+            destinations: destinations.as_slice()?,
+            max_walk,
+        };
+        let graph = self.graph.get().view();
+        let network = py
+            .detach(|| {
+                in_pool(n_threads, || {
+                    passengers::Network::new(graph, &self.timetable, schedule)
+                })
+            })?
+            .map_err(PyValueError::new_err)?;
+        Ok(Passengers { network })
     }
 
     /// :meth:`CsrGraph.nearest` along the timetable: every search leaves at ``departure``.
@@ -3183,6 +3440,7 @@ fn iduedu_rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<LandmarkTable>()?;
     m.add_class::<ContractionHierarchy>()?;
     m.add_class::<TimetableGraph>()?;
+    m.add_class::<Passengers>()?;
     m.add_function(wrap_pyfunction!(reconstruct_paths, m)?)?;
     m.add_function(wrap_pyfunction!(build_csr, m)?)?;
     m.add_function(wrap_pyfunction!(connected_components, m)?)?;

@@ -112,8 +112,8 @@ def graph_stats(  # pylint: disable=too-many-locals, too-many-statements
 ) -> pd.Series | pd.DataFrame:
     """Measures of size, density, shape and connectivity of a street network.
 
-    Without ``area`` and ``zones`` the whole graph is measured. With ``area`` only the part of the graph
-    inside it is measured, and with ``zones`` every zone separately. In both cases the number of streets at
+    By default, the function measures the whole graph. Use ``area`` to measure only the part inside the study
+    area or ``zones`` to measure each zone separately. In both cases the number of streets at
     a node is taken from the whole graph, so a graph built with a margin around the study area gives dead
     ends and intersections free of edge effects. Nodes belong to the zone they lie in, streets and segments
     to the zone of their midpoint.
@@ -136,7 +136,7 @@ def graph_stats(  # pylint: disable=too-many-locals, too-many-statements
     - ``speed_mean_kmh`` (total length over total travel time) when edges have ``length_meter`` and
       ``time_min``;
     - ``elevation_min``, ``elevation_max``, ``elevation_mean`` (nodes), ``grade_mean`` (mean absolute grade
-      weighted by length) and ``grade_max`` when the graph carries elevation
+      weighted by length), and ``grade_max`` when the graph has elevation data
       (:func:`~iduedu.add_elevation`);
     - ``platform_count`` (nodes of type ``platform``), ``unattached_platform_count`` (platforms no walking
       edge leads to, in graphs that have walking edges) and ``boarding_edge_count`` for graphs with
@@ -456,8 +456,8 @@ def local_stats(
 ) -> pd.DataFrame:
     """Network measures around every node, within a travel cost along the network.
 
-    For each node the nodes reachable within ``radius`` are collected with a cut-off shortest-path search, and
-    the streets are counted through them: every street gives half of its length to each of its two ends.
+    For each origin, a cut-off shortest-path search finds the nodes reachable within ``radius``. The street length
+    attributed to each reachable node includes half the length of each street that ends there.
 
     Args:
         urban_graph: Graph in a projected (metric) CRS.

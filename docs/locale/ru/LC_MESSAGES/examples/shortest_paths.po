@@ -41,7 +41,7 @@ msgstr "Используйте `od_matrix(output=\"paths\")` для матриц
 msgid "Visualize several matrix routes"
 msgstr "Несколько маршрутов матрицы на карте"
 
-msgid "Each non-empty matrix cell can be passed directly to `path_to_edges`. The plot below overlays all routes from the first origin to the selected destinations. Colors distinguish transport types, while solid and dashed patterns distinguish OD routes."
+msgid "Each non-empty matrix cell can be passed directly to `path_to_edges`. The plot below overlays all routes from the first origin to the selected destinations. Colours distinguish transport types, while solid and dashed patterns distinguish OD routes."
 msgstr "Любую непустую ячейку матрицы можно напрямую передать в `path_to_edges`. На графике ниже наложены все маршруты от первой точки отправления до выбранных назначений. Цвета различают виды транспорта, а сплошные и пунктирные линии — маршруты OD."
 
 msgid "Single-source distances"
@@ -53,14 +53,14 @@ msgstr "Подходит для одной точки отправления и 
 msgid "Multi-source distance to the closest source"
 msgstr "Расстояние до ближайшего из нескольких источников"
 
-msgid "All sources are inserted into one Dijkstra queue. The result gives the distance to the nearest source, not one row per source."
-msgstr "Все источники помещаются в одну очередь Дейкстры. Результат даёт расстояние до ближайшего источника, а не строку на каждый источник."
+msgid "All sources are inserted into one Dijkstra queue. The result gives each node's distance to its nearest source."
+msgstr "Все источники помещаются в одну очередь алгоритма Дейкстры. Результат содержит расстояние от каждого узла до ближайшего источника."
 
 msgid "Nearest source, cost and route together"
 msgstr "Ближайший источник, стоимость и маршрут вместе"
 
-msgid "With `output=\"both\"`, a nearest-source result exposes the winning graph node in `nearest_sources`. These are graph node ids, even when source objects have their own labels."
-msgstr "С `output=\"both\"` результат поиска от ближайшего источника содержит узел-победитель в `nearest_sources`. Это идентификаторы узлов графа, даже если у объектов-источников есть собственные метки."
+msgid "With `output=\"both\"`, a nearest-source result identifies the nearest source node in `nearest_sources`. The result uses graph node IDs, even when source objects have their own labels."
+msgstr "При `output=\"both\"` результат поиска ближайшего источника содержит идентификаторы ближайших узлов-источников в `nearest_sources`. В результате используются идентификаторы узлов графа, даже если у объектов-источников есть собственные метки."
 
 msgid "Independent parallel searches"
 msgstr "Независимые параллельные поиски"
@@ -71,20 +71,20 @@ msgstr "`dijkstra_parallel` сохраняет строку для каждог�
 msgid "OD distances and lazy paths from the same searches"
 msgstr "Расстояния OD и ленивые пути из одних и тех же поисков"
 
-msgid "`od_matrix` accepts node lists or object tables. Rows follow the origin labels, columns the destination labels. The default `output=\"distances\"` returns only costs; `output=\"both\"` returns a `ShortestPathResult`. `get_path(origin, destination)` does not rerun Dijkstra or create other routes. Accessing `.paths` materializes and caches the complete path table. Lazy storage requires `output=\"both\"`."
-msgstr "`od_matrix` принимает списки узлов или таблицы объектов. Строки соответствуют меткам отправлений, столбцы — меткам назначений. По умолчанию `output=\"distances\"` возвращает только стоимости; `output=\"both\"` возвращает `ShortestPathResult`. `get_path(origin, destination)` не запускает Дейкстру заново и не создаёт другие маршруты. Обращение к `.paths` строит и кеширует полную таблицу путей. Ленивое хранение требует `output=\"both\"`."
+msgid "`od_matrix` accepts node lists or object tables. Rows follow origin labels, and columns follow destination labels. The default `output=\"distances\"` returns only costs; `output=\"both\"` returns a `ShortestPathResult`. `get_path(origin, destination)` does not rerun Dijkstra or create other routes. Accessing `.paths` materializes and caches the complete path table. Lazy storage requires `output=\"both\"`."
+msgstr "Функция `od_matrix` принимает списки узлов или таблицы объектов. Строки соответствуют меткам точек отправления, а столбцы соответствуют меткам точек назначения. При значении по умолчанию `output=\"distances\"` функция возвращает только стоимости, а при `output=\"both\"` возвращает `ShortestPathResult`. Метод `get_path(origin, destination)` не запускает алгоритм Дейкстры повторно и не создаёт другие маршруты. При обращении к `.paths` полная таблица путей строится и сохраняется в кеше. Для ленивого хранения требуется `output=\"both\"`."
 
 msgid "Process OD rows in blocks"
 msgstr "Обработка строк OD блоками"
 
-msgid "`batch_size` on a full calculation limits searches in flight. `iter_od_matrix` yields origin-row blocks, so consume and release each block to bound retained result memory. Pairwise mode slices destinations too. Lazy trees still require memory, and materializing every route can be expensive."
-msgstr "`batch_size` в полном расчёте ограничивает число одновременных поисков. `iter_od_matrix` выдаёт блоки строк по отправлениям, поэтому обрабатывайте и освобождайте каждый блок, чтобы ограничить занятую результатами память. В попарном режиме нарезаются и назначения. Ленивые деревья всё равно занимают память, а построение всех маршрутов может быть затратным."
+msgid "`batch_size` on a full calculation limits concurrent searches. `iter_od_matrix` yields origin-row blocks, so process and release each block to limit the memory used by retained results. Pairwise mode slices destinations too. Lazy trees still require memory, and materializing every route can be expensive."
+msgstr "При полном расчёте `batch_size` ограничивает число одновременных поисков. Функция `iter_od_matrix` выдаёт блоки строк по точкам отправления. Обрабатывайте каждый блок и освобождайте его из памяти, чтобы ограничить объём памяти, занятый результатами. В попарном режиме точки назначения тоже делятся на блоки. Деревья для ленивого восстановления путей тоже занимают память, а построение всех маршрутов может потребовать значительных ресурсов."
 
 msgid "Function and method forms; compatibility"
 msgstr "Функции и методы; совместимость"
 
-msgid "Every general helper is also a method on `UrbanGraph`: `single_source_dijkstra`, `multi_source_dijkstra`, `dijkstra_parallel`, `od_matrix` and `iter_od_matrix`. Object tables use `gdf_sources`, `gdf_origins` or `gdf_destinations`; an existing `graph_node_id` mapping is reused, otherwise geometries are matched to graph nodes. Duplicate result labels can be addressed with `result.get_path_at(row, column)`."
-msgstr "Каждая общая функция есть и как метод `UrbanGraph`: `single_source_dijkstra`, `multi_source_dijkstra`, `dijkstra_parallel`, `od_matrix` и `iter_od_matrix`. Таблицы объектов передаются через `gdf_sources`, `gdf_origins` или `gdf_destinations`; существующее сопоставление `graph_node_id` используется повторно, иначе геометрии сопоставляются с узлами графа. К повторяющимся меткам результата можно обращаться через `result.get_path_at(row, column)`."
+msgid "Every general helper is also a method on `UrbanGraph`: `single_source_dijkstra`, `multi_source_dijkstra`, `dijkstra_parallel`, `od_matrix`, and `iter_od_matrix`. Pass object tables via `gdf_sources`, `gdf_origins`, or `gdf_destinations`. An existing `graph_node_id` column is used as the mapping; without it, the geometries are matched to graph nodes. Duplicate result labels can be addressed with `result.get_path_at(row, column)`."
+msgstr "Общие функции доступны и как методы `UrbanGraph`. К ним относятся `single_source_dijkstra`, `multi_source_dijkstra`, `dijkstra_parallel`, `od_matrix` и `iter_od_matrix`. Передавайте таблицы объектов через `gdf_sources`, `gdf_origins` или `gdf_destinations`. Если в таблице уже есть столбец `graph_node_id`, он задаёт соответствие объектов узлам. Если столбца нет, геометрии сопоставляются с узлами графа. Если метки результата повторяются, используйте `result.get_path_at(row, column)`, чтобы обратиться к пути по позиции строки и столбца."
 
 msgid "`single_source_dijkstra_path` returns one route as a list, and `multi_source_dijkstra_nearest_source` returns the nearest source with its distance. `threshold` is a compatible alias for `cutoff` on OD helpers; pass only one of them."
 msgstr "`single_source_dijkstra_path` возвращает один маршрут в виде списка, а `multi_source_dijkstra_nearest_source` — ближайший источник с расстоянием. `threshold` — совместимый псевдоним `cutoff` в функциях OD; передавайте только один из них."

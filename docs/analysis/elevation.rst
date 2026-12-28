@@ -10,10 +10,9 @@ Elevation
 Overview
 --------
 
-:func:`add_elevation` gives every node a height and every edge its grade, its steepest grade and the metres it
-climbs and descends. :func:`apply_grade_speed` then rescales travel times with a speed model that depends on the
-grade, so that routes and accessibility account for hills. :func:`graph_stats` reports the heights and grades of a
-graph that carries them.
+:func:`add_elevation` calculates node heights and the grade, steepest grade, ascent, and descent of each edge.
+:func:`apply_grade_speed` then adjusts travel times with a grade-dependent speed model, so routing and accessibility
+calculations account for slopes. :func:`graph_stats` summarizes the heights and grades of the graph.
 
 .. code-block:: python
 
@@ -49,9 +48,9 @@ Method
 Heights and grades
 ~~~~~~~~~~~~~~~~~~
 
-Every node gets the height of the source at its point, in the column ``elevation`` (metres). Every edge is sampled
-along its geometry at steps of at most ``sample_distance`` (20 m by default); the ends take the heights of their
-nodes. In the direction from ``u`` to ``v`` the edge gets:
+The function samples heights at node locations and stores them in ``elevation`` (metres). Along each edge, the samples
+are at most ``sample_distance`` apart (20 m by default), and the endpoints use the node heights. In the direction from
+``u`` to ``v`` the edge gets:
 
 .. list-table::
    :header-rows: 1
@@ -73,22 +72,21 @@ An edge that runs over a hill has a ``grade`` close to 0 and a large ``ascent`` 
 Bridges and tunnels
 ~~~~~~~~~~~~~~~~~~~
 
-A bridge does not follow the river below it, and a tunnel does not follow the hill above it. Edges with a
-``bridge`` or ``tunnel`` tag other than ``no`` (``structure_columns``) get a straight profile between their ends.
-A node that touches only such edges stands inside the structure: its height is interpolated between the ends of the
-structure, linearly along a chain of edges and as a mean weighted by inverse length at a junction. The ends of a
-structure are the nodes where it meets an ordinary edge, and they keep the height of the ground. The drive, walk and
-bike builders keep the ``bridge`` and ``tunnel`` tags and never merge a structure with the road it continues, so its
-ends stay nodes of the graph.
+A bridge does not follow the river below it, and a tunnel does not follow the hill above it. Edges with a ``bridge`` or
+``tunnel`` tag other than ``no`` (``structure_columns``) get a straight profile between their ends. A node incident only
+to such edges lies inside the structure. Its height is interpolated from the heights at the structure's ends, linearly
+along a chain of edges and by an inverse-length-weighted mean at a junction. The ends of a structure are the nodes where
+it meets an ordinary edge, and they keep the height of the ground. The drive, walk and bike builders keep the ``bridge``
+and ``tunnel`` tags and never merge a structure with the road it continues, so its ends stay nodes of the graph.
 
 Speed on slopes
 ~~~~~~~~~~~~~~~
 
 :func:`apply_grade_speed` divides the time of every edge by the speed that the model gives for its grade, relative
 to the speed on flat ground. An edge that goes up and down is taken as a climb of ``ascent`` followed by a drop of
-``descent``, both at the mean absolute grade ``(ascent + descent) / length``. An edge that serves both directions
-gets the mean of the two. The times before the change are kept in ``time_min_flat``, and a repeated call starts
-from them, so models can be swapped without rebuilding the graph.
+``descent``, both at the mean absolute grade ``(ascent + descent) / length``. For an edge that serves both directions,
+the function takes the mean of the two travel times. It stores the original times in ``time_min_flat`` and reuses them
+on later calls so you can change models without rebuilding the graph.
 
 ``"tobler"``
    Tobler's hiking function (Tobler, 1993), ``exp(-3.5 |g + 0.05|)``, divided by its value on flat ground. Walking
@@ -109,8 +107,8 @@ Outputs
 ``ascent`` and ``descent`` on the edges. Nodes outside the source get ``NaN``, and so do the edges that touch them.
 :func:`apply_grade_speed` returns a new graph with changed ``time_min`` and the column ``time_min_flat``. After
 :func:`add_elevation`, :func:`graph_stats` adds ``elevation_min``, ``elevation_max``, ``elevation_mean``,
-``grade_mean`` (mean absolute grade weighted by length) and ``grade_max``. The walk graph of Saint Petersburg takes
-3.1 s from a raster of 30 m.
+``grade_mean`` (mean absolute grade weighted by length) and ``grade_max``. Adding elevations to the Saint Petersburg
+walk graph from a 30 m raster takes 3.1 s.
 
 Functions
 ---------

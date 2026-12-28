@@ -44,7 +44,7 @@ msgstr "Если True, рёбра обрезаются по точной гео�
 msgid "If True, returns only the largest strongly connected component."
 msgstr "Если True, возвращается только наибольшая сильно связная компонента."
 
-msgid "Cycling speed on flat ground in meters per minute."
+msgid "Cycling speed on flat ground in metres per minute."
 msgstr "Скорость велосипеда на ровной местности в метрах в минуту."
 
 msgid "Keep only edges with a level of traffic stress up to this one, for example 2 for the network that most adults are willing to ride."

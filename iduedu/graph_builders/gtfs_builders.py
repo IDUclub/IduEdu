@@ -1083,21 +1083,14 @@ def get_gtfs_public_transport_graph(
 ) -> UrbanGraph:
     """Build a static public-transport ``UrbanGraph`` from a local GTFS feed.
 
-    Boarding weights use the first-iteration half-headway heuristic. Scheduled
-    services use half the mean gap between consecutive departures of the same
-    route pattern at the same stop. ``frequencies.txt`` uses
-    ``headway_secs / 120``.
+    For scheduled service, the boarding weight is half the mean gap between consecutive departures for the same
+    route pattern and stop on the same day. For ``frequencies.txt``, it is ``headway_secs / 120``.
 
-    A gap is a gap between departures of the same day. With ``service_date`` the
-    graph is that day's timetable. Without it each pattern-stop gets the **average
-    day's** wait: the wait of every service day of ``service_period`` -- or of the
-    feed's own calendar, at most the 366 days around its busiest week -- computed
-    on that day's trips alone, then averaged with every calendar day weighing the same,
-    over the days the pattern-stop runs. Trips running on none of those days are left
-    out. A feed without ``calendar``/``calendar_dates`` is taken as a single day.
-
-    ``start_time``/``end_time`` bound the departures within each day; ``None`` means
-    unbounded.
+    With ``service_date``, the graph represents that day. Without it, the **average day** wait for each pattern-stop is
+    calculated from the trips for each service day, then averaged with equal weight across the days when the
+    pattern-stop runs. The days come from ``service_period`` or the feed calendar, which is limited to 366 days around
+    its busiest week. The graph excludes trips that run on none of those days. ``start_time`` and ``end_time`` bound the
+    departures within each day. A bound of ``None`` leaves that end open.
 
     Args:
         feed: Directory containing GTFS text files, a GTFS ZIP archive, an
@@ -1113,8 +1106,8 @@ def get_gtfs_public_transport_graph(
             week). Cannot be combined with ``service_date``.
         service_dates: Optional explicit days to average the waits over, e.g. a
             reference week plus the own weeks of merged sources not in service then.
-            Every day still holds only its own trips, so days of different years do
-            not mix. Cannot be combined with ``service_date`` or ``service_period``.
+            Each daily wait uses only that day's trips, even when dates span multiple years. Cannot be combined with
+            ``service_date`` or ``service_period``.
         start_time: Inclusive departure-time bound. ``None`` means unbounded.
         end_time: Exclusive departure-time bound. ``None`` means unbounded.
         crs: Projected target CRS. If omitted, a local UTM CRS is estimated.

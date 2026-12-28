@@ -32,14 +32,14 @@ msgstr "Построение графа и генерация рейсов"
 msgid "Use the local PBF extract for OSM relation 1114252. Set `pbf` to your own file if it is stored elsewhere. To prepare the district extract, see [OSM data sources](../building/sources.rst)."
 msgstr "Используем локальную выгрузку PBF для отношения OSM 1114252. Если файл хранится в другом месте, укажите путь к нему в `pbf`. Подготовка выгрузки района описана на странице [Источники данных OSM](../building/sources.rst)."
 
-msgid "The headway comes from a `headway_min` override, the OSM `interval` tag, the default headway model or the registry, in that order. The seed fixes the random first departure of each pattern. Clipping can split an OSM route into several patterns or leave it without any travel edges."
+msgid "The headway comes from a `headway_min` override, the OSM `interval` tag, the default headway model, or the registry, in that order. The seed fixes the random first departure of each pattern. Clipping can split an OSM route into several patterns or leave it without any travel edges."
 msgstr "Интервал берётся из первого доступного источника в таком порядке: явно заданное значение `headway_min`, тег OSM `interval`, модель интервалов или реестр. Начальное значение генератора фиксирует случайное время первого отправления для каждой последовательности остановок. При обрезке графа маршрут OSM может распасться на несколько таких последовательностей или остаться без рёбер движения."
 
 msgid "Compare travel times"
 msgstr "Сравнение времени в пути"
 
-msgid "Use street nodes near Primorskaya, Vasileostrovskaya, Gorny Institut and Sevkabel Port. Each column is a destination from Primorskaya. The first row uses the static graph, the second leaves at 08:05, and the third averages travel times over departures at every minute from 08:00 up to 09:00. Average over a window when using generated trips because their departure phases are random."
-msgstr "Возьмём уличные узлы у Приморской, Василеостровской, Горного института и Севкабель Порта. В каждом столбце — время в пути от Приморской до одной точки назначения. В первой строке расчёт по статическому графу, во второй — отправление в 08:05, в третьей — среднее для отправлений каждую минуту с 08:00 до 09:00. Для сгенерированных рейсов используйте среднее по временному окну, поскольку время первого отправления выбирается случайно."
+msgid "Use street nodes near Primorskaya, Vasileostrovskaya, Gorny Institut, and Sevkabel Port. Each column is a destination from Primorskaya. The rows give travel times on the static graph, for an 08:05 departure, and averaged over departures every minute from 08:00 up to 09:00. Average over a window when using generated trips because their departure phases are random."
+msgstr "Используйте уличные узлы у «Приморской», «Василеостровской», «Горного института» и «Севкабель Порта». Каждый столбец соответствует одной точке назначения при отправлении от «Приморской». В строках указано время в пути по статическому графу, при отправлении в 08:05 и в среднем при отправлении каждую минуту с 08:00 до 09:00. Для сгенерированных рейсов усредняйте результаты по временному окну, поскольку смещение времени отправления выбирается случайно."
 
 msgid "Arrive by a deadline and limit transfers"
 msgstr "Прибытие к заданному времени и ограничение пересадок"
@@ -50,8 +50,8 @@ msgstr "В запросе с `arrival_time` вычтите каждое полу
 msgid "Follow a route and inspect its trips"
 msgstr "Маршрут и рейсы"
 
-msgid "`shortest_path` returns the travel time and the nodes of the route. Draw the edges with `path_to_edges`. To identify the trips in this generated timetable, follow the clock along the route: at boarding, take the next departure for the pattern and stop position, then read the arrival of that trip at the alighting stop. Trips of the same generated pattern have equal run times."
-msgstr "Функция `shortest_path` возвращает время в пути и узлы маршрута. Для отрисовки рёбер используйте `path_to_edges`. Чтобы определить рейсы в сгенерированном расписании, отслеживайте время вдоль маршрута. При посадке выберите ближайшее отправление для данной последовательности остановок и позиции в ней, затем найдите время прибытия этого рейса на остановку высадки. У рейсов с одной и той же последовательностью остановок время движения одинаковое."
+msgid "`shortest_path` returns the travel time and the nodes of the route. Draw the edges with `path_to_edges`. To identify the trips in this generated timetable, use the next departure for the boarding stop position in the pattern. Then look up that trip's arrival at the alighting stop. Trips of the same generated pattern have equal run times."
+msgstr "Функция `shortest_path` возвращает время в пути и узлы маршрута. Для отрисовки рёбер используйте `path_to_edges`. Чтобы определить рейсы в этом сгенерированном расписании, найдите ближайшее отправление для позиции остановки посадки в последовательности остановок данного варианта маршрута. Затем найдите время прибытия этого рейса на остановку высадки. У сгенерированных рейсов одного варианта маршрута время движения одинаковое."
 
 msgid "Your own area"
 msgstr "Своя территория"

@@ -20,15 +20,14 @@ msgstr "Статистика уличной сети на Python: плотнос
 msgid "Measure a street or transit network: length and density, junctions and dead ends, streets per node, route directness, and the same statistics for zones, such as districts or grid cells."
 msgstr "Измерение уличной или транспортной сети: длина и плотность, перекрёстки и тупики, число улиц в узле, прямолинейность маршрутов и те же показатели по зонам, например по районам или ячейкам сетки."
 
-# | msgid "Statistics"
 msgid "Network statistics"
 msgstr "Статистика сети"
 
 msgid "Overview"
 msgstr "Обзор"
 
-msgid "The statistics functions describe a graph that is already built: its size, density, junctions, shape and connectivity, for the whole graph, inside a study area, for every zone of a grid or around every node."
-msgstr "Функции статистики описывают уже построенный граф: его размер, плотность, узлы, форму и связность, для всего графа, внутри исследуемой территории, для каждой зоны сетки или вокруг каждого узла."
+msgid "The statistics functions describe the size, density, junctions, shape, and connectivity of an existing graph. They can report results for the whole graph, a study area, each zone of a grid, or the network around each node."
+msgstr "Функции статистики описывают размер, плотность, перекрёстки, форму и связность существующего графа. Результаты можно получить для всего графа, исследуемой территории, каждой зоны сетки или сети вокруг каждого узла."
 
 msgid "Function"
 msgstr "Функция"
@@ -45,48 +44,36 @@ msgstr "Меры всей сети, её части внутри ``area`` или
 msgid ":func:`local_stats`"
 msgstr ":func:`local_stats`"
 
-# | msgid "Network measures around every node, within a travel cost along the
-# | network."
 msgid "The same kind of measures around every node, within a network radius"
 msgstr "Такие же меры вокруг каждого узла в пределах сетевого радиуса"
 
 msgid ":func:`edge_stats`"
 msgstr ":func:`edge_stats`"
 
-# | msgid "Edge counts, lengths and speeds for every value of an edge column."
 msgid "Counts, lengths and speeds for every value of an edge column (``type``, ``highway``, ``category``)"
 msgstr "Число, длины и скорости для каждого значения столбца рёбер (``type``, ``highway``, ``category``)"
 
 msgid ":func:`transport_stats`"
 msgstr ":func:`transport_stats`"
 
-# | msgid "Stops, routes and stop spacing of every public-transport mode of a
-# | graph."
 msgid "Stops, routes, stop spacing and speed of every public-transport mode"
 msgstr "Остановки, маршруты, расстояние между остановками и скорость каждого вида общественного транспорта"
 
 msgid ":func:`streets_per_node`"
 msgstr ":func:`streets_per_node`"
 
-# | msgid "Number of streets that meet at every node."
 msgid "The number of streets that meet at every node"
 msgstr "Число улиц, сходящихся в каждом узле"
 
 msgid ":func:`route_directness`"
 msgstr ":func:`route_directness`"
 
-# | msgid "Ratio of the shortest network distance to the straight distance
-# | between origins and destinations."
 msgid "Network distance over straight distance between origins and destinations"
 msgstr "Расстояние по сети, делённое на расстояние по прямой между точками отправления и назначения"
 
 msgid "Inputs"
 msgstr "Входные данные"
 
-# | msgid "Areas (``area``, ``zones``) follow the rule of ``territory`` in the
-# | graph builders: a bare shapely geometry is in EPSG:4326 (longitude,
-# | latitude), and a GeoSeries or GeoDataFrame carries its own CRS; both are
-# | reprojected to the graph CRS."
 msgid "Every function reads an :class:`UrbanGraph` in a projected CRS with lengths in metres. ``area`` follows the rule of ``territory`` in the graph builders: a bare shapely geometry is in EPSG:4326 (longitude, latitude), and a GeoSeries or GeoDataFrame carries its own CRS. ``zones`` is a GeoSeries or GeoDataFrame in any CRS. Both are reprojected to the graph CRS. ``edge_types`` restricts the measures to the edges of the given ``type``, for example ``[\"walk\"]`` on an intermodal graph."
 msgstr "Каждая функция читает :class:`UrbanGraph` в проекционной системе координат с длинами в метрах. ``area`` задаётся по правилу ``territory`` построителей графов: геометрия shapely без обёртки — в EPSG:4326 (долгота, широта), а GeoSeries или GeoDataFrame несут свою систему координат. ``zones`` — GeoSeries или GeoDataFrame в любой системе координат. Обе перепроецируются в систему координат графа. ``edge_types`` ограничивает меры рёбрами заданного ``type``, например ``[\"walk\"]`` на интермодальном графе."
 
@@ -99,11 +86,11 @@ msgstr "Метод"
 msgid "Streets"
 msgstr "Улицы"
 
-msgid "An OSM graph stores a two-way street as two directed edges, and a walk graph can store the same segment twice. The statistics count a *street*: one undirected connection between two nodes, however many directed or parallel edges the graph stores for it. Lengths are taken on the unique segments of the geometry (:func:`unique_segments`), so the two directions of a street add their length once. A node with one street is a dead end, and a node with three or more streets is an intersection."
-msgstr "Граф OSM хранит двустороннюю улицу как два ориентированных ребра, а пешеходный граф может хранить один и тот же отрезок дважды. Статистика считает *улицы*: одну неориентированную связь между двумя узлами, сколько бы ориентированных или параллельных рёбер граф для неё ни хранил. Длины берутся по уникальным отрезкам геометрии (:func:`unique_segments`), поэтому два направления улицы дают её длину один раз. Узел с одной улицей — тупик, узел с тремя и более улицами — перекрёсток."
+msgid "A directed graph can store a two-way street as two edges, and a walk graph can store the same segment twice. The statistics count each undirected connection between two nodes as one *street*, regardless of the number of directed or parallel edges. Lengths sum the unique segments of the geometries (:func:`unique_segments`), so both directions of a street contribute their shared length once. A node with one street is a dead end, and a node with three or more streets is an intersection."
+msgstr "Ориентированный граф может хранить двустороннюю улицу как два ребра, а пешеходный граф может хранить один и тот же отрезок дважды. В статистике одна неориентированная связь между двумя узлами считается одной *улицей* независимо от количества ориентированных или параллельных рёбер. Длины суммируются по уникальным отрезкам геометрий (:func:`unique_segments`), поэтому общая длина двух направлений улицы учитывается один раз. Узел с одной улицей считается тупиком, а узел с тремя и более улицами считается перекрёстком."
 
-msgid "The number of streets at a node always comes from the whole graph. With ``area`` or ``zones`` the nodes belong to the zone they lie in, and streets and segments to the zone of their midpoint. A graph built with a margin around the study area therefore gives the true number of streets at the nodes near the border. Nodes with one street closer than ``boundary_buffer`` (1 m) to the boundary of ``area`` are streets cut by clipping and are not counted as dead ends."
-msgstr "Число улиц в узле всегда берётся по всему графу. С ``area`` или ``zones`` узлы относятся к зоне, в которой лежат, а улицы и отрезки — к зоне своей середины. Поэтому граф, построенный с запасом вокруг исследуемой территории, даёт верное число улиц в узлах у границы. Узлы с одной улицей ближе ``boundary_buffer`` (1 м) к границе ``area`` — это улицы, обрезанные по территории, и тупиками они не считаются."
+msgid "The number of streets at a node always comes from the whole graph. With ``area`` or ``zones``, nodes are assigned by location, and streets and segments are assigned by their midpoints. A graph built with a margin around the study area therefore gives the true number of streets at the nodes near the border. Nodes with one street closer than ``boundary_buffer`` (1 m) to the boundary of ``area`` are streets cut by clipping and are not counted as dead ends."
+msgstr "Число улиц в узле всегда определяется по всему графу. При заданном ``area`` или ``zones`` узлы относятся к территориям по своему положению, а улицы и отрезки по положению их средних точек. Поэтому граф, построенный с запасом вокруг исследуемой территории, даёт верное число улиц в узлах у границы. Узлы с одной улицей на расстоянии меньше ``boundary_buffer`` (1 м) от границы ``area`` считаются концами улиц, обрезанных по территории. В число тупиков они не входят."
 
 msgid "Measures of the network"
 msgstr "Меры сети"
@@ -153,8 +140,8 @@ msgstr "Атрибуты рёбер"
 msgid "``oneway_share`` (of street length), ``speed_mean_kmh``, elevation and grade after :func:`add_elevation`, platform and boarding counts on graphs with public transport"
 msgstr "``oneway_share`` (доля длины улиц), ``speed_mean_kmh``, высоты и уклоны после :func:`add_elevation`, число платформ и посадочных рёбер на графах с общественным транспортом"
 
-msgid "The connectivity indices compare the number of streets ``e`` with the number of nodes ``v`` and of components ``p``: the beta index is ``e / v``, the gamma index ``e / (3 (v - 2))``, the cyclomatic number ``e - v + p`` (independent cycles) and the meshedness ``(e - v + p) / (2 v - 5)``. The denominators are the largest numbers of streets and cycles a planar graph can have. Only streets with both ends inside the area are counted for them."
-msgstr "Индексы связности сравнивают число улиц ``e`` с числом узлов ``v`` и компонент ``p``: индекс бета равен ``e / v``, индекс гамма — ``e / (3 (v - 2))``, цикломатическое число — ``e - v + p`` (независимые циклы), а сетчатость — ``(e - v + p) / (2 v - 5)``. Знаменатели — наибольшие числа улиц и циклов, возможные в планарном графе. Для этих индексов учитываются только улицы с обоими концами внутри территории."
+msgid "The connectivity indices compare the number of streets ``e`` with the number of nodes ``v`` and of components ``p``: the beta index is ``e / v``, the gamma index ``e / (3 (v - 2))``, the cyclomatic number ``e - v + p`` (independent cycles) and the meshedness ``(e - v + p) / (2 v - 5)``. The denominators of the gamma index and meshedness are the maximum numbers of streets and cycles, respectively, in a planar graph. The connectivity indices count only streets with both ends inside the area."
+msgstr "Индексы связности сопоставляют число улиц ``e`` с числом узлов ``v`` и компонент ``p``. Индекс бета равен ``e / v``, индекс гамма равен ``e / (3 (v - 2))``, цикломатическое число равно ``e - v + p`` (число независимых циклов), а сетчатость равна ``(e - v + p) / (2 v - 5)``. Знаменатели индекса гамма и сетчатости равны максимально возможному числу улиц и циклов соответственно в планарном графе. Для расчёта индексов связности учитываются только улицы с обоими концами внутри территории."
 
 msgid "The orientation measures sort the bearings of the segments into 36 bins of 10°, each segment weighted by its length. ``orientation_entropy`` is the Shannon entropy of the bins in nats, and ``orientation_order`` rescales it to 1 for a grid of two perpendicular directions and 0 for bearings spread evenly over all bins (Boeing, 2019)."
 msgstr "Меры ориентации раскладывают азимуты отрезков по 36 интервалам по 10°, каждый отрезок с весом, равным его длине. ``orientation_entropy`` — энтропия Шеннона интервалов в натах, а ``orientation_order`` перешкаливает её в 1 для сетки из двух перпендикулярных направлений и в 0 для азимутов, равномерно распределённых по всем интервалам (Boeing, 2019)."
@@ -162,14 +149,14 @@ msgstr "Меры ориентации раскладывают азимуты о
 msgid "Measures around every node"
 msgstr "Меры вокруг каждого узла"
 
-msgid ":func:`local_stats` runs one cut-off search from every node and collects the nodes within ``radius``; neighbouring nodes share searches as in :func:`centrality`. Every street gives half of its length to each of its two ends, so the street length around a node is the sum of the halves held by the nodes in reach. For every radius ``r`` the result has the columns ``node_count_r``, ``intersection_count_r``, ``dead_end_count_r``, ``street_length_r`` (metres), ``streets_per_node_mean_r``, ``dead_end_share_r`` and ``intersections_per_km_r`` (intersections per kilometre of street). The node itself is included."
-msgstr ":func:`local_stats` запускает один поиск с отсечкой от каждого узла и собирает узлы в пределах ``radius``; соседние узлы делят поиски, как в :func:`centrality`. Каждая улица отдаёт половину своей длины каждому из двух концов, поэтому длина улиц вокруг узла — сумма половин, которые держат досягаемые узлы. Для каждого радиуса ``r`` результат содержит столбцы ``node_count_r``, ``intersection_count_r``, ``dead_end_count_r``, ``street_length_r`` (метры), ``streets_per_node_mean_r``, ``dead_end_share_r`` и ``intersections_per_km_r`` (перекрёстков на километр улиц). Сам узел учитывается."
+msgid ":func:`local_stats` searches from every node for nodes within ``radius``. Neighbouring nodes share search computations as in :func:`centrality`. The function assigns half of each street's length to each endpoint, then sums the lengths assigned to nodes within the radius. For every radius ``r`` the result has the columns ``node_count_r``, ``intersection_count_r``, ``dead_end_count_r``, ``street_length_r`` (metres), ``streets_per_node_mean_r``, ``dead_end_share_r`` and ``intersections_per_km_r`` (intersections per kilometre of street). The node itself is included."
+msgstr "Функция :func:`local_stats` ищет из каждого узла все узлы в пределах ``radius``. Для соседних узлов часть вычислений выполняется совместно, как в :func:`centrality`. Функция относит к каждому концу улицы половину её длины и суммирует длины, отнесённые к узлам в пределах радиуса. Для каждого радиуса ``r`` результат содержит столбцы ``node_count_r``, ``intersection_count_r``, ``dead_end_count_r``, ``street_length_r`` (метры), ``streets_per_node_mean_r``, ``dead_end_share_r`` и ``intersections_per_km_r`` (перекрёстки на километр улиц). Исходный узел тоже учитывается."
 
 msgid "Directness"
 msgstr "Прямолинейность"
 
-msgid ":func:`route_directness` divides the shortest network distance by the straight distance between the same two nodes. A value of 1 is a straight route; the mean over a street grid is about 1.27. Without origins it takes ``sample`` random nodes (200 by default) as both origins and destinations. The result is a table with origins in rows and destinations in columns, and ``result.stack().mean()`` is the mean directness."
-msgstr ":func:`route_directness` делит кратчайшее расстояние по сети на расстояние по прямой между теми же двумя узлами. Значение 1 — прямой маршрут; среднее по уличной сетке около 1,27. Без точек отправления берётся ``sample`` случайных узлов (по умолчанию 200) как точки отправления и назначения одновременно. Результат — таблица с точками отправления в строках и точками назначения в столбцах, а ``result.stack().mean()`` — средняя прямолинейность."
+msgid ":func:`route_directness` divides the shortest network distance by the straight distance between the same two nodes. A value of 1 indicates a straight route. The mean over a street grid is about 1.27. Without origins it takes ``sample`` random nodes (200 by default) as both origins and destinations. The result is a table with origins in rows and destinations in columns, and ``result.stack().mean()`` is the mean directness."
+msgstr "Функция :func:`route_directness` делит кратчайшее расстояние по сети на расстояние по прямой между теми же двумя узлами. Значение 1 соответствует прямому маршруту. Среднее по уличной сетке составляет около 1,27. Если точки отправления не заданы, функция выбирает ``sample`` случайных узлов (по умолчанию 200) и использует их и как точки отправления, и как точки назначения. Функция возвращает таблицу с точками отправления в строках и точками назначения в столбцах. Выражение ``result.stack().mean()`` даёт среднюю прямолинейность."
 
 msgid "Outputs"
 msgstr "Результаты"
@@ -226,13 +213,9 @@ msgstr "Плотность перекрёстков в квадратах по 5
 msgid "The walk graph of Vasilyevsky Island. Left: ``intersection_density`` of :func:`graph_stats` with ``zones`` set to squares of 500 m (squares with less than half of their area on land are left out). Right: ``street_length_400`` of :func:`local_stats`, the length of walkable street within 400 m of every node along the network."
 msgstr "Пешеходный граф Васильевского острова. Слева: ``intersection_density`` из :func:`graph_stats` с ``zones`` из квадратов по 500 м (квадраты, у которых на суше меньше половины площади, отброшены). Справа: ``street_length_400`` из :func:`local_stats`, длина пешеходных улиц в пределах 400 м по сети от каждого узла."
 
-# | msgid "Elevation"
 msgid "Limitations"
 msgstr "Ограничения"
 
-# | msgid "Junctions drawn as several nodes inflate node and intersection
-# | counts; merge them with :func:`consolidate_intersections` first when that
-# | matters."
 msgid "Junctions drawn as several nodes, such as dual carriageways and the crossings of a walk graph, inflate node and intersection counts. Merge them with :func:`consolidate_intersections` before comparing graphs from different sources."
 msgstr "Перекрёстки, нарисованные несколькими узлами, например у дорог с разделительной полосой и на переходах пешеходного графа, завышают число узлов и перекрёстков. Перед сравнением графов из разных источников объединяйте их функцией :func:`consolidate_intersections`."
 

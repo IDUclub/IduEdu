@@ -1,6 +1,14 @@
+:layout: landing
+
 .. meta::
    :title: IduEdu: Python library for street, transit and multimodal city networks
    :description: IduEdu builds walk, drive, bike, public transport and intermodal graphs of a city from OpenStreetMap and GTFS in Python, and computes shortest paths, travel-time matrices, timetable routes, accessibility and centrality in a compiled Rust core.
+
+.. toctree::
+    :hidden:
+    :maxdepth: 1
+
+    start
 
 .. toctree::
     :hidden:
@@ -40,212 +48,300 @@
     analysis/objects
     analysis/centrality
     analysis/flows
+    analysis/realistic_walks
+    analysis/trips
     analysis/steiner
     analysis/elevation
+
+.. toctree::
+    :hidden:
+    :maxdepth: 1
+
+    examples/index
 
 .. toctree::
     :hidden:
     :caption: Reference
     :maxdepth: 1
 
-    examples/index
-    configuration
     api
+    configuration
     performance
     upgrading
 
-IduEdu
-======
+.. rst-class:: home
 
-Multimodal city networks from OpenStreetMap and GTFS
-----------------------------------------------------
+Streets and transit of a city in one graph
+==========================================
 
-**IduEdu** is an open-source Python library that builds street, cycling, public-transport and intermodal
-networks of a city from `OpenStreetMap <https://www.openstreetmap.org>`__ and GTFS Schedule feeds, routes on
-them and measures them. It is developed by the IDU team at ITMO University.
+.. container:: home-intro
 
-|badge-black| |badge-pypi| |badge-ci| |badge-cov| |badge-license| |badge-github|
+   IduEdu is a Python library for GeoPandas users. It builds city networks from OpenStreetMap and GTFS, finds routes on
+   them, and measures what can be reached.
 
-.. |badge-black| image:: https://img.shields.io/badge/code%20style-black-000000.svg
-   :target: https://github.com/psf/black
-   :alt: Code style: black
+   .. rst-class:: home-links
 
-.. |badge-pypi| image:: https://img.shields.io/pypi/v/iduedu.svg
-   :target: https://pypi.org/project/iduedu/
-   :alt: PyPI version
+   :doc:`Get started <start>` :doc:`Example notebooks <examples/index>`
 
-.. |badge-ci| image:: https://github.com/IDUclub/IduEdu/actions/workflows/quality.yml/badge.svg
-   :target: https://github.com/IDUclub/IduEdu/actions/workflows/quality.yml
-   :alt: Tests and coverage
+.. The maps are drawn by docs/home_maps.py, the layout is in docs/_static/home.css.
 
-.. |badge-cov| image:: https://raw.githubusercontent.com/IDUclub/IduEdu/python-coverage-comment-action-data/badge.svg
-   :target: https://github.com/IDUclub/IduEdu/tree/python-coverage-comment-action-data
-   :alt: Coverage
+.. tab-set::
+   :class: home-questions
 
-.. |badge-license| image:: https://img.shields.io/badge/license-BSD--3--Clause-blue.svg
-   :target: https://opensource.org/licenses/BSD-3-Clause
-   :alt: License
+   .. tab-item:: How far can you get in 45 minutes?
 
-.. |badge-github| image:: https://img.shields.io/badge/GitHub-IDUclub%2FIduEdu-181717?logo=github
-   :target: https://github.com/IDUclub/IduEdu
-   :alt: GitHub
+      .. image:: home/travel.webp
+         :alt: Streets coloured by the time to reach them from one point on foot and by public transport
 
-----
+      .. container:: home-card
 
-Overview
---------
+         .. rst-class:: home-scale home-scale-travel
 
-Every network is an :class:`~iduedu.UrbanGraph`: a table of nodes and a table of edges (GeoDataFrames in a local
-metric CRS) with the edge costs ``length_meter`` (metres) and ``time_min`` (minutes). The graph algorithms run
-in parallel threads in a compiled Rust extension, ``iduedu._rust``. Every page below describes what is computed,
-the method, the parameters and outputs with their units, figures and the limitations.
+         From 0 to 45 minutes from the black point, on foot and by public transport
 
-.. list-table::
-   :header-rows: 1
-   :widths: 24 46 30
+         .. code-block:: python
 
-   * - Topic
-     - Result
-     - Functions
-   * - :doc:`building/sources`
-     - OSM data from the Overpass API or from a local ``.osm.pbf`` file, downloaded from Geofabrik and cut to
-       the territory
-     - :func:`~iduedu.use_pbf`, :func:`~iduedu.download_osm_pbf`, :func:`~iduedu.split_by_polygons`
-   * - :doc:`building/features`
-     - Points of interest, buildings, land use and other OSM objects by their tags, as a GeoDataFrame
-     - :func:`~iduedu.get_osm_features`
-   * - :doc:`building/streets`
-     - Walk, drive and bike graphs with travel times, kept OSM tags, bridges and tunnels, cycling stress levels
-     - :func:`~iduedu.get_walk_graph`, :func:`~iduedu.get_drive_graph`, :func:`~iduedu.get_bike_graph`
-   * - :doc:`building/public_transport`
-     - Bus, trolleybus, tram, subway, monorail and train routes from OSM, timed by a speed model per mode
-     - :func:`~iduedu.get_public_transport_graph`, :class:`~iduedu.TransportRegistry`
-   * - :doc:`building/gtfs`
-     - Public transport from GTFS Schedule feeds, with waiting times from the timetable
-     - :func:`~iduedu.get_gtfs_public_transport_graph`, :func:`~iduedu.merge_gtfs_feeds`
-   * - :doc:`building/intermodal`
-     - Walking and public transport in one graph, joined at platforms and station entrances
-     - :func:`~iduedu.get_intermodal_graph`, :func:`~iduedu.join_pt_walk_graph`
-   * - :doc:`graph/urban_graph`
-     - The graph model: node and edge tables, types, validation, storage, NetworkX
-     - :class:`~iduedu.UrbanGraph`, :func:`~iduedu.read_urban_graph`
-   * - :doc:`graph/operations`
-     - Clipping, subgraphs, joins, components, merged junctions, objects projected onto edges
-     - :func:`~iduedu.clip_urban_graph`, :func:`~iduedu.project_objects2urban_graph`
-   * - :doc:`routing/shortest_paths`
-     - Costs and routes from one or many sources, origin–destination matrices
-     - :func:`~iduedu.od_matrix`, :func:`~iduedu.single_source_dijkstra`
-   * - :doc:`routing/point_to_point`
-     - One route by bidirectional search, A* or ALT; alternative routes; k shortest routes
-     - :func:`~iduedu.shortest_path`, :func:`~iduedu.alternative_paths`, :func:`~iduedu.k_shortest_paths`
-   * - :doc:`routing/timetable`
-     - Leave at a time or arrive by a time along GTFS or generated trips; transfer limits; departure windows
-     - :func:`~iduedu.generate_timetable`, :func:`~iduedu.od_matrix`
-   * - :doc:`analysis/statistics`
-     - Length, density, junctions and directness of a network, by area or zone
-     - :func:`~iduedu.graph_stats`, :func:`~iduedu.local_stats`
-   * - :doc:`analysis/objects`
-     - Nearest objects, counts and sums of objects within a travel cost, diversity
-     - :func:`~iduedu.aggregate_objects`, :func:`~iduedu.nearest_objects`
-   * - :doc:`analysis/centrality`
-     - Reach, closeness, gravity and betweenness of nodes and edges
-     - :func:`~iduedu.centrality`, :func:`~iduedu.edge_betweenness`
-   * - :doc:`analysis/flows`
-     - Trips from sources spread over destinations and summed on the edges along shortest paths
-     - :func:`~iduedu.assign_flows`
-   * - :doc:`analysis/steiner`
-     - Low-cost connections between groups of nodes with free travel inside each group
-     - :func:`~iduedu.steiner_tree`, :func:`~iduedu.steiner_tree_csr`
-   * - :doc:`analysis/elevation`
-     - Heights of nodes, grades of edges, travel times that depend on the grade
-     - :func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`
+            graph = get_intermodal_graph(territory=city)
+            start = nearest_nodes(graph, home).iloc[0]
+            minutes = single_source_dijkstra(
+                graph, start, output="distances",
+            )
 
-:doc:`examples/index` contains executable notebooks. Isochrones, service provision, visibility, noise and insolation
-on these graphs are in `ObjectNat <https://iduclub.github.io/ObjectNat/>`__.
+         :doc:`How travel times are computed <routing/shortest_paths>`
 
-----
+   .. tab-item:: What would a new footbridge change?
 
-Installation
-------------
+      .. image:: home/bridge.webp
+         :alt: Streets within a 20-minute walk before and after a footbridge is added across the river
 
-::
+      .. container:: home-card
 
-   pip install iduedu
+         .. rst-class:: home-scale home-scale-bridge
 
-IduEdu supports Python 3.11–3.14 on Linux, macOS and Windows. Wheels contain the compiled extension, so ``pip``
-needs no compiler; building from a source checkout requires a Rust toolchain (`rustup <https://rustup.rs>`__).
-Optional extras: ``iduedu[io]`` writes and reads ``.urbangraph`` archives, ``iduedu[elevation]`` reads elevation
-rasters (rasterio). NetworkX is not installed with IduEdu and is needed only by the NetworkX helpers. Changes for
-code written for 2.x are listed in :doc:`upgrading`.
+         Blue is within 20 minutes on foot from the black point, orange is added by the bridge
 
-----
+         .. code-block:: python
 
-Quickstart
-----------
+            changes, report = resolve_graph_edits(
+                walk, GraphEdits(add=bridge), speed_kmh=5,
+            )
+            after = apply_urban_graph_changes(walk, changes)
 
-The builders download the territory from the Overpass API, or read it from a local OSM file. The second way is
-faster for large areas and does not depend on the public Overpass instance:
+         :doc:`How lines are joined to the network <graph/operations>`
 
-.. code-block:: python
+   .. tab-item:: Where do buses, trams and the metro run?
 
-   import iduedu
-   from iduedu import get_4326_boundary, get_intermodal_graph
+      .. image:: home/routes.webp
+         :alt: Routes of buses, trolleybuses, trams and the metro over the streets
 
-   # Vasilyevsky Island district, Saint Petersburg (OSM relation 1114252)
-   with iduedu.use_pbf(osm_id=1114252, region="northwestern-fed-district"):
-       boundary = get_4326_boundary(osm_id=1114252)
-       graph = get_intermodal_graph(territory=boundary, clip_by_territory=True)
+      .. container:: home-card
 
-Without the ``with`` block the same calls query the Overpass API. Routes and matrices then take node ids or
-GeoDataFrames of objects, which are matched to their nearest nodes:
+         .. rst-class:: home-scale home-scale-routes
 
-.. code-block:: python
+         Bus, trolleybus, tram and metro
 
-   nodes = graph.nodes_gdf.index
-   cost, route = graph.shortest_path(nodes[0], nodes[-1], weight="time_min")  # minutes, node ids
-   edges = graph.path_to_edges(route)  # the edges of the route with their geometry
+         .. code-block:: python
 
-   matrix = graph.od_matrix(gdf_origins=buildings, gdf_destinations=schools, cutoff=30)
+            transit = get_public_transport_graph(
+                territory=city,
+            )
+            transit.edges_gdf.explore("type")
 
-Network measures work on the same graph:
+         :doc:`How routes are read from OpenStreetMap <building/public_transport>`
 
-.. code-block:: python
+   .. tab-item:: Which streets carry the most walks?
 
-   from iduedu import aggregate_objects, centrality
+      .. image:: home/flows.webp
+         :alt: Streets drawn wider and darker where more walks from homes to shops and stops pass
 
-   reach = centrality(graph, ["reach", "harmonic"], cutoffs=[10, 20], weight="time_min")
-   schools_within = aggregate_objects(graph, [10, 20], gdf_origins=buildings, gdf_objects=schools)
+      .. container:: home-card
 
-Configuration
--------------
+         .. rst-class:: home-scale home-scale-flows
 
-Settings such as the Overpass endpoint, the response cache, a historical OSM date or the OSM tags kept on edges
-live in the global ``config`` object (see :doc:`configuration`):
+         From few to many walks from homes to shops and stops, which avoid turns and courtyards
 
-.. code-block:: python
+         .. code-block:: python
 
-   from iduedu import config
+            walks = assign_flows(
+                felt, source_nodes=homes, source_flows=people,
+                node_weights=shops_and_stops, beta=1 / 400,
+                decay="exp", cutoff=1500, weight="felt_cost",
+                turn_cost=10, route_spread=3,
+            )
 
-   config.set_overpass_cache(cache_dir=".iduedu_cache", enabled=True)
-   config.configure_logging(level="INFO")
+         :doc:`How walks are made realistic <analysis/realistic_walks>`
 
-----
+   .. tab-item:: How many shops are ten minutes away?
 
-Contributing, contacts and citation
------------------------------------
+      .. image:: home/shops.webp
+         :alt: Streets coloured by the number of shops within ten minutes on foot
 
-Issues and pull requests are welcome on `GitHub <https://github.com/IDUclub/IduEdu>`__; the workflow is described
-in ``CONTRIBUTING.md``.
+      .. container:: home-card
 
-- `NCCR <https://actcognitive.org/>`_, National Center for Cognitive Research
-- `IDU <https://idu.itmo.ru/>`_, Institute of Design and Urban Studies
-- `Natalya Chichkova <https://t.me/nancy_nat>`_, project manager
-- `Danila Oleynikov (Donny) <https://t.me/ddonny_dd>`_, lead software engineer
+         .. rst-class:: home-scale home-scale-shops
 
-This research is financially supported by the Foundation for National Technology Initiative's Projects Support
-as a part of the roadmap implementation for the development of the high-tech field of Artificial Intelligence
-for the period up to 2030 (agreement 70-2021-00187).
+         From 0 to 400 shops within 10 minutes on foot
 
-IduEdu is distributed under the BSD 3-Clause license (``LICENSE.txt``). To cite it, use the metadata in
-`CITATION.cff <https://github.com/IDUclub/IduEdu/blob/main/CITATION.cff>`__ (on GitHub, **Cite this repository**
-exports it as APA or BibTeX). Publications describing IduEdu will be listed here.
+         .. code-block:: python
+
+            shops = get_osm_features(
+                territory=city, tags={"shop": True},
+            )
+            nearby = aggregate_objects(
+                walk, 10, gdf_origins=homes, gdf_objects=shops,
+            )
+
+         :doc:`How objects are counted <analysis/objects>`
+
+   .. tab-item:: Where is it calm to cycle?
+
+      .. image:: home/cycling.webp
+         :alt: Streets coloured by the level of traffic stress for cyclists
+
+      .. container:: home-card
+
+         .. rst-class:: home-scale home-scale-cycling
+
+         From calm streets to heavy traffic, four levels of stress
+
+         .. code-block:: python
+
+            bike = get_bike_graph(territory=city)
+            calm = bike.edges_gdf.query("lts <= 2")
+
+         :doc:`How traffic stress is rated <building/streets>`
+
+.. container:: home-groups
+
+   .. container:: home-group
+
+      .. rubric:: Build
+         :heading-level: 2
+
+      Networks from OpenStreetMap and GTFS
+
+      :doc:`Data sources <building/sources>`
+         Overpass or a Geofabrik file cut to your area
+      :doc:`OSM features <building/features>`
+         Shops, schools, buildings and land use by tags
+      :doc:`Street graphs <building/streets>`
+         Walking, driving, cycling, and driving with parking
+      :doc:`Public transport <building/public_transport>`
+         Routes from OSM timed by a speed model per mode
+      :doc:`GTFS <building/gtfs>`
+         Feeds, waits from the timetable, several feeds merged
+      :doc:`Intermodal graphs <building/intermodal>`
+         Walking and public transport from door to door
+
+   .. container:: home-group
+
+      .. rubric:: Edit
+         :heading-level: 2
+
+      Graphs as tables you can change
+
+      :doc:`UrbanGraph model <graph/urban_graph>`
+         Nodes and edges as GeoDataFrames, checks and files
+      :doc:`Graph operations <graph/operations>`
+         New streets and bridges, clipping, joins, gaps in footpaths
+
+   .. container:: home-group
+
+      .. rubric:: Route
+         :heading-level: 2
+
+      Times and paths between places
+
+      :doc:`Shortest paths <routing/shortest_paths>`
+         Travel times and matrices for many origins
+      :doc:`Point to point <routing/point_to_point>`
+         One fast route, alternatives, k shortest routes
+      :doc:`Timetable routing <routing/timetable>`
+         Leave at a time or arrive by a time, limit transfers
+
+   .. container:: home-group
+
+      .. rubric:: Measure
+         :heading-level: 2
+
+      What the network gives to places
+
+      :doc:`Statistics <analysis/statistics>`
+         Length, density and directness by zone
+      :doc:`Objects nearby <analysis/objects>`
+         Nearest objects, counts and diversity
+      :doc:`Centrality <analysis/centrality>`
+         Reach, closeness and betweenness
+      :doc:`Flows <analysis/flows>`
+         Trips summed on the streets they use
+      :doc:`Realistic walks <analysis/realistic_walks>`
+         Fewer turns and courtyards, several routes
+      :doc:`Trips by time of day <analysis/trips>`
+         Traffic jams and full buses, hour by hour
+      :doc:`Steiner trees <analysis/steiner>`
+         Cheap links between groups of places
+      :doc:`Elevation <analysis/elevation>`
+         Heights, grades and slower uphill walks
+
+.. container:: home-start
+
+   .. container:: home-try
+
+      .. rubric:: Try it on a ready district
+         :heading-level: 2
+
+      The example data covers Vasilyevsky Island in Saint Petersburg. The file takes less than 1 MB, and the graph is
+      built on your computer in a few seconds.
+
+      .. code-block:: console
+
+         pip install "iduedu[examples]"
+
+   .. code-block:: python
+
+      import iduedu
+
+      graph = iduedu.load_example("graph")  # walking and public transport
+      nodes = graph.nodes_gdf.index
+
+      minutes, route = graph.shortest_path(nodes[0], nodes[-1])
+      graph.path_to_edges(route).plot()
+
+.. container:: home-numbers
+
+   .. rubric:: Fast enough for a whole city
+      :heading-level: 2
+
+   Street graphs are built 5–16 times faster than with OSMnx, and travel-time matrices are computed 3–25 times faster
+   than with NetworKit. :doc:`How it was measured <performance>`
+
+.. container:: home-about
+
+   .. container:: home-column
+
+      .. rubric:: Contacts
+         :heading-level: 2
+
+      Issues and pull requests are welcome on `GitHub <https://github.com/IDUclub/IduEdu>`__; the workflow is described
+      in ``CONTRIBUTING.md``. `ObjectNat <https://iduclub.github.io/ObjectNat/>`__ computes isochrones, service
+      provision, visibility, noise, and sunlight on these graphs.
+
+      - `NCCR <https://actcognitive.org/>`_, National Center for Cognitive Research
+      - `IDU <https://idu.itmo.ru/>`_, Institute of Design and Urban Studies
+      - `Natalya Chichkova <https://t.me/nancy_nat>`_, project manager
+      - `Danila Oleynikov (Donny) <https://t.me/ddonny_dd>`_, lead software engineer
+
+   .. container:: home-column
+
+      .. rubric:: License and citation
+         :heading-level: 2
+
+      IduEdu is distributed under the BSD 3-Clause license (``LICENSE.txt``). To cite it, use the metadata in
+      `CITATION.cff <https://github.com/IDUclub/IduEdu/blob/main/CITATION.cff>`__ (on GitHub, **Cite this repository**
+      exports it as APA or BibTeX). Publications describing IduEdu will be listed here.
+
+      This research is financially supported by the Foundation for National Technology Initiative's Projects Support
+      as a part of the roadmap implementation for the development of the high-tech field of Artificial Intelligence
+      for the period up to 2030 (agreement 70-2021-00187).
+
+      Map data: © OpenStreetMap contributors.

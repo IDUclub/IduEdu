@@ -1,0 +1,59 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-27 23:38+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.add\\_felt\\_cost"
+msgstr "iduedu.add\\_felt\\_cost"
+
+msgid "Add an edge column with the cost of streets as people feel it, to route by with ``weight=column``."
+msgstr "Добавляет столбец рёбер со стоимостью улиц, какой её ощущают люди; маршруты по нему строит ``weight=column``."
+
+msgid "The cost is ``weight`` times the factor of the street class (the ``highway`` column), times ``courtyard_factor`` in courtyards. The real ``length_meter`` and ``time_min`` stay as they are."
+msgstr "Стоимость равна ``weight``, умноженному на множитель класса улицы (столбец ``highway``), а во дворах ещё и на ``courtyard_factor``. Настоящие ``length_meter`` и ``time_min`` не меняются."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Graph to extend; it is not changed."
+msgstr "Граф, который нужно дополнить; сам он не меняется."
+
+#, python-brace-format
+msgid "Factor of every ``highway`` value that differs from 1, for example ``{\"steps\": 2, \"service\": 1.2, \"pedestrian\": 0.9}``. None (default) leaves the classes alike."
+msgstr "Множитель каждого значения ``highway``, отличный от 1, например ``{\"steps\": 2, \"service\": 1.2, \"pedestrian\": 0.9}``. None (по умолчанию) не различает классы."
+
+msgid "Boolean Series indexed like ``edges_gdf``, see :func:`find_courtyards`."
+msgstr "Логический Series с индексом ``edges_gdf``, см. :func:`find_courtyards`."
+
+msgid "Factor of these edges."
+msgstr "Множитель этих рёбер."
+
+msgid "Column to multiply."
+msgstr "Столбец, который умножается."
+
+msgid "Name of the new column."
+msgstr "Имя нового столбца."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "A new graph with the column."
+msgstr "Новый граф с этим столбцом."
+

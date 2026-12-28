@@ -239,10 +239,11 @@ def mode_graph(
     """
     Take the graph of one mode from a street graph of :func:`get_street_graph`.
 
-    The graph holds the edges the mode may use in at least one direction, with ``time_min`` from the time of
-    the mode, and the nodes of those edges. Walking gives an undirected graph. Driving and cycling give
-    directed graphs with an ``oneway`` column, as their builders do; an edge the mode may use only against its
-    drawing is turned (``u`` and ``v`` swap and the geometry is reversed). With ``simplify`` the edges are
+    The graph includes the edges the mode can use in at least one direction and their nodes. The ``time_min``
+    column contains travel times for that mode. As in the individual builders, the walking graph is undirected,
+    and the driving and cycling graphs are directed with an ``oneway`` column. If the mode can use an edge only
+    against its drawn direction, the function swaps ``u`` and ``v`` and reverses the geometry. With ``simplify`` the
+    edges are
     merged through the nodes that have only two edges of this mode (see :func:`simplify_graph`), so a road is
     not cut where only a footway joins it.
 
