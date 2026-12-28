@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_661fff2b98f2e16e_steiner_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-26 21:08 +0000
+            created at 2026-12-28 23:33 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -196,8 +196,8 @@
     <p class="run run2"><span class="n"><a id="t112" href="#t112">112</a></span><span class="t"><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">pd</span><span class="op">.</span><span class="nam">Series</span> <span class="op">|</span> <span class="nam">pd</span><span class="op">.</span><span class="nam">DataFrame</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t113" href="#t113">113</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Measures of size, density, shape and connectivity of a street network.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t114" href="#t114">114</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t115" href="#t115">115</a></span><span class="t"><span class="str">    Without ``area`` and ``zones`` the whole graph is measured. With ``area`` only the part of the graph</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t116" href="#t116">116</a></span><span class="t"><span class="str">    inside it is measured, and with ``zones`` every zone separately. In both cases the number of streets at</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t115" href="#t115">115</a></span><span class="t"><span class="str">    By default, the function measures the whole graph. Use ``area`` to measure only the part inside the study</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t116" href="#t116">116</a></span><span class="t"><span class="str">    area or ``zones`` to measure each zone separately. In both cases the number of streets at</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t117" href="#t117">117</a></span><span class="t"><span class="str">    a node is taken from the whole graph, so a graph built with a margin around the study area gives dead</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t118" href="#t118">118</a></span><span class="t"><span class="str">    ends and intersections free of edge effects. Nodes belong to the zone they lie in, streets and segments</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t119" href="#t119">119</a></span><span class="t"><span class="str">    to the zone of their midpoint.</span>&nbsp;</span><span class="r"></span></p>
@@ -220,7 +220,7 @@
     <p class="pln"><span class="n"><a id="t136" href="#t136">136</a></span><span class="t"><span class="str">    - ``speed_mean_kmh`` (total length over total travel time) when edges have ``length_meter`` and</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t137" href="#t137">137</a></span><span class="t"><span class="str">      ``time_min``;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t138" href="#t138">138</a></span><span class="t"><span class="str">    - ``elevation_min``, ``elevation_max``, ``elevation_mean`` (nodes), ``grade_mean`` (mean absolute grade</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t139" href="#t139">139</a></span><span class="t"><span class="str">      weighted by length) and ``grade_max`` when the graph carries elevation</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t139" href="#t139">139</a></span><span class="t"><span class="str">      weighted by length), and ``grade_max`` when the graph has elevation data</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t140" href="#t140">140</a></span><span class="t"><span class="str">      (:func:`~iduedu.add_elevation`);</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t141" href="#t141">141</a></span><span class="t"><span class="str">    - ``platform_count`` (nodes of type ``platform``), ``unattached_platform_count`` (platforms no walking</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t142" href="#t142">142</a></span><span class="t"><span class="str">      edge leads to, in graphs that have walking edges) and ``boarding_edge_count`` for graphs with</span>&nbsp;</span><span class="r"></span></p>
@@ -540,8 +540,8 @@
     <p class="run run2"><span class="n"><a id="t456" href="#t456">456</a></span><span class="t"><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">pd</span><span class="op">.</span><span class="nam">DataFrame</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t457" href="#t457">457</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Network measures around every node, within a travel cost along the network.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t458" href="#t458">458</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t459" href="#t459">459</a></span><span class="t"><span class="str">    For each node the nodes reachable within ``radius`` are collected with a cut-off shortest-path search, and</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t460" href="#t460">460</a></span><span class="t"><span class="str">    the streets are counted through them: every street gives half of its length to each of its two ends.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t459" href="#t459">459</a></span><span class="t"><span class="str">    For each origin, a cut-off shortest-path search finds the nodes reachable within ``radius``. The street length</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t460" href="#t460">460</a></span><span class="t"><span class="str">    attributed to each reachable node includes half the length of each street that ends there.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t461" href="#t461">461</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t462" href="#t462">462</a></span><span class="t"><span class="str">    Args:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t463" href="#t463">463</a></span><span class="t"><span class="str">        urban_graph: Graph in a projected (metric) CRS.</span>&nbsp;</span><span class="r"></span></p>
@@ -682,7 +682,7 @@
             <a class="nav" href="z_661fff2b98f2e16e_steiner_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-26 21:08 +0000
+            created at 2026-12-28 23:33 +0000
         </p>
     </div>
 </footer>
