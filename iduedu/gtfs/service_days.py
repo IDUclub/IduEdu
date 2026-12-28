@@ -84,7 +84,7 @@ def daily_trips(feed: GTFSFeed, trips: pd.DataFrame) -> tuple[pd.Timestamp, np.n
     length = (last - first).days + 1
     per_service = trips["service_id"].astype(str).value_counts()
     counts = np.zeros(length + 1)
-    weekday_of = _weekday(first.to_datetime64().astype("datetime64[D]") + np.arange(length))
+    weekday_of = (first.weekday() + np.arange(length)) % 7
     if calendar is not None and not calendar.empty:
         rows = calendar.assign(weight=calendar["service_id"].astype(str).map(per_service).fillna(0.0))
         rows = rows.loc[rows["weight"] > 0]
