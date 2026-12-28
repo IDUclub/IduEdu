@@ -29,14 +29,14 @@ msgstr "Этот ноутбук показывает, как построить 
 msgid "Drive graph and the `simplify` parameter"
 msgstr "Автомобильный граф и параметр `simplify`"
 
-msgid "`simplify=True` merges chains of raw OSM segments into longer graph edges. `simplify=False` keeps the detailed per-segment topology. The difference is easiest to see when edges and nodes are plotted together."
-msgstr "`simplify=True` объединяет цепочки исходных отрезков OSM в более длинные рёбра графа. `simplify=False` сохраняет подробную топологию по отрезкам. Разницу проще всего увидеть, если нарисовать рёбра и узлы вместе."
+msgid "`simplify=True` merges chains of raw OSM segments into longer graph edges. `simplify=False` keeps the detailed per-segment topology. Plot edges and nodes together to compare the two settings."
+msgstr "При `simplify=True` цепочки исходных отрезков OSM объединяются в более длинные рёбра графа. При `simplify=False` сохраняется подробная топология отдельных отрезков. Чтобы сравнить два варианта, отобразите рёбра и узлы вместе."
 
 msgid "Clipping by the exact territory boundary"
 msgstr "Обрезка точно по границе территории"
 
-msgid "OpenStreetMap ways can cross the requested boundary. With `clip_by_territory=True`, edge geometries are clipped by the projected boundary before graph construction. The red edges below are the geometries affected by clipping."
-msgstr "Линии OpenStreetMap могут пересекать запрошенную границу. С `clip_by_territory=True` геометрии рёбер обрезаются по спроецированной границе до построения графа. Красные рёбра ниже — геометрии, затронутые обрезкой."
+msgid "OpenStreetMap ways can cross the requested boundary. With `clip_by_territory=True`, edge geometries are clipped by the boundary in projected coordinates before graph construction. The red edges below are the geometries affected by clipping."
+msgstr "Линии OpenStreetMap могут пересекать заданную границу. При `clip_by_territory=True` геометрии рёбер обрезаются по границе в проекционной системе координат до построения графа. Красным ниже показаны рёбра, геометрии которых изменила обрезка."
 
 msgid "Keeping the largest component"
 msgstr "Наибольшая компонента"

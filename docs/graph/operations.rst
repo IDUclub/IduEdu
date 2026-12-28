@@ -10,9 +10,9 @@ Graph operations
 Overview
 --------
 
-The editing functions inspect, cut, join and transform :class:`UrbanGraph` objects, and attach objects such as
-buildings or stops to them. They return new graphs and leave the source unchanged; the matching
-:class:`UrbanGraph` methods change the graph itself with ``inplace=True``.
+The editing functions inspect, cut, join and transform :class:`UrbanGraph` objects, and attach objects such as buildings
+or stops to them. They return new graphs and leave the source unchanged. The matching :class:`UrbanGraph` methods change
+the source graph with ``inplace=True``.
 
 .. list-table::
    :header-rows: 1
@@ -41,12 +41,12 @@ buildings or stops to them. They return new graphs and leave the source unchange
 Connectivity
 ------------
 
-A route exists only inside one connected component. :func:`connected_components` finds the components of an
-undirected graph; on a directed graph, :func:`weakly_connected_components` ignores the direction and
+A route exists only inside one connected component. :func:`connected_components` finds the components of an undirected
+graph; on a directed graph, :func:`weakly_connected_components` ignores the direction and
 :func:`strongly_connected_components` keeps it, so every node of a strong component reaches every other. The
-``number_*`` functions count the components and the ``largest_*`` functions return the node ids of the largest
-one. :func:`keep_largest_connected_component` returns the graph cut to it, strong components on directed graphs.
-The builders do the same with ``keep_largest_subgraph=True``. Components are computed in the Rust core.
+``number_*`` functions count components, and the ``largest_*`` functions return the node ids of the largest component.
+:func:`keep_largest_connected_component` returns the subgraph of the largest component, using strong connectivity for
+directed graphs. The builders do the same with ``keep_largest_subgraph=True``. Components are computed in the Rust core.
 
 Cutting and joining
 -------------------
@@ -56,14 +56,14 @@ of a graph inside a polygon; a bare shapely polygon is read in EPSG:4326, as ``t
 and a GeoSeries or GeoDataFrame in its own CRS. :func:`join_urban_graphs` concatenates the tables of compatible
 graphs, and :func:`relabel_urban_graph` renumbers the nodes ``0 .. n-1``.
 
-With ``by="coordinates"``, :func:`relabel_urban_graph` packs the latitude and longitude of every node, in units
-of 1e-7 degree (the precision of OpenStreetMap), into one int64 id. A street node then keeps its id when the graph
-is built again from newer data, and the graphs of two neighbouring territories share the ids of their common
-nodes. Two nodes closer than 1e-7 degree (about 1 cm) would get one id, and the function raises instead. Public
-transport graphs have such nodes, for example the stops of several routes at one platform; with
-``on_duplicate="hash"`` each of them gets a negative id hashed from the coordinate id, its attributes and its rank
-among equal nodes, which stays the same when the graph is built again in the same way.
-:func:`coordinate_node_ids` computes the ids of any points, for example new nodes of a service.
+With ``by="coordinates"``, :func:`relabel_urban_graph` packs the latitude and longitude of every node, in units of 1e-7
+degree (the precision of OpenStreetMap), into one int64 id. A street node then keeps its id when the graph is built
+again from newer data, and the graphs of two neighbouring territories share the ids of their common nodes. Two nodes
+whose coordinates round to the same 1e-7 degree (about 1 cm) would get one id, and the function raises an error. Public
+transport graphs have such nodes, for example the stops of several routes at one platform; with ``on_duplicate="hash"``
+each of them gets a negative id hashed from the coordinate id, its attributes and its rank among equal nodes, which
+stays the same when the graph is built again in the same way. :func:`coordinate_node_ids` computes the ids of any
+points, for example new nodes of a service.
 
 Topology
 --------
@@ -76,9 +76,9 @@ direction. :func:`simplify_multiedges` keeps one of the parallel edges between t
 :func:`consolidate_intersections` merges the nodes OSM draws for one junction, for example where two dual
 carriageways cross. Nodes closer than ``tolerance`` form clusters (single linkage), and a cluster is split into the
 parts that edges inside it connect, so a bridge above a road stays apart. Each part becomes one node at the mean
-position of its members, and the edges keep their geometry with moved end points. Parts wider than ``max_span``
-(four times the tolerance by default) stay unmerged. The function serves network statistics and centralities;
-it changes routing, because turns and one-way links inside a junction disappear.
+position of its members, and the edges keep their geometry with moved end points. Parts wider than ``max_span`` (four
+times the tolerance by default) stay unmerged. Use the function for network statistics and centralities. Merging
+junction nodes changes routing by removing turns and one-way links inside the junction.
 
 :func:`simplify_graph` merges chains of edges through nodes of degree two into single edges, in any graph. Two edges
 are merged at a node when they are the only edges there, the values of ``keys`` (by default every column except the
@@ -101,11 +101,11 @@ inside the geometry. Routing and analysis functions take objects with a ``graph_
 match the others to their nearest nodes themselves.
 
 :func:`project_objects2urban_graph` inserts objects into the graph. The nearest edge of every object within
-``max_dist`` is split at the projection point, and with ``add_link_edge=True`` (the default) a new node for the
-object and a link edge at ``speed_m_per_min`` join it to that point. The function returns the changes,
-an :class:`UrbanGraphChanges` with the nodes and edges to add and the edges to delete, and the node of every
-object. :func:`apply_urban_graph_changes` applies them; :meth:`UrbanGraph.project_objects` does both in one call.
-Keeping the changes apart lets a service store them in its own tables.
+``max_dist`` is split at the projection point, and with ``add_link_edge=True`` (the default) a new node for the object
+and a link edge at ``speed_m_per_min`` join it to that point. The function returns an :class:`UrbanGraphChanges` with
+the nodes and edges to add and the edges to delete. It also returns the node of every object. A service can store the
+changes in its own tables or apply them with :func:`apply_urban_graph_changes`. :meth:`UrbanGraph.project_objects`
+projects the objects and applies the changes in one call.
 
 Each piece gets a share of the original edge's ``length_meter`` and ``time_min`` proportional to its geometric length
 in the CRS used for splitting. The pieces preserve the original totals up to floating-point error. A link edge uses
@@ -115,12 +115,12 @@ rounded to two decimal places.
 Scenario edits
 --------------
 
-A planning scenario closes streets, changes speeds or adds new links. Ids of nodes and edges change when the graph
-is built again from newer OSM data, and a simplified edge has no OSM way id, so a stored scenario keeps its edits
-as lines. :class:`GraphEdits` holds the tables: ``add`` with the lines of new edges and their attributes,
-``nodes`` with points where the user wants a junction, ``remove`` with anchor lines of the network to remove and
-``update`` with anchor lines and the new values of the edges along them. :func:`resolve_graph_edits` binds them to
-the current graph and returns an :class:`UrbanGraphChanges` and a report of what it could not bind or is not sure of.
+A planning scenario closes streets, changes speeds or adds new links. Ids of nodes and edges change when the graph is
+built again from newer OSM data, and a simplified edge has no OSM way id, so a stored scenario keeps its edits as lines.
+:class:`GraphEdits` holds the tables: ``add`` with the lines of new edges and their attributes, ``nodes`` with points
+where the user wants a junction, ``remove`` with anchor lines of the network to remove and ``update`` with anchor lines
+and the new values of the edges along them. :func:`resolve_graph_edits` binds the edits to the current graph and returns
+an :class:`UrbanGraphChanges` and a report of edits it could not bind or bound with uncertainty.
 
 An anchor selects the edges that run along it within ``tolerance``; a street that only crosses the anchor is not
 selected. An edge covered in part is split at the ends of the anchor, so only the covered part changes, even when
@@ -130,8 +130,8 @@ direction the anchor is drawn in, and a two-way edge becomes two one-way edges. 
 the nearest edge or added line there, or becomes a new node. ``edge_types`` keeps the edits on one layer, for example
 the walking edges of an intermodal graph, whose transit edges often run along the same streets.
 
-An anchor that the graph covers by less than ``min_coverage`` of its length, or an added line that would join a
-node to itself, is skipped and reported.
+The function skips and reports an anchor if the graph covers less than ``min_coverage`` of its length. It also
+skips and reports an added line that would connect a node to itself.
 
 Every line has a level: the value of ``layer`` where the column exists, otherwise 1 for a ``bridge``, -1 for a
 ``tunnel`` and 0 on the ground. Passages through buildings are on the ground. The level decides what happens where an
@@ -152,12 +152,13 @@ added line crosses the network or another added line:
    * - A point of ``nodes`` at the crossing
      - A junction in any case
 
-A crossing within a metre of a node uses that node. A bridge or a tunnel is joined to the network by its ends, which come down to the ground. A line that ends below a
-bridge is not joined to it. ``crossings="ignore"`` binds only the ends and looks at no levels.
+The function uses an existing node for a crossing within a metre of that node. It joins a bridge or tunnel to
+the ground network at its ends and does not connect a line ending below a bridge to that bridge.
+``crossings="ignore"`` binds only the ends and ignores levels.
 
-The report is a table on the map: one row per problem with its place in ``geometry``, the ``reason``, the ``severity``
-and the ``options`` to solve it. ``skipped`` edits were not applied, a ``warning`` was applied and should be checked,
-and ``info`` explains a decision. Warnings name lines that cross ``barriers`` (water, railways, buildings) on the
+The report has one row per problem, with its location in ``geometry``, plus ``reason``, ``severity``, and ``options``
+for resolving it. ``skipped`` indicates an edit that was not applied, ``warning`` an applied edit to check, and
+``info`` an explanation of a decision. Warnings name lines that cross ``barriers`` (water, railways, buildings) on the
 ground, end near a street without reaching it, could end in two places, run along an existing street, or are not
 connected to the network. To correct a place, change the line, give it a level or add a point to ``nodes``, and
 resolve the edits again.
@@ -188,12 +189,12 @@ change: the spatial index of the graph is then built once. On a city graph with 
 Gaps
 ----
 
-Footpaths of OpenStreetMap often stop a few metres before the next street, and a route then makes a long detour or
-does not exist. :func:`find_network_gaps` starts from every dead end and from every node cut off from the largest
-connected part, and looks for the nearest edge within ``max_gap`` metres that is far away along the network: at least
+Footpaths of OpenStreetMap often stop a few metres before the next street, and a route then makes a long detour or does
+not exist. :func:`find_network_gaps` starts from every dead end and from every node cut off from the largest connected
+part, and looks for the nearest edge within ``max_gap`` metres that is far away along the network: at least
 ``min_ratio`` times the gap and ``min_saving`` metres more. ``dead_ends_only=False`` starts from every node and also
-finds long detours between streets that pass each other. ``barriers`` holds what nobody walks through: a line that
-crosses a building, water, a fence or a railway is skipped, and the next nearest edge is tried. Edges tagged as a
+finds long detours between streets that pass each other. If a line crosses a feature in ``barriers``, such as a
+building, water, a fence, or a railway, the function skips that line and checks the next nearest edge. Edges tagged as a
 bridge or a tunnel are not joined to.
 
 The result is a table of straight lines to check on a map, shortest first. :func:`close_network_gaps` adds the lines
@@ -298,11 +299,12 @@ Limitations
 - The levels of :func:`resolve_graph_edits` are as good as the tags of the graph. On Vasilyevsky Island ``bridge``,
   ``tunnel`` and ``layer`` explain 185 of the 197 places where streets cross without a junction. Graphs hold ``layer``
   only when it is named in ``osm_edge_tags``; it separates two bridges above each other.
-- :func:`find_network_gaps` suggests, it does not prove: without ``barriers`` it also crosses walls, and a wide
-  ``max_gap`` joins the two sides of a street where a driveway ends at the kerb. Streets cut at the border of the
-  territory are dead ends as well.
+- The links returned by :func:`find_network_gaps` need checking. Without ``barriers``, proposed links can cross walls. A
+  large ``max_gap`` can link opposite sides of a street where a driveway ends at the kerb. Streets cut at the border of
+  the territory are dead ends as well.
 
 Example notebook
 ----------------
 
-:doc:`../examples/graph_operations`, :doc:`../examples/connectivity`, :doc:`../examples/objects_and_nearest_nodes`
+:doc:`../examples/new_footbridge`, :doc:`../examples/graph_operations`, :doc:`../examples/connectivity`,
+:doc:`../examples/objects_and_nearest_nodes`

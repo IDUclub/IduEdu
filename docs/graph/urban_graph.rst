@@ -10,10 +10,10 @@ The UrbanGraph model
 Overview
 --------
 
-Every network in IduEdu is an :class:`UrbanGraph`: a table of nodes and a table of edges, both GeoDataFrames in one
-projected CRS, plus a few flags that say how to read them. Tables are what urban data already is: they filter, join,
-plot and save with pandas and GeoPandas. The graph algorithms read a compressed sparse row (CSR) matrix built from the edge table and run in
-the Rust core.
+IduEdu represents each network as an :class:`UrbanGraph` with node and edge tables in one projected CRS and flags
+that specify how to interpret them. Both tables are GeoDataFrames, so you can filter, join, plot, and save them
+with pandas and GeoPandas. The Rust graph algorithms use a compressed sparse row (CSR) matrix built from the
+edge table.
 
 .. code-block:: python
 
@@ -39,8 +39,8 @@ Nodes
 ~~~~~
 
 ``nodes_gdf`` is a DataFrame or GeoDataFrame whose index is the node id used by every function. The index must be
-unique. Spatial graphs store a point geometry for every node; builders add columns such as ``type``, ``route`` or
-``name`` where a node stands for something.
+unique. Spatial graphs store a point geometry for every node. Builders can also record what a node represents in
+columns such as ``type``, ``route``, or ``name``.
 
 Edges
 ~~~~~
@@ -102,12 +102,12 @@ Routing and analysis functions turn the edge table into a CSR matrix of one weig
    smallest cost (``multigraph_rule="max"`` takes the largest).
 3. Every edge of an undirected graph and every two-way edge of a directed one gives entries in both directions.
 
-The matrix is stored on the graph (``graph.adjacency_matrix``) with a copy for the Rust core and is reused by later
-calls with the same weight while the edge table still holds what the matrix was built from. Before every query the
-weight column and the direction column are compared with copies kept with the matrix, so an edit of the weights
-rebuilds the matrix, whether it assigns a new column, changes values in place (``edges_gdf.loc[...] = ...``) or
-assigns a new ``edges_gdf``. The comparison costs about 0.4 ms per million edges. New ``u`` and ``v`` columns and a
-new edge table are found too.
+The graph caches the matrix (``graph.adjacency_matrix``) and a copy for the Rust core. Later calls reuse the
+matrix for the same weight as long as the relevant edge data remain unchanged. Before each query, the routing
+functions compare the weight and direction columns with cached copies. The comparison takes about 0.4 ms per
+million edges and detects weight changes made by assigning a column, editing values in place
+(``edges_gdf.loc[...] = ...``), or assigning a new ``edges_gdf``. These changes trigger a rebuild, as do new ``u``
+or ``v`` columns or a new edge table.
 
 .. code-block:: python
 
@@ -122,8 +122,8 @@ new edge table are found too.
 Node and edge types
 -------------------
 
-Builders record what a node or an edge stands for in a ``type`` column. Routing ignores it, but it tells the layers
-apart after they are joined, for example to colour a route by mode or to select boarding edges.
+Builders use the ``type`` column to identify nodes and edges by layer after joining graphs. Use the column to
+colour a route by mode or select boarding edges. Routing does not use the column.
 
 Streets
 ~~~~~~~
@@ -233,8 +233,8 @@ edits:
 Storage
 -------
 
-A ``.urbangraph`` archive stores a graph without converting it: ``metadata.json``, ``nodes.parquet`` and
-``edges.parquet``, and optionally the adjacency matrix as a cache.
+A ``.urbangraph`` archive stores the graph directly in ``metadata.json``, ``nodes.parquet``, and ``edges.parquet``.
+It can also store the cached adjacency matrix.
 
 .. code-block:: python
 

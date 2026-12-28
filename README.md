@@ -1,5 +1,7 @@
 # IduEdu
 
+[README на русском](https://github.com/IDUclub/IduEdu/blob/main/README_RU.md)
+
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 [![PyPI version](https://img.shields.io/pypi/v/iduedu.svg)](https://pypi.org/project/iduedu/)
 [![Tests and Coverage](https://github.com/IDUclub/IduEdu/actions/workflows/quality.yml/badge.svg)](https://github.com/IDUclub/IduEdu/actions/workflows/quality.yml)
@@ -18,7 +20,14 @@ public-transport and intermodal graphs, and keeps them as `UrbanGraph` objects: 
 edges with their geometry, CRS and travel times. Routing, matrices, accessibility and centralities run in a compiled
 Rust core.
 
-Documentation: <https://iduclub.github.io/IduEdu/>
+Start with the [first steps](https://iduclub.github.io/IduEdu/start.html) or the [documentation](https://iduclub.github.io/IduEdu/).
+AI assistants can read [llms.txt](https://iduclub.github.io/IduEdu/llms.txt).
+
+<p align="center">
+<a href="https://iduclub.github.io/IduEdu/"><img src="https://raw.githubusercontent.com/IDUclub/IduEdu/main/docs/home/travel.webp" alt="Streets coloured by the time to reach them on foot and by public transport" width="49%"></a>
+<a href="https://iduclub.github.io/IduEdu/"><img src="https://raw.githubusercontent.com/IDUclub/IduEdu/main/docs/home/bridge.webp" alt="Streets within a 20-minute walk before and after a footbridge is added" width="49%"></a>
+</p>
+<p align="center">Left: time from the black point on foot and by public transport. Right: a 20-minute walk (blue) and what a new footbridge adds to it (orange).</p>
 
 ## What it does
 
@@ -40,6 +49,8 @@ Documentation: <https://iduclub.github.io/IduEdu/>
 | Nearest objects, sums and diversity of objects within a travel cost | `aggregate_objects`, `nearest_objects` | [Objects](https://iduclub.github.io/IduEdu/analysis/objects.html) |
 | Reach, closeness, gravity and betweenness | `centrality`, `edge_betweenness` | [Centrality](https://iduclub.github.io/IduEdu/analysis/centrality.html) |
 | Trips spread over destinations and summed on the edges | `assign_flows` | [Flows](https://iduclub.github.io/IduEdu/analysis/flows.html) |
+| Realistic walks: a price for turns and courtyards, several routes per trip | `turn_cost`, `find_courtyards`, `route_spread` | [Realistic walks](https://iduclub.github.io/IduEdu/analysis/realistic_walks.html) |
+| Walks, car traffic with jams and passengers in every vehicle by hour, from a table of trips | `assign_trips`, `assign_traffic` | [Trips by time of day](https://iduclub.github.io/IduEdu/analysis/trips.html) |
 | Heights, grades and travel times that depend on the slope | `add_elevation`, `apply_grade_speed` | [Elevation](https://iduclub.github.io/IduEdu/analysis/elevation.html) |
 
 Every topic has a notebook among the [examples](https://iduclub.github.io/IduEdu/examples/index.html) that opens in
@@ -47,7 +58,7 @@ Google Colab; all functions are listed in the [API reference](https://iduclub.gi
 
 ## Performance
 
-IduEdu was compared with the Python tools commonly used for the same tasks, each given the same input data.
+IduEdu was compared with the Python tools commonly used for the same tasks on the same input data.
 Street graphs are built **5–16 times faster than with OSMnx** and **2–19 times faster than with Pyrosm**, and take
 **7–24 times less memory**. Origin-destination matrices are computed **3–25 times faster than with NetworKit** and
 far faster than with igraph or rustworkx. Public-transport graphs from GTFS are built **3.5–7 times faster than
@@ -81,7 +92,8 @@ nodes = graph.nodes_gdf.index
 minutes, route = graph.shortest_path(nodes[0], nodes[-1])
 ```
 
-Your own territory:
+For your own territory, build a graph from a Geofabrik extract. In the matrix call `buildings` and `schools` are your
+own GeoDataFrames.
 
 ```python
 import iduedu
@@ -92,7 +104,7 @@ with iduedu.use_pbf(osm_id=1114252, region="northwestern-fed-district"):
     boundary = get_4326_boundary(osm_id=1114252)
     graph = get_intermodal_graph(territory=boundary, clip_by_territory=True)
 
-graph.nodes_gdf, graph.edges_gdf  # GeoDataFrames; edges carry u, v, geometry, length_meter, time_min
+graph.nodes_gdf, graph.edges_gdf  # GeoDataFrames; edges have u, v, geometry, length_meter, time_min
 
 nodes = graph.nodes_gdf.index
 cost, route = graph.shortest_path(nodes[0], nodes[-1], weight="time_min")  # minutes, node ids
@@ -106,6 +118,30 @@ Without the `with` block the same calls query the Overpass API. GTFS feeds go to
 endpoint, response cache, historical OSM date and kept tags are set on the global `config` object, see the
 [configuration guide](https://iduclub.github.io/IduEdu/configuration.html).
 
+### What would a new footbridge change?
+
+```python
+import geopandas as gpd
+import iduedu
+from shapely.geometry import LineString
+
+walk = iduedu.load_example("walk")
+ends = [(345009, 6647144), (344970, 6647131)]  # metres, across the water
+bridge = gpd.GeoDataFrame({"bridge": ["yes"]}, geometry=[LineString(ends)], crs=walk.crs)
+
+changes, report = iduedu.resolve_graph_edits(walk, iduedu.GraphEdits(add=bridge), speed_kmh=5)
+after = iduedu.apply_urban_graph_changes(walk, changes)
+
+banks = gpd.GeoDataFrame(geometry=gpd.points_from_xy(*zip(*ends)), crs=walk.crs)
+for graph in (walk, after):
+    start, end = iduedu.nearest_nodes(graph, banks)
+    print(graph.shortest_path(start, end)[0])  # 19.5 minutes before, 0.5 after
+```
+
+`report` lists the places to check on a map: a line that stops short of a street, crosses a motorway or repeats a
+street. The levels, junctions and warnings are described in
+[Graph operations](https://iduclub.github.io/IduEdu/graph/operations.html).
+
 ## Development
 
 ```bash
@@ -115,8 +151,8 @@ make lint
 make docs
 ```
 
-[CONTRIBUTING.md](https://github.com/IDUclub/IduEdu/blob/main/CONTRIBUTING.md) describes testing, Conventional Commits and releases. Releases are made by
-python-semantic-release from the commits on `main`; versions and tags are never set by hand.
+[CONTRIBUTING.md](https://github.com/IDUclub/IduEdu/blob/main/CONTRIBUTING.md) describes testing, Conventional Commits,
+and releases.
 
 ## Contacts
 

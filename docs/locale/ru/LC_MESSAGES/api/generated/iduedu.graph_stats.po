@@ -20,8 +20,8 @@ msgstr "iduedu.graph\\_stats"
 msgid "Measures of size, density, shape and connectivity of a street network."
 msgstr "Показатели размера, плотности, формы и связности уличной сети."
 
-msgid "Without ``area`` and ``zones`` the whole graph is measured. With ``area`` only the part of the graph inside it is measured, and with ``zones`` every zone separately. In both cases the number of streets at a node is taken from the whole graph, so a graph built with a margin around the study area gives dead ends and intersections free of edge effects. Nodes belong to the zone they lie in, streets and segments to the zone of their midpoint."
-msgstr "Без ``area`` и ``zones`` измеряется весь граф. С ``area`` измеряется только часть графа внутри неё, а с ``zones`` — каждая зона отдельно. В обоих случаях число улиц в узле берётся из всего графа, поэтому граф, построенный с запасом вокруг области исследования, даёт тупики и перекрёстки без краевых эффектов. Узлы относятся к зоне, в которой лежат, улицы и отрезки — к зоне своей середины."
+msgid "By default, the function measures the whole graph. Use ``area`` to measure only the part inside the study area or ``zones`` to measure each zone separately. In both cases the number of streets at a node is taken from the whole graph, so a graph built with a margin around the study area gives dead ends and intersections free of edge effects. Nodes belong to the zone they lie in, streets and segments to the zone of their midpoint."
+msgstr "По умолчанию функция рассчитывает статистику по всему графу. Задайте ``area``, чтобы проанализировать только часть графа внутри исследуемой территории, или ``zones``, чтобы проанализировать каждую зону отдельно. В обоих случаях число улиц в узле определяется по всему графу. Поэтому граф, построенный с запасом вокруг исследуемой территории, позволяет определить тупики и перекрёстки без краевых эффектов. Узлы относятся к зонам, в которых лежат, а улицы и отрезки относятся к зонам по положению их средних точек."
 
 msgid "Measures (``NaN`` where a measure is undefined):"
 msgstr "Показатели (``NaN``, если показатель не определён):"
@@ -53,8 +53,8 @@ msgstr "``oneway_share`` (от длины улиц), если в графе ес
 msgid "``speed_mean_kmh`` (total length over total travel time) when edges have ``length_meter`` and ``time_min``;"
 msgstr "``speed_mean_kmh`` (общая длина, делённая на общее время в пути), если у рёбер есть ``length_meter`` и ``time_min``;"
 
-msgid "``elevation_min``, ``elevation_max``, ``elevation_mean`` (nodes), ``grade_mean`` (mean absolute grade weighted by length) and ``grade_max`` when the graph carries elevation (:func:`~iduedu.add_elevation`);"
-msgstr "``elevation_min``, ``elevation_max``, ``elevation_mean`` (узлы), ``grade_mean`` (средний по модулю уклон, взвешенный по длине) и ``grade_max``, если в графе есть высоты (:func:`~iduedu.add_elevation`);"
+msgid "``elevation_min``, ``elevation_max``, ``elevation_mean`` (nodes), ``grade_mean`` (mean absolute grade weighted by length), and ``grade_max`` when the graph has elevation data (:func:`~iduedu.add_elevation`);"
+msgstr "``elevation_min``, ``elevation_max``, ``elevation_mean`` (по узлам), ``grade_mean`` (средний уклон по модулю, взвешенный по длине) и ``grade_max``, если в графе есть данные о высотах (:func:`~iduedu.add_elevation`);"
 
 msgid "``platform_count`` (nodes of type ``platform``), ``unattached_platform_count`` (platforms no walking edge leads to, in graphs that have walking edges) and ``boarding_edge_count`` for graphs with public-transport platforms;"
 msgstr "``platform_count`` (узлы типа ``platform``), ``unattached_platform_count`` (платформы, к которым не ведёт ни одно пешеходное ребро, в графах с пешеходными рёбрами) и ``boarding_edge_count`` для графов с платформами общественного транспорта;"

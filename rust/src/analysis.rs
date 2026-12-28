@@ -380,13 +380,16 @@ pub(crate) fn cheapest_arc(g: Csr, u: usize, v: usize) -> usize {
 /// node, a timetable search one per node or, when boardings are limited, one per label. Betweenness and flow
 /// assignment run on this forest, so they serve both kinds of search with one accumulation.
 pub trait Forest {
-    /// Grow the forest from `sources` up to the inclusive `cutoff`; the sources come first.
-    fn grow(&mut self, sources: &[i32], cutoff: f32);
+    /// Grow the forest from `sources` up to the inclusive `cutoff`; the sources come first. With `targets`, stop
+    /// once all of them are settled.
+    fn grow(&mut self, sources: &[i32], targets: &[i32], cutoff: f32);
     /// Number of settled entries.
     fn len(&self) -> usize;
     fn is_empty(&self) -> bool {
         self.len() == 0
     }
+    /// The entry reported for `node` (`None`: not reached).
+    fn entry(&self, node: usize) -> Option<usize>;
     /// Node of an entry.
     fn node(&self, entry: usize) -> usize;
     /// Cost of an entry from the sources; non-decreasing along the entries.
@@ -422,9 +425,9 @@ pub struct StaticForest<'a, 'g> {
 }
 
 impl Forest for StaticForest<'_, '_> {
-    fn grow(&mut self, sources: &[i32], cutoff: f32) {
+    fn grow(&mut self, sources: &[i32], targets: &[i32], cutoff: f32) {
         if self.tree {
-            self.sc.run_tree(self.g, sources, cutoff);
+            self.sc.run_tree(self.g, sources, targets, cutoff);
         } else {
             self.sc.run_single(self.g, sources[0], cutoff);
         }
@@ -435,6 +438,12 @@ impl Forest for StaticForest<'_, '_> {
 
     fn len(&self) -> usize {
         self.sc.settled_order().len()
+    }
+
+    #[inline]
+    fn entry(&self, node: usize) -> Option<usize> {
+        let rank = self.rank[node];
+        (rank != UNRANKED).then_some(rank as usize)
     }
 
     #[inline]
@@ -591,7 +600,11 @@ pub fn accumulate<F: Forest>(
     if source_weight == 0.0 {
         return;
     }
-    f.grow(&[source], cutoffs.last().copied().unwrap_or(f32::INFINITY));
+    f.grow(
+        &[source],
+        &[],
+        cutoffs.last().copied().unwrap_or(f32::INFINITY),
+    );
     let len = f.len();
     sigma.clear();
     sigma.resize(len, 0.0);

@@ -315,9 +315,12 @@ impl Scratch {
 
     /// Multi-source search to `cutoff` with predecessors whose state stays in the buffers:
     /// [`Scratch::settled_order`], [`Scratch::cost`] and [`Scratch::parent`] read it, [`Scratch::clear`]
-    /// must follow.
-    pub(crate) fn run_tree(&mut self, g: Csr, sources: &[i32], cutoff: f32) {
-        self.run(g, sources, &[], cutoff, true);
+    /// must follow. With `targets`, the search stops once all of them are settled.
+    pub(crate) fn run_tree(&mut self, g: Csr, sources: &[i32], targets: &[i32], cutoff: f32) {
+        self.run(g, sources, targets, cutoff, true);
+        for &t in targets {
+            self.target_mask[t as usize] = false;
+        }
     }
 
     /// Keep every source as a root, including when another source can reach it at zero cost.

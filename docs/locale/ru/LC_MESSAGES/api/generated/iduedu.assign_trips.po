@@ -1,0 +1,154 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-28 01:31+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.assign\\_trips"
+msgstr "iduedu.assign\\_trips"
+
+msgid "Load a network with given trips and return the flows by time of day."
+msgstr "Распределяет заданные поездки по сети и возвращает потоки по времени суток."
+
+msgid "``trips`` is an origin-destination matrix in long form, one row per pair and departure time:"
+msgstr "``trips`` — матрица корреспонденций в длинной форме, по строке на пару узлов и время отправления:"
+
+msgid "origin"
+msgstr "origin"
+
+msgid "destination"
+msgstr "destination"
+
+msgid "departure"
+msgstr "departure"
+
+msgid "trips"
+msgstr "trips"
+
+msgid "10"
+msgstr "10"
+
+msgid "52"
+msgstr "52"
+
+msgid "\"08:00\""
+msgstr "\"08:00\""
+
+msgid "14.5"
+msgstr "14.5"
+
+msgid "77"
+msgstr "77"
+
+msgid "3"
+msgstr "3"
+
+msgid "\"09:00\""
+msgstr "\"09:00\""
+
+msgid "6"
+msgstr "6"
+
+msgid "On a street graph without a timetable, each trip is assigned to the cheapest path and counted in its departure period. With a timetable and departure times, the default route includes walking, waiting, and boarding to reach the destination at the earliest time. The edge counts use the time each trip enters the edge, and :attr:`TripFlows.vehicles` reports passenger counts for each vehicle between successive stops."
+msgstr "На уличном графе без расписания каждая поездка проходит по пути с наименьшей стоимостью и учитывается в периоде своего отправления. Если есть расписание и задано время отправления, по умолчанию выбирается маршрут с самым ранним прибытием с учётом ходьбы, ожидания и посадки. При подсчёте поездок на ребре учитывается момент входа каждой поездки на ребро, а :attr:`TripFlows.vehicles` показывает число пассажиров в каждом транспортном средстве между соседними остановками."
+
+msgid "With a timetable people choose by how long a trip feels: ``wait_weight``, ``walk_weight``, ``transfer_penalty`` and ``crowding`` make a minute at a stop, a minute on foot, a transfer and a minute in a full vehicle longer than a minute in an empty one. By default, all minutes have equal weight. With ``route_tolerance`` people split over the ways that feel almost as short as the best one. Values that fit the published loads of the London rail network: ``transfer_penalty=5, wait_weight=1.5, walk_weight=2``."
+msgstr "При движении по расписанию пассажиры выбирают маршрут по воспринимаемой длительности поездки. Параметры ``wait_weight``, ``walk_weight``, ``transfer_penalty`` и ``crowding`` повышают стоимость минуты ожидания на остановке, минуты ходьбы, пересадки и минуты поездки в заполненном салоне по сравнению с минутой в пустом салоне. По умолчанию все минуты имеют одинаковый вес. При заданном ``route_tolerance`` пассажиры распределяются между маршрутами, воспринимаемая длительность которых близка к минимальной. С опубликованными данными о загрузке рельсовой сети Лондона согласуются значения ``transfer_penalty=5, wait_weight=1.5, walk_weight=2``."
+
+msgid "Without ``vehicle_capacity`` the vehicles take everybody who comes: loads above the capacity show where people want to go and places are missing. With it, those who do not fit wait for the next vehicle or go another way, and people avoid the vehicles they may not get into. The trips are then loaded again and again until the loads agree with the places; what is still above the capacity at the end is reported in the log."
+msgstr "Без ``vehicle_capacity`` рейсы забирают всех, кто пришёл: загрузка выше вместимости показывает, куда люди хотят ехать и где не хватает мест. С этим параметром те, кто не поместился, ждут следующего рейса или едут другим путём, а рейсов, в которые можно не сесть, люди избегают. Поездки распределяются снова и снова, пока загрузка не согласуется с числом мест; что в конце осталось выше вместимости, видно в журнале."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Streets, or an intermodal graph with a timetable (from GTFS with ``service_date`` or from :func:`iduedu.generate_timetable`)."
+msgstr "Улицы или интермодальный граф с расписанием (из GTFS с ``service_date`` или от :func:`iduedu.generate_timetable`)."
+
+msgid "Table with the columns ``origin`` and ``destination`` (ids of graph nodes), ``trips`` (any non-negative number) and optionally ``departure`` (``\"HH:MM\"``, a time or minutes after midnight). More columns are kept in the result. Without ``departure`` the trips are not split by time."
+msgstr "Таблица со столбцами ``origin`` и ``destination`` (идентификаторы узлов графа), ``trips`` (любое неотрицательное число) и, при желании, ``departure`` (``\"HH:MM\"``, время или минуты после полуночи). Остальные столбцы сохраняются в результате. Без ``departure`` поездки не делятся по времени."
+
+msgid "Edge cost column, ``time_min`` (minutes, default), ``length_meter`` or a column of your own. A timetable needs ``time_min``."
+msgstr "Столбец стоимости рёбер: ``time_min`` (минуты, по умолчанию), ``length_meter`` или свой столбец. Для расписания нужен ``time_min``."
+
+msgid "Length in minutes of the periods the flows are given for."
+msgstr "Длина в минутах периодов, для которых возвращаются потоки."
+
+msgid "The trips of a row leave evenly during this many minutes after ``departure``; None (default) for ``period_min``, 0 for exactly at ``departure``."
+msgstr "Поездки одной строки равномерно отправляются в течение стольких минут после ``departure``; None (по умолчанию) означает ``period_min``, 0 — ровно в ``departure``."
+
+msgid "Largest cost of a trip; costlier ones are not served. None for no limit. With a timetable, the limit of the felt minutes."
+msgstr "Наибольшая стоимость поездки; более дорогие не обслуживаются. None: без предела. С расписанием это предел ощущаемых минут."
+
+msgid "With a timetable, departures within an interval are sampled this many minutes apart, every origin with its own random shift. Smaller steps spread people over the vehicles better and take longer."
+msgstr "С расписанием отправления внутри интервала берутся через столько минут, для каждого начального узла со своим случайным сдвигом. При меньшем шаге люди точнее распределяются по рейсам, а расчёт идёт дольше."
+
+msgid "With a timetable, the longest walk in minutes: to the first stop, between two vehicles, from the last stop, or the whole way."
+msgstr "С расписанием: самый долгий путь пешком в минутах, до первой остановки, между двумя рейсами, от последней остановки или всю дорогу."
+
+msgid "With a timetable, the least time for a transfer."
+msgstr "С расписанием: наименьшее время на пересадку."
+
+msgid "With a timetable, how many minutes longer a trip may feel to save one transfer."
+msgstr "С расписанием: на сколько минут дольше может казаться поездка, чтобы в ней было на одну пересадку меньше."
+
+msgid "With a timetable, how many minutes on board a minute of waiting feels like."
+msgstr "С расписанием: сколько минут в пути стоит минута ожидания."
+
+msgid "The same for a minute on foot."
+msgstr "То же для минуты пешком."
+
+msgid "With a timetable, minutes by which a way may feel longer than the best one and still be taken by some people; the closer to the best one, the more people take it. None or 0 (default): the best way only."
+msgstr "С расписанием: на сколько минут путь может казаться дольше лучшего, чтобы им всё же ехала часть людей; чем он ближе к лучшему, тем больше людей его выбирает. None или 0 (по умолчанию): только лучший путь."
+
+msgid "Places in one vehicle: one number, or a dict by mode (``\"bus\"``) or ``route_key``, the route key taking priority; modes left out have no limit. None (default): no limit at all."
+msgstr "Число мест в одном рейсе: одно число или словарь по виду транспорта (``\"bus\"``) или ``route_key``, который важнее; для пропущенных видов ограничения нет. None (по умолчанию) — без ограничений."
+
+msgid "With ``vehicle_capacity``, how many minutes in an empty vehicle a minute in a full one feels like; in between it grows with the load. None (default) for 1: crowds do not matter."
+msgstr "С ``vehicle_capacity``: сколько минут в пустом салоне стоит минута в полном; между ними цена растёт с загрузкой. None (по умолчанию) означает 1: теснота не важна."
+
+msgid "With ``vehicle_capacity``, the most repetitions of the loading."
+msgstr "С ``vehicle_capacity``: наибольшее число повторов распределения."
+
+msgid "Price of one turn, as in :func:`iduedu.assign_flows`. Not with a timetable."
+msgstr "Цена одного поворота, как в :func:`iduedu.assign_flows`. Не работает с расписанием."
+
+msgid "Smallest change of direction that counts as a turn, in degrees."
+msgstr "Наименьшее изменение направления, которое считается поворотом, в градусах."
+
+msgid "Spread the trips over several near-shortest routes, as in :func:`iduedu.assign_flows`. Not with a timetable."
+msgstr "Распределить поездки по нескольким почти кратчайшим маршрутам, как в :func:`iduedu.assign_flows`. Не работает с расписанием."
+
+msgid "Number of runs with ``route_spread``."
+msgstr "Число прогонов с ``route_spread``."
+
+msgid "Seed of these runs and of the shifts of departures."
+msgstr "Начальное значение генератора случайных чисел для этих прогонов и сдвигов отправлений."
+
+msgid "Number of threads; ``None`` uses all cores."
+msgstr "Число потоков; ``None`` использует все ядра."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.trips.TripFlows\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.trips.TripFlows\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid ":class:`TripFlows`. Trips that cannot reach their destination are left out of the flows; their share is in ``served`` of :attr:`TripFlows.trips`."
+msgstr ":class:`TripFlows`. Поездки, которые не могут добраться до цели, в потоки не входят; их доля видна в столбце ``served`` таблицы :attr:`TripFlows.trips`."
+
+msgid "Examples"
+msgstr "Примеры"
+

@@ -1,0 +1,310 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-27 23:00+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Getting started with IduEdu"
+msgstr "Первые шаги с IduEdu"
+
+msgid "Install IduEdu, try a ready-made district graph, and build a network from OpenStreetMap. Compute routes, travel-time matrices and measures of network accessibility."
+msgstr "Установка IduEdu, готовый граф района и построение сети по данным OpenStreetMap. Маршруты, матрицы времени в пути и показатели доступности."
+
+msgid "Getting started"
+msgstr "Первые шаги"
+
+msgid "IduEdu builds and analyses city transport networks. Each network is an :class:`~iduedu.UrbanGraph`, which stores nodes and edges as GeoDataFrames in a local metric CRS. The default edge costs are ``length_meter`` in metres and ``time_min`` in minutes. The graph algorithms run in a compiled Rust extension."
+msgstr "IduEdu строит и анализирует транспортные сети города. Каждая сеть представлена объектом :class:`~iduedu.UrbanGraph`, который хранит узлы и рёбра в GeoDataFrame в местной метрической системе координат. По умолчанию стоимости рёбер записаны в ``length_meter`` в метрах и в ``time_min`` в минутах. Алгоритмы на графах работают в скомпилированном расширении на Rust."
+
+msgid "Installation"
+msgstr "Установка"
+
+msgid "IduEdu supports Python 3.11–3.14 on Linux, macOS and Windows. Wheels include the compiled Rust extension. Building from source requires stable Rust 1.82 or newer, available through `rustup <https://rustup.rs>`__."
+msgstr "IduEdu работает с Python 3.11–3.14 в Linux, macOS и Windows. Готовые пакеты содержат скомпилированное расширение на Rust. Для сборки из исходного кода нужен стабильный Rust 1.82 или новее, его ставит `rustup <https://rustup.rs>`__."
+
+msgid "``iduedu[io]`` reads and writes ``.urbangraph`` archives."
+msgstr "``iduedu[io]`` читает и записывает архивы ``.urbangraph``."
+
+msgid "``iduedu[elevation]`` reads elevation rasters."
+msgstr "``iduedu[elevation]`` читает растры высот."
+
+msgid "``iduedu[examples]`` installs the dependencies used by the example notebooks."
+msgstr "``iduedu[examples]`` ставит пакеты, нужные блокнотам с примерами."
+
+msgid "Install NetworkX separately if you use the conversion helpers. For changes since 2.x, see :doc:`upgrading`."
+msgstr "NetworkX ставится отдельно и нужен только функциям преобразования графов. Изменения после версии 2.x описаны на странице :doc:`upgrading`."
+
+msgid "Quickstart"
+msgstr "Быстрый старт"
+
+msgid "Try a ready-made district"
+msgstr "Готовый район"
+
+msgid "Load the walking and public transport graph of a district of Saint Petersburg and find a route. The first call downloads a small OSM extract from the IduEdu repository, and later calls use the cached file."
+msgstr "Загрузите граф пешеходных путей и общественного транспорта одного района Санкт-Петербурга и найдите маршрут. Первый вызов скачивает небольшой файл OSM из репозитория IduEdu, а следующие берут его из кеша."
+
+msgid "Build a graph for your own territory"
+msgstr "Граф своей территории"
+
+msgid "Use a local OSM extract for larger areas. The example below downloads the relevant Geofabrik extract on first use and clips it to the territory."
+msgstr "Для больших территорий берите данные OSM из локального файла. Пример ниже при первом запуске скачивает нужный файл Geofabrik и вырезает из него территорию."
+
+msgid "Without the ``with`` block the same calls query Overpass. For timetable data from a local GTFS feed, see :doc:`building/gtfs`."
+msgstr "Без блока ``with`` те же вызовы обращаются к Overpass. О расписаниях из локального набора GTFS см. :doc:`building/gtfs`."
+
+msgid "Calculate travel times and network measures"
+msgstr "Время в пути и показатели сети"
+
+msgid "An origin–destination matrix can use node IDs or GeoDataFrames whose features are matched to their nearest nodes. With node IDs, the following example returns travel times in minutes for three origins and three destinations, with a 30-minute cut-off."
+msgstr "Матрица корреспонденций принимает номера узлов или GeoDataFrame, объекты которого привязываются к ближайшим узлам. Пример ниже по номерам узлов возвращает время в пути в минутах между тремя точками отправления и тремя точками назначения, не больше 30 минут."
+
+msgid "Pass your own GeoDataFrames of buildings and schools to compute travel times and count the schools reachable within 10 or 20 minutes. Centrality measures use the same graph."
+msgstr "Передайте свои GeoDataFrame зданий и школ, чтобы посчитать время в пути и число школ в 10 и 20 минутах. Центральность считается на том же графе."
+
+msgid "Configuration"
+msgstr "Настройки"
+
+msgid "The global ``config`` object controls the Overpass endpoint and cache, historical OSM dates, which OSM tags are kept on edges, and logging. See :doc:`configuration`."
+msgstr "Общий объект ``config`` задаёт адрес и кеш Overpass, дату исторических данных OSM, сохраняемые теги рёбер и журнал сообщений. См. :doc:`configuration`."
+
+msgid "Which function for which task"
+msgstr "Какая функция для какой задачи"
+
+msgid "Topic"
+msgstr "Тема"
+
+msgid "Result"
+msgstr "Результат"
+
+msgid "Functions"
+msgstr "Функции"
+
+msgid "Ready example data"
+msgstr "Готовые данные для примера"
+
+msgid "A district's intermodal or walking graph, boundary, buildings or OSM extract"
+msgstr "Интермодальный или пешеходный граф района, его граница, здания или файл OSM"
+
+msgid ":func:`~iduedu.load_example`"
+msgstr ":func:`~iduedu.load_example`"
+
+msgid ":doc:`building/sources`"
+msgstr ":doc:`building/sources`"
+
+msgid "OSM data from the Overpass API or from a local ``.osm.pbf`` file, downloaded from Geofabrik and cut to the territory"
+msgstr "Данные OSM из Overpass API или из локального файла ``.osm.pbf``, скачанного с Geofabrik и обрезанного по территории"
+
+msgid ":func:`~iduedu.use_pbf`, :func:`~iduedu.download_osm_pbf`, :func:`~iduedu.split_by_polygons`"
+msgstr ":func:`~iduedu.use_pbf`, :func:`~iduedu.download_osm_pbf`, :func:`~iduedu.split_by_polygons`"
+
+msgid ":doc:`building/features`"
+msgstr ":doc:`building/features`"
+
+msgid "Points of interest, buildings, land use and other OSM objects by their tags, as a GeoDataFrame"
+msgstr "Точки интереса, здания, землепользование и другие объекты OSM по их тегам в виде GeoDataFrame"
+
+msgid ":func:`~iduedu.get_osm_features`"
+msgstr ":func:`~iduedu.get_osm_features`"
+
+msgid ":doc:`building/streets`"
+msgstr ":doc:`building/streets`"
+
+msgid "Walk, drive and bike graphs with travel times, kept OSM tags, bridges and tunnels, cycling stress levels"
+msgstr "Пешеходные, автомобильные и велосипедные графы с временем в пути, сохранёнными тегами OSM, мостами и тоннелями, уровнями стресса для велосипедистов"
+
+msgid ":func:`~iduedu.get_walk_graph`, :func:`~iduedu.get_drive_graph`, :func:`~iduedu.get_bike_graph`"
+msgstr ":func:`~iduedu.get_walk_graph`, :func:`~iduedu.get_drive_graph`, :func:`~iduedu.get_bike_graph`"
+
+msgid ":doc:`Walking and driving <building/streets>`"
+msgstr ":doc:`Пешком и на машине <building/streets>`"
+
+msgid "One graph with walking and driving layers, vehicle access and parking"
+msgstr "Один граф с пешеходным и автомобильным слоями, подходом к машине и парковкой"
+
+msgid ":func:`~iduedu.get_walk_drive_graph`, :func:`~iduedu.join_walk_drive_graph`"
+msgstr ":func:`~iduedu.get_walk_drive_graph`, :func:`~iduedu.join_walk_drive_graph`"
+
+msgid ":doc:`Street graph with modes <building/streets>`"
+msgstr ":doc:`Граф улиц со способами движения <building/streets>`"
+
+msgid "A single street graph with walking, driving and cycling flags, and a graph for each mode"
+msgstr "Общий граф улиц с отметками, где можно идти, ехать на машине и на велосипеде, и граф для каждого способа"
+
+msgid ":func:`~iduedu.get_street_graph`, :func:`~iduedu.mode_graph`"
+msgstr ":func:`~iduedu.get_street_graph`, :func:`~iduedu.mode_graph`"
+
+msgid ":doc:`building/public_transport`"
+msgstr ":doc:`building/public_transport`"
+
+msgid "Bus, trolleybus, tram, subway, monorail and train routes from OSM, timed by a speed model per mode"
+msgstr "Маршруты автобусов, троллейбусов, трамваев, метро, монорельса и поездов из OSM со временем по модели скорости для каждого вида транспорта"
+
+msgid ":func:`~iduedu.get_public_transport_graph`, :class:`~iduedu.TransportRegistry`"
+msgstr ":func:`~iduedu.get_public_transport_graph`, :class:`~iduedu.TransportRegistry`"
+
+msgid ":doc:`building/gtfs`"
+msgstr ":doc:`building/gtfs`"
+
+msgid "Public transport from GTFS Schedule feeds, with waiting times from the timetable"
+msgstr "Общественный транспорт по фидам GTFS Schedule, с временем ожидания по расписанию"
+
+msgid ":func:`~iduedu.get_gtfs_public_transport_graph`, :func:`~iduedu.merge_gtfs_feeds`"
+msgstr ":func:`~iduedu.get_gtfs_public_transport_graph`, :func:`~iduedu.merge_gtfs_feeds`"
+
+msgid ":doc:`building/intermodal`"
+msgstr ":doc:`building/intermodal`"
+
+msgid "Walking and public transport in one graph, joined at platforms and station entrances"
+msgstr "Пешие пути и общественный транспорт в одном графе, соединённые на платформах и у входов в станции"
+
+msgid ":func:`~iduedu.get_intermodal_graph`, :func:`~iduedu.join_pt_walk_graph`"
+msgstr ":func:`~iduedu.get_intermodal_graph`, :func:`~iduedu.join_pt_walk_graph`"
+
+msgid ":doc:`graph/urban_graph`"
+msgstr ":doc:`graph/urban_graph`"
+
+msgid "The graph model: node and edge tables, types, validation, storage, NetworkX"
+msgstr "Модель графа: таблицы узлов и рёбер, типы, проверка, хранение, NetworkX"
+
+msgid ":class:`~iduedu.UrbanGraph`, :func:`~iduedu.read_urban_graph`"
+msgstr ":class:`~iduedu.UrbanGraph`, :func:`~iduedu.read_urban_graph`"
+
+msgid ":doc:`graph/operations`"
+msgstr ":doc:`graph/operations`"
+
+msgid "Clipping, subgraphs, joins, components, merged junctions, objects projected onto edges"
+msgstr "Обрезка, подграфы, объединение, компоненты связности, слияние перекрёстков, проекция объектов на рёбра"
+
+msgid ":func:`~iduedu.clip_urban_graph`, :func:`~iduedu.project_objects2urban_graph`"
+msgstr ":func:`~iduedu.clip_urban_graph`, :func:`~iduedu.project_objects2urban_graph`"
+
+msgid ":doc:`Scenario edits <graph/operations>`"
+msgstr ":doc:`Правки сценария <graph/operations>`"
+
+msgid "Add, remove or update network links to test a scenario"
+msgstr "Добавить, убрать или изменить связи сети, чтобы проверить сценарий"
+
+msgid ":class:`~iduedu.GraphEdits`, :func:`~iduedu.resolve_graph_edits`, :func:`~iduedu.apply_urban_graph_changes`"
+msgstr ":class:`~iduedu.GraphEdits`, :func:`~iduedu.resolve_graph_edits`, :func:`~iduedu.apply_urban_graph_changes`"
+
+msgid ":doc:`Footpath gaps <graph/operations>`"
+msgstr ":doc:`Разрывы пешеходных путей <graph/operations>`"
+
+msgid "Find and connect footpaths that stop short of a nearby street"
+msgstr "Найти и соединить дорожки, которые не доходят до соседней улицы"
+
+msgid ":func:`~iduedu.find_network_gaps`, :func:`~iduedu.close_network_gaps`"
+msgstr ":func:`~iduedu.find_network_gaps`, :func:`~iduedu.close_network_gaps`"
+
+msgid ":doc:`routing/shortest_paths`"
+msgstr ":doc:`routing/shortest_paths`"
+
+msgid "Costs and routes from one or many sources, origin–destination matrices"
+msgstr "Стоимости и маршруты от одного или многих источников, матрицы корреспонденций"
+
+msgid ":func:`~iduedu.od_matrix`, :func:`~iduedu.single_source_dijkstra`"
+msgstr ":func:`~iduedu.od_matrix`, :func:`~iduedu.single_source_dijkstra`"
+
+msgid ":doc:`routing/point_to_point`"
+msgstr ":doc:`routing/point_to_point`"
+
+msgid "One route by bidirectional search, A* or ALT; alternative routes; k shortest routes"
+msgstr "Один маршрут двунаправленным поиском, A* или ALT; альтернативные маршруты; k кратчайших маршрутов"
+
+msgid ":func:`~iduedu.shortest_path`, :func:`~iduedu.alternative_paths`, :func:`~iduedu.k_shortest_paths`"
+msgstr ":func:`~iduedu.shortest_path`, :func:`~iduedu.alternative_paths`, :func:`~iduedu.k_shortest_paths`"
+
+msgid ":doc:`routing/timetable`"
+msgstr ":doc:`routing/timetable`"
+
+msgid "Leave at a time or arrive by a time along GTFS or generated trips; transfer limits; departure windows"
+msgstr "Отправление в заданное время или прибытие к заданному времени по расписанию GTFS или сгенерированным рейсам, ограничения на число пересадок и окна отправления"
+
+msgid ":func:`~iduedu.generate_timetable`, :func:`~iduedu.od_matrix`"
+msgstr ":func:`~iduedu.generate_timetable`, :func:`~iduedu.od_matrix`"
+
+msgid ":doc:`analysis/statistics`"
+msgstr ":doc:`analysis/statistics`"
+
+msgid "Length, density, junctions and directness of a network, by area or zone"
+msgstr "Длина, плотность, перекрёстки и прямолинейность сети, по территории или по зонам"
+
+msgid ":func:`~iduedu.graph_stats`, :func:`~iduedu.local_stats`"
+msgstr ":func:`~iduedu.graph_stats`, :func:`~iduedu.local_stats`"
+
+msgid ":doc:`analysis/objects`"
+msgstr ":doc:`analysis/objects`"
+
+msgid "Nearest objects, counts and sums of objects within a travel cost, diversity"
+msgstr "Ближайшие объекты, число и суммы объектов в пределах стоимости пути, разнообразие"
+
+msgid ":func:`~iduedu.aggregate_objects`, :func:`~iduedu.nearest_objects`"
+msgstr ":func:`~iduedu.aggregate_objects`, :func:`~iduedu.nearest_objects`"
+
+msgid ":doc:`analysis/centrality`"
+msgstr ":doc:`analysis/centrality`"
+
+msgid "Reach, closeness, gravity and betweenness of nodes and edges"
+msgstr "Охват, близость, гравитационная доступность и посредничество узлов и рёбер"
+
+msgid ":func:`~iduedu.centrality`, :func:`~iduedu.edge_betweenness`"
+msgstr ":func:`~iduedu.centrality`, :func:`~iduedu.edge_betweenness`"
+
+msgid ":doc:`analysis/flows`"
+msgstr ":doc:`analysis/flows`"
+
+msgid "Trips from sources spread over destinations and summed on the edges along shortest paths"
+msgstr "Поездки от источников, распределённые по пунктам назначения и просуммированные на рёбрах вдоль кратчайших путей"
+
+msgid ":func:`~iduedu.assign_flows`"
+msgstr ":func:`~iduedu.assign_flows`"
+
+msgid ":doc:`analysis/realistic_walks`"
+msgstr ":doc:`analysis/realistic_walks`"
+
+msgid "Walks that avoid turns and courtyards and spread over several routes"
+msgstr "Прогулки, которые избегают поворотов и дворов и расходятся по нескольким маршрутам"
+
+msgid ":func:`~iduedu.find_courtyards`, :func:`~iduedu.add_felt_cost`"
+msgstr ":func:`~iduedu.find_courtyards`, :func:`~iduedu.add_felt_cost`"
+
+msgid ":doc:`analysis/trips`"
+msgstr ":doc:`analysis/trips`"
+
+msgid "Walks, cars and passengers by hour from a table of trips: busy streets, jams, full vehicles"
+msgstr "Пешеходы, автомобили и пассажиры по часам из таблицы поездок: людные улицы, заторы, полные рейсы"
+
+msgid ":func:`~iduedu.assign_trips`, :func:`~iduedu.assign_traffic`"
+msgstr ":func:`~iduedu.assign_trips`, :func:`~iduedu.assign_traffic`"
+
+msgid ":doc:`analysis/steiner`"
+msgstr ":doc:`analysis/steiner`"
+
+msgid "Low-cost connections between groups of nodes with free travel inside each group"
+msgstr "Соединения малой стоимости между группами узлов с бесплатным перемещением внутри каждой группы"
+
+msgid ":func:`~iduedu.steiner_tree`, :func:`~iduedu.steiner_tree_csr`"
+msgstr ":func:`~iduedu.steiner_tree`, :func:`~iduedu.steiner_tree_csr`"
+
+msgid ":doc:`analysis/elevation`"
+msgstr ":doc:`analysis/elevation`"
+
+msgid "Heights of nodes, grades of edges, travel times that depend on the grade"
+msgstr "Высоты узлов, уклоны рёбер, время в пути с учётом уклона"
+
+msgid ":func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`"
+msgstr ":func:`~iduedu.add_elevation`, :func:`~iduedu.apply_grade_speed`"
+
+msgid ":doc:`examples/index` contains executable notebooks. Isochrones, service provision, visibility, noise and insolation on these graphs are in `ObjectNat <https://iduclub.github.io/ObjectNat/>`__."
+msgstr "Ноутбуки, которые можно запустить, собраны в :doc:`examples/index`. Изохроны, обеспеченность сервисами, видимость, шум и инсоляцию на этих графах считает `ObjectNat <https://iduclub.github.io/ObjectNat/>`__."
+

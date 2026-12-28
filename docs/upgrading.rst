@@ -8,17 +8,17 @@ Upgrading to 3.0
 .. currentmodule:: iduedu
 
 IduEdu 3.0 replaces the Numba kernels with a compiled Rust core and adds point-to-point routing, network
-statistics, object aggregations, centralities, elevation and bike graphs. Most code written for 2.x runs unchanged.
-This page lists what was removed and what changed its results.
+statistics, object aggregations, centralities, elevation, and bike graphs. Most 2.x code runs unchanged.
+Check the removed interfaces and behaviour changes below when migrating code or comparing results.
 
 Installation
 ------------
 
 - Numba and llvmlite are no longer dependencies, and there is no JIT warm-up on the first call. Wheels are
-  published for Linux (x86_64, aarch64), Windows (x64) and macOS (arm64, x86_64); building from source needs a
-  stable Rust toolchain (1.82 or newer).
-- pyosmium is no longer used: ``.osm.pbf`` files are read and written by the Rust core. The ``pbf`` extra is
-  removed; drop it from your requirements, since ``pip install "iduedu[pbf]"`` now warns about an unknown extra.
+  available for Linux (x86_64, aarch64), Windows (x64), and macOS (arm64, x86_64). Building from source
+  requires a stable Rust toolchain (1.82 or newer).
+- The Rust core replaces pyosmium for reading and writing ``.osm.pbf`` files. Remove the ``pbf`` extra from your
+  requirements, since ``pip install "iduedu[pbf]"`` now warns about an unknown extra.
 - The new ``elevation`` extra installs rasterio for :func:`add_elevation` with raster files.
 
 Removed functions and arguments
@@ -74,7 +74,8 @@ Local OSM files
 Edits of edge weights
    The cached adjacency matrix is rebuilt when the weights, directions or ends of the edges change after a query,
    also when the weights are edited in place. In 2.x such edits were ignored until
-   :meth:`UrbanGraph.update_adjacency_matrix` was called, and the queries returned the old costs.
+   :meth:`UrbanGraph.update_adjacency_matrix` was called, and the queries returned the old costs. Values of ``u`` and
+   ``v`` edited in place are still not detected.
 
 Single routes
    :func:`single_source_dijkstra_path` and :func:`od_matrix` with ``mode="pairwise"`` run the bidirectional search
@@ -84,7 +85,7 @@ Single routes
 Renamed parameters
 ------------------
 
-Since 3.10 the same thing has the same name in every function and in the matching :class:`UrbanGraph` method. The old
+Since 3.10, functions and their matching :class:`UrbanGraph` methods use consistent parameter names. The old
 names still work with a ``FutureWarning`` and will be removed in 4.0. Positional arguments are not affected.
 
 .. list-table::

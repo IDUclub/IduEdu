@@ -325,12 +325,11 @@ def apply_grade_speed(
 ) -> UrbanGraph:
     """Rescale the travel times of a graph with elevation by a speed model that depends on the grade.
 
-    The time of an edge is divided by the relative speed the model gives for its grade. An edge that goes
-    up and down is taken as a climb of ``ascent`` followed by a drop of ``descent``, both at the mean
-    absolute grade ``(ascent + descent) / length``. A row that serves both directions (an edge of an
-    undirected graph, or a two-way edge of a directed one) gets the mean of the two directions.
-
-    The times before the change are kept in ``time_min_flat``, and a repeated call starts from them.
+    Divide each edge travel time by the relative speed for its grade. For an edge with both ascent and descent,
+    the calculation models a climb of ``ascent`` followed by a descent of ``descent``, both at the mean absolute
+    grade ``(ascent + descent) / length``. For an undirected edge or a two-way edge in a directed graph,
+    average the travel times in both directions. The original times are stored in ``time_min_flat`` and reused
+    on subsequent calls.
 
     Args:
         urban_graph: Graph with ``ascent`` and ``descent`` on its edges (see :func:`add_elevation`).

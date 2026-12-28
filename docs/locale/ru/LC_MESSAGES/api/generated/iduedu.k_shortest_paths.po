@@ -41,7 +41,7 @@ msgstr "Идентификатор конечного узла графа."
 msgid "Maximum number of paths, at least 1."
 msgstr "Наибольшее число путей, не меньше 1."
 
-msgid "Edge cost column: time_min (minutes) or length_meter (meters)."
+msgid "Edge cost column: time_min (minutes) or length_meter (metres)."
 msgstr "Столбец стоимости рёбер: time_min (минуты) или length_meter (метры)."
 
 msgid "Inclusive maximum cost of a path, or None for no limit."

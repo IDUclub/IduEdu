@@ -243,11 +243,12 @@ def get_osm_features(
 ) -> gpd.GeoDataFrame:
     """Download OSM features (points of interest, buildings, land use, ...) of a territory by their tags.
 
-    Nodes, ways and relations that match the tags and intersect the territory are returned whole, not clipped.
+    The function returns the full geometries of nodes, ways, and relations that match the tags and intersect the
+    territory.
     Invalid areas are repaired where possible, and elements that fail with a geometry error are left out with a warning.
-    A territory of several parts is searched part by part, not as its convex hull. In pbf mode
-    (``config.set_osm_source("pbf", ...)``) they are read from the local file instead of Overpass, with the same
-    result when the file holds them: use a regional extract (:func:`download_geofabrik_region`). Files cut by
+    For a multipart territory, each part is searched separately. In PBF mode (``config.set_osm_source("pbf", ...)``),
+    the data come from the local file instead of Overpass. The results match when the file contains the features,
+    so use a regional extract (:func:`download_geofabrik_region`). Files cut by
     :func:`download_osm_pbf` or :func:`split_by_polygons` keep only street ways and transport routes; reading
     features from them logs a warning.
 

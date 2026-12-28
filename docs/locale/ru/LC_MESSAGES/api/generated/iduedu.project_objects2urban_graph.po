@@ -38,7 +38,7 @@ msgstr "Исходный городской граф."
 msgid "Objects to connect to the graph. The index should be a stable object identifier, such as ``object_id`` or ``building_id``."
 msgstr "Объекты, присоединяемые к графу. Индекс должен быть стабильным идентификатором объекта, например ``object_id`` или ``building_id``."
 
-msgid "Movement speed on created connector edges, in meters per minute. For 5 km/h use ``5 * 1000 / 60``."
+msgid "Movement speed on created connector edges, in metres per minute. For 5 km/h use ``5 * 1000 / 60``."
 msgstr "Скорость движения по создаваемым соединительным рёбрам в метрах в минуту. Для 5 км/ч используйте ``5 * 1000 / 60``."
 
 msgid "Optional maximum distance from an object to the nearest edge. If ``None``, nearest edges are searched without a distance limit."
@@ -62,7 +62,6 @@ msgstr "Пара ``(changes, object2node_map)``. ``changes.nodes_gdf`` соде�
 msgid "Raises"
 msgstr "Исключения"
 
-# | msgid "If ``objects_gdf`` is not a GeoDataFrame."
 msgid "If ``gdf_objects`` is not a GeoDataFrame."
 msgstr "Если ``gdf_objects`` не GeoDataFrame."
 

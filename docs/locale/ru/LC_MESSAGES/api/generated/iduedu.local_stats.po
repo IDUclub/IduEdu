@@ -20,8 +20,8 @@ msgstr "iduedu.local\\_stats"
 msgid "Network measures around every node, within a travel cost along the network."
 msgstr "Показатели сети вокруг каждого узла в пределах затрат на путь по сети."
 
-msgid "For each node the nodes reachable within ``radius`` are collected with a cut-off shortest-path search, and the streets are counted through them: every street gives half of its length to each of its two ends."
-msgstr "Для каждого узла обходом кратчайших путей с порогом собираются узлы, достижимые в пределах ``radius``, а улицы учитываются через них: каждая улица отдаёт половину своей длины каждому из двух концов."
+msgid "For each origin, a cut-off shortest-path search finds the nodes reachable within ``radius``. The street length attributed to each reachable node includes half the length of each street that ends there."
+msgstr "Для каждой точки отправления поиск кратчайших путей с отсечкой находит узлы, достижимые в пределах ``radius``. К каждому достижимому узлу относится половина длины каждой улицы, которая в нём заканчивается."
 
 msgid "Parameters"
 msgstr "Параметры"

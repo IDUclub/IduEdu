@@ -14,7 +14,7 @@ building IduEdu from source builds it.
 - `src/bidirectional.rs`: bidirectional Dijkstra for point-to-point queries (searches from both ends, stops where
   they meet), optionally avoiding nodes and arcs out of the source.
 - `src/astar.rs`: A* with the straight distance between node coordinates as the estimate, scaled by the smallest
-  cost per metre of the graph's own arcs; arcs of zero cost add a slack that keeps the answers exact.
+  cost per metre of the graph's own arcs; arcs of zero cost add a slack that keeps the results exact.
 - `src/yen.rs`: Yen's k shortest loopless routes (Lawler's rule, spur searches in parallel).
 - `src/alt.rs`: ALT, A* with landmarks: landmark choice (farthest first) and the cost tables to and from them.
 - `src/ch.rs`: contraction hierarchy (edge-difference order, bounded witness searches) and many-to-many cost
@@ -31,6 +31,12 @@ building IduEdu from source builds it.
   search of `dijkstra.rs` (costs summed in float32); destinations weighted by attraction and
   a decay (gaussian, exponential, flat) share the cluster's flow, which is carried back along the tree onto
   the arcs. Clusters run in parallel.
+- `src/trips.rs`: given trips summed on the arcs by period. Every origin runs one search that stops when all its
+  destinations are settled. The sums are fixed-point, so they do not depend on the number of threads.
+- `src/passengers.rs`: people in the vehicles of a timetable. For every 8 destinations a pass over all vehicle legs
+  backwards in time finds the best way on from every stop at every moment (with weights of waiting and walking, a price
+  of a transfer, crowding and the chance to get in), and a pass forwards carries the people of all origins and splits
+  them over the ways within a tolerance. `fit_shares` finds how many get into every vehicle with limited places.
 - `src/steiner.rs`: group Steiner forest on a weighted, undirected CSR. One multi-source search assigns nodes
   to terminal groups. Kruskal selects Voronoi boundary links, which are expanded along predecessor paths.
 - `src/split.rs` splits edges at object projections. It returns flat piece coordinates, source edge positions,

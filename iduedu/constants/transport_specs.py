@@ -8,32 +8,31 @@ class TransportSpec:  # pylint: disable=too-many-instance-attributes
     Configuration of a public-transport mode or service used to estimate travel time on graph edges.
 
     Each transport specification defines technical and operational characteristics of a mode
-    (e.g. bus, tram, subway) that are used to compute per-edge travel time based on segment length,
-    road speed limits, acceleration/braking behavior, and traffic conditions.
+    (e.g. bus, tram, or subway) that are used to compute per-edge travel time based on segment length,
+    road speed limits, acceleration and braking behaviour, and traffic conditions.
 
     Attributes:
         name (str):
             Registry key, either a mode (e.g. ``"train"``) or ``"<mode>:<service>"``
             for a variant matching the OSM route relation's ``service`` tag.
         vmax_tech_kmh (float):
-            Technical maximum speed of the vehicle in kilometers per hour.
+            Technical maximum speed of the vehicle in kilometres per hour.
         accel_dist_m (float):
-            Typical distance (meters) required to accelerate from standstill to cruising speed.
+            Typical distance (metres) required to accelerate from standstill to cruising speed.
         brake_dist_m (float):
-            Typical distance (meters) required to decelerate from cruising speed to standstill.
+            Typical distance (metres) required to decelerate from cruising speed to standstill.
         base_speed_kmh (float):
-            Free-flow speed of the mode in kilometers per hour: the speed it holds
-            between stops once it is up to speed.
+            Free-flow speed in kilometres per hour. Vehicles reach this speed after accelerating between stops.
 
             A road speed limit does **not** scale this value. Earlier versions made
             free speed affine in the limit, ``base + traffic_coef * limit``, and
             fitting that form against published timetables showed the two terms are
             not separately identifiable: for buses, a fast base with a weak
             coefficient and a slow base with a strong one differ by less than a
-            percent in error. Dropping the term outright improved accuracy for
+            percent in error. Removing the term improved accuracy for
             every mode measured (bus, tram, trolleybus, subway, commuter rail),
-            because OSM's ``maxspeed`` describes what a car may do, not what a bus
-            with passengers, stops and traffic actually does.
+            because OSM's ``maxspeed`` specifies the limit for cars, while buses serve stops and carry
+            passengers in traffic.
 
             The limit is still honoured where it binds: a vehicle is not modelled
             faster than the road allows.
@@ -151,13 +150,13 @@ class TransportSpec:  # pylint: disable=too-many-instance-attributes
 
         Parameters:
             segment_len_m (float):
-                Segment length in meters. Must be positive.
+                Segment length in metres. Must be positive.
             speed_limit_mpm (float | None):
-                Optional road speed limit in meters per minute. If provided, the effective speed
+                Optional road speed limit in metres per minute. If provided, the effective speed
                 will not exceed this value.
             min_speed_mpm (float):
-                Lower bound for effective speed (meters per minute), used to avoid unrealistically
-                large travel times on very short segments.
+                Lower bound for effective speed (metres per minute), used to avoid unrealistically
+                large travel times on short segments.
 
         Returns:
             float:

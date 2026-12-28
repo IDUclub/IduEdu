@@ -1245,18 +1245,21 @@ impl ClockForest<'_, '_> {
 }
 
 impl Forest for ClockForest<'_, '_> {
-    fn grow(&mut self, sources: &[i32], cutoff: f32) {
+    fn grow(&mut self, sources: &[i32], targets: &[i32], cutoff: f32) {
         self.sc.run(
             self.g,
             self.tt,
             sources,
-            &[],
+            targets,
             cutoff,
             self.clock,
             true,
             &PairOptions::default(),
             &mut |_, _| true,
         );
+        for &t in targets {
+            self.sc.target_mask[t as usize] = false;
+        }
         if self.labelled() {
             return;
         }
@@ -1292,6 +1295,16 @@ impl Forest for ClockForest<'_, '_> {
             self.sc.labels.len()
         } else {
             self.order.len()
+        }
+    }
+
+    #[inline]
+    fn entry(&self, node: usize) -> Option<usize> {
+        if self.labelled() {
+            (self.sc.first[node] >= 0.0).then(|| self.sc.first_labels[node])
+        } else {
+            let rank = self.rank[node];
+            (rank != UNRANKED).then_some(rank as usize)
         }
     }
 

@@ -20,8 +20,8 @@ msgstr "iduedu.get\\_walk\\_graph"
 msgid "Build a pedestrian UrbanGraph from OpenStreetMap within a given territory."
 msgstr "Строит пешеходный UrbanGraph по OpenStreetMap в пределах заданной территории."
 
-msgid "The function fetches OSM ways via Overpass (or a local OSM file in pbf mode) using a walking filter, splits each way into line segments, and computes per-edge length (meters) and traversal time (minutes) using a given walking speed (m/min). The graph is stored as an undirected multigraph because pedestrian movement is treated as bidirectional."
-msgstr "Функция загружает линии OSM через Overpass (или из локального файла OSM в режиме pbf) с пешеходным фильтром, разбивает каждую линию на отрезки и рассчитывает длину (в метрах) и время прохождения (в минутах) каждого ребра при заданной скорости ходьбы (м/мин). Граф хранится как неориентированный мультиграф, потому что пешеходное движение считается двусторонним."
+msgid "The function fetches OSM ways via Overpass (or a local OSM file in pbf mode) using a walking filter, splits each way into line segments, and computes per-edge length (metres) and traversal time (minutes) using a given walking speed (m/min). The graph is stored as an undirected multigraph because pedestrian movement is treated as bidirectional."
+msgstr "Функция загружает линии OSM через Overpass (или из локального файла OSM в режиме pbf) с пешеходным фильтром и разбивает каждую линию на отрезки. Для каждого ребра функция рассчитывает длину (в метрах) и время прохождения (в минутах) с учётом заданной скорости ходьбы (м/мин). Граф хранится как неориентированный мультиграф, поскольку пешеходное движение считается двусторонним."
 
 msgid "Parameters"
 msgstr "Параметры"
@@ -41,7 +41,7 @@ msgstr "Если True, рёбра обрезаются по переданной
 msgid "If True, retains only the largest strongly connected component."
 msgstr "Если True, сохраняется только наибольшая компонента сильной связности."
 
-msgid "Walking speed in meters per minute used to compute time for each edge."
+msgid "Walking speed in metres per minute used to compute time for each edge."
 msgstr "Скорость ходьбы в метрах в минуту для расчёта времени каждого ребра."
 
 msgid "Preset of Overpass filters. Use custom mode with custom_filter to pass your own way filter."
@@ -65,7 +65,7 @@ msgstr "Тип результата"
 msgid "Notes"
 msgstr "Примечания"
 
-msgid "All walking edges are treated as bidirectional by the undirected UrbanGraph adjacency builder. Lengths are measured in meters in a local projected CRS estimated from the territory bounds."
+msgid "All walking edges are treated as bidirectional by the undirected UrbanGraph adjacency builder. Lengths are measured in metres in a local projected CRS estimated from the territory bounds."
 msgstr "Построитель матрицы смежности неориентированного UrbanGraph считает все пешеходные рёбра двунаправленными. Длины измеряются в метрах в локальной проецированной системе координат, подобранной по границам территории."
 
 msgid "https://iduclub.github.io/IduEdu/examples/get_any_graph.html"

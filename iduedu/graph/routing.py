@@ -36,6 +36,7 @@ from iduedu.graph.timetable_routing import (
     require_clock,
     transfer_minutes,
 )
+from iduedu.graph.turns import TurnGraph, check_turns
 from iduedu.graph.urban_graph import UrbanGraph
 
 Output = Literal["distances", "paths", "both"]
@@ -78,8 +79,11 @@ def _cutoff_float(cutoff):
 # (nodes table, its geometry array, x, y) of the node coordinates in matrix order | None,
 # {landmark count: LandmarkTable} for ALT searches | None,
 # copies of the edge columns the matrix was built from (see _matrix_source) | None,
-# (timetable table, edges table, {backward: (compiled TimetableGraph, horizon)}) of timetable searches | None]
-_MATRIX, _FORWARD, _REVERSE, _NODE_IDS, _CHECKED, _COORDS, _LANDMARKS, _SOURCE, _TIMETABLE, _HIERARCHY = range(10)
+# (timetable table, edges table, {backward: (compiled TimetableGraph, horizon)}) of timetable searches | None,
+# contraction hierarchy | None, (turn cost and angle, edge geometries, TurnGraph) | None]
+_MATRIX, _FORWARD, _REVERSE, _NODE_IDS, _CHECKED, _COORDS, _LANDMARKS, _SOURCE, _TIMETABLE, _HIERARCHY, _TURNS = range(
+    11
+)
 PAIR_METHODS = ("bidirectional", "astar", "alt", "dijkstra")
 #: Landmarks of method="alt": more make the estimate sharper and the tables larger (8 bytes per node
 #: and landmark on a directed graph, 4 on an undirected one).
@@ -99,6 +103,7 @@ def _cache(urban_graph):
         cache = urban_graph._csr_cache = [
             matrix,
             forward,
+            None,
             None,
             None,
             None,
@@ -131,6 +136,16 @@ def _hierarchy(urban_graph, *, build):
     if cache[_HIERARCHY] is None and build:
         cache[_HIERARCHY] = cache[_FORWARD].contract()
     return cache[_HIERARCHY]
+
+
+def _turn_graph(urban_graph, weight, turns):
+    """The turn graph of the prepared matrix for ``turns`` (cost, angle); the last one is kept with the matrix."""
+    cache = _cache(urban_graph)
+    geometry = np.asarray(urban_graph.edges_gdf.geometry.values)
+    kept = cache[_TURNS]
+    if kept is None or kept[0] != turns or _array_id(kept[1]) != _array_id(geometry):
+        cache[_TURNS] = kept = (turns, geometry, TurnGraph(urban_graph, weight, *turns))
+    return kept[2]
 
 
 def _has_hierarchy(urban_graph, weight):
@@ -636,7 +651,7 @@ def single_source_dijkstra(
         source_node: Source graph node id.
         target_nodes: Requested target ids, or None for all reachable nodes.
             Explicit targets retain their order, including unreachable targets.
-        weight: Non-negative edge cost; time_min uses minutes, length_meter meters.
+        weight: Non-negative edge cost in minutes for time_min or metres for length_meter.
         cutoff: Inclusive maximum total cost. None means no limit.
         reverse: Search the reversed directed graph; routes are returned in the
             original graph direction, from a target towards the source.
@@ -1038,6 +1053,7 @@ def _od_resolved(
     min_transfer_min=None,
     arrival_time=None,
     window=None,
+    turns=None,
 ):
     if window is not None:
         sparse_output = distance_format == "sparse"
@@ -1073,6 +1089,12 @@ def _od_resolved(
         method = _clock_method(method)
         if arrival_time is not None and mode == "pairwise":
             raise ValueError("pairwise OD tables with arrival_time are not supported yet; use mode='all_to_all'")
+    if turns is not None:
+        if method not in ("auto", "dijkstra"):
+            raise ValueError(f"turn_cost needs method='auto' or 'dijkstra', got {method!r}")
+        if output != "distances":
+            raise ValueError("turn_cost gives distances only; use shortest_path for the route of a pair")
+        method = "dijkstra"
     if (
         method == "auto"
         and mode == "all_to_all"
@@ -1126,6 +1148,10 @@ def _od_resolved(
     )
     origin_positions = _positions(graph, origins.to_numpy())
     destination_positions = _positions(graph, destinations.to_numpy())
+    if turns is not None:
+        graph_with_turns = _turn_graph(graph, weight, turns)
+        matrix = graph_with_turns.reverse if transposed else graph_with_turns.csr
+        destination_positions = destination_positions + graph_with_turns.homes
     calc_origins, calc_targets = (
         (destination_positions, origin_positions) if transposed else (origin_positions, destination_positions)
     )
@@ -1208,6 +1234,8 @@ def od_matrix(
     min_transfer_min: float | None = None,
     arrival_time: Any = None,
     stat: WindowStat | None = None,
+    turn_cost: float | None = None,
+    turn_angle: float = 45.0,
 ) -> RoutingOutput:
     """Compute OD distances, node routes, or both with one search per unique source.
 
@@ -1218,7 +1246,7 @@ def od_matrix(
         origin_nodes: Origin graph ids, as an alternative to gdf_origins.
         destination_nodes: Destination graph ids, instead of gdf_destinations.
         graph_node_column: Explicit graph node id column in object tables.
-        weight: Edge cost column: time_min (minutes) or length_meter (meters).
+        weight: Edge cost column: time_min (minutes) or length_meter (metres).
         dtype: Returned distance dtype; kernel arithmetic remains float32.
         threshold: Compatible alias for cutoff. Passing both is an error.
         max_workers: Worker threads (default: one per CPU).
@@ -1261,6 +1289,11 @@ def od_matrix(
             the latest departure from the origin that still arrives in time to ``arrival_time``. All-to-all
             tables only.
         stat: Reduce a departure or arrival window as in :func:`single_source_dijkstra`.
+        turn_cost: Price of one turn in the units of ``weight``: 30 with ``length_meter`` makes a turn as unwelcome
+            as 30 more metres. Turns at nodes and bends inside an edge count alike, bends within 15 m, as at
+            a crossing, count as one; costs and ``cutoff`` include them. None (default) makes turns free. Only for ``output="distances"``
+            without a timetable, with ``method="auto"`` or ``"dijkstra"``.
+        turn_angle: Smallest change of direction that counts as a turn, in degrees.
 
     Returns:
         A sparse DataFrame, ShortestPathResult or distance array. Array axes follow
@@ -1275,6 +1308,7 @@ def od_matrix(
     _validate_distance_format(distance_format, output, one_dimensional="pairwise mode" if mode == "pairwise" else None)
     cutoff = _resolve_cutoff(cutoff, threshold)
     _check_od_method(mode, method)
+    turns = check_turns(turn_cost, turn_angle, departure_time is not None or arrival_time is not None)
     origins, destinations = _resolve_od(
         urban_graph, origin_nodes, destination_nodes, gdf_origins, gdf_destinations, graph_node_column
     )
@@ -1297,6 +1331,7 @@ def od_matrix(
         min_transfer_min=min_transfer_min,
         arrival_time=arrival_time,
         window=window,
+        turns=turns,
     )
 
 
@@ -1386,12 +1421,21 @@ def _auto_pair_method(origins):
     return "bidirectional" if 2 * origins.nunique() > len(origins) else "dijkstra"
 
 
-def _pair_route(urban_graph, source_node, target_node, *, weight, cutoff, method):
+def _pair_route(urban_graph, source_node, target_node, *, weight, cutoff, method, turns=None):
     """Cost and node-id route of one pair by a point-to-point search: (inf, []) when not reached."""
     _check_pair_method(method)
     cutoff = _resolve_cutoff(cutoff)
     _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
     positions = _positions(urban_graph, [source_node, target_node])
+    if turns is not None:
+        graph = _turn_graph(urban_graph, weight, turns)
+        costs, flat, offsets = graph.csr.shortest_pairs(
+            graph.reverse, positions[:1], positions[1:] + graph.homes, _cutoff_float(cutoff), True, 1
+        )
+        flat, offsets = graph.routes(flat, offsets)
+        if not np.isfinite(costs[0]):
+            return float("inf"), []
+        return float(costs[0]), _node_ids(urban_graph)[flat].tolist()
     costs, flat, offsets = _kernel_pairs(
         urban_graph,
         positions[:1],

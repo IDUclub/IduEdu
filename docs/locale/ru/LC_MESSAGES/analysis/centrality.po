@@ -29,8 +29,8 @@ msgstr "Обзор"
 msgid "Centralities rank the nodes and edges of a network by their position in it. :func:`centrality` measures how much of the network lies within a threshold of every node (reach, harmonic closeness, gravity) and how many shortest paths pass through it (betweenness). :func:`edge_betweenness` counts the shortest paths along every edge."
 msgstr "Центральности ранжируют узлы и рёбра сети по их положению в ней. :func:`centrality` измеряет, какая часть сети лежит в пределах порога от каждого узла (охват, гармоническая близость, гравитация) и сколько кратчайших путей проходит через узел (посредничество). :func:`edge_betweenness` считает кратчайшие пути вдоль каждого ребра."
 
-msgid "Every measure is local: it looks only at the nodes within the threshold along the network, measured by ``length_meter`` (metres, the default) or ``time_min`` (minutes). ``cutoffs=None`` removes the threshold."
-msgstr "Каждая мера локальна: она учитывает только узлы в пределах порога по сети, измеренного по ``length_meter`` (метры, по умолчанию) или ``time_min`` (минуты). ``cutoffs=None`` снимает порог."
+msgid "By default, the measures use network distance (``length_meter``, in metres). To set a threshold in minutes, use ``time_min``. The measures use only the part of the network within the threshold unless you set ``cutoffs=None``."
+msgstr "По умолчанию показатели рассчитываются по расстоянию вдоль сети (``length_meter``, в метрах). Чтобы задать порог в минутах, используйте ``time_min``. При расчёте учитывается только часть сети в пределах порога. Чтобы учесть всю сеть, задайте ``cutoffs=None``."
 
 msgid "Method"
 msgstr "Метод"
@@ -86,25 +86,17 @@ msgstr "кратчайшие пути через ``i``"
 msgid "How many shortest paths no longer than the threshold pass through the node (Freeman, 1977)"
 msgstr "Сколько кратчайших путей не длиннее порога проходит через узел (Freeman, 1977)"
 
-# | msgid "Reach, harmonic and gravity take one cut-off search from every
-# | reported node, and several thresholds come from the same searches.
-# | ``direction=\"to\"`` measures the paths towards the node on a directed
-# | graph."
-# | graph. On a graph with a timetable, ``departure_time`` (with
-# | ``direction=\"from\"``) or ``arrival_time`` (with ``direction=\"to\"``), a
-# | time or a window with ``stat``, makes these searches follow the trips (see
-# | :doc:`../routing/timetable`); betweenness does not."
-msgid "Reach, harmonic and gravity take one cut-off search from every reported node, and several thresholds come from the same searches. Without a timetable, when the reported nodes are dense enough that many of them lie within the threshold of each other, the searches of 4 or 8 neighbouring nodes run together and share their work. The costs are the same; a sum can differ from that of separate searches in its last digits, from the order of addition. ``direction=\"to\"`` measures the paths towards the node on a directed graph. On a graph with a timetable, ``departure_time`` (with ``direction=\"from\"``) or ``arrival_time`` (with ``direction=\"to\"``), a time or a window with ``stat``, makes these searches follow the trips (see :doc:`../routing/timetable`). Betweenness and :func:`edge_betweenness` follow them from ``departure_time``: every source leaves at that time and the paths are its earliest routes."
-msgstr "Охват, гармоническая близость и гравитация требуют одного поиска с отсечкой от каждого выводимого узла, и несколько порогов считаются по одним и тем же поискам. Без расписания, когда выводимые узлы расположены так плотно, что многие из них лежат в пределах порога друг от друга, поиски от 4 или 8 соседних узлов идут вместе и делят общую работу. Стоимости те же; сумма может отличаться от суммы отдельных поисков в последних знаках из-за порядка сложения. ``direction=\"to\"`` на ориентированном графе измеряет пути к узлу. На графе с расписанием поиск учитывает рейсы, если задано ``departure_time`` (при ``direction=\"from\"``) или ``arrival_time`` (при ``direction=\"to\"``). Можно указать одно время или окно с ``stat`` (см. :doc:`../routing/timetable`). Посредничество и :func:`edge_betweenness` учитывают рейсы при ``departure_time``: каждый источник отправляется в это время, а пути — его самые ранние маршруты."
+msgid "Reach, harmonic closeness, and gravity use one search per reported node for all thresholds. Without a timetable, searches for 4 or 8 neighbouring nodes share computations when enough reported nodes are within the threshold of one another. Grouped searches give the same costs as separate searches, although differences in the order of addition can affect the last digits of a sum. ``direction=\"to\"`` measures the paths towards the node on a directed graph. On a graph with a timetable, ``departure_time`` (with ``direction=\"from\"``) or ``arrival_time`` (with ``direction=\"to\"``), a time or a window with ``stat``, makes these searches follow the trips (see :doc:`../routing/timetable`). Betweenness and :func:`edge_betweenness` follow them from ``departure_time``: every source leaves at that time and the paths are its earliest routes."
+msgstr "Охват, гармоническая близость и гравитация рассчитываются одним поиском от каждого узла в выборке сразу для всех порогов. При расчёте без расписания поиск для 4 или 8 соседних узлов использует общие вычисления, если достаточно узлов выборки находятся в пределах порога друг от друга. Групповой поиск даёт те же стоимости, что и отдельные поиски. Из-за порядка сложения суммы могут различаться в последних разрядах. При ``direction=\"to\"`` на ориентированном графе измеряется стоимость путей к узлу. На графе с расписанием поиск учитывает рейсы, если задано ``departure_time`` (при ``direction=\"from\"``) или ``arrival_time`` (при ``direction=\"to\"``). Можно указать одно время или окно с ``stat`` (см. :doc:`../routing/timetable`). При расчёте посредничества и :func:`edge_betweenness` поиск учитывает рейсы с момента ``departure_time``. Из каждого источника отправление происходит в указанное время, и поиск выбирает маршруты с самым ранним прибытием."
 
 msgid "Betweenness"
 msgstr "Посредничество"
 
-msgid "Betweenness is computed with the algorithm of Brandes (2001): one search from every node of the graph, then a pass back along the search tree that hands every node its share of the paths. A path between two nodes counts with the weights of both of its ends. When several routes are equally short, the path is split between them equally. The end points of a path are not counted, and on an undirected graph every pair of nodes counts once."
-msgstr "Посредничество считается алгоритмом Брандеса (Brandes, 2001): один поиск от каждого узла графа, затем обратный проход по дереву поиска, который передаёт каждому узлу его долю путей. Путь между двумя узлами учитывается с весами обоих его концов. Если несколько маршрутов одинаково коротки, путь делится между ними поровну. Концы пути не учитываются, а на неориентированном графе каждая пара узлов считается один раз."
+msgid "The algorithm of Brandes (2001) computes betweenness with one search per node, then traverses each search tree backwards to allocate each node its share of the shortest paths. A path between two nodes counts with the weights of both of its ends. When several routes are equally short, the path is split between them equally. The end points of a path are not counted, and on an undirected graph every pair of nodes counts once."
+msgstr "Алгоритм Брандеса (2001) рассчитывает посредничество одним поиском от каждого узла, а затем обходит каждое дерево поиска в обратном порядке, чтобы определить долю кратчайших путей, проходящих через каждый узел. Путь между двумя узлами учитывается с весами обоих концов. Если несколько маршрутов одинаково коротки, вклад пути делится между ними поровну. Концы пути не учитываются. На неориентированном графе каждая пара узлов считается один раз."
 
-msgid "Every node has to run its own search, also when only the nodes inside ``area`` are reported, so betweenness takes much longer than the other measures. ``sample`` runs the searches from a random part of the nodes and scales the result up to all of them (Brandes and Pich, 2007); ``seed`` fixes the sample."
-msgstr "Поиск нужен от каждого узла, даже когда выводятся только узлы внутри ``area``, поэтому посредничество считается гораздо дольше остальных мер. ``sample`` запускает поиски от случайной части узлов и масштабирует результат на все узлы (Brandes and Pich, 2007); ``seed`` фиксирует выборку."
+msgid "Betweenness takes much longer than the other measures because it searches from every node, even when ``area`` limits which nodes are reported. Set ``sample`` to search from a random subset of nodes and scale the result to the full graph (Brandes and Pich, 2007). Set ``seed`` to reproduce the sample."
+msgstr "Посредничество рассчитывается гораздо дольше остальных показателей, поскольку поиск запускается от каждого узла, даже если ``area`` ограничивает набор узлов в результате. Задайте ``sample``, чтобы выполнить поиск от случайной выборки узлов и пересчитать результат на весь граф (Брандес и Пих, 2007). Задайте ``seed``, чтобы воспроизвести выборку."
 
 msgid ":func:`edge_betweenness` counts the same paths along the edges. An edge that can be travelled both ways carries the paths of both directions. Among parallel edges between two nodes only the cheapest one carries paths, and equally cheap ones share them."
 msgstr ":func:`edge_betweenness` считает те же пути вдоль рёбер. Ребро, по которому можно ехать в обе стороны, несёт пути обоих направлений. Из параллельных рёбер между двумя узлами пути несёт только самое дешёвое, а одинаково дешёвые делят их между собой."
@@ -121,8 +113,8 @@ msgstr "Результаты"
 msgid ":func:`centrality` returns a table indexed by node id with one column per measure and threshold, named ``<measure>_<threshold>`` (``reach_400``, ``harmonic_800``, ``betweenness_inf``). :func:`edge_betweenness` returns a table indexed like ``edges_gdf`` with one column ``betweenness_<threshold>`` per threshold."
 msgstr ":func:`centrality` возвращает таблицу с индексом по id узла и одним столбцом на меру и порог с именем ``<measure>_<threshold>`` (``reach_400``, ``harmonic_800``, ``betweenness_inf``). :func:`edge_betweenness` возвращает таблицу с индексом как у ``edges_gdf`` и одним столбцом ``betweenness_<threshold>`` на порог."
 
-msgid "On the walk graph of Vasilyevsky Island (22 289 nodes) on 16 threads, the three measures of a node within 400, 800 and 1 600 m take 0.65 s. Betweenness of the nodes within 2 000 m takes 1.2 s, and betweenness of the edges takes 1.2 s within 2 000 m, 3.6 s without a threshold and 0.17 s without a threshold from a sample of 1 000 nodes."
-msgstr "На пешеходном графе Васильевского острова (22 289 узлов) в 16 потоках три меры узла в пределах 400, 800 и 1 600 м считаются за 0,65 с. Посредничество узлов в пределах 2 000 м занимает 1,2 с, а посредничество рёбер — 1,2 с в пределах 2 000 м, 3,6 с без порога и 0,17 с без порога по выборке из 1 000 узлов."
+msgid "On the walk graph of Vasilyevsky Island (22 289 nodes) on 16 threads, reach, harmonic closeness, and gravity within 400, 800, and 1 600 m take 0.65 s. Betweenness of the nodes within 2 000 m takes 1.2 s, and betweenness of the edges takes 1.2 s within 2 000 m, 3.6 s without a threshold and 0.17 s without a threshold from a sample of 1 000 nodes."
+msgstr "На пешеходном графе Васильевского острова (22 289 узлов) охват, гармоническая близость и гравитация в пределах 400, 800 и 1 600 м рассчитываются за 0,65 с в 16 потоках. Расчёт посредничества узлов в пределах 2 000 м занимает 1,2 с. Расчёт посредничества рёбер занимает 1,2 с в пределах 2 000 м, 3,6 с без порога и 0,17 с без порога по выборке из 1 000 узлов."
 
 msgid "Functions"
 msgstr "Функции"
@@ -151,10 +143,7 @@ msgstr "Пешеходный граф Васильевского острова,
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "Values near the border of a graph are biased low, see Border effects above."
-msgstr "Значения у границы графа занижены, см. раздел «Краевые эффекты» выше."
-
-msgid "On a walk graph a street with two sidewalks splits its paths between them, so betweenness of the sidewalks is lower than that of a street drawn as one line."
+msgid "On a walk graph a street with two pavements splits its paths between them, so betweenness of the pavements is lower than that of a street drawn as one line."
 msgstr "На пешеходном графе улица с двумя тротуарами делит свои пути между ними, поэтому посредничество тротуаров ниже, чем у улицы, нарисованной одной линией."
 
 msgid "Without a threshold, harmonic closeness and gravity sum over the whole graph, and betweenness needs a search of the whole graph from every node."

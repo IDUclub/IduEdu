@@ -21,7 +21,7 @@ class Network(Enum):
         speeds = {
             Network.DRIVE: (
                 f'["highway"]["area"!~"yes"]["access"!~"private"]'
-                f'["highway"!~"abandoned|bridleway|bus_guideway|construction|corridor|cycleway|elevator|'
+                f'["highway"!~"abandoned|bridleway|bus_guideway|busway|construction|corridor|cycleway|elevator|'
                 f"escalator|footway|no|path|pedestrian|planned|platform|proposed|raceway|razed|service|"
                 f'steps|track"]'
                 f'["motor_vehicle"!~"no"]["motorcar"!~"no"]'
@@ -43,7 +43,7 @@ class Network(Enum):
             ),
             Network.DRIVE_SERVICE: (
                 f'["highway"]["area"!~"yes"]["access"!~"private"]'
-                f'["highway"!~"abandoned|bridleway|bus_guideway|construction|corridor|cycleway|elevator|'
+                f'["highway"!~"abandoned|bridleway|bus_guideway|busway|construction|corridor|cycleway|elevator|'
                 f"escalator|footway|no|path|pedestrian|planned|platform|proposed|raceway|razed|steps|"
                 f'track"]'
                 f'["motor_vehicle"!~"no"]["motorcar"!~"no"]'

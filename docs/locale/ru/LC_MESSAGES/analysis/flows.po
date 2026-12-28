@@ -50,15 +50,8 @@ msgstr "``min_flow``: поток одной группы, ниже которо�
 msgid "Method"
 msgstr "Метод"
 
-# | msgid "Every group runs one search from all of its sources at once, cut
-# off
-# | at ``cutoff``. A node joins its nearest source; when two sources are
-# equally
-# | near, the one listed first wins. Every reached node other than a source is
-# a
-# | destination with the weight ``node_weights[node] · decay(cost)``:"
-msgid "Every group runs one search from all of its sources at once, cut off at ``cutoff``. A node joins its nearest source; when two sources are equally near, the one that comes first in ``nodes_gdf`` wins. Every reached node other than a source is a destination with the weight ``node_weights[node] · decay(cost)``:"
-msgstr "Каждая группа выполняет один поиск сразу от всех своих источников с отсечкой ``cutoff``. Узел относится к ближайшему источнику; при равном расстоянии побеждает источник, который стоит раньше в ``nodes_gdf``. Каждый достигнутый узел, кроме источников, становится пунктом назначения с весом ``node_weights[node] · decay(cost)``:"
+msgid "Every group runs one search from all of its sources at once, cut off at ``cutoff``. A node joins its nearest source; when two sources are equally near, it joins the one that comes first in ``nodes_gdf``. Every reached node other than a source is a destination with the weight ``node_weights[node] · decay(cost)``:"
+msgstr "Каждая группа выполняет один поиск сразу от всех своих источников с отсечкой ``cutoff``. Узел относится к ближайшему источнику; если два источника одинаково близки, выбирается тот, который стоит раньше в ``nodes_gdf``. Каждый достигнутый узел, кроме источников, становится пунктом назначения с весом ``node_weights[node] · decay(cost)``:"
 
 msgid "``decay``"
 msgstr "``decay``"
@@ -96,26 +89,23 @@ msgstr "1"
 msgid "Every destination within ``cutoff`` counts by its attraction only"
 msgstr "Каждый пункт назначения в пределах ``cutoff`` учитывается только по своей привлекательности"
 
-msgid "The summed flow of the group's sources is split between its destinations in proportion to these weights, which is the distribution step of a gravity model (Ortúzar and Willumsen, 2011). The flow of every destination then runs back along the search tree to its source, from the farthest nodes to the nearest, so every arc carries the trips that pass it: an all-or-nothing assignment. An arc keeps the flow of a group only when it exceeds ``min_flow``, or when the arc leaves a source and the flow is positive, so the far tails of small groups do not add noise. The kept flows of all groups are summed. Groups run in parallel. Costs are summed in float32 and flows in float64."
-msgstr "Суммарный поток источников группы делится между её пунктами назначения пропорционально этим весам: это шаг распределения гравитационной модели (Ortúzar and Willumsen, 2011). Затем поток каждого пункта назначения идёт обратно по дереву поиска к своему источнику, от дальних узлов к ближним, так что каждая дуга несёт проходящие по ней поездки: это назначение «всё или ничего». Дуга сохраняет поток группы, только если он больше ``min_flow`` или если дуга выходит из источника и поток положителен, чтобы дальние хвосты небольших групп не добавляли шум. Сохранённые потоки всех групп суммируются. Группы считаются параллельно. Стоимости суммируются во float32, потоки — во float64."
+msgid "The summed flow of the group's sources is split between its destinations in proportion to these weights, which is the distribution step of a gravity model (Ortúzar and Willumsen, 2011). The flow of every destination is then added to the arcs of the search tree back to its source, from the farthest nodes to the nearest. This is an all-or-nothing assignment: all trips between two places use one path. An arc keeps the flow of a group only when it exceeds ``min_flow``, or when the arc leaves a source and the flow is positive, so the far tails of small groups do not add noise. The kept flows of all groups are summed. Groups run in parallel. Costs are summed in float32 and flows in float64."
+msgstr "Суммарный поток источников группы делится между её пунктами назначения пропорционально этим весам, как на шаге распределения гравитационной модели (Ortúzar and Willumsen, 2011). Затем поток каждого пункта назначения прибавляется к дугам дерева поиска на пути обратно к источнику, от дальних узлов к ближним. Такое распределение называется «всё или ничего»: все поездки между двумя местами идут по одному пути. Дуга сохраняет поток группы, только если он больше ``min_flow`` или если дуга выходит из источника и поток положителен, чтобы дальние хвосты небольших групп не добавляли шум. Сохранённые потоки всех групп суммируются. Группы считаются параллельно. Стоимости суммируются во float32, потоки во float64."
 
 msgid "On a graph with a timetable, ``departure_time`` makes every group leave at that time and its trips follow the earliest routes on the trips (see :doc:`../routing/timetable`); ``cutoff`` and the decay then count minutes after the departure. A window of departure times gives the mean flows over it, or another ``stat``."
 msgstr "На графе с расписанием ``departure_time`` задаёт время отправления каждой группы, и её поездки идут по самым ранним маршрутам с учётом рейсов (см. :doc:`../routing/timetable`); ``cutoff`` и затухание тогда отсчитываются в минутах после отправления. Окно времени отправления даёт средние по нему потоки или другую статистику ``stat``."
 
-msgid "Congestion is not part of one call. Equilibrium methods repeat the assignment with edge times updated from the flows, for example by the BPR function and the method of successive averages (Sheffi, 1985)."
-msgstr "Загрузка сети в один вызов не входит. Равновесные методы повторяют назначение, обновляя время на рёбрах по потокам, например функцией BPR и методом последовательных усреднений (Sheffi, 1985)."
+msgid "One call does not include congestion. Equilibrium methods repeat the assignment with edge times updated from the flows (Sheffi, 1985). When the origins and destinations of the trips are known, :func:`assign_traffic` finds this equilibrium, and :func:`assign_trips` sums walks on the streets and passengers in the vehicles by the hour (see :doc:`trips`)."
+msgstr "Один вызов не учитывает заторы. Равновесные методы повторяют распределение, обновляя время рёбер по потокам (Sheffi, 1985). Когда начала и концы поездок известны, :func:`assign_traffic` находит такое равновесие, а :func:`assign_trips` складывает по часам пешеходов на улицах и пассажиров в рейсах (см. :doc:`trips`)."
 
 msgid "Outputs"
 msgstr "Результаты"
 
-msgid "A table indexed like ``edges_gdf`` with ``flow_uv`` (along the edge from ``u`` to ``v``), ``flow_vu`` (against it, for edges travelled both ways) and their sum ``flow``. Among parallel edges between two nodes only the cheapest one carries flow, and equally cheap ones share it. ``per=\"arcs\"`` returns the flows of the arcs of ``adjacency_matrix`` instead, one value per entry of its ``data``."
-msgstr "Таблица с индексом как у ``edges_gdf`` и столбцами ``flow_uv`` (вдоль ребра от ``u`` к ``v``), ``flow_vu`` (против него, для рёбер с движением в обе стороны) и их суммой ``flow``. Из параллельных рёбер между двумя узлами поток несёт только самое дешёвое, а одинаково дешёвые делят его. ``per=\"arcs\"`` вместо этого возвращает потоки дуг ``adjacency_matrix``, по одному значению на элемент её ``data``."
+msgid "A table indexed like ``edges_gdf`` with ``flow_uv`` (along the edge from ``u`` to ``v``), ``flow_vu`` (against it, for edges travelled both ways) and their sum ``flow``. Among parallel edges between two nodes only the cheapest one gets the flow, and equally cheap ones share it. With ``per=\"arcs\"`` the function returns the flows of the arcs of ``adjacency_matrix``, one value per entry of its ``data``."
+msgstr "Функция возвращает таблицу с индексом как у ``edges_gdf`` и столбцами ``flow_uv`` (вдоль ребра от ``u`` к ``v``), ``flow_vu`` (против него, для рёбер с движением в обе стороны) и их суммой ``flow``. Из параллельных рёбер между двумя узлами поток несёт только самое дешёвое, а одинаково дешёвые делят его. С ``per=\"arcs\"`` функция возвращает потоки дуг ``adjacency_matrix``, по одному значению на элемент её ``data``."
 
-# | msgid "On the intermodal graph of St Petersburg (422 000 nodes, 1.1
 # million
-# | arcs) on 16 threads, 4 000 sources in 800 groups with ``cutoff=45``
 # minutes
-# | take 6.5 s."
 msgid "On the intermodal graph of St Petersburg (422 000 nodes, 1.1 million arcs) on 16 threads, 4 000 sources in 800 groups with ``cutoff=45`` minutes take 3.8 s."
 msgstr "На интермодальном графе Санкт-Петербурга (422 000 узлов, 1,1 млн дуг) в 16 потоков 4 000 источников в 800 группах с ``cutoff=45`` минут считаются за 3,8 с."
 
@@ -131,14 +121,14 @@ msgstr "Распределяет потоки от источников по п�
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "One call is an all-or-nothing assignment: every trip takes one shortest path, and the edge costs do not depend on the flow."
-msgstr "Один вызов — назначение «всё или ничего»: каждая поездка идёт по одному кратчайшему пути, и стоимости рёбер не зависят от потока."
+msgid "One call is an all-or-nothing assignment: every trip takes one shortest path, and the edge costs do not depend on the flow. ``route_spread`` spreads the trips over near-shortest routes, see :doc:`realistic_walks`."
+msgstr "Один вызов — это назначение «всё или ничего»: каждая поездка идёт по одному кратчайшему пути, а стоимости рёбер не зависят от потока. ``route_spread`` распределяет поездки по близким к кратчайшему маршрутам, см. :doc:`realistic_walks`."
 
 msgid "Within a group the destinations compete only through their weights: the flows do not depend on how many other groups reach the same destination (no balancing of destinations)."
 msgstr "Внутри группы пункты назначения конкурируют только через свои веса: потоки не зависят от того, сколько других групп достигают того же пункта (балансировки по пунктам назначения нет)."
 
-msgid "A node reached from no source of a group receives nothing from it, also when it lies just beyond ``cutoff``."
-msgstr "Узел, не достигнутый ни одним источником группы, ничего от неё не получает, даже если он лежит сразу за ``cutoff``."
+msgid "A destination beyond ``cutoff`` receives nothing from the group, however close to the limit it lies."
+msgstr "Пункт назначения за пределом ``cutoff`` ничего не получает от группы, как бы близко к пределу он ни находился."
 
 msgid "References"
 msgstr "Литература"

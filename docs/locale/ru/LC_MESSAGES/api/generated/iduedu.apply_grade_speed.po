@@ -20,11 +20,8 @@ msgstr "iduedu.apply\\_grade\\_speed"
 msgid "Rescale the travel times of a graph with elevation by a speed model that depends on the grade."
 msgstr "Пересчитывает время в пути графа с высотами по модели скорости, зависящей от уклона."
 
-msgid "The time of an edge is divided by the relative speed the model gives for its grade. An edge that goes up and down is taken as a climb of ``ascent`` followed by a drop of ``descent``, both at the mean absolute grade ``(ascent + descent) / length``. A row that serves both directions (an edge of an undirected graph, or a two-way edge of a directed one) gets the mean of the two directions."
-msgstr "Время ребра делится на относительную скорость, которую модель даёт для его уклона. Ребро, которое идёт и вверх, и вниз, рассматривается как подъём на ``ascent`` и следующий за ним спуск на ``descent``, оба со средним по модулю уклоном ``(ascent + descent) / length``. Строка, которая обслуживает оба направления (ребро неориентированного графа или двустороннее ребро ориентированного), получает среднее по двум направлениям."
-
-msgid "The times before the change are kept in ``time_min_flat``, and a repeated call starts from them."
-msgstr "Время до изменения сохраняется в ``time_min_flat``, и повторный вызов отталкивается от него."
+msgid "Divide each edge travel time by the relative speed for its grade. For an edge with both ascent and descent, the calculation models a climb of ``ascent`` followed by a descent of ``descent``, both at the mean absolute grade ``(ascent + descent) / length``. For an undirected edge or a two-way edge in a directed graph, average the travel times in both directions. The original times are stored in ``time_min_flat`` and reused on subsequent calls."
+msgstr "Время прохождения каждого ребра делится на относительную скорость для его уклона. Если на ребре есть и подъём, и спуск, расчёт моделирует подъём на ``ascent`` и следующий за ним спуск на ``descent``. В обоих случаях используется средний уклон по модулю ``(ascent + descent) / length``. Для ребра неориентированного графа или двустороннего ребра ориентированного графа время прохождения усредняется по обоим направлениям. Исходное время сохраняется в ``time_min_flat`` и используется при повторных вызовах."
 
 msgid "Parameters"
 msgstr "Параметры"

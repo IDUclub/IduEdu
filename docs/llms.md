@@ -48,6 +48,8 @@ Notes for writing code:
 | Diversity of land use or services around places | `diversity` |
 | Closeness, reach, gravity and betweenness centrality | `centrality`, `edge_betweenness` |
 | Pedestrian or car flows on streets | `assign_flows` |
+| Realistic walks: courtyards, unpleasant streets, turns, several routes per trip | `find_courtyards`, `add_felt_cost`, `assign_flows` |
+| Walks, car traffic with congestion and passengers in vehicles by hour, from an origin-destination table | `assign_trips`, `assign_traffic`, `add_road_capacity`, `TripFlows` |
 | Connect groups of nodes at a low total cost (group Steiner tree) | `steiner_tree`, `steiner_tree_csr`, `SteinerTree`, `group_distances_csr` |
 | Length, density and junctions of a network, by zone too | `graph_stats`, `edge_stats`, `transport_stats`, `local_stats`, `streets_per_node`, `unique_segments` |
 | Route distance against straight-line distance | `route_directness` |

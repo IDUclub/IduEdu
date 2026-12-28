@@ -1296,7 +1296,7 @@ class UrbanGraph:
         Args:
             gdf_objects: Objects with a unique index and geometry. The index becomes the
                 ``object2node_map`` index.
-            speed_m_per_min: Movement speed on connector edges, in meters per minute.
+            speed_m_per_min: Movement speed on connector edges, in metres per minute.
                 For 5 km/h use ``5 * 1000 / 60``.
             max_dist: Optional maximum distance to the nearest edge. If ``None``, no
                 distance limit is applied.

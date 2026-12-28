@@ -262,7 +262,7 @@ def get_drive_graph(
     The function downloads OSM ways via Overpass (or reads them from a local OSM file in pbf mode, see
     ``config.set_osm_source``), segments them into directed edges, optionally merges
     contiguous segments, normalizes OSM one-way semantics into a bool ``oneway`` edge column, and computes
-    per-edge length (meters) and travel time (minutes). Node coordinates are unique line endpoints in a
+    per-edge length (metres) and travel time (minutes). Node coordinates are unique line endpoints in a
     local projected CRS. Edge attributes can include selected OSM tags and a derived road category/speed.
 
     Parameters:
@@ -411,7 +411,7 @@ def get_walk_graph(
 
     The function fetches OSM ways via Overpass (or a local OSM file in pbf mode) using a walking filter, splits
     each way into line segments,
-    and computes per-edge length (meters) and traversal time (minutes) using a given walking speed (m/min).
+    and computes per-edge length (metres) and traversal time (minutes) using a given walking speed (m/min).
     The graph is stored as an undirected multigraph because pedestrian movement is treated as bidirectional.
 
     Parameters:
@@ -423,7 +423,7 @@ def get_walk_graph(
             of its ways, and bridges and tunnels stay separate edges. If False, keeps raw per-segment edges.
         clip_by_territory (bool): If True, clips edges by the provided boundary before graph construction.
         keep_largest_subgraph (bool): If True, retains only the largest strongly connected component.
-        walk_speed (float): Walking speed in meters per minute used to compute time for each edge.
+        walk_speed (float): Walking speed in metres per minute used to compute time for each edge.
         network_type: Preset of Overpass filters. Use custom mode with custom_filter
             to pass your own way filter.
         custom_filter (str | None): Custom Overpass filter string used in custom mode.
@@ -438,7 +438,7 @@ def get_walk_graph(
 
     Notes:
         All walking edges are treated as bidirectional by the undirected UrbanGraph adjacency builder.
-        Lengths are measured in meters in a local projected CRS estimated from the territory bounds.
+        Lengths are measured in metres in a local projected CRS estimated from the territory bounds.
 
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html

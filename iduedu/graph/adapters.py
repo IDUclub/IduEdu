@@ -39,7 +39,7 @@ def nx_graph2urban_graph(
     Args:
         nx_graph: NetworkX graph, directed graph, multigraph or multidigraph.
             Directed graphs are accepted for compatibility, but a warning is emitted
-            because stable behavior for directed NetworkX inputs is not guaranteed.
+            because stable behaviour for directed NetworkX inputs is not guaranteed.
         restore_edge_geom: If ``True``, empty edge geometries are restored as
             straight lines between endpoint nodes. If ``False``, edges with empty
             geometries are removed.
@@ -185,9 +185,9 @@ def urban_graph2nx_graph(urban_graph: UrbanGraph) -> Any:
 
     A directed graph with an edge direction column (``oneway``) becomes an undirected NetworkX graph whose
     edges keep that column and their geometry drawn from ``u`` to ``v``, as :func:`nx_graph2urban_graph` reads
-    them back. An undirected ``MultiGraph`` keys the edges of a pair of nodes, not of a direction, so an edge
-    whose key the opposite edge already holds (boarding and alighting, two one-way carriageways) gets the next
-    free key.
+    them back. An undirected ``MultiGraph`` assigns keys per node pair across both directions. If the reverse edge
+    already uses the same key (for example, boarding and alighting edges or two one-way carriageways), the
+    converted edge gets the next free key.
 
     Returns:
         ``networkx.Graph``, ``networkx.DiGraph``, ``networkx.MultiGraph`` or
@@ -196,7 +196,8 @@ def urban_graph2nx_graph(urban_graph: UrbanGraph) -> Any:
 
     Raises:
         ValueError: If a graph without parallel edges would become an undirected ``networkx.Graph`` while two of
-            its edges join the same nodes (``u`` to ``v`` and ``v`` to ``u``): such a graph holds one of them only.
+            its edges join the same nodes (``u`` to ``v`` and ``v`` to ``u``): the undirected graph can store only one
+            edge per pair.
     """
 
     nx = _require_networkx()

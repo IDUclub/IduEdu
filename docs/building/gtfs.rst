@@ -11,9 +11,8 @@ Overview
 --------
 
 :func:`get_gtfs_public_transport_graph` builds a static public-transport :class:`UrbanGraph` from a local
-`GTFS Schedule <https://gtfs.org/documentation/schedule/reference/>`__ feed. Travel times between stops are the
-scheduled times, and waiting times at boarding come from the gaps between departures, so the graph follows the
-timetable of the city for the chosen days and hours.
+`GTFS Schedule <https://gtfs.org/documentation/schedule/reference/>`__ feed. The graph uses scheduled travel times
+between stops and estimates boarding waits from gaps between departures on the selected days and hours.
 
 .. code-block:: python
 
@@ -47,13 +46,12 @@ or ``datetime``, ``YYYY-MM-DD`` or ``YYYYMMDD``. ``start_time`` (inclusive) and 
 departures of a time window; both accept GTFS time strings, Python ``time`` values or seconds. An end time earlier
 than the start time selects an overnight window.
 
-Without ``service_date`` the graph holds every route pattern that runs on at least one day, and its waiting times
-are those of the *average day*. Every service day is computed on its own trips, and the waits are averaged over the
-days a pattern runs, with every calendar day weighing the same. The days are those of the feed calendar (at most
-366 days from its start) or of ``service_period=(first, last)``, for example one reference week. A gap between
-departures is always a gap within one day: a weekday departure at 08:00 and a Saturday departure at 08:10 do not
-make a wait of 10 minutes. ``start_time`` and ``end_time`` apply within each day, for example
-``start_time="06:00", end_time="22:00"`` for daytime service.
+Without ``service_date`` the graph holds every route pattern that runs on at least one day, and its waiting times are
+those of the *average day*. The builder estimates waits separately for each service day and gives equal weight to each
+day the pattern runs. It uses the feed calendar (at most the 366 days around its busiest week) or
+``service_period=(first, last)``, for example one reference week. Gaps are measured within each service day. A weekday
+departure at 08:00 and a Saturday departure at 08:10 do not create a 10-minute wait. ``start_time`` and ``end_time``
+apply within each day, for example ``start_time="06:00", end_time="22:00"`` for daytime service.
 
 .. code-block:: python
 
@@ -67,8 +65,8 @@ make a wait of 10 minutes. ``start_time`` and ``end_time`` apply within each day
 
 ``service_dates=[...]`` lists the days explicitly, for example a reference week plus the weeks of merged sources that
 were not in service then. Every day still holds only its own trips, so days of different years do not mix.
-``service_date``, ``service_period`` and ``service_dates`` cannot be combined. A feed without ``calendar.txt`` and
-``calendar_dates.txt`` is taken as a single day.
+``service_date``, ``service_period`` and ``service_dates`` cannot be combined. A feed must contain ``calendar.txt``,
+``calendar_dates.txt``, or both.
 
 Route types
 ~~~~~~~~~~~
@@ -96,14 +94,14 @@ Waiting times
 
 Boarding edges carry the expected wait:
 
-- scheduled service waits half of the mean gap between consecutive departures of the *line* at the stop on the
-  same day, averaged over days as described above. A line is the route leaving the stop for the same next stop: all
-  its patterns count (branches on their shared section, short workings, expresses), so the wait is that of the line
-  a rider waits for. The next stop decides the direction, not ``direction_id``;
-- ``frequencies.txt`` service waits ``headway_secs / 120`` minutes, averaged by duration when frequency periods
-  overlap the window;
-- a pattern stop with a single departure has no gap to estimate, so its boarding edge is left out by default;
-  ``single_departure_wait_min`` keeps it with the given wait.
+- For scheduled service, the wait is half the mean gap between consecutive departures of the *line* at the stop
+  on the same day, averaged over days as described above. A line includes all patterns of the route leaving for the
+  same next stop, including branches on their shared section, short workings, and expresses. Direction is
+  determined by the next stop independently of ``direction_id``.
+- For service defined in ``frequencies.txt``, the wait is ``headway_secs / 120`` minutes, averaged by duration when
+  frequency periods overlap the window.
+- A pattern stop with a single departure has no gap to estimate. The builder omits its boarding edge by default.
+  Set ``single_departure_wait_min`` to keep the edge with the specified wait.
 
 Boarding and alighting edges have ``length_meter = 0``, and alighting also ``time_min = 0``. GTFS waits come from
 the feed and do not use the averages of :class:`TransportRegistry`.
@@ -113,7 +111,7 @@ Timetable
 
 With one service day (``service_date``, or a period or list that resolves to one day) and ``timetable=True``, the
 default, the graph also carries ``graph.timetable``: the arrival and departure of every trip of that day at every
-stop of its pattern, over the whole day rather than the ``start_time``–``end_time`` window, with
+stop of its pattern, including departures outside the ``start_time``–``end_time`` window, with
 ``frequencies.txt`` trips expanded into one trip per departure. Travel edges then have ``stop_position`` and
 ``timetable_base_min``, and a pattern stop with departures that day but none in the window keeps its boarding edge
 with an infinite static wait: only searches by timetable use it. The routing and analysis functions follow the
@@ -143,8 +141,8 @@ would leave its platforms in a separate component, which ``keep_largest_subgraph
 Merging several feeds
 ~~~~~~~~~~~~~~~~~~~~~
 
-A city is often published as several feeds, and every feed numbers its own routes, trips and stops. A list of
-sources is merged with :func:`merge_gtfs_feeds` before the graph is built:
+A city's timetable is often published in several feeds, each with its own identifiers for routes, trips, and stops. A
+list of sources is merged with :func:`merge_gtfs_feeds` before the graph is built:
 
 .. code-block:: python
 
@@ -166,8 +164,8 @@ for the same place:
    feed = merge_gtfs_feeds(["subway.zip", "bus.zip"], merge_stops_within=20)
    public_transport = get_gtfs_public_transport_graph(feed, service_date="2026-08-04")
 
-Stops stay distinct by default: fusing them changes the network, and an inferred transfer would look like a
-published one. Distances of 15 to 25 m suit feeds from different agencies.
+Stops stay distinct by default because merging them changes the network and makes an inferred transfer
+indistinguishable from a published one. Distances of 15 to 25 m suit feeds from different agencies.
 
 Feeds gathered from several catalogues often overlap: two versions of one feed, a national and a city feed of the
 same operator, a mirror and its original. ``deduplicate=True`` counts that service once. Platforms of different
@@ -186,11 +184,11 @@ and trips it removed.
 Outputs
 -------
 
-A directed :class:`UrbanGraph` with the node and edge types of the OSM public-transport graph (:doc:`public_transport`):
-platforms, route stops, travel edges by mode, ``boarding`` and ``alighting`` edges, and for stations with pathways
-``pathway`` and ``station_link`` edges. Nodes made from ``stops.txt`` keep ``gtfs_stop_id``, ``name`` (the
-``stop_name``, also kept as ``stop_name``), ``stop_code``, ``platform_code`` and ``wheelchair_boarding`` when the
-feed gives them; route stops have the ``gtfs_stop_id`` and ``name`` of their stop.
+The builder returns a directed :class:`UrbanGraph` with the node and edge types of the OSM public-transport graph
+(:doc:`public_transport`). It contains platforms, route stops, travel edges by mode, and ``boarding`` and ``alighting``
+edges. Stations with pathways also have ``pathway`` and ``station_link`` edges. Nodes made from ``stops.txt`` keep
+``gtfs_stop_id``, ``name`` (the ``stop_name``, also kept as ``stop_name``), ``stop_code``, ``platform_code`` and
+``wheelchair_boarding`` when the feed gives them; route stops have the ``gtfs_stop_id`` and ``name`` of their stop.
 
 A route of the graph is a *pattern*: the trips of a GTFS route in one direction that call at the same stops with
 the same pickup and drop-off rules and follow the same shape. Its key is

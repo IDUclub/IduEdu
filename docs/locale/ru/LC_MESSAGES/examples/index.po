@@ -23,13 +23,8 @@ msgstr "Ноутбуки Jupyter с IduEdu: графы города из OpenStr
 msgid "Examples"
 msgstr "Примеры"
 
-# | msgid "Every notebook runs on Vasilyevsky Island in Saint Petersburg (OSM
-# | relation 1114252) and ends with the changes needed for your own area. The
-# | notebooks are stored with their outputs; to run one, install IduEdu and
-# open
-# | it in Jupyter."
-msgid "Every notebook runs on Vasilyevsky Island in Saint Petersburg (OSM relation 1114252) and ends with the changes needed for your own area. The notebooks are stored with their outputs. The button at the top of each one opens it in Google Colab, where it runs without installation; the data come from a small file of the repository, not from Overpass (:func:`~iduedu.load_example`)."
-msgstr "Каждый блокнот работает на Васильевском острове в Санкт-Петербурге (отношение OSM 1114252) и заканчивается тем, что нужно изменить для своей территории. Блокноты хранятся с результатами. Кнопка в начале блокнота открывает его в Google Colab, где он работает без установки; данные берутся из небольшого файла репозитория, а не из Overpass (:func:`~iduedu.load_example`)."
+msgid "Every notebook runs on Vasilyevsky Island in Saint Petersburg (OSM relation 1114252) and ends with the changes needed for your own area. The notebooks are stored with their outputs. The button at the top of each one opens it in Google Colab, where it runs without installation. :func:`~iduedu.load_example` reads the data from a small file in the repository, so no Overpass request is needed."
+msgstr "Каждый блокнот работает на Васильевском острове в Санкт-Петербурге (отношение OSM 1114252) и заканчивается изменениями, которые нужны для вашей территории. Блокноты хранятся с результатами. Кнопка в начале каждого открывает его в Google Colab, где он работает без установки. :func:`~iduedu.load_example` читает данные из небольшого файла репозитория, поэтому запросы к Overpass не нужны."
 
 msgid "Notebook"
 msgstr "Блокнот"
@@ -54,6 +49,12 @@ msgstr ":doc:`graph_operations`"
 
 msgid "Subgraphs, clipping, joins, relabelling, direction and parallel edges"
 msgstr "Подграфы, обрезка, объединение, перенумерация, направление и параллельные рёбра"
+
+msgid ":doc:`new_footbridge`"
+msgstr ":doc:`new_footbridge`"
+
+msgid "A bridge drawn as a line: which streets become closer, places the graph editor asks to check"
+msgstr "Мост, нарисованный линией: какие улицы станут ближе и какие места редактор графа просит проверить"
 
 msgid ":doc:`connectivity`"
 msgstr ":doc:`connectivity`"

@@ -7,8 +7,8 @@ Examples
 
 Every notebook runs on Vasilyevsky Island in Saint Petersburg (OSM relation 1114252) and ends with the changes
 needed for your own area. The notebooks are stored with their outputs. The button at the top of each one opens it in
-Google Colab, where it runs without installation; the data come from a small file of the repository, not from
-Overpass (:func:`~iduedu.load_example`).
+Google Colab, where it runs without installation. :func:`~iduedu.load_example` reads the data from a small file in the
+repository, so no Overpass request is needed.
 
 .. list-table::
    :header-rows: 1
@@ -22,6 +22,8 @@ Overpass (:func:`~iduedu.load_example`).
      - The node and edge tables, validation, adjacency matrices, ``.urbangraph`` archives
    * - :doc:`graph_operations`
      - Subgraphs, clipping, joins, relabelling, direction and parallel edges
+   * - :doc:`new_footbridge`
+     - A bridge drawn as a line: which streets become closer, places the graph editor asks to check
    * - :doc:`connectivity`
      - Connected, weakly and strongly connected components
    * - :doc:`objects_and_nearest_nodes`
@@ -49,6 +51,7 @@ Overpass (:func:`~iduedu.load_example`).
     get_any_graph
     urban_graph_basics
     graph_operations
+    new_footbridge
     connectivity
     objects_and_nearest_nodes
     shortest_paths

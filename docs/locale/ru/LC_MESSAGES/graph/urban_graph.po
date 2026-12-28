@@ -26,8 +26,8 @@ msgstr "Модель UrbanGraph"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid "Every network in IduEdu is an :class:`UrbanGraph`: a table of nodes and a table of edges, both GeoDataFrames in one projected CRS, plus a few flags that say how to read them. Tables are what urban data already is: they filter, join, plot and save with pandas and GeoPandas. The graph algorithms read a compressed sparse row (CSR) matrix built from the edge table and run in the Rust core."
-msgstr "Каждая сеть в IduEdu — это :class:`UrbanGraph`: таблица узлов и таблица рёбер, обе GeoDataFrame в одной проекционной системе координат, и несколько флагов, которые говорят, как их читать. Таблицы — это то, чем городские данные уже являются: их фильтруют, объединяют, рисуют и сохраняют средствами pandas и GeoPandas. Графовые алгоритмы читают матрицу в сжатом построчном формате (CSR), построенную по таблице рёбер, и работают в Rust-ядре."
+msgid "IduEdu represents each network as an :class:`UrbanGraph` with node and edge tables in one projected CRS and flags that specify how to interpret them. Both tables are GeoDataFrames, so you can filter, join, plot, and save them with pandas and GeoPandas. The Rust graph algorithms use a compressed sparse row (CSR) matrix built from the edge table."
+msgstr "IduEdu представляет каждую сеть объектом :class:`UrbanGraph` с таблицами узлов и рёбер в одной проекционной системе координат и флагами, которые определяют, как интерпретировать таблицы. Обе таблицы имеют формат GeoDataFrame, поэтому их можно фильтровать, объединять, отображать и сохранять средствами pandas и GeoPandas. Графовые алгоритмы в ядре на Rust используют разреженную матрицу в сжатом построчном формате (CSR), построенную по таблице рёбер."
 
 msgid "Tables"
 msgstr "Таблицы"
@@ -35,8 +35,8 @@ msgstr "Таблицы"
 msgid "Nodes"
 msgstr "Узлы"
 
-msgid "``nodes_gdf`` is a DataFrame or GeoDataFrame whose index is the node id used by every function. The index must be unique. Spatial graphs store a point geometry for every node; builders add columns such as ``type``, ``route`` or ``name`` where a node stands for something."
-msgstr "``nodes_gdf`` — DataFrame или GeoDataFrame, индекс которого служит id узла во всех функциях. Индекс должен быть уникальным. Пространственные графы хранят точечную геометрию для каждого узла; построители добавляют столбцы, такие как ``type``, ``route`` или ``name``, там, где узел что-то обозначает."
+msgid "``nodes_gdf`` is a DataFrame or GeoDataFrame whose index is the node id used by every function. The index must be unique. Spatial graphs store a point geometry for every node. Builders can also record what a node represents in columns such as ``type``, ``route``, or ``name``."
+msgstr "Таблица ``nodes_gdf`` имеет формат DataFrame или GeoDataFrame. Её индекс служит идентификатором узла во всех функциях и должен быть уникальным. Пространственные графы хранят точечную геометрию каждого узла. Построители могут также указывать, что представляет узел, в столбцах вроде ``type``, ``route`` или ``name``."
 
 msgid "Edges"
 msgstr "Рёбра"
@@ -116,8 +116,8 @@ msgstr "Параллельные рёбра между двумя узлами, 
 msgid "Every edge of an undirected graph and every two-way edge of a directed one gives entries in both directions."
 msgstr "Каждое ребро неориентированного графа и каждое двустороннее ребро ориентированного дают записи в обоих направлениях."
 
-msgid "The matrix is stored on the graph (``graph.adjacency_matrix``) with a copy for the Rust core and is reused by later calls with the same weight while the edge table still holds what the matrix was built from. Before every query the weight column and the direction column are compared with copies kept with the matrix, so an edit of the weights rebuilds the matrix, whether it assigns a new column, changes values in place (``edges_gdf.loc[...] = ...``) or assigns a new ``edges_gdf``. The comparison costs about 0.4 ms per million edges. New ``u`` and ``v`` columns and a new edge table are found too."
-msgstr "Матрица хранится в графе (``graph.adjacency_matrix``) вместе с копией для ядра на Rust и используется последующими вызовами с тем же весом, пока таблица рёбер содержит то, из чего матрица построена. Перед каждым запросом столбец веса и столбец направления сравниваются с копиями, сохранёнными вместе с матрицей, поэтому любое изменение весов перестраивает матрицу: присваивание нового столбца, изменение значений на месте (``edges_gdf.loc[...] = ...``) или присваивание новой ``edges_gdf``. Сравнение стоит около 0,4 мс на миллион рёбер. Новые столбцы ``u`` и ``v`` и новая таблица рёбер тоже обнаруживаются."
+msgid "The graph caches the matrix (``graph.adjacency_matrix``) and a copy for the Rust core. Later calls reuse the matrix for the same weight as long as the relevant edge data remain unchanged. Before each query, the routing functions compare the weight and direction columns with cached copies. The comparison takes about 0.4 ms per million edges and detects weight changes made by assigning a column, editing values in place (``edges_gdf.loc[...] = ...``), or assigning a new ``edges_gdf``. These changes trigger a rebuild, as do new ``u`` or ``v`` columns or a new edge table."
+msgstr "Граф кеширует матрицу (``graph.adjacency_matrix``) и её копию для ядра на Rust. Последующие вызовы используют ту же матрицу для того же веса, пока не меняются данные рёбер, от которых она зависит. Перед каждым запросом функции маршрутизации сравнивают столбцы веса и направления с сохранёнными копиями. Сравнение занимает около 0,4 мс на миллион рёбер и обнаруживает изменения весов при присваивании столбца, редактировании значений на месте (``edges_gdf.loc[...] = ...``) или присваивании новой таблицы ``edges_gdf``. При таких изменениях матрица перестраивается, как и при замене столбцов ``u`` или ``v`` или всей таблицы рёбер."
 
 msgid ":meth:`UrbanGraph.update_adjacency_matrix` rebuilds the matrix by hand, for example with ``multigraph_rule=\"max\"``, and :meth:`UrbanGraph.to_csr` builds a matrix without storing it."
 msgstr ":meth:`UrbanGraph.update_adjacency_matrix` перестраивает матрицу вручную, например с ``multigraph_rule=\"max\"``, а :meth:`UrbanGraph.to_csr` строит матрицу, не сохраняя её."
@@ -125,8 +125,8 @@ msgstr ":meth:`UrbanGraph.update_adjacency_matrix` перестраивает м
 msgid "Node and edge types"
 msgstr "Типы узлов и рёбер"
 
-msgid "Builders record what a node or an edge stands for in a ``type`` column. Routing ignores it, but it tells the layers apart after they are joined, for example to colour a route by mode or to select boarding edges."
-msgstr "Построители записывают, что обозначает узел или ребро, в столбец ``type``. Маршрутизация его не учитывает, но он различает слои после объединения, например чтобы раскрасить маршрут по видам транспорта или выбрать рёбра посадки."
+msgid "Builders use the ``type`` column to identify nodes and edges by layer after joining graphs. Use the column to colour a route by mode or select boarding edges. Routing does not use the column."
+msgstr "Построители используют столбец ``type``, чтобы различать узлы и рёбра по слоям после объединения графов. Используйте этот столбец, чтобы раскрасить маршрут по видам транспорта или выбрать рёбра посадки. При маршрутизации столбец не используется."
 
 msgid "Streets"
 msgstr "Улицы"
@@ -260,8 +260,8 @@ msgstr "Конструктор проверяет таблицы: уникаль
 msgid "Storage"
 msgstr "Хранение"
 
-msgid "A ``.urbangraph`` archive stores a graph without converting it: ``metadata.json``, ``nodes.parquet`` and ``edges.parquet``, and optionally the adjacency matrix as a cache."
-msgstr "Архив ``.urbangraph`` хранит граф без преобразования: ``metadata.json``, ``nodes.parquet`` и ``edges.parquet``, а также, по желанию, матрицу смежности как кэш."
+msgid "A ``.urbangraph`` archive stores the graph directly in ``metadata.json``, ``nodes.parquet``, and ``edges.parquet``. It can also store the cached adjacency matrix."
+msgstr "Архив ``.urbangraph`` хранит граф непосредственно в файлах ``metadata.json``, ``nodes.parquet`` и ``edges.parquet``. Архив может также хранить кешированную матрицу смежности."
 
 msgid "Install ``iduedu[io]`` when parquet support is not already available."
 msgstr "Установите ``iduedu[io]``, если поддержки parquet ещё нет."

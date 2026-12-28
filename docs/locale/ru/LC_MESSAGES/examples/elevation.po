@@ -32,20 +32,20 @@ msgstr "Теперь `graph_stats` выводит высоты и уклоны. 
 msgid "Walking times on slopes"
 msgstr "Время ходьбы на склонах"
 
-msgid "`apply_grade_speed` divides the time of every edge by the relative speed of a model. Tobler's hiking function is fastest on a gentle descent of 5 %. The flat times stay in `time_min_flat`."
-msgstr "`apply_grade_speed` делит время каждого ребра на относительную скорость модели. Функция пешего хода Тоблера даёт наибольшую скорость на пологом спуске в 5 %. Время по ровному сохраняется в `time_min_flat`."
+msgid "`apply_grade_speed` divides the time of every edge by the modelled relative speed. Tobler's hiking function is fastest on a gentle descent of 5 %. The times for flat terrain remain in `time_min_flat`."
+msgstr "Функция `apply_grade_speed` делит время прохождения каждого ребра на относительную скорость по модели. Функция пешего хода Тоблера даёт наибольшую скорость на пологом спуске с уклоном 5 %. Время движения по ровной поверхности сохраняется в `time_min_flat`."
 
 msgid "A bike graph"
 msgstr "Велосипедный граф"
 
-msgid "`get_bike_graph` keeps every way a bicycle may use and gives each edge its cycling infrastructure (`cycle_infra`) and level of traffic stress (`lts`, 1 to 4). With `elevation` it also adds grades and the cycling speed model."
-msgstr "`get_bike_graph` сохраняет все пути, доступные велосипеду, и даёт каждому ребру вид велоинфраструктуры (`cycle_infra`) и уровень транспортного стресса (`lts`, от 1 до 4). С `elevation` он также добавляет уклоны и велосипедную модель скорости."
+msgid "`get_bike_graph` includes every way a bicycle may use and records its cycling infrastructure (`cycle_infra`) and level of traffic stress (`lts`, 1 to 4). With `elevation` it also adds grades and applies the cycling speed model."
+msgstr "Функция `get_bike_graph` включает все линии, доступные для велосипедного движения, и записывает для них вид велоинфраструктуры (`cycle_infra`) и уровень транспортного стресса (`lts`, от 1 до 4). При заданном `elevation` функция также добавляет уклоны и применяет велосипедную модель скорости."
 
-msgid "`max_lts=2` keeps the network that most adults are willing to ride, and `keep_largest_subgraph` (the default) its largest strongly connected component: the part where every place can be reached from every other without riding in heavy traffic. Compare it with all the edges up to level 2."
-msgstr "`max_lts=2` сохраняет сеть, по которой готово ездить большинство взрослых, а `keep_largest_subgraph` (по умолчанию) — её наибольшую компоненту сильной связности: часть, где из каждого места можно попасть в любое другое, не выезжая в плотный поток. Сравните её со всеми рёбрами до уровня 2."
+msgid "`max_lts=2` keeps the network that most adults are willing to ride, and `keep_largest_subgraph` (the default) retains its largest strongly connected component. Within that component, every node is reachable from every other without riding in heavy traffic. Compare the component with all edges up to level 2."
+msgstr "При `max_lts=2` сохраняется сеть, по которой готово ездить большинство взрослых. Параметр `keep_largest_subgraph`, включённый по умолчанию, оставляет её наибольшую компоненту сильной связности. Внутри этой компоненты из любого узла можно попасть в любой другой без выезда в плотный поток. Сравните компоненту со всеми рёбрами до уровня 2 включительно."
 
-msgid "Most edges up to level 2 here are service roads inside the blocks. The streets between them are secondary and tertiary roads with `maxspeed=RU:urban`, which is not a number, so they take the default of 60 km/h for their class, the urban limit in Russia, and reach level 4. The low-stress edges therefore fall into many small pieces: even with the direction ignored, the largest piece holds 2 692 of the 13 644 nodes. Cycle lanes mapped on those streets would join them."
-msgstr "Большинство рёбер до уровня 2 здесь — внутриквартальные проезды. Улицы между ними — вторичные и третичные дороги с `maxspeed=RU:urban`; это не число, поэтому они получают значение по умолчанию для своего класса, 60 км/ч (городское ограничение в России), и уровень 4. Поэтому рёбра с низким стрессом распадаются на много небольших частей: даже без учёта направления наибольшая часть содержит 2 692 из 13 644 узлов. Велополосы, нанесённые на эти улицы, соединили бы их."
+msgid "Most edges up to level 2 here are service roads inside the blocks. The streets between them are secondary and tertiary roads with `maxspeed=RU:urban`, so the builder uses the class default of 60 km/h, the urban limit in Russia, and assigns level 4. The low-stress edges therefore fall into many small pieces: even with the direction ignored, the largest component contains 2 692 of the 13 644 nodes. Cycle lanes mapped on those streets would connect the low-stress edges."
+msgstr "Большинство рёбер до уровня 2 включительно в этом примере составляют внутриквартальные проезды. Улицы между ними относятся к второстепенным и третичным дорогам с `maxspeed=RU:urban`. При построении графа для них берётся скорость по умолчанию для класса дороги, 60 км/ч (городское ограничение в России), и назначается уровень 4. Поэтому рёбра с низким транспортным стрессом образуют много небольших компонент. Даже без учёта направления наибольшая компонента содержит 2 692 из 13 644 узлов. Если нанести на карту велополосы на этих улицах, они соединят рёбра с низким транспортным стрессом."
 
 msgid "Heights from a raster"
 msgstr "Высоты из растра"
@@ -59,6 +59,6 @@ msgstr "Глобальные модели, такие как Copernicus GLO-30, 
 msgid "Your own area"
 msgstr "Своя территория"
 
-msgid "Replace `OSM_ID` with the id of an OSM boundary relation, or pass `territory=` a shapely polygon in EPSG:4326 or a GeoDataFrame. Measures near the border of a graph are biased, because the network beyond it is missing: build the graph for a larger area and pass the study area as `area=` to `graph_stats` and `centrality`. For many runs on one region, read a local OSM file instead of Overpass with `iduedu.use_pbf(...)` (see the data sources page)."
-msgstr "Замените `OSM_ID` на id отношения границы OSM или передайте в `territory=` полигон shapely в EPSG:4326 или GeoDataFrame. Меры у границы графа смещены, потому что сети за границей нет: стройте граф для большей территории и передавайте исследуемую территорию как `area=` в `graph_stats` и `centrality`. Для многих расчётов по одному региону читайте локальный файл OSM вместо Overpass через `iduedu.use_pbf(...)` (см. страницу об источниках данных)."
+msgid "Replace `OSM_ID` with the id of an OSM boundary relation, or pass a Shapely polygon in EPSG:4326 or a GeoDataFrame as `territory=`. Measures near the graph boundary are biased because the graph omits the network beyond it. Build the graph for a larger area and pass the study area as `area=` to `graph_stats` and `centrality`. For many runs on one region, read a local OSM file instead of Overpass with `iduedu.use_pbf(...)` (see the data sources page)."
+msgstr "Замените `OSM_ID` на идентификатор отношения границы OSM или передайте полигон Shapely в EPSG:4326 либо GeoDataFrame через `territory=`. Показатели у границы графа смещены, поскольку граф не включает сеть за границей. Постройте граф для большей территории и передайте исследуемую территорию через `area=` в функции `graph_stats` и `centrality`. Для многократных расчётов по одному региону читайте локальный файл OSM вместо Overpass с помощью `iduedu.use_pbf(...)` (см. страницу об источниках данных)."
 

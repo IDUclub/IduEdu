@@ -268,7 +268,7 @@ def get_intermodal_graph(
     transport graph construction (:func:`iduedu.get_public_transport_graph`) in
     parallel, then connects public-transport platforms to nearby walk edges via
     :func:`join_pt_walk_graph` using the ``max_dist`` snapping radius. Edge
-    lengths (meters) and travel times (minutes) come from the underlying
+    lengths (metres) and travel times (minutes) come from the underlying
     builders and from the walk-edge splits created during projection.
 
     Parameters:
@@ -276,7 +276,7 @@ def get_intermodal_graph(
         territory (Polygon | MultiPolygon | gpd.GeoDataFrame | None): Boundary geometry in EPSG:4326.
         clip_by_territory (bool): If True, both PT and Walk graphs are clipped to the boundary.
         osm_edge_tags (list[str] | None): Subset of OSM tags to retain (forwarded to both builders).
-        max_dist (float): Max distance in meters to connect PT platforms to walk edges.
+        max_dist (float): Max distance in metres to connect PT platforms to walk edges.
         keep_largest_subgraph (bool): If True, keep only the largest strongly connected component after joining.
         add_link_edge (bool): If True, add platform-to-walk connector edges during projection.
         walk_kwargs (dict[str, Any] | None): Extra keyword args for :func:`get_walk_graph` (e.g., ``walk_speed``,
@@ -294,7 +294,7 @@ def get_intermodal_graph(
           overridden in ``walk_kwargs``/``pt_kwargs``.
         - If the PT graph is empty for the area, the function returns the walking graph alone (with a warning).
         - Joining requires both sub-graphs to share the same CRS; builders derive a local projected CRS
-          from the boundary's extent, so lengths/times are in meters/minutes.
+          from the boundary's extent, so lengths/times are in metres/minutes.
 
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html

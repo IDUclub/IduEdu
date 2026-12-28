@@ -55,6 +55,9 @@ from .routes import route_edges, route_stops, routes_in_area
 from .elevation import add_elevation, apply_grade_speed
 from .centrality import centrality, edge_betweenness
 from .flows import assign_flows
+from .trips import TripFlows, assign_trips
+from .traffic import add_road_capacity, assign_traffic
+from .street_appeal import add_felt_cost, find_courtyards
 from .steiner import SteinerTree, group_distances_csr, steiner_tree, steiner_tree_csr
 from .aggregations import aggregate_objects, diversity, nearest_objects
 from .stats import edge_stats, graph_stats, local_stats, route_directness, streets_per_node, transport_stats

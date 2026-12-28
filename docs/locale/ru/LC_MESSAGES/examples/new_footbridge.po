@@ -1,0 +1,67 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-27 23:05+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "A new footbridge: before and after"
+msgstr "Новый пешеходный мост: до и после"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/new_footbridge.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/new_footbridge.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "Draw a bridge as a line, join it to the walking network, see which streets become closer, and check the places the editor is unsure about. The same steps work for new streets, closed crossings and changed speeds."
+msgstr "Нарисуйте мост линией, привяжите его к пешеходной сети, посмотрите, какие улицы станут ближе, и проверьте места, в которых редактор не уверен. Те же шаги подходят для новых улиц, закрытых переходов и изменённых скоростей."
+
+msgid "Draw the bridge"
+msgstr "Нарисовать мост"
+
+msgid "An edit is a row of a GeoDataFrame. The `bridge` column marks the line as above ground, so it connects to the network only at its ends and passes over the streets below. This example uses the graph CRS, but coordinates in another CRS work too."
+msgstr "Каждая правка занимает строку GeoDataFrame. Столбец `bridge` отмечает, что линия идёт над землёй, поэтому она соединяется с сетью только концами и проходит над улицами внизу. В этом примере используется система координат графа, но подойдут и координаты в другой системе."
+
+msgid "What becomes closer"
+msgstr "Что станет ближе"
+
+msgid "The two banks are 41 m apart, but without the bridge the walking route between them goes around the water. The map on the right shows the effect of the bridge on walks from its western end."
+msgstr "Берега разделяет 41 м, но без моста пеший путь между ними идёт в обход воды. Карта справа показывает, как мост меняет прогулки от его западного конца."
+
+msgid "Ground, bridge or a line drawn too short"
+msgstr "По земле, мостом или линия не дотянута"
+
+msgid "What happens where a drawn line meets a street depends on its level. Below, one shortcut through a block is added in three ways:"
+msgstr "Что произойдёт на пересечении нарисованной линии с улицей, зависит от её уровня. Ниже один и тот же проход через квартал добавлен тремя способами:"
+
+msgid "at ground level, the shortcut connects to both streets it crosses, allowing turns at both junctions;"
+msgstr "на уровне земли короткий путь соединяется с обеими улицами, которые пересекает, и на обоих перекрёстках можно повернуть;"
+
+msgid "as a bridge it passes over them and is joined only at its ends;"
+msgstr "мостом он проходит над ними и соединяется с сетью только концами;"
+
+msgid "drawn 9 m too short, it stops before the last street. The endpoint remains unconnected, and the report flags it for review."
+msgstr "линия, не доведённая на 9 м, заканчивается перед последней улицей. Её конец остаётся несоединённым, и отчёт просит его проверить."
+
+msgid "Pass the report to a web editor"
+msgstr "Передать отчёт в веб-редактор"
+
+msgid "The report is a GeoDataFrame, so a map on a web page can show each flagged location, the reason for the flag, and the suggested fixes. Call `resolve_graph_edits` again after a user moves a line. Resolving one line in a city graph of 800,000 edges takes about 20 ms."
+msgstr "Отчёт хранится в GeoDataFrame, поэтому карта на веб-странице может показать каждое отмеченное место, причину и варианты исправления. Когда пользователь сдвинет линию, вызовите `resolve_graph_edits` ещё раз. Привязка одной линии в графе города на 800 000 рёбер занимает около 20 мс."
+
+msgid "Your own area"
+msgstr "Своя территория"
+
+msgid "Replace `load_example(\"walk\")` with `iduedu.get_walk_graph(territory=...)` and read the lines from a file with `geopandas.read_file`. Pass lines in `GraphEdits(remove=...)` to close a street or in `GraphEdits(update=...)` to change its speed or tags. Levels, junctions, and all the reasons listed in the report are described in [Graph operations](../graph/operations.rst)."
+msgstr "Замените `load_example(\"walk\")` на `iduedu.get_walk_graph(territory=...)`, а линии прочитайте из файла через `geopandas.read_file`. Чтобы закрыть улицу, передайте линии в `GraphEdits(remove=...)`, а чтобы изменить её скорость или теги, в `GraphEdits(update=...)`. Уровни, перекрёстки и все причины из отчёта описаны на странице [Операции с графом](../graph/operations.rst)."
+

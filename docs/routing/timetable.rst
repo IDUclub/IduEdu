@@ -10,11 +10,10 @@ Routing by timetable
 Overview
 --------
 
-A public-transport graph stores average waits: a boarding edge costs half the interval between departures, and
-a ride costs the average run time. Such a graph answers "how long does the trip take on average", but not "how
-long does it take if I leave at 08:05" or "when must I leave to arrive by 09:00". A graph with a timetable
-answers both. The graph itself does not change: :class:`UrbanGraph` carries an optional table of trips,
-``timetable``, next to the edges, and the routing and analysis functions follow it when they are given a time.
+A public-transport graph stores static costs. A boarding edge costs the average wait,
+and a ride costs the average run time. To compute travel time for a specific departure or the latest departure
+for a given arrival, the routing and analysis functions use the optional ``timetable`` table of trips. The
+table is stored alongside the edges of the :class:`UrbanGraph`, whose structure stays the same.
 
 .. list-table::
    :header-rows: 1
@@ -35,7 +34,7 @@ answers both. The graph itself does not change: :class:`UrbanGraph` carries an o
    * - ``stat``
      - With a window of departure or arrival times, the statistic of the costs over the window
 
-Without ``departure_time`` and ``arrival_time`` every function works on the static weights, exactly as before.
+With neither ``departure_time`` nor ``arrival_time``, the functions use static weights.
 
 Inputs
 ------
@@ -53,21 +52,21 @@ A timetable comes from a GTFS feed or is generated for OpenStreetMap routes:
   registry; ``graph.routes`` records the value and its source. The result is meaningful as an average over a
   window of departures, not at one minute.
 
-The headway model estimates a route's headway from its own OSM data: length, stops and their spacing, how many
-other lines serve its stops, the density of stops around it, the tags of its number, and how many routes of the
-same mode lie within 3 and 10 km. For buses it also uses the route number, its rank among the numbers of the bus
-routes within 10 km, and the share of the route's stops tagged ``shelter=yes``. None of these depends on how far the
-graph extends, so clipping a graph to a city leaves the estimates of its routes unchanged. It was fitted on OSM routes
-whose GTFS feeds publish the headway of the same line. The bus model estimates the 0.4 quantile of the headway,
-not its median, since frequent routes are otherwise given too long a headway; on 134 cities held out of the
-fit its typical error was 1.72× (2.00× with the registry constant), and 1.48× (1.73×) on routes running at least
-every 20 minutes. For the other modes the typical error on held-out cities was 1.33× for trams (1.44×), 1.39× for
-trolleybuses (1.69×), 1.30× for the subway (1.64×) and 1.64× for trains (2.22×).
+The headway model estimates a route's headway from its own OSM data: length, stops and their spacing, how many other
+lines serve its stops, the density of stops around it, the tags of its number, and how many routes of the same mode lie
+within 3 and 10 km. For buses it also uses the route number, its rank among the numbers of the bus routes within 10 km,
+and the share of the route's stops tagged ``shelter=yes``. The features are independent of the graph extent, so clipping
+a graph to a city leaves its route estimates unchanged. The model was fitted on OSM routes with headways published in
+GTFS for the same lines. The bus model estimates the 0.4 quantile of the headway, not its median, since frequent routes
+are otherwise given too long a headway; on 134 cities held out of the fit its typical error was 1.72× (2.00× with the
+registry constant), and 1.48× (1.73×) on routes running at least every 20 minutes. For the other modes the typical error
+on held-out cities was 1.33× for trams (1.44×), 1.39× for trolleybuses (1.69×), 1.30× for the subway (1.64×) and 1.64×
+for trains (2.22×).
 
-The table has one row per trip and stop: ``pattern_id``, ``trip_id``, ``stop_position``, ``arrival_min``,
-``departure_min``. A pattern is one sequence of stops; its travel edges carry ``pattern_id`` and the position of
-their first stop. The timetable follows the graph through copies, clipping, joins (:func:`join_pt_walk_graph`,
-:func:`get_intermodal_graph`) and ``.urbangraph`` archives.
+The timetable has one row per trip and stop, with the columns ``pattern_id``, ``trip_id``, ``stop_position``,
+``arrival_min``, and ``departure_min``. A pattern defines a stop sequence. Its travel edges carry ``pattern_id``
+and the position of their first stop. Copying, clipping, joining (:func:`join_pt_walk_graph`,
+:func:`get_intermodal_graph`), and saving the graph to an ``.urbangraph`` archive preserve the timetable.
 
 Times are given as ``"HH:MM"``, ``"HH:MM:SS"`` (hours may exceed 23), a :class:`datetime.time` or minutes after
 midnight. A window is a tuple ``(start, end)`` or ``(start, end, step)``: the times ``start``, ``start + step``, …
@@ -79,19 +78,19 @@ Method
 1. The trips are bound to the arcs of the adjacency matrix: every travel edge of a pattern gets the departures
    and arrivals of its trips, sorted by departure, with the earliest arrival of every later departure stored
    next to them, so a trip that overtakes another one is used.
-2. One search per source runs the same Dijkstra as the static functions, with a clock: a node is reached at a
-   time instead of a cost. Walking and other edges without trips cost their ``time_min``. A boarding edge waits
-   for the next departure from its route stop and counts one boarding, so the route stop is reached when the trip
-   leaves, as on the static graph, where boarding carries the average wait. A travel edge reached at time ``t``
-   is taken by the first trip that leaves at ``t`` or later and costs the time until that trip arrives at the
-   next stop; a passenger who stays on board rides on without boarding again.
+2. The functions run one Dijkstra search per source, using the clock time at each node in place of a static cost.
+   Walking and other edges without trips cost their ``time_min``. A boarding edge waits for the next departure from its
+   route stop and counts one boarding, so the route stop is reached when the trip leaves, as on the static graph, where
+   boarding carries the average wait. A travel edge reached at time ``t`` is taken by the trip that arrives first at the
+   next stop among those leaving at ``t`` or later, and costs the time until that arrival; a passenger who stays on
+   board rides on without boarding again.
 3. With ``max_transfers``, a node keeps every arrival that needs fewer boardings than all earlier arrivals there,
    as the rounds of RAPTOR do (Delling et al., 2015): the earliest arrival with any number of boardings, then
    later ones with fewer. The cost of a node is its earliest arrival within the limit, and its route follows the
-   arrivals it was reached through, which need not be the earliest ones of the nodes on the way. With
-   ``min_transfer_min`` an arrival also remembers whether it has boarded, and every boarding after the first waits
-   for a trip that leaves at least that many minutes later; an arrival that has not boarded yet is kept beside an
-   equally early one that has.
+   arrivals it was reached through, which need not be the earliest ones of the nodes on the way.
+   With ``min_transfer_min``, the search also records whether the passenger has boarded before. Every boarding
+   after the first requires a trip that leaves at least that many minutes after arrival. The search keeps
+   equally early arrivals with and without previous boardings.
 4. ``arrival_time`` runs the same search backwards on the reversed graph with the clock mirrored: the latest
    trip that still arrives in time becomes the first one that leaves after it. :func:`od_matrix` with
    ``departure_time`` searches from every origin, because the costs of a timetable are not symmetric in time and
@@ -131,11 +130,11 @@ follow the search tree.
 Outputs
 -------
 
-The functions return the same tables as on the static graph (see :doc:`shortest_paths`), with costs in minutes
-after the departure, or before the arrival. :func:`aggregate_objects`, :func:`diversity` and :func:`centrality`
-count what is reachable within the cutoffs leaving (or arriving) at the time; :func:`nearest_objects` returns the
-nearest objects for one time. The time is kept at the end it is given for: with ``direction="from"``,
-``departure_time`` is the departure from the origins and ``arrival_time`` the arrival at the objects.
+The functions return the same tables as on the static graph (see :doc:`shortest_paths`), with costs in minutes after the
+departure, or before the arrival. :func:`aggregate_objects`, :func:`diversity` and :func:`centrality` count what is
+reachable within the cutoffs leaving (or arriving) at the time; :func:`nearest_objects` returns the nearest objects for
+one time. With ``direction="from"``, ``departure_time`` sets the departure from the origins, and ``arrival_time`` sets
+the arrival at the objects.
 
 .. code-block:: python
 

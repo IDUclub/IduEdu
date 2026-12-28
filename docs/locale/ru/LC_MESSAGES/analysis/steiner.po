@@ -32,8 +32,8 @@ msgstr "Дерево Штейнера соединяет группы узлов
 msgid "Inputs"
 msgstr "Входные данные"
 
-msgid "Use :func:`steiner_tree` with an :class:`UrbanGraph` and a weight column such as ``time_min``. Use :func:`steiner_tree_csr` with a square SciPy sparse matrix or array and node positions starting at zero. A caller that builds a line graph can put its turn penalties in the sparse matrix, with a street edge at each matrix position and a weighted arc for each turn."
-msgstr "Для объекта :class:`UrbanGraph` и столбца весов, например ``time_min``, используйте :func:`steiner_tree`. Для квадратной разреженной матрицы или массива SciPy с нумерацией узлов с нуля используйте :func:`steiner_tree_csr`. При построении линейного графа штрафы за повороты можно записать в разреженную матрицу, где каждой позиции соответствует ребро улицы, а каждому повороту — взвешенная дуга."
+msgid "Use :func:`steiner_tree` with an :class:`UrbanGraph` and a weight column such as ``time_min``. Use :func:`steiner_tree_csr` with a square SciPy sparse matrix or array and node positions starting at zero. For a line graph, represent each street edge by a matrix position and encode each turn penalty in the weight of its arc."
+msgstr "Для объекта :class:`UrbanGraph` и столбца весов, например ``time_min``, используйте :func:`steiner_tree`. Для квадратной разреженной матрицы или массива SciPy с нумерацией позиций узлов с нуля используйте :func:`steiner_tree_csr`. В рёберном графе каждой позиции матрицы соответствует ребро улицы, а штраф за поворот задаётся весом соответствующей дуги."
 
 msgid "Supply groups as a mapping from label to node ids, a sequence of groups numbered from zero, or a pandas Series with node ids as its index and group labels as values. Repeated nodes within a group are allowed. Unknown nodes and individual empty groups raise an error. With no groups, the result is empty and its cost is zero."
 msgstr "Задайте группы словарём с метками групп и идентификаторами узлов, последовательностью групп с нумерацией с нуля или объектом pandas Series, в котором индекс содержит идентификаторы узлов, а значения — метки групп. Узлы могут повторяться внутри группы. Неизвестный узел или пустая группа вызывают ошибку. Если групп нет, результат пуст и его стоимость равна нулю."
@@ -44,11 +44,11 @@ msgstr "Метод"
 msgid "The algorithm uses an undirected view of the graph. A one-way arc can be traversed in both directions. If several arcs join the same endpoints, the cheapest one is used. Self-loops and non-finite sparse entries are ignored. An explicitly stored zero is a valid arc."
 msgstr "Алгоритм рассматривает граф как неориентированный. По односторонней дуге можно пройти в обоих направлениях. Из нескольких дуг между одними и теми же узлами выбирается дуга с наименьшим весом. Петли и неконечные значения в разреженной матрице пропускаются. Явно сохранённый ноль задаёт дугу."
 
-msgid "For an urban graph, link costs use the same prepared adjacency as other routing functions. The edge table uses the cheapest original row for each selected pair of endpoints."
-msgstr "Для городского графа стоимость соединений рассчитывается по той же подготовленной матрице смежности, что и в других функциях маршрутизации. Для каждой выбранной пары концов в таблицу рёбер попадает исходная строка с наименьшим весом."
+msgid "For an urban graph, the function computes link costs from the same adjacency matrix as other routing functions. It returns the cheapest original edge row for each selected pair of endpoints."
+msgstr "Для городского графа функция рассчитывает стоимость соединений по той же матрице смежности, что и другие функции маршрутизации. Для каждой выбранной пары концов функция возвращает строку исходной таблицы рёбер с наименьшим весом."
 
-msgid "Overlapping groups are merged at zero cost. A single multi-source Dijkstra search assigns each reached node to its nearest terminal. A scan of arcs between different groups keeps the cheapest connection for each pair of neighbouring groups. Kruskal's algorithm selects a minimum spanning forest of those connections. The predecessor trees expand the selected links back into network paths."
-msgstr "Пересекающиеся группы объединяются с нулевой стоимостью. Один запуск алгоритма Дейкстры со всеми терминалами в качестве источников относит каждый достигнутый узел к ближайшему терминалу. Перебор дуг между группами находит соединение наименьшей стоимости для каждой пары соседних групп. Алгоритм Краскала строит минимальный остовный лес из этих соединений. По деревьям предшественников выбранные соединения восстанавливаются в виде путей в сети."
+msgid "Overlapping groups are merged at zero cost. A single multi-source Dijkstra search assigns each reached node to its nearest terminal. A scan of arcs between different groups keeps the cheapest connection for each pair of neighbouring groups. Kruskal's algorithm selects a minimum spanning forest of those connections. The algorithm reconstructs a network path for each selected link from the predecessor trees."
+msgstr "Пересекающиеся группы объединяются с нулевой стоимостью. Один запуск алгоритма Дейкстры со всеми терминалами в качестве источников относит каждый достигнутый узел к ближайшему терминалу. При переборе дуг между разными группами для каждой пары соседних групп сохраняется соединение наименьшей стоимости. Алгоритм Краскала строит минимальный остовный лес из этих соединений. Для каждого выбранного соединения алгоритм восстанавливает путь в сети по деревьям предшественников."
 
 msgid "Outputs"
 msgstr "Результаты"
@@ -68,8 +68,8 @@ msgstr "В объекте ``components`` типа Series индекс содер
 msgid "Directed routes between groups"
 msgstr "Маршруты между группами в ориентированном графе"
 
-msgid "Use :func:`group_distances_csr` to find routes between large cores before building corridors. It follows the directions in the caller's sparse graph, including turn restrictions encoded as missing arcs in a line graph. Each origin group starts one search from all its members. The result gives the cheapest cost to each other group within the inclusive cutoff, with paths available on request."
-msgstr "Используйте :func:`group_distances_csr`, чтобы найти маршруты между крупными ядрами до построения коридоров. Поиск учитывает направления дуг в переданном разреженном графе. В линейном графе запрет поворота можно задать отсутствием соответствующей дуги. Для каждой исходной группы выполняется один поиск от всех её узлов. Результат содержит наименьшую стоимость пути до каждой другой группы в пределах заданного порога включительно и по запросу сам путь."
+msgid "Use :func:`group_distances_csr` to find routes between large cores before building corridors. The function runs one search per origin group from all of its members. It respects arc directions and any turn restrictions encoded as missing arcs in a line graph. The result gives the cheapest cost to each other group within the inclusive cutoff and can include paths."
+msgstr "Используйте :func:`group_distances_csr`, чтобы найти маршруты между крупными ядрами до построения коридоров. Для каждой исходной группы функция выполняет один поиск от всех её узлов. Поиск учитывает направления дуг и запреты поворотов, заданные отсутствием соответствующих дуг в рёберном графе. Результат содержит наименьшую стоимость пути до каждой другой группы в пределах заданного порога включительно и может содержать сами пути."
 
 msgid "Functions"
 msgstr "Функции"
@@ -92,8 +92,6 @@ msgstr ":py:obj:`steiner_tree_csr <iduedu.steiner_tree_csr>`\\ \\(matrix\\, grou
 msgid "Connect groups of node positions in a square SciPy sparse matrix."
 msgstr "Соединяет группы узлов, заданных позициями в квадратной разреженной матрице SciPy."
 
-# | msgid ":py:obj:`steiner_tree_csr <iduedu.steiner_tree_csr>`\\ \\(matrix\\,
-# | groups\\, \\*\\[\\, ...\\]\\)"
 msgid ":py:obj:`group_distances_csr <iduedu.group_distances_csr>`\\ \\(matrix\\, groups\\, \\*\\[\\, ...\\]\\)"
 msgstr ":py:obj:`group_distances_csr <iduedu.group_distances_csr>`\\ \\(matrix\\, groups\\, \\*\\[\\, ...\\]\\)"
 

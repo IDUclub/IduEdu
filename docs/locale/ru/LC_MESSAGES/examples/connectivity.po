@@ -41,6 +41,6 @@ msgstr "В ориентированных графах слабые компон
 msgid "Keep the largest component"
 msgstr "Наибольшая компонента"
 
-msgid "Builders can do this automatically with `keep_largest_subgraph=True`. The same operation is available as a method."
-msgstr "Функции построения могут делать это автоматически с `keep_largest_subgraph=True`. Та же операция доступна как метод."
+msgid "Use `keep_largest_subgraph=True` when building the graph, or call the method on an existing graph."
+msgstr "Укажите `keep_largest_subgraph=True` при построении графа или вызовите метод на существующем графе."
 

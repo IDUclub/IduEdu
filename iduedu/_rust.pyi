@@ -225,10 +225,84 @@ class CsrGraph:
         cutoff: float | None = None,
         min_flow: float = 0.0,
         n_threads: int | None = None,
+        homes: int | None = None,
     ) -> npt.NDArray[np.float64]: ...
+    def load_trips(
+        self,
+        origins: npt.NDArray[np.int32],
+        offsets: npt.NDArray[np.int64],
+        destinations: npt.NDArray[np.int32],
+        flows: npt.NDArray[np.float64],
+        columns: npt.NDArray[np.uint32],
+        n_columns: int,
+        cutoff: float | None = None,
+        n_threads: int | None = None,
+    ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float32]]: ...
+
+PassengerMoves = tuple[npt.NDArray[np.int32], npt.NDArray[np.int32], npt.NDArray[np.float64]]
+PassengerDetails = tuple[
+    npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]
+]
+PassengerLoads = tuple[
+    npt.NDArray[np.float64],
+    npt.NDArray[np.float64],
+    npt.NDArray[np.float64],
+    npt.NDArray[np.float64],
+    PassengerMoves,
+    PassengerDetails | None,
+]
+
+class Passengers:
+    """A timetable and its walking links for destination-based passenger assignment."""
+
+    def load(
+        self,
+        row_origin: npt.NDArray[np.uint32],
+        row_departure: npt.NDArray[np.float32],
+        row_destination: npt.NDArray[np.uint32],
+        row_flow: npt.NDArray[np.float64],
+        feel: npt.NDArray[np.float32],
+        share: npt.NDArray[np.float32],
+        hope: npt.NDArray[np.float32],
+        wait_weight: float,
+        walk_weight: float,
+        transfer_price: float,
+        min_transfer: float,
+        tolerance: float,
+        cutoff: float,
+        period: tuple[float, float, int],
+        detailed: bool,
+        n_threads: int | None = None,
+    ) -> PassengerLoads:
+        """Return riders, boarded, refused, alighted, moves and optionally (served, cost, boardings, arcs)."""
+
+    def fit_shares(
+        self,
+        riders: npt.NDArray[np.float64],
+        boarded: npt.NDArray[np.float64],
+        refused: npt.NDArray[np.float64],
+        moves: PassengerMoves,
+        alighted: npt.NDArray[np.float64],
+        room: npt.NDArray[np.float64],
+        share: npt.NDArray[np.float32],
+    ) -> npt.NDArray[np.float32]:
+        """Fit boarding shares to the places available on each leg using the previous loads."""
 
 class TimetableGraph:
     """A ``CsrGraph`` whose boarding and travel arcs follow a timetable (see ``rust/src/timetable.rs``)."""
+
+    def passengers(
+        self,
+        departures: npt.NDArray[np.float32],
+        arrivals: npt.NDArray[np.float32],
+        next_leg: npt.NDArray[np.int32],
+        pattern: npt.NDArray[np.int32],
+        origins: npt.NDArray[np.int32],
+        destinations: npt.NDArray[np.int32],
+        max_walk: float,
+        n_threads: int | None = None,
+    ) -> Passengers:
+        """Prepare vehicle legs and walking links for destination-based passenger assignment."""
 
     def __init__(
         self,

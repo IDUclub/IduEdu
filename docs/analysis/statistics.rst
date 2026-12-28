@@ -10,8 +10,8 @@ Network statistics
 Overview
 --------
 
-The statistics functions describe a graph that is already built: its size, density, junctions, shape and
-connectivity, for the whole graph, inside a study area, for every zone of a grid or around every node.
+The statistics functions describe the size, density, junctions, shape, and connectivity of an existing graph.
+They can report results for the whole graph, a study area, each zone of a grid, or the network around each node.
 
 .. list-table::
    :header-rows: 1
@@ -57,14 +57,14 @@ Method
 Streets
 ~~~~~~~
 
-An OSM graph stores a two-way street as two directed edges, and a walk graph can store the same segment twice.
-The statistics count a *street*: one undirected connection between two nodes, however many directed or parallel
-edges the graph stores for it. Lengths are taken on the unique segments of the geometry
-(:func:`unique_segments`), so the two directions of a street add their length once. A node with one street is a
-dead end, and a node with three or more streets is an intersection.
+A directed graph can store a two-way street as two edges, and a walk graph can store the same segment twice. The
+statistics count each undirected connection between two nodes as one *street*, regardless of the number of directed or
+parallel edges. Lengths sum the unique segments of the geometries (:func:`unique_segments`), so both directions of a
+street contribute their shared length once. A node with one street is a dead end, and a node with three or more streets
+is an intersection.
 
-The number of streets at a node always comes from the whole graph. With ``area`` or ``zones`` the nodes belong to
-the zone they lie in, and streets and segments to the zone of their midpoint. A graph built with a margin around
+The number of streets at a node always comes from the whole graph. With ``area`` or ``zones``, nodes are assigned
+by location, and streets and segments are assigned by their midpoints. A graph built with a margin around
 the study area therefore gives the true number of streets at the nodes near the border. Nodes with one street
 closer than ``boundary_buffer`` (1 m) to the boundary of ``area`` are streets cut by clipping and are not counted
 as dead ends.
@@ -100,10 +100,11 @@ is ``NaN``.
      - ``oneway_share`` (of street length), ``speed_mean_kmh``, elevation and grade after :func:`add_elevation`,
        platform and boarding counts on graphs with public transport
 
-The connectivity indices compare the number of streets ``e`` with the number of nodes ``v`` and of components
-``p``: the beta index is ``e / v``, the gamma index ``e / (3 (v - 2))``, the cyclomatic number ``e - v + p``
-(independent cycles) and the meshedness ``(e - v + p) / (2 v - 5)``. The denominators are the largest numbers of
-streets and cycles a planar graph can have. Only streets with both ends inside the area are counted for them.
+The connectivity indices compare the number of streets ``e`` with the number of nodes ``v`` and of components ``p``: the
+beta index is ``e / v``, the gamma index ``e / (3 (v - 2))``, the cyclomatic number ``e - v + p`` (independent cycles)
+and the meshedness ``(e - v + p) / (2 v - 5)``. The denominators of the gamma index and meshedness are the maximum
+numbers of streets and cycles, respectively, in a planar graph. The connectivity indices count only streets with both
+ends inside the area.
 
 The orientation measures sort the bearings of the segments into 36 bins of 10°, each segment weighted by its
 length. ``orientation_entropy`` is the Shannon entropy of the bins in nats, and ``orientation_order`` rescales it
@@ -112,10 +113,9 @@ to 1 for a grid of two perpendicular directions and 0 for bearings spread evenly
 Measures around every node
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-:func:`local_stats` runs one cut-off search from every node and collects the nodes within ``radius``; neighbouring
-nodes share searches as in :func:`centrality`. Every street
-gives half of its length to each of its two ends, so the street length around a node is the sum of the halves
-held by the nodes in reach. For every radius ``r`` the result has the columns ``node_count_r``,
+:func:`local_stats` searches from every node for nodes within ``radius``. Neighbouring nodes share search
+computations as in :func:`centrality`. The function assigns half of each street's length to each endpoint, then sums the
+lengths assigned to nodes within the radius. For every radius ``r`` the result has the columns ``node_count_r``,
 ``intersection_count_r``, ``dead_end_count_r``, ``street_length_r`` (metres), ``streets_per_node_mean_r``,
 ``dead_end_share_r`` and ``intersections_per_km_r`` (intersections per kilometre of street). The node itself is
 included.
@@ -124,7 +124,7 @@ Directness
 ~~~~~~~~~~
 
 :func:`route_directness` divides the shortest network distance by the straight distance between the same two
-nodes. A value of 1 is a straight route; the mean over a street grid is about 1.27. Without origins it takes
+nodes. A value of 1 indicates a straight route. The mean over a street grid is about 1.27. Without origins it takes
 ``sample`` random nodes (200 by default) as both origins and destinations. The result is a table with origins in
 rows and destinations in columns, and ``result.stack().mean()`` is the mean directness.
 

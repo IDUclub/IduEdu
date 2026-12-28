@@ -10,8 +10,9 @@ Objects around origins
 Overview
 --------
 
-These functions answer what lies near a place along the network: the nearest school of every home, the number of
-residents within a 10-minute walk of every street corner, how mixed the shops around a station are.
+These functions measure access along the network from each origin. For example, you can find the closest school
+to each home, count residents within a 10-minute walk of each street corner, or measure shop diversity around
+each station.
 
 .. list-table::
    :header-rows: 1
@@ -36,17 +37,17 @@ residents within a 10-minute walk of every street corner, how mixed the shops ar
 Inputs
 ------
 
-Origins and objects are graph nodes. They are given as node ids (``origin_nodes``, ``object_nodes``) or as tables
-(``gdf_origins``, ``gdf_objects``). A table with a ``graph_node_id`` column (the name is set by
-``graph_node_column``) is used as is; otherwise every geometry is matched to its nearest graph node by its representative point,
-a point inside the geometry. Travel costs are measured between those nodes. To measure from the entrance of a
+Supply origins and objects as node ids (``origin_nodes``, ``object_nodes``) or as tables
+(``gdf_origins``, ``gdf_objects``). If a table has a ``graph_node_id`` column (named by ``graph_node_column``), the
+functions use those nodes. Otherwise, they match each geometry to the node nearest its representative point,
+which lies inside the geometry. Travel costs are measured between those nodes. To measure from the entrance of a
 building on the nearest street, insert the objects into the graph with :func:`project_objects2urban_graph` first
 (see :doc:`../graph/operations`).
 
-``weight`` is ``time_min`` (minutes, the default) or ``length_meter`` (metres), and ``cutoff`` is inclusive in the
-same units. ``direction="from"`` measures the way from the origin to the object and ``direction="to"`` the way
-back. The two differ on directed graphs, such as a drive graph with one-way streets or an intermodal graph with
-boarding waits.
+``weight`` is ``time_min`` (minutes, the default) or ``length_meter`` (metres), and ``cutoff`` is inclusive in the same
+units. ``direction="from"`` measures travel from origins to objects, and ``direction="to"`` measures travel from objects
+to origins. The directions differ on directed graphs, such as a drive graph with one-way streets or an intermodal graph
+with boarding waits.
 
 On a graph with a timetable, ``departure_time`` or ``arrival_time`` (a time or a window with ``stat``) and
 ``max_transfers`` make the searches follow the trips (see :doc:`../routing/timetable`). With ``direction="from"``
@@ -68,9 +69,10 @@ Sums within a travel cost
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 :func:`aggregate_objects` adds up the objects within ``cutoff`` of every origin. It searches from the smaller side.
-With fewer origins than objects, one cut-off search from every origin collects the objects it settles. With fewer
-objects, one search from every object runs on the reversed graph and hands the values of the object to every origin
-it reaches. Both give the same numbers. Several cutoffs are computed from the same searches. Many origins close
+With fewer origins than objects, the function searches from each origin and collects objects within the cutoff.
+With fewer objects, the function searches from each object on the reversed graph and adds its values to each
+origin it reaches. Both search directions produce the same results, and the function uses the same searches for
+several cutoffs. Many origins close
 to each other share searches as in :func:`centrality`.
 
 With ``decay`` every object counts with a weight that falls with its travel cost ``d``:
@@ -125,9 +127,9 @@ Outputs
    * - :func:`diversity`
      - Indexed like the origins; for every cutoff ``c`` the columns ``richness_c``, ``shannon_c`` and ``hill_c``
 
-On the walk graph of Vasilyevsky Island (22 289 nodes), the residents of 433 homes within 5, 10 and 15 minutes of
-every node take 0.03 s on 16 threads, and the three nearest of 251 public-transport platforms for 1 258 buildings
-take 0.01 s.
+On the walk graph of Vasilyevsky Island (22 289 nodes), counting residents of 433 homes within 5, 10, and 15
+minutes of every node takes 0.03 s on 16 threads. Finding the three nearest of 251 public-transport platforms for
+1 258 buildings takes 0.01 s.
 
 Functions
 ---------

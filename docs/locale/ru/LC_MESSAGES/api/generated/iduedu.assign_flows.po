@@ -20,17 +20,8 @@ msgstr "iduedu.assign\\_flows"
 msgid "Assign flows from sources to attractive nodes along shortest paths and sum them on the edges."
 msgstr "Распределяет потоки от источников по привлекательным узлам вдоль кратчайших путей и суммирует их на рёбрах."
 
-# | msgid "Sources are grouped into clusters by ``cluster_offsets`` (cluster
-# | ``c`` holds the sources ``cluster_offsets[c]:cluster_offsets[c + 1]``; by
-# | default every source is a cluster of its own). Each cluster runs one
-# search
-# | from all of its sources at once, every node joining its nearest source
-# | (equal costs go to the source listed first). Every reached node other than
-# a
-# | source is a destination with the weight ``node_weights[node] *
-# | decay(cost)``:"
-msgid "Sources are grouped into clusters by ``cluster_offsets`` (cluster ``c`` holds the sources ``cluster_offsets[c]:cluster_offsets[c + 1]``; by default every source is a cluster of its own). Each cluster runs one search from all of its sources at once, every node joining its nearest source (equal costs go to the source that comes first in ``nodes_gdf``). Every reached node other than a source is a destination with the weight ``node_weights[node] * decay(cost)``:"
-msgstr "Источники объединяются в кластеры по ``cluster_offsets`` (кластер ``c`` содержит источники ``cluster_offsets[c]:cluster_offsets[c + 1]``; по умолчанию каждый источник — отдельный кластер). Каждый кластер выполняет один поиск сразу от всех своих источников, и каждый узел относится к ближайшему источнику (при равной стоимости — к тому, который стоит раньше в ``nodes_gdf``). Каждый достигнутый узел, кроме источников, становится пунктом назначения с весом ``node_weights[node] * decay(cost)``:"
+msgid "Sources are grouped into clusters by ``cluster_offsets`` (cluster ``c`` contains the sources ``cluster_offsets[c]:cluster_offsets[c + 1]``; by default every source is a cluster of its own). One search per cluster starts from all its sources and assigns each node to its nearest source (ties use the source that comes first in ``nodes_gdf``). Every reached node other than a source is a destination with the weight ``node_weights[node] * decay(cost)``:"
+msgstr "Источники объединяются в кластеры по ``cluster_offsets``. Кластер ``c`` содержит источники ``cluster_offsets[c]:cluster_offsets[c + 1]``. По умолчанию каждый источник образует отдельный кластер. Для каждого кластера выполняется один поиск от всех его источников. Каждый узел относится к ближайшему источнику, а при равной стоимости выбирается источник, который стоит раньше в ``nodes_gdf``. Каждый достигнутый узел, кроме источников, становится пунктом назначения с весом ``node_weights[node] * decay(cost)``:"
 
 msgid "``\"gaussian\"``: ``exp(-0.5 * ((cost - mean) / std) ** 2)``, trips of a typical length ``mean``;"
 msgstr "``\"gaussian\"``: ``exp(-0.5 * ((cost - mean) / std) ** 2)``, поездки типичной длины ``mean``;"
@@ -101,6 +92,22 @@ msgstr "Минимальное время пересадки, как в :func:`i
 msgid "Statistic of a departure window."
 msgstr "Статистика по окну отправления."
 
+# nodes
+msgid "Price of one turn in the units of ``weight``: 30 with ``length_meter`` makes a turn as unwelcome as 30 more metres. Turns at nodes and bends inside an edge count alike, bends within 15 m, as at a crossing, count as one; costs and ``cutoff`` include them. None (default) makes turns free. Not with a timetable."
+msgstr "Цена одного поворота в единицах ``weight``: 30 при ``length_meter`` делает поворот таким же нежелательным, как 30 лишних метров. Повороты в узлах и изгибы внутри ребра считаются одинаково, изгибы в пределах 15 м, как на переходе через улицу, считаются за один; стоимости и ``cutoff`` их включают. При None (по умолчанию) повороты бесплатны. Нельзя сочетать с расписанием."
+
+msgid "Smallest change of direction that counts as a turn, in degrees."
+msgstr "Наименьшее изменение направления, которое считается поворотом, в градусах."
+
+msgid "Spread the trips over several near-shortest routes. People see a street of cost ``c`` as costing ``c`` give or take ``sqrt(route_spread * c)``: 10 with ``length_meter`` is 100 m for a walk of 1 km. The result is the mean of ``route_samples`` runs with such costs. None (default) uses the shortest paths."
+msgstr "Распределяет поездки по нескольким маршрутам, близким к кратчайшему. Улица стоимостью ``c`` ощущается как ``c`` плюс-минус ``sqrt(route_spread * c)``: 10 при ``length_meter`` — это 100 м на прогулку в 1 км. Результат — среднее по ``route_samples`` расчётам с такими стоимостями. None (по умолчанию) — только кратчайшие пути."
+
+msgid "Number of runs with ``route_spread``; the time grows with it."
+msgstr "Число расчётов при ``route_spread``; время растёт вместе с ним."
+
+msgid "Seed of these runs."
+msgstr "Начальное значение генератора для этих расчётов."
+
 msgid "Return type"
 msgstr "Тип результата"
 
@@ -110,6 +117,6 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\
 msgid "Returns"
 msgstr "Результат"
 
-msgid "With ``per=\"arcs\"``, a float64 array of the arc flows. Otherwise a DataFrame indexed like ``edges_gdf`` with ``flow_uv`` (along the edge from ``u`` to ``v``), ``flow_vu`` (against it, for edges travelled both ways) and their sum ``flow``. Among parallel edges only the cheapest one carries flow; equally cheap ones share it."
-msgstr "При ``per=\"arcs\"`` — массив float64 с потоками дуг. Иначе DataFrame с индексом как у ``edges_gdf`` и столбцами ``flow_uv`` (вдоль ребра от ``u`` к ``v``), ``flow_vu`` (против него, для рёбер с движением в обе стороны) и их суммой ``flow``. Из параллельных рёбер поток несёт только самое дешёвое; одинаково дешёвые делят его."
+msgid "With ``per=\"arcs\"``, a float64 array of the arc flows. Otherwise a DataFrame indexed like ``edges_gdf`` with ``flow_uv`` (along the edge from ``u`` to ``v``), ``flow_vu`` (against it, for edges travelled both ways) and their sum ``flow``. Among parallel edges, flow is assigned only to the cheapest edge or split among ties."
+msgstr "При ``per=\"arcs\"`` функция возвращает массив float64 с потоками на дугах. В остальных случаях она возвращает DataFrame с таким же индексом, как у ``edges_gdf``, и столбцами ``flow_uv`` (вдоль ребра от ``u`` к ``v``), ``flow_vu`` (в обратном направлении для двусторонних рёбер) и ``flow`` (сумма потоков). Из параллельных рёбер поток получает только ребро с наименьшей стоимостью. При равной минимальной стоимости поток делится между такими рёбрами."
 

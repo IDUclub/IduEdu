@@ -20,8 +20,8 @@ msgstr "iduedu.get\\_intermodal\\_graph"
 msgid "Build an intermodal (PT+walking) ``UrbanGraph`` for a territory."
 msgstr "Строит интермодальный (общественный транспорт и пешие переходы) ``UrbanGraph`` для территории."
 
-msgid "The function resolves a boundary polygon (by ``osm_id`` or ``territory``), runs pedestrian graph construction (:func:`get_walk_graph`) and public transport graph construction (:func:`iduedu.get_public_transport_graph`) in parallel, then connects public-transport platforms to nearby walk edges via :func:`join_pt_walk_graph` using the ``max_dist`` snapping radius. Edge lengths (meters) and travel times (minutes) come from the underlying builders and from the walk-edge splits created during projection."
-msgstr "Функция определяет полигон границы (по ``osm_id`` или ``territory``), параллельно строит пешеходный граф (:func:`get_walk_graph`) и граф общественного транспорта (:func:`iduedu.get_public_transport_graph`), затем присоединяет платформы общественного транспорта к ближайшим пешеходным рёбрам через :func:`join_pt_walk_graph` с радиусом привязки ``max_dist``. Длины рёбер (в метрах) и время в пути (в минутах) берутся из базовых функций построения и из разбиений пешеходных рёбер при проецировании."
+msgid "The function resolves a boundary polygon (by ``osm_id`` or ``territory``), runs pedestrian graph construction (:func:`get_walk_graph`) and public transport graph construction (:func:`iduedu.get_public_transport_graph`) in parallel, then connects public-transport platforms to nearby walk edges via :func:`join_pt_walk_graph` using the ``max_dist`` snapping radius. Edge lengths (metres) and travel times (minutes) come from the underlying builders and from the walk-edge splits created during projection."
+msgstr "Функция определяет полигон границы (по ``osm_id`` или ``territory``) и параллельно строит пешеходный граф (:func:`get_walk_graph`) и граф общественного транспорта (:func:`iduedu.get_public_transport_graph`). Затем с помощью :func:`join_pt_walk_graph` она присоединяет платформы общественного транспорта к близлежащим пешеходным рёбрам в пределах радиуса привязки ``max_dist``. Длины рёбер (в метрах) и время в пути (в минутах) определяются при построении исходных графов и при разделении пешеходных рёбер в ходе проецирования."
 
 msgid "Parameters"
 msgstr "Параметры"
@@ -38,7 +38,7 @@ msgstr "Если True, оба графа — общественного тран
 msgid "Subset of OSM tags to retain (forwarded to both builders)."
 msgstr "Набор сохраняемых тегов OSM (передаётся в обе функции построения)."
 
-msgid "Max distance in meters to connect PT platforms to walk edges."
+msgid "Max distance in metres to connect PT platforms to walk edges."
 msgstr "Максимальное расстояние в метрах для присоединения платформ общественного транспорта к пешеходным рёбрам."
 
 msgid "If True, keep only the largest strongly connected component after joining."
@@ -74,8 +74,8 @@ msgstr "``clip_by_territory`` и ``osm_edge_tags`` передаются в об�
 msgid "If the PT graph is empty for the area, the function returns the walking graph alone (with a warning)."
 msgstr "Если граф общественного транспорта для территории пуст, функция возвращает только пешеходный граф (с предупреждением)."
 
-msgid "Joining requires both sub-graphs to share the same CRS; builders derive a local projected CRS from the boundary's extent, so lengths/times are in meters/minutes."
-msgstr "Для объединения оба подграфа должны быть в одной системе координат; функции построения выводят локальную проецированную систему координат из охвата границы, поэтому длины и время — в метрах и минутах."
+msgid "Joining requires both sub-graphs to share the same CRS; builders derive a local projected CRS from the boundary's extent, so lengths/times are in metres/minutes."
+msgstr "Для объединения оба подграфа должны быть в одной системе координат. Функции построения выбирают локальную проецированную систему координат по охвату границы, поэтому длины выражаются в метрах, а время в минутах."
 
 msgid "https://iduclub.github.io/IduEdu/examples/get_any_graph.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/get_any_graph.html"

@@ -19,8 +19,8 @@ Inputs
 
 Use :func:`steiner_tree` with an :class:`UrbanGraph` and a weight column such as ``time_min``. Use
 :func:`steiner_tree_csr` with a square SciPy sparse matrix or array and node positions starting at zero.
-A caller that builds a line graph can put its turn penalties in the sparse matrix, with a street edge at each
-matrix position and a weighted arc for each turn.
+For a line graph, represent each street edge by a matrix position and encode each turn penalty in the weight
+of its arc.
 
 Supply groups as a mapping from label to node ids, a sequence of groups numbered from zero, or a pandas Series
 with node ids as its index and group labels as values. Repeated nodes within a group are allowed. Unknown nodes
@@ -33,13 +33,13 @@ The algorithm uses an undirected view of the graph. A one-way arc can be travers
 arcs join the same endpoints, the cheapest one is used. Self-loops and non-finite sparse entries are ignored.
 An explicitly stored zero is a valid arc.
 
-For an urban graph, link costs use the same prepared adjacency as other routing functions. The edge table
-uses the cheapest original row for each selected pair of endpoints.
+For an urban graph, the function computes link costs from the same adjacency matrix as other routing functions.
+It returns the cheapest original edge row for each selected pair of endpoints.
 
-Overlapping groups are merged at zero cost. A single multi-source Dijkstra search assigns each reached node
-to its nearest terminal. A scan of arcs between different groups keeps the cheapest connection for each pair
-of neighbouring groups. Kruskal's algorithm selects a minimum spanning forest of those connections. The
-predecessor trees expand the selected links back into network paths.
+Overlapping groups are merged at zero cost. A single multi-source Dijkstra search assigns each reached node to its
+nearest terminal. A scan of arcs between different groups keeps the cheapest connection for each pair of neighbouring
+groups. Kruskal's algorithm selects a minimum spanning forest of those connections. The algorithm reconstructs a network
+path for each selected link from the predecessor trees.
 
 Outputs
 -------
@@ -54,10 +54,10 @@ Outputs
 Directed routes between groups
 ------------------------------
 
-Use :func:`group_distances_csr` to find routes between large cores before building corridors. It follows the
-directions in the caller's sparse graph, including turn restrictions encoded as missing arcs in a line graph.
-Each origin group starts one search from all its members. The result gives the cheapest cost to each other
-group within the inclusive cutoff, with paths available on request.
+Use :func:`group_distances_csr` to find routes between large cores before building corridors. The function runs
+one search per origin group from all of its members. It respects arc directions and any turn restrictions
+encoded as missing arcs in a line graph. The result gives the cheapest cost to each other group within the
+inclusive cutoff and can include paths.
 
 Functions
 ---------

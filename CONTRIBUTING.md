@@ -91,16 +91,16 @@ uv run python docs/figures/make_figures.py                  # every figure
 uv run python docs/figures/make_figures.py routing_search   # only the named ones
 ```
 
-The PNG files land in `docs/figures/out/` (not committed). Pages link them from the `assets` branch,
+The PNG files are written to `docs/figures/out/` (not committed). Pages link them from the `assets` branch,
 `https://raw.githubusercontent.com/IDUclub/IduEdu/assets/<name>.png`; a maintainer commits new or changed figures
 there. The example notebooks are stored with their outputs (`nb_execution_mode = "off"`); run a changed notebook
 before committing it.
 
 ## Commit messages (Conventional Commits)
 
-Every commit — and, because we **squash-merge**, every **PR title** — must follow
-Conventional Commits. The PR title becomes the squash commit on `main`, and that
-message is what drives the next version.
+Every commit and every **PR title** must follow Conventional Commits. Pull requests are
+**squash-merged**, so the PR title becomes the commit on `main`, and its type sets the
+next version.
 
 ```
 <type>(<optional scope>): <description>

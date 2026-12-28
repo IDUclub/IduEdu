@@ -10,8 +10,8 @@ Shortest paths and matrices
 Overview
 --------
 
-The routing functions compute the cost of the shortest path, the path itself or both, from one source, from a set
-of sources or between sets of origins and destinations. The cost is the sum of an edge column: ``time_min``
+The routing functions compute shortest-path costs, paths, or both. They support one source node, a set of sources, or
+sets of origins and destinations. The cost sums the values of an edge column along the path, such as ``time_min``
 (travel time in minutes, the default) or ``length_meter`` (network distance in metres). Every function takes an
 :class:`UrbanGraph` and returns pandas tables labelled by node ids or by the labels of the input objects.
 
@@ -50,9 +50,9 @@ the results keep the labels and the order of the input rows, duplicates included
 position of an object on an edge, insert it into the graph first with :func:`project_objects2urban_graph`
 (see :doc:`../graph/operations`).
 
-``cutoff`` limits the cost of a path (inclusive, in the units of ``weight``); nodes beyond it are not reached.
-``threshold`` is an alias of ``cutoff`` on the matrix functions. ``reverse=True`` searches against the edge
-directions of a directed graph: the costs are then those of the paths from every node *to* the source.
+``cutoff`` sets the maximum path cost, inclusive, in the units of ``weight``. The search does not reach nodes
+beyond that limit. The matrix functions also accept ``threshold`` as an alias for ``cutoff``. With
+``reverse=True``, the search reverses edge directions to compute costs from every node *to* the source.
 
 Method
 ------
@@ -61,9 +61,9 @@ Method
    between two nodes, in either orientation of an undirected graph, are merged into one arc with the smallest
    cost. The matrix and its Rust copy are cached on the graph and reused for the same weight until the edge
    weights, directions or ends change (see :doc:`../graph/urban_graph`).
-2. Every unique source runs one Dijkstra search in the Rust extension, ``iduedu._rust``. The searches of
-   different sources run in parallel threads (``max_workers``, one per CPU by default) and stop once every
-   requested target is settled or the next node lies beyond ``cutoff``.
+2. The Rust extension, ``iduedu._rust``, runs one Dijkstra search per unique source. The searches run in parallel
+   threads (``max_workers``, one per CPU by default) and stop once every requested target is settled or the next node
+   lies beyond ``cutoff``.
 3. An all-to-all matrix with fewer unique destinations than origins is computed from the destinations on the
    reversed graph, and the result is transposed back. A pairwise matrix (``mode="pairwise"``) searches only the
    pairs it needs; when most origins occur once, it runs one point-to-point search per pair (see
@@ -144,9 +144,9 @@ of ``batch_size`` origin rows, so that each block can be written out and release
        nearest.append(block.sparse.to_dense().min(axis=1))  # minutes to the nearest school
    nearest = pd.concat(nearest)
 
-Objects are matched to nodes once for all blocks. The graph must not change while the blocks are read. Each block
-keeps its node mapping in ``attrs``, and pandas compares ``attrs`` when it concatenates tables: clear them
-(``block.attrs = {}``) before concatenating the blocks themselves.
+Objects are matched to nodes once for all blocks. The graph must not change while you read the blocks. Each block stores
+its node mapping in ``attrs``. Clear these attributes (``block.attrs = {}``) before concatenating the blocks, since
+pandas compares ``attrs`` during concatenation.
 
 Functions
 ---------
@@ -183,8 +183,8 @@ Limitations
 
 - Costs are those stored on the edges: travel times do not depend on the time of day, turns cost nothing and
   public-transport waits are averages (see :doc:`../building/public_transport` and :doc:`../building/gtfs`).
-- Objects matched to their nearest node are placed at that node; the distance from the object to the node is not
-  added. Project the objects onto the edges when it matters.
+- Objects matched to their nearest node are placed at that node; the cost excludes the distance from the object to the
+  node. Project objects onto the edges to measure from their projected locations.
 - Equal-cost paths are resolved by the order of the search, so two runs of different functions can return
   different paths of the same cost.
 

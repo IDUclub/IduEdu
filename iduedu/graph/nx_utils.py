@@ -249,7 +249,7 @@ def gdf2graph(
     Explodes multilines, optionally enforces topological intersections, merges collinear segments,
     transfers selected attributes back to merged lines via centroid-buffer spatial join,
     and constructs a directed graph whose edges correspond to line segments. Lengths are computed
-    in meters in a local metric CRS; travel time uses a provided speed.
+    in metres in a local metric CRS; travel time uses a provided speed.
 
     Parameters:
         gdf (gpd.GeoDataFrame): Input with LineString geometries (other types are filtered out).
@@ -270,7 +270,7 @@ def gdf2graph(
 
     Notes:
         - Attribute projection aggregates multi-matches via a uniqueness reducer (`unique_list`).
-        - `speed` is internally converted to meters/minute.
+        - `speed` is internally converted to metres/minute.
     """
 
     def unique_list(agg_vals):

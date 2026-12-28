@@ -1,0 +1,85 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-28 01:31+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.TripFlows"
+msgstr "iduedu.TripFlows"
+
+msgid "Loads of a network by trips: the result of :func:`assign_trips` and :func:`assign_traffic`."
+msgstr "Нагрузка сети от поездок: результат :func:`assign_trips` и :func:`assign_traffic`."
+
+msgid "Flows are tables indexed like ``edges_gdf`` with one column per period, named by its start (``\"08:00\"``; hours may exceed 23; ``\"all\"`` when the trips have no departure times)."
+msgstr "Потоки — таблицы с индексом ``edges_gdf`` и столбцом на каждый период, названным по его началу (``\"08:00\"``; часы могут превышать 23; ``\"all\"``, если у поездок нет времени отправления)."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Trips on every edge in every period, both directions together."
+msgstr "Поездки на каждом ребре в каждом периоде в обоих направлениях вместе."
+
+msgid "The part of ``flow`` going from ``u`` to ``v``."
+msgstr "Часть ``flow`` от ``u`` к ``v``."
+
+msgid "The part going from ``v`` to ``u``."
+msgstr "Часть от ``v`` к ``u``."
+
+msgid "The rows of the input with ``cost`` (mean cost of the trips that arrive, in the units of the weight, with waiting), ``served`` (share of the trips that arrive) and, with a timetable, ``boardings`` (mean number of vehicles boarded)."
+msgstr "Строки исходной таблицы со столбцами ``cost`` (средняя стоимость добравшихся поездок в единицах веса, с ожиданием), ``served`` (доля добравшихся) и, с расписанием, ``boardings`` (среднее число посадок)."
+
+msgid "Length of a period in minutes."
+msgstr "Длина периода в минутах."
+
+msgid "With a timetable, one row per vehicle and pair of neighbouring stops: ``route_key``, ``mode``, ``pattern_id``, ``trip_id``, ``stop_position``, ``edge`` (label in ``edges_gdf``), ``departure_min``, ``arrival_min``, ``passengers`` on board, those who ``boarded`` at the first stop and, with ``vehicle_capacity``, ``places``."
+msgstr "С расписанием: строка на каждый рейс и пару соседних остановок: ``route_key``, ``mode``, ``pattern_id``, ``trip_id``, ``stop_position``, ``edge`` (метка в ``edges_gdf``), ``departure_min``, ``arrival_min``, число пассажиров ``passengers``, число вошедших на первой остановке ``boarded`` и, с ``vehicle_capacity``, число мест ``places``."
+
+msgid "After :func:`assign_traffic`, minutes along every edge from ``u`` to ``v`` with the traffic."
+msgstr "После :func:`assign_traffic`: минуты вдоль каждого ребра от ``u`` к ``v`` с учётом заторов."
+
+msgid "The same from ``v`` to ``u`` (missing where the edge is one-way)."
+msgstr "То же от ``v`` к ``u`` (пусто, если ребро одностороннее)."
+
+msgid "After :func:`assign_traffic`, flow divided by the capacity in the busier direction."
+msgstr "После :func:`assign_traffic`: поток, делённый на пропускную способность, в более загруженном направлении."
+
+msgid "After :func:`assign_traffic`, ``iterations`` and the relative ``gap`` of every period."
+msgstr "После :func:`assign_traffic`: число итераций ``iterations`` и относительный зазор ``gap`` каждого периода."
+
+msgid "Methods"
+msgstr "Методы"
+
+msgid ":py:obj:`route_loads <iduedu.TripFlows.route_loads>`"
+msgstr ":py:obj:`route_loads <iduedu.TripFlows.route_loads>`"
+
+msgid "How full the vehicles of every route are in every period."
+msgstr "Насколько заполнены рейсы каждого маршрута в каждом периоде."
+
+msgid "A route is as full as its busiest section: the pair of neighbouring stops with the most passengers in the period. The places offered there are those of the vehicles that pass it in the period."
+msgstr "Маршрут заполнен настолько, насколько заполнен его самый загруженный участок: пара соседних остановок с наибольшим числом пассажиров за период. Места считаются по рейсам, которые проходят этот участок за период."
+
+msgid "Places in one vehicle: one number, or a dict by mode (``\"bus\"``) or ``route_key``, the route key taking priority. None (default) takes the ``vehicle_capacity`` of :func:`assign_trips`; without it ``places`` and ``load`` are left out."
+msgstr "Число мест в одном рейсе: одно число или словарь по виду транспорта (``\"bus\"``) или ``route_key``, который важнее. None (по умолчанию) берёт ``vehicle_capacity`` из :func:`assign_trips`; если его не было, столбцов ``places`` и ``load`` нет."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "DataFrame indexed by ``route_key`` and ``period`` with ``mode``, ``boardings`` (passengers who got on in the period), ``vehicles`` (passing the busiest section), ``passengers`` on that section, its ``edge``, ``fullest_vehicle`` (most passengers in one vehicle on any section) and, with ``capacity``, ``places`` offered on the section and ``load`` = ``passengers / places`` (above 1: not everyone fits)."
+msgstr "DataFrame с индексом ``route_key`` и ``period`` и столбцами ``mode``, ``boardings`` (вошедшие за период), ``vehicles`` (рейсы на самом загруженном участке), ``passengers`` на этом участке, ``edge`` (сам участок), ``fullest_vehicle`` (наибольшее число пассажиров в одном рейсе на любом участке) и, при заданной вместимости, ``places`` (места на участке) и ``load`` = ``passengers / places`` (больше 1: поместились не все)."
+

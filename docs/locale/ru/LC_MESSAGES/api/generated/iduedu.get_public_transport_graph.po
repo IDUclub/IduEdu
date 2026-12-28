@@ -20,8 +20,8 @@ msgstr "iduedu.get\\_public\\_transport\\_graph"
 msgid "Build a directed public-transport graph for one or multiple transport modes within a territory."
 msgstr "Строит ориентированный граф общественного транспорта для одного или нескольких видов транспорта в пределах территории."
 
-msgid "The function resolves a boundary (by ``osm_id`` or ``territory``), downloads OpenStreetMap public-transport routes inside that boundary, converts them into a projected ``UrbanGraph``, and computes per-edge length (meters) and travel time (minutes). Multiple modes can coexist in the same graph; node ids are unified across modes."
-msgstr "Функция определяет границу (по ``osm_id`` или ``territory``), загружает маршруты общественного транспорта OpenStreetMap внутри неё, преобразует их в проецированный ``UrbanGraph`` и рассчитывает длину (в метрах) и время в пути (в минутах) для каждого ребра. В одном графе могут сосуществовать несколько видов транспорта; идентификаторы узлов общие для всех видов."
+msgid "The function resolves a boundary (by ``osm_id`` or ``territory``), downloads OpenStreetMap public-transport routes inside that boundary, converts them into a projected ``UrbanGraph``, and computes per-edge length (metres) and travel time (minutes). Multiple modes can coexist in the same graph; node ids are unified across modes."
+msgstr "Функция определяет границу (по ``osm_id`` или ``territory``), загружает маршруты общественного транспорта OpenStreetMap внутри этой границы и преобразует их в ``UrbanGraph`` в проекционной системе координат. Для каждого ребра функция рассчитывает длину в метрах и время в пути в минутах. Один граф может содержать несколько видов транспорта с общей системой идентификаторов узлов."
 
 msgid "For the ``subway`` mode, additional station context may be added (entrances/exits and inter-station transfers), and available station metadata may be merged into node attributes."
 msgstr "Для вида ``subway`` может добавляться контекст станций (входы, выходы и пересадки между станциями), а доступные метаданные станций — объединяться с атрибутами узлов."
@@ -35,18 +35,12 @@ msgstr "Идентификатор отношения или области OSM 
 msgid "Boundary geometry in EPSG:4326 (or a GeoDataFrame). Used when ``osm_id`` is not given."
 msgstr "Геометрия границы в EPSG:4326 (или GeoDataFrame). Используется, если ``osm_id`` не задан."
 
-# | msgid "Transport mode(s) to include. Accepts:   - ``None``: include every
-# | type of ``transport_registry``;   - ``str``: a single OSM route type, e.g.
-# | ``\"bus\"``;   - ``Sequence[str]``: multiple types, e.g. ``[\"tram\",
-# | \"bus\", \"trolleybus\", \"subway\"]``.  Values are normalized with
-# | ``strip().lower()`` and validated against the registry."
 msgid "Transport mode(s) to include. Accepts:   - ``None``: include every mode of ``transport_registry``;   - ``str``: a single OSM route type, e.g. ``\"bus\"``;   - ``Sequence[str]``: multiple types, e.g. ``[\"tram\", \"bus\", \"trolleybus\", \"subway\"]``.  Values are normalized with ``strip().lower()`` and validated against the registry."
 msgstr "Transport mode(s) to include. Accepts:   - ``None``: include every mode of ``transport_registry``;   - ``str``: a single OSM route type, e.g. ``\"bus\"``;   - ``Sequence[str]``: multiple types, e.g. ``[\"tram\", \"bus\", \"trolleybus\", \"subway\"]``.  Values are normalized with ``strip().lower()`` and validated against the registry."
 
 msgid "Transport mode(s) to include. Accepts:"
 msgstr "Включаемые виды транспорта. Принимает:"
 
-# | msgid "``None``: include every type of ``transport_registry``;"
 msgid "``None``: include every mode of ``transport_registry``;"
 msgstr "``None``: все виды транспорта из ``transport_registry``;"
 

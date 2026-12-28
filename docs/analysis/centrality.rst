@@ -20,8 +20,8 @@ paths pass through it (betweenness). :func:`edge_betweenness` counts the shortes
    flows = iduedu.edge_betweenness(walk, cutoffs=2000)
    walk.edges_gdf["betweenness"] = flows["betweenness_2000"]
 
-Every measure is local: it looks only at the nodes within the threshold along the network, measured by
-``length_meter`` (metres, the default) or ``time_min`` (minutes). ``cutoffs=None`` removes the threshold.
+By default, the measures use network distance (``length_meter``, in metres). To set a threshold in minutes, use
+``time_min``. The measures use only the part of the network within the threshold unless you set ``cutoffs=None``.
 
 Method
 ------
@@ -52,26 +52,26 @@ from ``i`` to ``j`` and ``w`` the weight of ``j`` (1 without ``node_weights``).
      - shortest paths through ``i``
      - How many shortest paths no longer than the threshold pass through the node (Freeman, 1977)
 
-Reach, harmonic and gravity take one cut-off search from every reported node, and several thresholds come from
-the same searches. Without a timetable, when the reported nodes are dense enough that many of them lie within the threshold of each
-other, the searches of 4 or 8 neighbouring nodes run together and share their work. The costs are the same; a
-sum can differ from that of separate searches in its last digits, from the order of addition. ``direction="to"`` measures the paths towards the node on a directed graph. On a graph with a
-timetable, ``departure_time`` (with ``direction="from"``) or ``arrival_time`` (with ``direction="to"``), a time or
-a window with ``stat``, makes these searches follow the trips (see :doc:`../routing/timetable`). Betweenness and
-:func:`edge_betweenness` follow them from ``departure_time``: every source leaves at that time and the paths are
-its earliest routes.
+Reach, harmonic closeness, and gravity use one search per reported node for all thresholds. Without a timetable,
+searches for 4 or 8 neighbouring nodes share computations when enough reported nodes are within the threshold of one
+another. Grouped searches give the same costs as separate searches, although differences in the order of addition can
+affect the last digits of a sum. ``direction="to"`` measures the paths towards the node on a directed graph. On a graph
+with a timetable, ``departure_time`` (with ``direction="from"``) or ``arrival_time`` (with ``direction="to"``), a time
+or a window with ``stat``, makes these searches follow the trips (see :doc:`../routing/timetable`). Betweenness and
+:func:`edge_betweenness` follow them from ``departure_time``: every source leaves at that time and the paths are its
+earliest routes.
 
 Betweenness
 ~~~~~~~~~~~
 
-Betweenness is computed with the algorithm of Brandes (2001): one search from every node of the graph, then a pass
-back along the search tree that hands every node its share of the paths. A path between two nodes counts with the
+The algorithm of Brandes (2001) computes betweenness with one search per node, then traverses each search
+tree backwards to allocate each node its share of the shortest paths. A path between two nodes counts with the
 weights of both of its ends. When several routes are equally short, the path is split between them equally. The
 end points of a path are not counted, and on an undirected graph every pair of nodes counts once.
 
-Every node has to run its own search, also when only the nodes inside ``area`` are reported, so betweenness takes
-much longer than the other measures. ``sample`` runs the searches from a random part of the nodes and scales the
-result up to all of them (Brandes and Pich, 2007); ``seed`` fixes the sample.
+Betweenness takes much longer than the other measures because it searches from every node, even when ``area``
+limits which nodes are reported. Set ``sample`` to search from a random subset of nodes and scale the result to
+the full graph (Brandes and Pich, 2007). Set ``seed`` to reproduce the sample.
 
 :func:`edge_betweenness` counts the same paths along the edges. An edge that can be travelled both ways carries the
 paths of both directions. Among parallel edges between two nodes only the cheapest one carries paths, and equally
@@ -92,8 +92,8 @@ Outputs
 ``<measure>_<threshold>`` (``reach_400``, ``harmonic_800``, ``betweenness_inf``). :func:`edge_betweenness` returns a
 table indexed like ``edges_gdf`` with one column ``betweenness_<threshold>`` per threshold.
 
-On the walk graph of Vasilyevsky Island (22 289 nodes) on 16 threads, the three measures of a node within 400, 800
-and 1 600 m take 0.65 s. Betweenness of the nodes within 2 000 m takes 1.2 s, and betweenness of the edges takes
+On the walk graph of Vasilyevsky Island (22 289 nodes) on 16 threads, reach, harmonic closeness, and gravity within 400,
+800, and 1 600 m take 0.65 s. Betweenness of the nodes within 2 000 m takes 1.2 s, and betweenness of the edges takes
 1.2 s within 2 000 m, 3.6 s without a threshold and 0.17 s without a threshold from a sample of 1 000 nodes.
 
 Functions
@@ -122,8 +122,7 @@ Figures
 Limitations
 -----------
 
-- Values near the border of a graph are biased low, see Border effects above.
-- On a walk graph a street with two sidewalks splits its paths between them, so betweenness of the sidewalks is
+- On a walk graph a street with two pavements splits its paths between them, so betweenness of the pavements is
   lower than that of a street drawn as one line.
 - Without a threshold, harmonic closeness and gravity sum over the whole graph, and betweenness needs a search
   of the whole graph from every node.

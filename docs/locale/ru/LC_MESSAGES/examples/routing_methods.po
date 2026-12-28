@@ -29,24 +29,24 @@ msgstr "Этот блокнот сравнивает четыре поиска �
 msgid "Four searches, one route"
 msgstr "Четыре поиска, один маршрут"
 
-msgid "Every method returns a shortest route; they differ in how many nodes they visit. ALT builds its landmark tables on the first call and keeps them with the graph, so the first call is timed apart."
-msgstr "Каждый метод возвращает кратчайший маршрут; они различаются тем, сколько узлов посещают. ALT строит таблицы ориентиров при первом вызове и хранит их с графом, поэтому первый вызов замеряется отдельно."
+msgid "The methods all return a shortest route and differ in how many nodes they visit. ALT builds and caches landmark tables on its first call, so time that call separately."
+msgstr "Все методы возвращают кратчайший маршрут и различаются числом посещённых узлов. При первом вызове ALT строит и кеширует таблицы ориентиров, поэтому измеряйте время первого вызова отдельно."
 
 msgid "Many pairs"
 msgstr "Много пар"
 
-msgid "`od_matrix(mode=\"pairwise\")` matches origins and destinations by position. `method` picks the search; the default `\"auto\"` runs the bidirectional search when most origins occur once."
-msgstr "`od_matrix(mode=\"pairwise\")` сопоставляет точки отправления и назначения по позиции. `method` выбирает поиск; значение по умолчанию `\"auto\"` запускает двунаправленный поиск, когда большинство точек отправления встречается один раз."
+msgid "`od_matrix(mode=\"pairwise\")` matches origins and destinations by position. `method` selects the search. The default `\"auto\"` runs the bidirectional search when most origins occur once."
+msgstr "Вызов `od_matrix(mode=\"pairwise\")` сопоставляет точки отправления и назначения по позиции. Параметр `method` выбирает алгоритм поиска. При значении по умолчанию `\"auto\"` запускается двунаправленный поиск, если большинство точек отправления встречается по одному разу."
 
 msgid "Alternative routes and k shortest routes"
 msgstr "Альтернативные маршруты и k кратчайших маршрутов"
 
-msgid "`k_shortest_paths` returns the next cheapest routes exactly; in a dense street graph they differ by a crossing or a sidewalk. `alternative_paths` penalises the streets of the routes already found and keeps routes that share at most `max_overlap` of their length with the others."
-msgstr "`k_shortest_paths` возвращает точно следующие по стоимости маршруты; в плотной уличной сети они различаются переходом или тротуаром. `alternative_paths` штрафует улицы уже найденных маршрутов и сохраняет маршруты, которые делят с остальными не больше `max_overlap` своей длины."
+msgid "`k_shortest_paths` returns the exact next cheapest routes. In a dense street graph, those routes differ by a crossing or a pavement. `alternative_paths` penalizes streets used by previously found routes and keeps routes that share at most `max_overlap` of their length with the others."
+msgstr "Функция `k_shortest_paths` точно определяет следующие маршруты в порядке возрастания стоимости. В плотной уличной сети такие маршруты отличаются переходом или тротуаром. Функция `alternative_paths` увеличивает стоимость улиц, по которым проходят уже найденные маршруты, и сохраняет те маршруты, у которых доля общей длины с остальными не превышает `max_overlap`."
 
 msgid "Your own area"
 msgstr "Своя территория"
 
-msgid "Replace `OSM_ID` with the id of an OSM boundary relation, or pass `territory=` a shapely polygon in EPSG:4326 or a GeoDataFrame. Measures near the border of a graph are biased, because the network beyond it is missing: build the graph for a larger area and pass the study area as `area=` to `graph_stats` and `centrality`. For many runs on one region, read a local OSM file instead of Overpass with `iduedu.use_pbf(...)` (see the data sources page)."
-msgstr "Замените `OSM_ID` на id отношения границы OSM или передайте в `territory=` полигон shapely в EPSG:4326 или GeoDataFrame. Меры у границы графа смещены, потому что сети за границей нет: стройте граф для большей территории и передавайте исследуемую территорию как `area=` в `graph_stats` и `centrality`. Для многих расчётов по одному региону читайте локальный файл OSM вместо Overpass через `iduedu.use_pbf(...)` (см. страницу об источниках данных)."
+msgid "Replace `OSM_ID` with the id of an OSM boundary relation, or pass a Shapely polygon in EPSG:4326 or a GeoDataFrame as `territory=`. Measures near the graph boundary are biased because the graph omits the network beyond it. Build the graph for a larger area and pass the study area as `area=` to `graph_stats` and `centrality`. For many runs on one region, read a local OSM file instead of Overpass with `iduedu.use_pbf(...)` (see the data sources page)."
+msgstr "Замените `OSM_ID` на идентификатор отношения границы OSM или передайте полигон Shapely в EPSG:4326 либо GeoDataFrame через `territory=`. Показатели у границы графа смещены, поскольку граф не включает сеть за границей. Постройте граф для большей территории и передайте исследуемую территорию через `area=` в функции `graph_stats` и `centrality`. Для многократных расчётов по одному региону читайте локальный файл OSM вместо Overpass с помощью `iduedu.use_pbf(...)` (см. страницу об источниках данных)."
 

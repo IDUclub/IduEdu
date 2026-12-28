@@ -29,8 +29,8 @@ msgstr "Параметры"
 msgid "Graph to search."
 msgstr "Граф для поиска."
 
-msgid "Largest travel cost, inclusive, or several of them; every cutoff gives its own columns."
-msgstr "Наибольшие затраты на путь (включительно) или несколько таких порогов; каждый порог даёт свои столбцы."
+msgid "One or more inclusive travel cost limits. Each cutoff produces its own columns."
+msgstr "Один или несколько включительных порогов стоимости пути. Для каждого порога формируется отдельный набор столбцов."
 
 msgid "Origin objects, with ``graph_node_column`` or matched to their nearest nodes, or"
 msgstr "Исходные объекты со столбцом ``graph_node_column`` или сопоставленные с ближайшими узлами, либо"

@@ -681,7 +681,7 @@ def get_public_transport_graph(
     Build a directed public-transport graph for one or multiple transport modes within a territory.
 
     The function resolves a boundary (by ``osm_id`` or ``territory``), downloads OpenStreetMap public-transport routes
-    inside that boundary, converts them into a projected ``UrbanGraph``, and computes per-edge length (meters) and
+    inside that boundary, converts them into a projected ``UrbanGraph``, and computes per-edge length (metres) and
     travel time (minutes). Multiple modes can coexist in the same graph; node ids are unified across modes.
 
     For the ``subway`` mode, additional station context may be added (entrances/exits and inter-station transfers),

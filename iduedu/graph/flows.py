@@ -14,8 +14,9 @@ import pandas as pd
 
 from iduedu.graph.centrality import _forward_clock, _node_weights, arcs_to_edges
 from iduedu.graph.graph_inputs import _positions
-from iduedu.graph.routing import _prepare_graph, _search_graph
+from iduedu.graph.routing import _prepare_graph, _search_graph, _turn_graph
 from iduedu.graph.timetable_routing import WindowStat
+from iduedu.graph.turns import check_spread, check_turns, felt_graphs
 from iduedu.graph.urban_graph import UrbanGraph
 
 
@@ -39,13 +40,18 @@ def assign_flows(  # pylint: disable=too-many-locals
     max_transfers: int | None = None,
     min_transfer_min: float | None = None,
     stat: WindowStat | None = None,
+    turn_cost: float | None = None,
+    turn_angle: float = 45.0,
+    route_spread: float | None = None,
+    route_samples: int = 20,
+    seed: int | None = 0,
 ) -> pd.DataFrame | np.ndarray:
     """Assign flows from sources to attractive nodes along shortest paths and sum them on the edges.
 
-    Sources are grouped into clusters by ``cluster_offsets`` (cluster ``c`` holds the sources
-    ``cluster_offsets[c]:cluster_offsets[c + 1]``; by default every source is a cluster of its own). Each cluster
-    runs one search from all of its sources at once, every node joining its nearest source (equal costs go to the
-    source that comes first in ``nodes_gdf``). Every reached node other than a source is a destination with the weight
+    Sources are grouped into clusters by ``cluster_offsets`` (cluster ``c`` contains the sources
+    ``cluster_offsets[c]:cluster_offsets[c + 1]``; by default every source is a cluster of its own). One search per
+    cluster starts from all its sources and assigns each node to its nearest source (ties use the source that
+    comes first in ``nodes_gdf``). Every reached node other than a source is a destination with the weight
     ``node_weights[node] * decay(cost)``:
 
     - ``"gaussian"``: ``exp(-0.5 * ((cost - mean) / std) ** 2)``, trips of a typical length ``mean``;
@@ -82,16 +88,27 @@ def assign_flows(  # pylint: disable=too-many-locals
         max_transfers: With a time, the most transfers between vehicles (None: any).
         min_transfer_min: Minimum transfer time as in :func:`iduedu.single_source_dijkstra`.
         stat: Statistic of a departure window.
+        turn_cost: Price of one turn in the units of ``weight``: 30 with ``length_meter`` makes a turn as unwelcome
+            as 30 more metres. Turns at nodes and bends inside an edge count alike, bends within 15 m, as at
+            a crossing, count as one; costs and ``cutoff`` include them. None (default) makes turns free. Not with a timetable.
+        turn_angle: Smallest change of direction that counts as a turn, in degrees.
+        route_spread: Spread the trips over several near-shortest routes. People see a street of cost ``c`` as costing
+            ``c`` give or take ``sqrt(route_spread * c)``: 10 with ``length_meter`` is 100 m for a walk of 1 km. The
+            result is the mean of ``route_samples`` runs with such costs. None (default) uses the shortest paths.
+        route_samples: Number of runs with ``route_spread``; the time grows with it.
+        seed: Seed of these runs.
 
     Returns:
         With ``per="arcs"``, a float64 array of the arc flows. Otherwise a DataFrame indexed like ``edges_gdf``
         with ``flow_uv`` (along the edge from ``u`` to ``v``), ``flow_vu`` (against it, for edges travelled both
-        ways) and their sum ``flow``. Among parallel edges only the cheapest one carries flow; equally cheap ones
-        share it.
+        ways) and their sum ``flow``. Among parallel edges, flow is assigned only to the cheapest edge or split among
+        ties.
     """
     if per not in ("edges", "arcs"):
         raise ValueError(f"per must be 'edges' or 'arcs', got {per!r}")
     clock, window = _forward_clock(departure_time, None, max_transfers, min_transfer_min, stat, "assign_flows")
+    turns = check_turns(turn_cost, turn_angle, clock is not None)
+    spread = check_spread(route_spread, route_samples, clock is not None)
     csr = _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
     nodes = np.asarray(list(source_nodes) if not isinstance(source_nodes, np.ndarray) else source_nodes)
     sources = _positions(urban_graph, nodes) if len(nodes) else np.empty(0, dtype=np.int32)
@@ -123,7 +140,16 @@ def assign_flows(  # pylint: disable=too-many-locals
         graph = _search_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False, **(clock | times))
         return graph.assign_flows(*args, **options)
 
-    if clock is None:
+    if turns is not None or spread is not None:
+        graph = None if turns is None else _turn_graph(urban_graph, weight, turns)
+        if graph is not None:
+            args = (*args[:3], graph.destination_values(args[3]), decay)
+            options["homes"] = graph.homes
+        total, runs = 0.0, 0
+        for searched in felt_graphs(urban_graph, weight, csr, graph, spread, seed):
+            total, runs = total + searched.assign_flows(*args, **options), runs + 1
+        arc_flows = (total if graph is None else graph.on_arcs(total)) / runs
+    elif clock is None:
         arc_flows = csr.assign_flows(*args, **options)
     elif window is None:
         arc_flows = run({})

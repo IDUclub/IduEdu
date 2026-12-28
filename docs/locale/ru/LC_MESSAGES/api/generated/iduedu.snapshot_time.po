@@ -20,8 +20,8 @@ msgstr "iduedu.snapshot\\_time"
 msgid "Return the moment an OSM file reflects, from its header, as an aware UTC ``datetime``."
 msgstr "Возвращает момент, на который составлен файл OSM, из его заголовка, как ``datetime`` в UTC с часовым поясом."
 
-msgid "Geofabrik and other replication-based extracts store it as ``osmosis_replication_timestamp``. Returns ``None`` when the header carries none."
-msgstr "Выгрузки Geofabrik и другие выгрузки на основе репликации хранят его как ``osmosis_replication_timestamp``. Возвращает ``None``, если в заголовке его нет."
+msgid "Geofabrik and other replication-based extracts store it as ``osmosis_replication_timestamp``. Returns ``None`` when the header contains no timestamp."
+msgstr "Выгрузки Geofabrik и другие выгрузки на основе репликации хранят время снимка в поле ``osmosis_replication_timestamp``. Если в заголовке нет отметки времени, функция возвращает ``None``."
 
 msgid "Raises"
 msgstr "Исключения"

@@ -7,14 +7,14 @@ myst:
 
 # Performance
 
-IduEdu 3 runs its graph kernels in a compiled Rust extension, ``iduedu._rust``: Dijkstra searches on a cached
-compressed sparse row matrix, parallel searches over sources, reading and writing ``.osm.pbf`` files, merging
-street segments into junction-to-junction edges, and the network measures. The wheel ships the compiled
+IduEdu 3 uses the compiled Rust extension ``iduedu._rust`` for Dijkstra searches on a cached compressed sparse
+row matrix, including searches from several sources in parallel. The extension also reads and writes ``.osm.pbf``
+files, merges street segments into edges between junctions, and computes network measures. The wheel ships the compiled
 extension, so a new process needs no just-in-time compilation and no ``numba`` or ``llvmlite``.
 
-This page compares IduEdu 3.4.0 with the libraries commonly used for the same tasks: building street graphs
-(OSMnx, Pyrosm), origin-destination matrices (NetworKit, igraph, rustworkx) and public-transport graphs from GTFS
-(peartree). Every figure shows the median of three runs.
+The benchmarks compare IduEdu 3.4.0 with OSMnx and Pyrosm for street graphs, NetworKit, igraph, and rustworkx for
+origin-destination matrices, and peartree for public-transport graphs from GTFS. Every figure shows the median of three
+runs.
 
 ## Setup
 
@@ -28,16 +28,16 @@ This page compares IduEdu 3.4.0 with the libraries commonly used for the same ta
 
 ## Street graphs
 
-Walk and drive graphs of six cities: Helsinki, Saint Petersburg, Moscow, London, Seoul and New York, each a
-bounding box of the urban core. IduEdu and OSMnx read the same cached Overpass responses; IduEdu in pbf mode and
+The benchmark builds walk and drive graphs for the bounding boxes of the urban cores of Helsinki, Saint Petersburg,
+Moscow, London, Seoul, and New York. IduEdu and OSMnx read the same cached Overpass responses; IduEdu in pbf mode and
 Pyrosm read the same local extract, and IduEdu reads the file anew in every attempt, as Pyrosm does. Both IduEdu and
-OSMnx keep the largest connected component. Pyrosm does not simplify, so its graph is compared with the simplified
-graph of IduEdu.
+OSMnx keep the largest connected component. Pyrosm does not simplify, so its graph is compared with the simplified graph
+of IduEdu.
 
 ![Street graph construction time](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_build.png)
 
-Simplified graphs are built **4.7–16 times faster than with OSMnx** and **1.9–19 times faster than with Pyrosm**;
-the gain is largest for walking networks, which have the most segments to merge.
+IduEdu builds simplified graphs **4.7–16 times faster than with OSMnx** and **1.9–19 times faster than with Pyrosm**.
+The gain is largest for walking networks, which have the most segments to merge.
 
 | City | Network | OSMnx, s | IduEdu, s | Pyrosm, s | IduEdu pbf, s |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -57,20 +57,20 @@ the gain is largest for walking networks, which have the most segments to merge.
 The memory a graph takes is measured on the unsimplified graphs, where the libraries hold the same streets: the
 deep size of the node and edge tables of an ``UrbanGraph`` with their geometry buffers, and of the NetworkX graph
 with its attributes and geometries. An ``UrbanGraph`` is **7.3–11 times smaller than the OSMnx graph** and
-**11–24 times smaller than the Pyrosm graph**: its tables keep one row per street segment, with a flag for two-way
-edges, and store numbers in columns instead of Python objects.
+**11–24 times smaller than the Pyrosm graph**. The tables keep one row per street segment, flag two-way edges,
+and store numbers in columns.
 
 ![Graph size in memory](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_memory.png)
 
 ## Origin-destination matrices
 
-Travel times on the intermodal graph of Saint Petersburg (walking and public transport, 438,441 nodes and 623,313
-directed edges, weight ``time_min``). The origins are buildings drawn at random (seed 42) and the destinations are
-the 911 schools of the city (rectangular matrices), or the same buildings on both sides (square matrices). Every
-library gets the same nodes. The time covers the whole call: matching the objects to nodes and, for the other
-libraries, converting the graph into their own structure (1.4–1.6 s); the IduEdu matrix is built once beforehand
-(0.15 s). IduEdu and NetworKit run on 12 threads, igraph and rustworkx on one. A call is stopped after 120 s. The
-matrices of all libraries agree to 0.0002 minutes.
+The benchmark computes travel times on the Saint Petersburg intermodal graph using ``time_min``. The graph combines
+walking and public transport and has 438,441 nodes and 623,313 directed edges. The origins are buildings drawn at random
+(seed 42) and the destinations are the 911 schools of the city (rectangular matrices), or the same buildings on both
+sides (square matrices). Every library gets the same nodes. The timings include object-to-node matching and, for the
+other libraries, conversion to their graph format (1.4–1.6 s). IduEdu builds its matrix once beforehand (0.15 s).
+IduEdu and NetworKit run on 12 threads. igraph and rustworkx run on one. A call is stopped after 120 s. The matrices of
+all libraries agree to 0.0002 minutes.
 
 ![Origin-destination matrices](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_od.png)
 
@@ -95,10 +95,10 @@ matrices of all libraries agree to 0.0002 minutes.
 
 ## Public transport from GTFS
 
-The public-transport graph of the busiest service day between 07:00 and 09:00, built from the same trips by
-IduEdu and by peartree: Helsinki (HSL), Saint Petersburg, Moscow and London. The time covers reading the feed and
-building the graph; peak memory is that of the whole process. New York, nine feeds merged by IduEdu, is shown alone:
-peartree does not read several feeds.
+IduEdu and peartree build public-transport graphs from the same trips between 07:00 and 09:00 on the busiest
+service day in Helsinki (HSL), Saint Petersburg, Moscow, and London. The timings include reading the feed and
+building the graph, and peak memory covers the whole process. Only IduEdu has results for New York, where it
+merges nine feeds, because peartree does not read several feeds.
 
 ![GTFS graph construction](https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_gtfs.png)
 
@@ -110,13 +110,13 @@ peartree does not read several feeds.
 | London | 20,642 | 35.9 | 219.4 | 5.9 | 13.4 |
 | New York | 12,473 | 26.5 | — | 0.9 | — |
 
-IduEdu builds the graphs 3.5–6.8 times faster with 1.6–2.7 times less peak memory. Its graph has more nodes and
-edges: platforms, route patterns and boarding edges, where peartree keeps one node per stop.
+IduEdu builds the graphs 3.5–6.8 times faster with 1.6–2.7 times less peak memory. IduEdu's graphs include platforms,
+route patterns, and boarding edges. They have more nodes and edges than peartree's graphs, which use one node per stop.
 
 ## Reading the numbers
 
-- The comparisons measure whole calls as a user makes them, with the defaults of each library, not single
-  algorithms. Graph models differ: an ``UrbanGraph`` keeps tables, NetworkX graphs keep Python objects.
+- The benchmarks time complete calls using each library's defaults. The graph models differ in how they store
+  data. An ``UrbanGraph`` uses tables, and a NetworkX graph uses Python objects.
 - Overpass downloads are outside the street timings: every library reads cached responses.
 - The measurements of IduEdu 2.x, made with its Numba kernels, are kept in the
   [repository history](https://github.com/IDUclub/IduEdu/blob/v2.4.2/docs/benchmarks.md).

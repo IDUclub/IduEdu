@@ -20,7 +20,7 @@ msgstr "iduedu.gdf2graph"
 msgid "Convert a GeoDataFrame of LineStrings into a directed graph (nx.DiGraph)."
 msgstr "Преобразует GeoDataFrame линий LineString в ориентированный граф (nx.DiGraph)."
 
-msgid "Explodes multilines, optionally enforces topological intersections, merges collinear segments, transfers selected attributes back to merged lines via centroid-buffer spatial join, and constructs a directed graph whose edges correspond to line segments. Lengths are computed in meters in a local metric CRS; travel time uses a provided speed."
+msgid "Explodes multilines, optionally enforces topological intersections, merges collinear segments, transfers selected attributes back to merged lines via centroid-buffer spatial join, and constructs a directed graph whose edges correspond to line segments. Lengths are computed in metres in a local metric CRS; travel time uses a provided speed."
 msgstr "Разбивает мультилинии, при необходимости обеспечивает топологические пересечения, объединяет коллинеарные отрезки, переносит выбранные атрибуты обратно на объединённые линии пространственным соединением по буферам центроидов и строит ориентированный граф, рёбра которого соответствуют отрезкам линий. Длины рассчитываются в метрах в локальной метрической системе координат; время в пути — по заданной скорости."
 
 msgid "Parameters"
@@ -74,6 +74,6 @@ msgstr "Примечания"
 msgid "Attribute projection aggregates multi-matches via a uniqueness reducer (`unique_list`)."
 msgstr "При переносе атрибутов несколько совпадений агрегируются функцией уникальности (`unique_list`)."
 
-msgid "`speed` is internally converted to meters/minute."
-msgstr "`speed` внутри переводится в метры в минуту."
+msgid "`speed` is internally converted to metres/minute."
+msgstr "Внутри функции `speed` переводится в метры в минуту."
 

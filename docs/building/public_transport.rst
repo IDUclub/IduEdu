@@ -11,9 +11,9 @@ Overview
 --------
 
 :func:`get_public_transport_graph` builds the bus, trolleybus, tram, subway, monorail and share-taxi routes of a
-territory from the route relations of OpenStreetMap. Travel times between stops come from a speed model of every
-mode, and waiting times at boarding from the averages of the transport registry. For timetable travel and waiting
-times use a GTFS feed (:doc:`gtfs`); to walk to and between stops, join the graph with a walk graph
+territory from the route relations of OpenStreetMap. Travel times between stops come from a speed model for each mode.
+Boarding waits use the averages in the transport registry. For times based on a timetable, use a GTFS feed
+(:doc:`gtfs`). To route on foot to and between stops, join the public-transport graph with a walk graph
 (:doc:`intermodal`).
 
 .. code-block:: python
@@ -62,17 +62,16 @@ routes therefore passes through a platform and pays the wait of the route boarde
 Route paths
 ~~~~~~~~~~~
 
-Every route, the subway included, is drawn from its relation by one kernel of the Rust core, all routes at once.
-The member ways are joined in the order the relation lists them. Pieces that share no vertex are ordered and turned
-so that the straight joins between them are as short as possible in total, and a join longer than 1 km is not
-drawn: the route is cut there into parts. Each platform is paired with one of its two nearest stops within 100 m,
-the closest pairs first. A stop left without a platform gets one 7 m beside the path (a subway stop takes the
-platform its stop area links it to, when there is one), and a platform without a stop serves as its own stop.
-Stops are projected onto the path and ordered along it; a part is turned round when at least three stops within
-100 m of it clearly list the opposite direction. Travel edges follow the path between consecutive stops, and their
-speed limit is the length-weighted speed of the ways under them. A route whose path cannot be drawn is left out
-with a warning, and so is a route with a single stop in the data, a fragment of a route mostly outside it: boarding
-there leads nowhere.
+One Rust kernel constructs paths from the relations for all routes at once, including subway routes. The member ways are
+joined in the order the relation lists them. Pieces that share no vertex are ordered and turned so that the straight
+joins between them are as short as possible in total, and a join longer than 1 km is not drawn: the route is cut there
+into parts. Each platform is paired with one of its two nearest stops within 100 m, the closest pairs first. A stop left
+without a platform gets one 7 m beside the path (a subway stop takes the platform its stop area links it to, when there
+is one), and a platform without a stop serves as its own stop. Stops are projected onto the path and ordered along it; a
+part is turned round when at least three stops within 100 m of it clearly list the opposite direction. Travel edges
+follow the path between consecutive stops, and their speed limit is the length-weighted speed of the ways under them.
+The builder issues a warning and omits routes whose paths cannot be constructed and routes with a single stop in the
+data. A single stop can be a fragment of a route that mostly lies outside the territory and offers no ride.
 
 The subway is built from the stop areas of its stations. Station entrances (``subway_entry_exit`` nodes) are linked
 to the station by ``subway_entrance`` and ``subway_exit`` edges. Their length is the slanted distance from the
@@ -85,10 +84,10 @@ Routes
 ~~~~~~
 
 A route here is one *variant* of a line: one ``type=route`` relation of OpenStreetMap, such as bus 3 towards the
-station. Its key is ``osm:r<relation id>``, stable between builds while the relation exists. The route stops,
-travel edges and boarding and alighting edges of a route carry its ``route_key``, and a platform lists the keys of
-every route calling there. The key, not the number, decides which stops belong together: bus 3 there and back, or
-bus 3 and tram 3, have chains of their own even where they stop at the same points.
+station. Its key is ``osm:r<relation id>``, stable between builds while the relation exists. The route stops, travel
+edges and boarding and alighting edges of a route carry its ``route_key``, and a platform lists the keys of every route
+calling there. Route stops are grouped by key. The two directions of bus 3, for example, have separate chains even where
+they stop at the same points, as do bus 3 and tram 3.
 
 The graph keeps a table of its routes, ``graph.routes``, one row per route and indexed by ``route_key``: the
 ``mode``, the tags of the relation (``ref``, ``name``, ``from``, ``to``, ``network``, ``operator``, ``colour``,
@@ -117,11 +116,11 @@ When ``long_speed_kmh`` and ``speed_half_length_m`` are set, the free speed grow
 
    v(L) = base_speed_kmh + (long_speed_kmh - base_speed_kmh) * L / (L + speed_half_length_m)
 
-It is halfway at ``L = speed_half_length_m``. Timetables of every mode show this growth: a long stretch between
-stops runs on roads and tracks built for speed. A posted road limit does not raise the free speed; it is honoured
-only where it is lower, so a motorway does not make a bus faster. Fitting the free speed as ``base + coef * limit``
-against published timetables showed that the two terms cannot be told apart, and leaving the limit term out
-improved the accuracy for every mode measured.
+The free speed is halfway between the two values at ``L = speed_half_length_m``. Timetables of every mode show this
+growth. Longer segments use roads and tracks built for higher speeds. A posted road limit does not raise the free speed;
+it is honoured only where it is lower, so a motorway does not make a bus faster. Fitting the free speed as
+``base + coef * limit`` against published timetables showed that the two terms cannot be told apart, and leaving the
+limit term out improved the accuracy for every mode measured.
 
 Transport registry
 ~~~~~~~~~~~~~~~~~~
@@ -208,7 +207,7 @@ cross-validated on held-out cities. A free speed that grows with the segment len
 where it carries over to unseen cities; buses, subways and trolleybuses keep one free speed, because the growing
 form does not improve them. Waiting times are medians across cities of the average-day timetable wait over regular
 services (06:00 to 22:00, a line counted towards the same next stop). Too few cities publish a timetable for
-monorails or share taxis, so these two borrow the subway and bus profiles.
+monorails or share taxis, so monorails use the subway profile and share taxis use the bus profile.
 
 A custom registry changes the speeds or the waits of the modes:
 
@@ -224,7 +223,7 @@ A custom registry changes the speeds or the waits of the modes:
 
    pt = get_public_transport_graph(osm_id=1114252, transport_registry=registry)
 
-Mode names are normalised (lower case, stripped). ``registry.update("bus", name="express_bus")`` renames a mode,
+Mode names are normalized (lower case, stripped). ``registry.update("bus", name="express_bus")`` renames a mode,
 and ``registry.ensure("ferry")`` creates a mode with default parameters when it is missing.
 :func:`get_intermodal_graph` passes the registry on through ``pt_kwargs``.
 
@@ -243,7 +242,7 @@ made from: ``name``, ``ref`` (a stop code or an entrance number), ``local_ref`` 
 only. Boarding, alighting and ``subway_station`` edges have ``length_meter = 0``, while their geometry is the
 straight segment between their nodes; ``subway_entrance`` and ``subway_exit`` edges have the slanted escalator
 length and ``subway_transfer`` edges 1.5 times the straight distance (see `Method`_).
-``graph.routes`` is the table of its routes (see `Routes`_). :func:`transport_stats` summarises stops, routes and
+``graph.routes`` is the table of its routes (see `Routes`_). :func:`transport_stats` summarizes stops, routes and
 stop spacing by mode.
 
 Functions
@@ -283,9 +282,10 @@ Limitations
   gives a shorter or broken chain.
 - The subway model needs mapped stop areas; entrances without a ``depth`` tag on the station are taken at ground
   level.
-- The graph has one projected CRS, the UTM zone of the centre of the territory. Over a country it stretches lengths
-  far from that zone; build such areas in parts. The routes alone of a large area, without its streets, are cut out
-  of a regional extract with ``split_by_polygons(..., way_keys=())`` or ``download_osm_pbf(..., way_keys=())``.
+- The graph has one projected CRS, by default the UTM zone of the centre of the territory. Over a country it stretches
+  lengths far from that zone; pass a ``crs`` that fits the whole area or build it in parts. The routes alone of a large
+  area, without its streets, are cut out of a regional extract with ``split_by_polygons(..., way_keys=())`` or
+  ``download_osm_pbf(..., way_keys=())``.
 
 Example notebook
 ----------------

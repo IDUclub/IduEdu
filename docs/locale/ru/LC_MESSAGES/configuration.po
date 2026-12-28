@@ -23,8 +23,8 @@ msgstr "Настройки IduEdu в Python: источник OpenStreetMap и �
 msgid "Configuration"
 msgstr "Настройки"
 
-msgid "IduEdu keeps its runtime settings in one global object, `iduedu.config`. Downloaders and builders read it on every call, so a change applies to everything that runs after it in the same process. Most settings can also be given as environment variables, which are read once when `iduedu` is imported."
-msgstr "IduEdu хранит настройки времени выполнения в одном глобальном объекте `iduedu.config`. Функции загрузки и построения графов читают его при каждом вызове, поэтому изменение действует на всё, что выполняется после него в том же процессе. Большинство настроек можно также задать переменными окружения, которые читаются один раз при импорте `iduedu`."
+msgid "IduEdu keeps its runtime settings in one global object, `iduedu.config`. Downloaders and builders read it on every call, so a change applies to all later calls in the same process. Most settings can also be given as environment variables, which are read once when `iduedu` is imported."
+msgstr "IduEdu хранит настройки в одном глобальном объекте `iduedu.config`. Функции загрузки и построения графов читают его при каждом вызове, поэтому изменение действует на все последующие вызовы в том же процессе. Большинство настроек можно также задать переменными окружения, которые читаются один раз при импорте `iduedu`."
 
 msgid "Overpass endpoint and requests"
 msgstr "Сервер Overpass и запросы"
@@ -38,8 +38,8 @@ msgstr "`set_timeout` задаёт тайм-аут запроса в секун�
 msgid "`set_rate_limit` spaces requests at least `min_interval` seconds apart. Before each attempt IduEdu asks the instance's `/status` endpoint for a free slot and waits for it. Network errors and HTTP 429, 502, 503 and 504 responses are retried up to `max_retries` times with an exponentially growing delay based on `backoff_base`; a 429 response honours the server's `Retry-After` header."
 msgstr "`set_rate_limit` разносит запросы не менее чем на `min_interval` секунд. Перед каждой попыткой IduEdu спрашивает у сервера свободный слот через `/status` и ждёт его. При сетевых ошибках и ответах HTTP 429, 502, 503 и 504 запрос повторяется до `max_retries` раз с экспоненциально растущей задержкой на основе `backoff_base`; при ответе 429 учитывается заголовок сервера `Retry-After`."
 
-msgid "`config.user_agent` is sent with every request. Set it to something that identifies your project: `config.user_agent = \"my-project/1.0 (me@example.org)\"`."
-msgstr "`config.user_agent` отправляется с каждым запросом. Укажите в нём то, что идентифицирует ваш проект: `config.user_agent = \"my-project/1.0 (me@example.org)\"`."
+msgid "`config.user_agent` is sent with every request. Set it to a name that identifies your project, for example `config.user_agent = \"my-project/1.0 (me@example.org)\"`."
+msgstr "`config.user_agent` отправляется с каждым запросом. Укажите название, по которому можно узнать ваш проект, например `config.user_agent = \"my-project/1.0 (me@example.org)\"`."
 
 #, python-brace-format
 msgid "`config.proxies` (a `requests`-style mapping such as `{\"https\": \"http://proxy:3128\"}`) and `config.verify_ssl` are passed to every request."
@@ -51,8 +51,8 @@ msgstr "Публичным сервером Overpass пользуется мно
 msgid "Overpass cache"
 msgstr "Кеш Overpass"
 
-msgid "IduEdu caches raw Overpass JSON responses on disk: boundaries, street-network queries, route relations and their members. The cache is enabled by default and lives in `.iduedu_cache` relative to the current working directory."
-msgstr "IduEdu кеширует исходные JSON-ответы Overpass на диске: границы, запросы уличных сетей, отношения-маршруты и их участников. Кеш включён по умолчанию и находится в `.iduedu_cache` относительно текущей рабочей папки."
+msgid "IduEdu caches raw Overpass JSON responses on disk: boundaries, street-network queries, route relations and their members. The cache is enabled by default and is stored in `.iduedu_cache` in the current working directory."
+msgstr "IduEdu кеширует исходные JSON-ответы Overpass на диске: границы, запросы уличных сетей, отношения-маршруты и их участников. Кеш включён по умолчанию и находится в папке `.iduedu_cache` текущего рабочего каталога."
 
 msgid "The cache stores responses only, never processed graphs. Clear the directory or disable the cache to force fresh downloads, for example after OSM data you depend on has been edited."
 msgstr "Кеш хранит только ответы, а не обработанные графы. Очистите папку или отключите кеш, чтобы заново загрузить данные, например после правки нужных вам данных OSM."
@@ -60,8 +60,8 @@ msgstr "Кеш хранит только ответы, а не обработа�
 msgid "Historical snapshots"
 msgstr "Исторические снимки"
 
-msgid "Overpass can answer a query as OpenStreetMap stood at a given moment:"
-msgstr "Overpass может ответить на запрос по состоянию OpenStreetMap на заданный момент:"
+msgid "Overpass can return the state of OpenStreetMap at a given moment:"
+msgstr "Overpass может вернуть состояние OpenStreetMap на заданный момент:"
 
 msgid "While a date is set, subway routes are queried as plain route relations: stop areas, stations and entrances are skipped because Overpass does not reliably support those queries at arbitrary timestamps, and a warning is logged."
 msgstr "Пока дата задана, маршруты метро запрашиваются как обычные отношения-маршруты: зоны остановок, станции и входы пропускаются, потому что Overpass ненадёжно выполняет такие запросы на произвольный момент времени, и в журнал пишется предупреждение."
@@ -71,7 +71,7 @@ msgstr "Локальные файлы OSM"
 
 #, python-brace-format
 msgid "In pbf mode the Overpass cache is not used and `overpass_date` is ignored. {doc}`building/sources` describes `use_pbf`, downloads from Geofabrik, per-city files and the differences from Overpass."
-msgstr "В режиме pbf кэш Overpass не используется, а `overpass_date` игнорируется. {doc}`building/sources` описывает `use_pbf`, скачивание из Geofabrik, файлы городов и отличия от Overpass."
+msgstr "В режиме pbf кеш Overpass не используется, а `overpass_date` игнорируется. {doc}`building/sources` описывает `use_pbf`, скачивание из Geofabrik, файлы городов и отличия от Overpass."
 
 msgid "OSM tags kept on edges"
 msgstr "Теги OSM на рёбрах"
@@ -434,7 +434,7 @@ msgstr "Задаёт теги OSM, сохраняемые на рёбрах гр
 msgid "Set the tags of OSM route relations kept in the ``routes`` table of public-transport graphs."
 msgstr "Задать теги отношений маршрутов OSM, сохраняемые в таблице ``routes`` графов общественного транспорта."
 
-msgid "Configure Overpass request pacing and retry behavior."
+msgid "Configure Overpass request pacing and retry behaviour."
 msgstr "Настраивает темп запросов к Overpass и повторные попытки."
 
 msgid "Minimum delay between Overpass requests in seconds."

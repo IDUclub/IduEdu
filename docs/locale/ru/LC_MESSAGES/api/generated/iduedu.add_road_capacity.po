@@ -1,0 +1,49 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-28 01:31+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "iduedu.add\\_road\\_capacity"
+msgstr "iduedu.add\\_road\\_capacity"
+
+msgid "Add the capacity of roads, in vehicles per hour and direction, to the edges of a drive graph."
+msgstr "Добавляет рёбрам автомобильного графа пропускную способность в автомобилях в час в одном направлении."
+
+msgid "The capacity is that of one lane for the class of the road times the number of lanes of one direction. On two-way roads the ``lanes`` tag counts both directions, so each gets half of them, at least one. Without the tag a motorway or trunk road gets two lanes in each direction and other roads one."
+msgstr "Это пропускная способность одной полосы для класса дороги, умноженная на число полос одного направления. На двусторонних дорогах тег ``lanes`` считает полосы обоих направлений, поэтому каждому достаётся половина, но не меньше одной. Без тега у автомагистралей и дорог ``trunk`` по две полосы в каждом направлении, у остальных дорог по одной."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Graph with the ``highway`` column on its edges and, where known, ``lanes``."
+msgstr "Граф со столбцом ``highway`` у рёбер и, где известно, ``lanes``."
+
+msgid "Vehicles per hour on one lane by ``highway`` value, replacing or adding to the defaults: 2000 on motorways and trunk roads, 1500 on their links and on primary roads, 800 on secondary, 600 on tertiary, unclassified and residential roads, 300 on living streets."
+msgstr "Автомобилей в час на одной полосе по значению ``highway``; заменяет или дополняет значения по умолчанию: 2000 для ``motorway`` и ``trunk``, 1500 для их съездов и для ``primary``, 800 для ``secondary``, 600 для ``tertiary``, ``unclassified`` и ``residential``, 300 для ``living_street``."
+
+msgid "Name of the new column."
+msgstr "Имя нового столбца."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban\\_graph.UrbanGraph\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "A copy of the graph with the column. Edges of other classes have no capacity (NaN), which :func:`assign_traffic` reads as never congested."
+msgstr "Копия графа с новым столбцом. У рёбер других классов пропускной способности нет (NaN); :func:`assign_traffic` считает, что на них не бывает заторов."
+

@@ -257,7 +257,7 @@ def aggregate_objects(  # pylint: disable=too-many-locals
 
     Args:
         urban_graph: Graph to search.
-        cutoff: Largest travel cost, inclusive, or several of them; every cutoff gives its own columns.
+        cutoff: One or more inclusive travel cost limits. Each cutoff produces its own columns.
         gdf_origins: Origin objects, with ``graph_node_column`` or matched to their nearest nodes, or
         origin_nodes: origin node ids.
         gdf_objects: Objects to aggregate, with the same conventions, or
@@ -370,7 +370,7 @@ def diversity(  # pylint: disable=too-many-locals
         gdf_objects: Objects, with ``graph_node_column`` or matched to their nearest nodes.
         gdf_origins: Origin objects, with the same conventions, or
         origin_nodes: origin node ids.
-        values: Numeric column of ``gdf_objects`` that weighs the objects instead of counting them.
+        values: Numeric column of ``gdf_objects`` used to weight objects. The default counts them equally.
         hill_order: Order ``q`` of the Hill number: 0 counts categories, 1 gives ``exp`` of the Shannon
             entropy, 2 (the default) the inverse Simpson index.
         weight: Edge cost column: ``time_min`` (minutes) or ``length_meter`` (metres).

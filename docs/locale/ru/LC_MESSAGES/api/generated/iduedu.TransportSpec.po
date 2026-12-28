@@ -17,13 +17,11 @@ msgstr ""
 msgid "iduedu.TransportSpec"
 msgstr "iduedu.TransportSpec"
 
-# | msgid "Configuration of a single public-transport mode used to estimate
-# | travel time on graph edges."
 msgid "Configuration of a public-transport mode or service used to estimate travel time on graph edges."
 msgstr "Параметры вида общественного транспорта или варианта сообщения для оценки времени в пути на рёбрах графа."
 
-msgid "Each transport specification defines technical and operational characteristics of a mode (e.g. bus, tram, subway) that are used to compute per-edge travel time based on segment length, road speed limits, acceleration/braking behavior, and traffic conditions."
-msgstr "Каждая спецификация определяет технические и эксплуатационные характеристики вида транспорта (например, автобуса, трамвая, метро), по которым рассчитывается время в пути на ребре с учётом длины перегона, ограничений скорости на дороге, разгона и торможения и условий движения."
+msgid "Each transport specification defines technical and operational characteristics of a mode (e.g. bus, tram, or subway) that are used to compute per-edge travel time based on segment length, road speed limits, acceleration and braking behaviour, and traffic conditions."
+msgstr "Каждая спецификация определяет технические и эксплуатационные характеристики вида транспорта, например автобуса, трамвая или метро. По этим характеристикам рассчитывается время в пути на каждом ребре с учётом длины перегона, ограничений скорости на дороге, особенностей разгона и торможения и условий движения."
 
 msgid "Parameters"
 msgstr "Параметры"
@@ -37,23 +35,23 @@ msgstr "тип"
 msgid ":py:class:`str`"
 msgstr ":py:class:`str`"
 
-msgid "Technical maximum speed of the vehicle in kilometers per hour."
+msgid "Technical maximum speed of the vehicle in kilometres per hour."
 msgstr "Техническая максимальная скорость транспортного средства в километрах в час."
 
 msgid ":py:class:`float`"
 msgstr ":py:class:`float`"
 
-msgid "Typical distance (meters) required to accelerate from standstill to cruising speed."
-msgstr "Типичное расстояние (в метрах), нужное для разгона с места до крейсерской скорости."
+msgid "Typical distance (metres) required to accelerate from standstill to cruising speed."
+msgstr "Типичное расстояние в метрах для разгона с места до крейсерской скорости."
 
-msgid "Typical distance (meters) required to decelerate from cruising speed to standstill."
-msgstr "Типичное расстояние (в метрах), нужное для торможения с крейсерской скорости до остановки."
+msgid "Typical distance (metres) required to decelerate from cruising speed to standstill."
+msgstr "Типичное расстояние в метрах для торможения с крейсерской скорости до полной остановки."
 
-msgid "Free-flow speed of the mode in kilometers per hour: the speed it holds between stops once it is up to speed."
-msgstr "Свободная скорость вида транспорта в километрах в час: скорость, которую он держит между остановками после разгона."
+msgid "Free-flow speed in kilometres per hour. Vehicles reach this speed after accelerating between stops."
+msgstr "Свободная скорость в километрах в час. Транспорт достигает этой скорости после разгона между остановками."
 
-msgid "A road speed limit does **not** scale this value. Earlier versions made free speed affine in the limit, ``base + traffic_coef * limit``, and fitting that form against published timetables showed the two terms are not separately identifiable: for buses, a fast base with a weak coefficient and a slow base with a strong one differ by less than a percent in error. Dropping the term outright improved accuracy for every mode measured (bus, tram, trolleybus, subway, commuter rail), because OSM's ``maxspeed`` describes what a car may do, not what a bus with passengers, stops and traffic actually does."
-msgstr "Ограничение скорости на дороге это значение **не** масштабирует. В ранних версиях свободная скорость линейно зависела от ограничения, ``base + traffic_coef * limit``, и подбор этой формы по опубликованным расписаниям показал, что два слагаемых нельзя оценить по отдельности: для автобусов быстрая база со слабым коэффициентом и медленная база с сильным различаются по ошибке меньше чем на процент. Полный отказ от этого слагаемого повысил точность для всех измеренных видов транспорта (автобус, трамвай, троллейбус, метро, пригородные поезда), потому что ``maxspeed`` в OSM описывает, что разрешено автомобилю, а не что на деле делает автобус с пассажирами, остановками и в потоке."
+msgid "A road speed limit does **not** scale this value. Earlier versions made free speed affine in the limit, ``base + traffic_coef * limit``, and fitting that form against published timetables showed the two terms are not separately identifiable: for buses, a fast base with a weak coefficient and a slow base with a strong one differ by less than a percent in error. Removing the term improved accuracy for every mode measured (bus, tram, trolleybus, subway, commuter rail), because OSM's ``maxspeed`` specifies the limit for cars, while buses serve stops and carry passengers in traffic."
+msgstr "Ограничение скорости на дороге **не** масштабирует это значение. В ранних версиях свободная скорость рассчитывалась по формуле ``base + traffic_coef * limit``. Подбор по опубликованным расписаниям показал, что параметры двух слагаемых нельзя надёжно оценить по отдельности. Для автобусов высокая базовая скорость с малым коэффициентом и низкая базовая скорость с большим коэффициентом дают ошибки, различающиеся менее чем на процент. Удаление слагаемого повысило точность для всех проверенных видов транспорта (автобуса, трамвая, троллейбуса, метро и пригородных поездов). Тег ``maxspeed`` в OSM задаёт ограничение для автомобилей, а автобусы обслуживают остановки и везут пассажиров в транспортном потоке."
 
 msgid "The limit is still honoured where it binds: a vehicle is not modelled faster than the road allows."
 msgstr "Ограничение по-прежнему учитывается там, где оно действует: транспорт не моделируется быстрее, чем позволяет дорога."
@@ -73,9 +71,7 @@ msgstr ":py:class:`float | None`"
 msgid "Segment length at which the free speed is halfway from ``base_speed_kmh`` to ``long_speed_kmh``, in metres. Set together with ``long_speed_kmh``."
 msgstr "Длина перегона в метрах, при которой свободная скорость проходит половину пути от ``base_speed_kmh`` к ``long_speed_kmh``. Задаётся вместе с ``long_speed_kmh``."
 
-# | msgid "Average passenger waiting time in minutes. It is assigned to
 # directed
-# | ``boarding`` edges built from OSM data."
 msgid "Average passenger waiting time in minutes. It is assigned to directed ``boarding`` edges built from OSM data using the plain mode specification."
 msgstr "Среднее время ожидания пассажира в минутах. Для ориентированных рёбер ``boarding``, построенных по данным OSM, значение берётся из базовой спецификации вида транспорта."
 
@@ -124,14 +120,14 @@ msgstr "Метод оценивает время прохождения по у�
 msgid "For short segments where the vehicle cannot reach cruising speed, a reduced peak speed is assumed and the segment is traversed using an acceleration-deceleration profile without a cruising phase. The peak speed scales as ``sqrt(L / span)`` because under constant acceleration the distance covered grows with the square of the speed reached; the two branches meet continuously at ``L == span``."
 msgstr "Для коротких перегонов, где транспорт не успевает набрать крейсерскую скорость, принимается меньшая пиковая скорость, и перегон проходится с разгоном и торможением без фазы равномерного движения. Пиковая скорость масштабируется как ``sqrt(L / span)``, потому что при постоянном ускорении пройденное расстояние растёт как квадрат достигнутой скорости; обе ветви непрерывно сходятся при ``L == span``."
 
-msgid "Segment length in meters. Must be positive."
+msgid "Segment length in metres. Must be positive."
 msgstr "Длина перегона в метрах. Должна быть положительной."
 
-msgid "Optional road speed limit in meters per minute. If provided, the effective speed will not exceed this value."
+msgid "Optional road speed limit in metres per minute. If provided, the effective speed will not exceed this value."
 msgstr "Необязательное ограничение скорости на дороге в метрах в минуту. Если задано, итоговая скорость его не превышает."
 
-msgid "Lower bound for effective speed (meters per minute), used to avoid unrealistically large travel times on very short segments."
-msgstr "Нижняя граница итоговой скорости (в метрах в минуту), чтобы на очень коротких перегонах не получалось нереалистично большое время."
+msgid "Lower bound for effective speed (metres per minute), used to avoid unrealistically large travel times on short segments."
+msgstr "Нижняя граница итоговой скорости в метрах в минуту. Она позволяет избежать нереалистично большого времени в пути на коротких перегонах."
 
 msgid "Returns"
 msgstr "Результат"

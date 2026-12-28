@@ -32,16 +32,14 @@ msgstr "Чтобы задать отдельные скорости для ма�
 msgid "Inspect a transport specification"
 msgstr "Изучение спецификации вида транспорта"
 
-# | msgid "Each `TransportSpec` stores the speed, acceleration, braking, dwell
-# | and waiting-time parameters of one mode."
-msgid "Each `TransportSpec` stores the speed, acceleration, braking, dwell and waiting-time parameters of a mode or service variant."
+msgid "Each `TransportSpec` stores the speed, acceleration, braking, dwell, and waiting-time parameters of a mode or service variant."
 msgstr "Каждая `TransportSpec` хранит параметры скорости, разгона, торможения, стоянки и ожидания для вида транспорта или варианта сообщения."
 
 msgid "Free speed growing with segment length"
 msgstr "Свободная скорость, растущая с длиной перегона"
 
-msgid "Tram and train also set `long_speed_kmh` and `speed_half_length_m`: their free speed grows with the distance between stops, from `base_speed_kmh` towards `long_speed_kmh`, and is halfway there at `speed_half_length_m`. Long stretches between stops run on tracks built for speed, which one free speed cannot express. Bus, trolleybus and subway keep one free speed for every segment."
-msgstr "Для трамвая и поезда заданы также `long_speed_kmh` и `speed_half_length_m`: их свободная скорость растёт с расстоянием между остановками от `base_speed_kmh` к `long_speed_kmh` и проходит половину пути при `speed_half_length_m`. Длинные перегоны проходят по путям, построенным для скорости, чего одна свободная скорость выразить не может. Автобус, троллейбус и метро сохраняют одну свободную скорость для всех перегонов."
+msgid "Tram and train also set `long_speed_kmh` and `speed_half_length_m`: their free speed grows with the distance between stops, from `base_speed_kmh` towards `long_speed_kmh`, and reaches the midpoint at `speed_half_length_m`. Tracks built for speed allow higher speeds on long segments between stops. Bus, trolleybus, and subway each use one free speed for every segment."
+msgstr "Для трамвая и поезда также заданы `long_speed_kmh` и `speed_half_length_m`. Их свободная скорость растёт с расстоянием между остановками от `base_speed_kmh` в сторону `long_speed_kmh` и при расстоянии `speed_half_length_m` достигает среднего этих двух значений. Пути, рассчитанные на высокую скорость, позволяют развивать её на длинных перегонах между остановками. Для автобуса, троллейбуса и метро свободная скорость каждого вида транспорта одинакова на всех перегонах."
 
 msgid "Create a custom registry"
 msgstr "Создание собственного реестра"
