@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_59dfbc74c280c0b2___init___py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-28 23:33 +0000
+            created at 2027-01-02 14:24 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -603,13 +603,14 @@
     <p class="pln"><span class="n"><a id="t519" href="#t519">519</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t520" href="#t520">520</a></span><span class="t"><span class="str">    Shortcut for :meth:`config.use_pbf &lt;Config.use_pbf&gt;` on the global ``config``; the arguments are the same.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t521" href="#t521">521</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t522" href="#t522">522</a></span><span class="t"><span class="str">    Example:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t523" href="#t523">523</a></span><span class="t"><span class="str">        &gt;&gt;&gt; with use_pbf(osm_id=1114252, region=&quot;northwestern-fed-district&quot;):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t524" href="#t524">524</a></span><span class="t"><span class="str">        ...     graph = get_intermodal_graph(osm_id=1114252)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t525" href="#t525">525</a></span><span class="t"><span class="str">        &gt;&gt;&gt; with use_pbf(&quot;berlin.osm.pbf&quot;):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t526" href="#t526">526</a></span><span class="t"><span class="str">        ...     walk = get_walk_graph(territory=polygon)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t527" href="#t527">527</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t528" href="#t528">528</a></span><span class="t">    <span class="key">return</span> <span class="nam">config</span><span class="op">.</span><span class="nam">use_pbf</span><span class="op">(</span><span class="nam">path</span><span class="op">,</span> <span class="nam">osm_id</span><span class="op">=</span><span class="nam">osm_id</span><span class="op">,</span> <span class="nam">territory</span><span class="op">=</span><span class="nam">territory</span><span class="op">,</span> <span class="nam">region</span><span class="op">=</span><span class="nam">region</span><span class="op">,</span> <span class="op">**</span><span class="nam">download_kwargs</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t522" href="#t522">522</a></span><span class="t"><span class="str">    Examples:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t523" href="#t523">523</a></span><span class="t"><span class="str">        &gt;&gt;&gt; import iduedu</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t524" href="#t524">524</a></span><span class="t"><span class="str">        &gt;&gt;&gt; with iduedu.use_pbf(iduedu.load_example(&quot;osm&quot;)):  # your own file: use_pbf(&quot;berlin.osm.pbf&quot;)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t525" href="#t525">525</a></span><span class="t"><span class="str">        ...     walk = iduedu.get_walk_graph(osm_id=1114252)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t526" href="#t526">526</a></span><span class="t"><span class="str">        &gt;&gt;&gt; len(walk.edges_gdf)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t527" href="#t527">527</a></span><span class="t"><span class="str">        28855</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t528" href="#t528">528</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t529" href="#t529">529</a></span><span class="t">    <span class="key">return</span> <span class="nam">config</span><span class="op">.</span><span class="nam">use_pbf</span><span class="op">(</span><span class="nam">path</span><span class="op">,</span> <span class="nam">osm_id</span><span class="op">=</span><span class="nam">osm_id</span><span class="op">,</span> <span class="nam">territory</span><span class="op">=</span><span class="nam">territory</span><span class="op">,</span> <span class="nam">region</span><span class="op">=</span><span class="nam">region</span><span class="op">,</span> <span class="op">**</span><span class="nam">download_kwargs</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -619,7 +620,7 @@
             <a class="nav" href="z_59dfbc74c280c0b2___init___py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-28 23:33 +0000
+            created at 2027-01-02 14:24 +0000
         </p>
     </div>
 </footer>
