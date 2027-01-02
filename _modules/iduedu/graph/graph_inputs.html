@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iduedu.graph.graph_inputs - IduEdu 3.12.0 documentation</title>
+<link rel="shortcut icon" href="../../../_static/iduedufavicon.svg"/><link rel="index" title="Index" href="../../../genindex.html" /><link rel="search" title="Search" href="../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/_modules/iduedu/graph/graph_inputs.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../index.html">
+      <img class="light-logo" src="../../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../start.html">Getting started</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Building graphs</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="../../../building/sources.html">Data sources</a></li><li><a href="../../../building/features.html">OSM features</a></li><li><a href="../../../building/streets.html">Streets: drive, walk and bike</a></li><li><a href="../../../building/public_transport.html">Public transport from OpenStreetMap</a></li><li><a href="../../../building/gtfs.html">Public transport from GTFS</a></li><li><a href="../../../building/intermodal.html">Intermodal graphs</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Graph model</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../graph/urban_graph.html">The UrbanGraph model</a></li><li><a href="../../../graph/operations.html">Graph operations</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Routing</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../routing/shortest_paths.html">Shortest paths and matrices</a></li><li><a href="../../../routing/point_to_point.html">Routes between two points</a></li><li><a href="../../../routing/timetable.html">Routing by timetable</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Network analysis</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../analysis/statistics.html">Network statistics</a></li><li><a href="../../../analysis/objects.html">Objects around origins</a></li><li><a href="../../../analysis/centrality.html">Centrality</a></li><li><a href="../../../analysis/flows.html">Flow assignment</a></li><li><a href="../../../analysis/realistic_walks.html">Realistic walks</a></li><li><a href="../../../analysis/trips.html">Trips by time of day</a></li><li><a href="../../../analysis/steiner.html">Group Steiner tree</a></li><li><a href="../../../analysis/elevation.html">Elevation</a></li></ul>
+      </li><li class="link"><a href="../../../examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Reference</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../../../api.html">Function index</a></li><li><a href="../../../configuration.html">Configuration</a></li><li><a href="../../../performance.html">Performance</a></li><li><a href="../../../upgrading.html">Upgrading to 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../_modules/iduedu/graph/graph_inputs.html">English</a></li><li><a href="../../../ru/_modules/iduedu/graph/graph_inputs.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../start.html">Getting started</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Building graphs</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/sources.html">Data sources</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/features.html">OSM features</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/streets.html">Streets: drive, walk and bike</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/public_transport.html">Public transport from OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/gtfs.html">Public transport from GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/intermodal.html">Intermodal graphs</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Graph model</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../graph/urban_graph.html">The UrbanGraph model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../graph/operations.html">Graph operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Routing</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/shortest_paths.html">Shortest paths and matrices</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/point_to_point.html">Routes between two points</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/timetable.html">Routing by timetable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Network analysis</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/statistics.html">Network statistics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/objects.html">Objects around origins</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/centrality.html">Centrality</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/flows.html">Flow assignment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/realistic_walks.html">Realistic walks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/trips.html">Trips by time of day</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/steiner.html">Group Steiner tree</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/elevation.html">Elevation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/get_any_graph.html">Build transport graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/street_networks.html">Cycling, all modes in one network, and park and walk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/osm_features.html">Schools, parks, and shops from OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/transit_routes.html">Public transport routes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/urban_graph_basics.html">UrbanGraph basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/graph_operations.html">Graph operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/new_footbridge.html">A new footbridge: before and after</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/network_cleanup.html">Clean up a street network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/connectivity.html">Connectivity diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/objects_and_nearest_nodes.html">Objects, nearest nodes, and graph projection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/shortest_paths.html">Shortest paths and OD matrices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/routing_methods.html">Routes between two points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/timetable_routing.html">Routing by timetable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/network_analysis.html">Network analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/pedestrian_flows.html">Pedestrian flows on streets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/trips_by_hour.html">Trips by hour: walks, cars, and public transport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/steiner_tree.html">Connect places at a low cost: the group Steiner tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/elevation.html">Elevation and cycling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/transport_registry.html">Transport registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/gtfs_public_transport.html">GTFS public transport</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../api.html">Function index</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../configuration.html">Configuration</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../performance.html">Performance</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../upgrading.html">Upgrading to 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">Module code</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">iduedu.graph.graph_inputs</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Source code for iduedu.graph.graph_inputs</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterable</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGeometry</span>
+</span><span data-line="9">
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu._renamed</span><span class="w"> </span><span class="kn">import</span> <span class="n">renamed_parameters</span>
+</span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.layers</span><span class="w"> </span><span class="kn">import</span> <span class="n">edges_on_foot</span><span class="p">,</span> <span class="n">nodes_on_foot</span>
+</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.urban_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">UrbanGraph</span>
+</span><span data-line="13">
+</span><span data-line="14"><span class="c1">#: CRS of bare shapely geometries passed as areas, as in the graph builders' ``territory``.</span>
+</span><span data-line="15"><span class="n">AREA_CRS</span> <span class="o">=</span> <span class="mi">4326</span>
+</span><span data-line="16">
+</span><span data-line="17">
+</span><span data-line="18"><span class="k">def</span><span class="w"> </span><span class="nf">geometries_in_crs</span><span class="p">(</span><span class="n">geometry</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"area"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">:</span>
+</span><span data-line="19"><span class="w">    </span><span class="sd">"""Area geometries as a GeoSeries in ``crs``.</span>
+</span><span data-line="20">
+</span><span data-line="21"><span class="sd">    The rule of every function that takes an area or a clipping polygon, the same as for ``territory`` in the</span>
+</span><span data-line="22"><span class="sd">    graph builders: a bare shapely geometry is in EPSG:4326 (longitude, latitude); a GeoSeries or GeoDataFrame</span>
+</span><span data-line="23"><span class="sd">    carries its own CRS and is reprojected.</span>
+</span><span data-line="24"><span class="sd">    """</span>
+</span><span data-line="25">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geometry</span><span class="p">,</span> <span class="n">BaseGeometry</span><span class="p">):</span>
+</span><span data-line="26">        <span class="n">geometry</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">geometry</span><span class="p">],</span> <span class="n">crs</span><span class="o">=</span><span class="n">AREA_CRS</span><span class="p">)</span>
+</span><span data-line="27">    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geometry</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">):</span>
+</span><span data-line="28">        <span class="n">geometry</span> <span class="o">=</span> <span class="n">geometry</span><span class="o">.</span><span class="n">geometry</span>
+</span><span data-line="29">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geometry</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">):</span>
+</span><span data-line="30">        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+</span><span data-line="31">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be a shapely geometry (EPSG:4326), GeoSeries or GeoDataFrame, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">geometry</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="32">        <span class="p">)</span>
+</span><span data-line="33">    <span class="k">if</span> <span class="n">geometry</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="34">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has no CRS; set it, or pass a shapely geometry in EPSG:4326"</span><span class="p">)</span>
+</span><span data-line="35">    <span class="k">if</span> <span class="n">crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">geometry</span><span class="o">.</span><span class="n">crs</span> <span class="o">!=</span> <span class="n">crs</span><span class="p">:</span>
+</span><span data-line="36">        <span class="n">geometry</span> <span class="o">=</span> <span class="n">geometry</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="37">    <span class="k">return</span> <span class="n">geometry</span>
+</span><span data-line="38">
+</span><span data-line="39">
+</span><span data-line="40"><span class="k">def</span><span class="w"> </span><span class="nf">projected_crs</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">required</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+</span><span data-line="41"><span class="w">    </span><span class="sd">"""CRS of the graph (nodes, then edges, then the graph attribute), rejecting a geographic one.</span>
+</span><span data-line="42">
+</span><span data-line="43"><span class="sd">    ``what`` names the caller in the error; ``required`` also rejects a graph without a CRS.</span>
+</span><span data-line="44"><span class="sd">    """</span>
+</span><span data-line="45">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">UrbanGraph</span><span class="p">):</span>
+</span><span data-line="46">        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"graph must be UrbanGraph, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="47">    <span class="n">crs</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="p">,</span> <span class="s2">"crs"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">urban_graph</span><span class="o">.</span><span class="n">edges_gdf</span><span class="p">,</span> <span class="s2">"crs"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">crs</span>
+</span><span data-line="48">    <span class="k">if</span> <span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">required</span><span class="p">:</span>
+</span><span data-line="49">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> needs a graph with a CRS"</span><span class="p">)</span>
+</span><span data-line="50">    <span class="k">if</span> <span class="n">crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
+</span><span data-line="51">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> needs a projected CRS; reproject the graph first"</span><span class="p">)</span>
+</span><span data-line="52">    <span class="k">return</span> <span class="n">crs</span>
+</span><span data-line="53">
+</span><span data-line="54">
+</span><span data-line="55"><span class="k">def</span><span class="w"> </span><span class="nf">area_in_crs</span><span class="p">(</span><span class="n">geometry</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"area"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseGeometry</span><span class="p">:</span>
+</span><span data-line="56"><span class="w">    </span><span class="sd">"""One area geometry in ``crs`` (see :func:`geometries_in_crs`); several geometries are merged."""</span>
+</span><span data-line="57">    <span class="k">return</span> <span class="n">shapely</span><span class="o">.</span><span class="n">union_all</span><span class="p">(</span><span class="n">geometries_in_crs</span><span class="p">(</span><span class="n">geometry</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="58">
+</span><span data-line="59">
+</span><span data-line="60"><span class="k">def</span><span class="w"> </span><span class="nf">_object_points</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span> <span class="n">gdf</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">:</span>
+</span><span data-line="61"><span class="w">    </span><span class="sd">"""Object representative points in the graph CRS, after checking the input table."""</span>
+</span><span data-line="62">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">):</span>
+</span><span data-line="63">        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"gdf_objects must be GeoDataFrame, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">gdf</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="64">    <span class="k">if</span> <span class="n">gdf</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="65">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"gdf_objects must not be empty"</span><span class="p">)</span>
+</span><span data-line="66">    <span class="k">if</span> <span class="n">gdf</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">has_duplicates</span><span class="p">:</span>
+</span><span data-line="67">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"gdf_objects.index must be unique"</span><span class="p">)</span>
+</span><span data-line="68">    <span class="k">if</span> <span class="n">gdf</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="69">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"gdf_objects must have CRS to calculate </span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="70">    <span class="n">local_crs</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="p">,</span> <span class="s2">"crs"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="71">    <span class="k">if</span> <span class="n">local_crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="72">        <span class="n">local_crs</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">urban_graph</span><span class="o">.</span><span class="n">edges_gdf</span><span class="p">,</span> <span class="s2">"crs"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="73">    <span class="k">if</span> <span class="n">local_crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="74">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"UrbanGraph does not have CRS on nodes_gdf or edges_gdf"</span><span class="p">)</span>
+</span><span data-line="75">    <span class="n">points_geom</span> <span class="o">=</span> <span class="n">gdf</span><span class="o">.</span><span class="n">geometry</span>
+</span><span data-line="76">    <span class="k">if</span> <span class="n">points_geom</span><span class="o">.</span><span class="n">crs</span> <span class="o">!=</span> <span class="n">local_crs</span><span class="p">:</span>
+</span><span data-line="77">        <span class="n">points_geom</span> <span class="o">=</span> <span class="n">points_geom</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span>
+</span><span data-line="78">    <span class="k">return</span> <span class="n">points_geom</span><span class="o">.</span><span class="n">representative_point</span><span class="p">()</span>
+</span><span data-line="79">
+</span><span data-line="80">
+<div class="viewcode-block" id="nearest_edges">
+<a class="viewcode-back" href="../../../api/generated/iduedu.nearest_edges.html#iduedu.nearest_edges">[docs]</a>
+</span><span data-line="81"><span class="nd">@renamed_parameters</span><span class="p">(</span><span class="n">gdf</span><span class="o">=</span><span class="s2">"gdf_objects"</span><span class="p">)</span>
+</span><span data-line="82"><span class="k">def</span><span class="w"> </span><span class="nf">nearest_edges</span><span class="p">(</span>
+</span><span data-line="83">    <span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span>
+</span><span data-line="84">    <span class="n">gdf_objects</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span>
+</span><span data-line="85">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="86">    <span class="n">max_dist</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="87"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="88"><span class="w">    </span><span class="sd">"""Return the nearest graph edge for each input geometry, with the distance and the position along it.</span>
+</span><span data-line="89">
+</span><span data-line="90"><span class="sd">    Objects are matched by their ``representative_point()`` in the graph CRS, as in :func:`nearest_nodes`.</span>
+</span><span data-line="91"><span class="sd">    This does not change the graph; use :func:`project_objects2urban_graph` to insert objects into it.</span>
+</span><span data-line="92">
+</span><span data-line="93"><span class="sd">    Args:</span>
+</span><span data-line="94"><span class="sd">        urban_graph: Graph whose ``edges_gdf`` contains line geometries.</span>
+</span><span data-line="95"><span class="sd">        gdf_objects: GeoDataFrame with geometries to match to graph edges.</span>
+</span><span data-line="96"><span class="sd">        max_dist: Optional search radius in graph CRS units; objects farther from every edge get missing</span>
+</span><span data-line="97"><span class="sd">            values. ``None`` searches without a limit.</span>
+</span><span data-line="98">
+</span><span data-line="99"><span class="sd">    Returns:</span>
+</span><span data-line="100"><span class="sd">        DataFrame indexed like ``gdf_objects`` with columns ``edge`` (label of the edge in ``edges_gdf``), ``u``,</span>
+</span><span data-line="101"><span class="sd">        ``v`` (and ``k`` for multigraphs), ``dist`` (distance from the object to the edge) and ``along``</span>
+</span><span data-line="102"><span class="sd">        (distance from the start of the edge geometry to the closest point on it). When several edges are</span>
+</span><span data-line="103"><span class="sd">        equally near, one of them is returned.</span>
+</span><span data-line="104">
+</span><span data-line="105"><span class="sd">    Raises:</span>
+</span><span data-line="106"><span class="sd">        TypeError: If ``gdf_objects`` is not a GeoDataFrame.</span>
+</span><span data-line="107"><span class="sd">        ValueError: If the graph has no edges or geometries cannot be matched safely.</span>
+</span><span data-line="108">
+</span><span data-line="109"><span class="sd">    See also:</span>
+</span><span data-line="110"><span class="sd">        https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html</span>
+</span><span data-line="111">
+</span><span data-line="112"><span class="sd">    Examples:</span>
+</span><span data-line="113"><span class="sd">        &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="114"><span class="sd">        &gt;&gt;&gt; walk = iduedu.load_example("walk")</span>
+</span><span data-line="115"><span class="sd">        &gt;&gt;&gt; homes = iduedu.load_example("buildings").head(3)</span>
+</span><span data-line="116"><span class="sd">        &gt;&gt;&gt; iduedu.nearest_edges(walk, homes).round(1)</span>
+</span><span data-line="117"><span class="sd">           edge     u      v  k  dist  along</span>
+</span><span data-line="118"><span class="sd">        0  1175   830  19639  0  12.8   12.1</span>
+</span><span data-line="119"><span class="sd">        1  2996  2023   2000  0  39.5  133.4</span>
+</span><span data-line="120"><span class="sd">        2  6177  4201  20224  0   9.5   20.7</span>
+</span><span data-line="121"><span class="sd">    """</span>
+</span><span data-line="122">    <span class="n">edges_gdf</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">edges_gdf</span>
+</span><span data-line="123">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">edges_gdf</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">)</span> <span class="ow">or</span> <span class="n">edges_gdf</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="124">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"graph has no edge geometries to match objects to"</span><span class="p">)</span>
+</span><span data-line="125">    <span class="k">if</span> <span class="n">max_dist</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">max_dist</span><span class="p">)</span> <span class="ow">or</span> <span class="n">max_dist</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">):</span>
+</span><span data-line="126">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"max_dist must be a non-negative number or None"</span><span class="p">)</span>
+</span><span data-line="127">    <span class="n">edges_gdf</span> <span class="o">=</span> <span class="n">edges_on_foot</span><span class="p">(</span><span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="p">,</span> <span class="n">edges_gdf</span><span class="p">)</span>
+</span><span data-line="128">    <span class="n">points_geom</span> <span class="o">=</span> <span class="n">_object_points</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">gdf_objects</span><span class="p">,</span> <span class="s2">"nearest graph edges"</span><span class="p">)</span>
+</span><span data-line="129">
+</span><span data-line="130">    <span class="n">matches</span><span class="p">,</span> <span class="n">distances</span> <span class="o">=</span> <span class="n">edges_gdf</span><span class="o">.</span><span class="n">sindex</span><span class="o">.</span><span class="n">nearest</span><span class="p">(</span>
+</span><span data-line="131">        <span class="n">points_geom</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">return_all</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">max_distance</span><span class="o">=</span><span class="n">max_dist</span><span class="p">,</span> <span class="n">return_distance</span><span class="o">=</span><span class="kc">True</span>
+</span><span data-line="132">    <span class="p">)</span>
+</span><span data-line="133">    <span class="n">object_pos</span><span class="p">,</span> <span class="n">edge_pos</span> <span class="o">=</span> <span class="n">matches</span>
+</span><span data-line="134">    <span class="n">found</span> <span class="o">=</span> <span class="n">edges_gdf</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">edge_pos</span><span class="p">]</span>
+</span><span data-line="135">
+</span><span data-line="136">    <span class="k">def</span><span class="w"> </span><span class="nf">column</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+</span><span data-line="137">        <span class="c1"># Missing rows for objects beyond max_dist; integer ids stay integers (nullable).</span>
+</span><span data-line="138">        <span class="n">series</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">gdf_objects</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">object_pos</span><span class="p">])</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">gdf_objects</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</span><span data-line="139">        <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_integer_dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">dtype</span><span class="p">):</span>
+</span><span data-line="140">            <span class="n">series</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
+</span><span data-line="141">        <span class="k">return</span> <span class="n">series</span>
+</span><span data-line="142">
+</span><span data-line="143">    <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"u"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">]</span> <span class="o">+</span> <span class="p">([</span><span class="s2">"k"</span><span class="p">]</span> <span class="k">if</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">is_multigraph</span> <span class="ow">and</span> <span class="s2">"k"</span> <span class="ow">in</span> <span class="n">edges_gdf</span><span class="o">.</span><span class="n">columns</span> <span class="k">else</span> <span class="p">[])</span>
+</span><span data-line="144">    <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"edge"</span><span class="p">:</span> <span class="n">column</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())},</span> <span class="n">index</span><span class="o">=</span><span class="n">gdf_objects</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</span><span data-line="145">    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+</span><span data-line="146">        <span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">column</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+</span><span data-line="147">    <span class="n">result</span><span class="p">[</span><span class="s2">"dist"</span><span class="p">]</span> <span class="o">=</span> <span class="n">column</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">distances</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+</span><span data-line="148">    <span class="n">result</span><span class="p">[</span><span class="s2">"along"</span><span class="p">]</span> <span class="o">=</span> <span class="n">column</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">line_locate_point</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">points_geom</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">object_pos</span><span class="p">]))</span>
+</span><span data-line="149">    <span class="k">return</span> <span class="n">result</span></div>
+
+</span><span data-line="150">
+</span><span data-line="151">
+<div class="viewcode-block" id="nearest_nodes">
+<a class="viewcode-back" href="../../../api/generated/iduedu.nearest_nodes.html#iduedu.nearest_nodes">[docs]</a>
+</span><span data-line="152"><span class="nd">@renamed_parameters</span><span class="p">(</span><span class="n">gdf</span><span class="o">=</span><span class="s2">"gdf_objects"</span><span class="p">)</span>
+</span><span data-line="153"><span class="k">def</span><span class="w"> </span><span class="nf">nearest_nodes</span><span class="p">(</span>
+</span><span data-line="154">    <span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span>
+</span><span data-line="155">    <span class="n">gdf_objects</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span>
+</span><span data-line="156">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="157">    <span class="n">graph_node_column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"graph_node_id"</span><span class="p">,</span>
+</span><span data-line="158"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+</span><span data-line="159"><span class="w">    </span><span class="sd">"""Return the nearest graph node id for each input geometry.</span>
+</span><span data-line="160">
+</span><span data-line="161"><span class="sd">    In a graph of :func:`get_walk_drive_graph` only walking nodes are matched: driving nodes lie at the same places.</span>
+</span><span data-line="162">
+</span><span data-line="163"><span class="sd">    Args:</span>
+</span><span data-line="164"><span class="sd">        urban_graph: Graph whose ``nodes_gdf`` contains point geometries.</span>
+</span><span data-line="165"><span class="sd">        gdf_objects: GeoDataFrame with geometries to match to graph nodes.</span>
+</span><span data-line="166"><span class="sd">        graph_node_column: Name assigned to the returned ``Series``.</span>
+</span><span data-line="167">
+</span><span data-line="168"><span class="sd">    Returns:</span>
+</span><span data-line="169"><span class="sd">        Series indexed like ``gdf_objects`` with nearest node ids as values.</span>
+</span><span data-line="170">
+</span><span data-line="171"><span class="sd">    Raises:</span>
+</span><span data-line="172"><span class="sd">        TypeError: If ``gdf_objects`` is not a GeoDataFrame.</span>
+</span><span data-line="173"><span class="sd">        ValueError: If graph or object geometries cannot be matched safely.</span>
+</span><span data-line="174">
+</span><span data-line="175"><span class="sd">    See also:</span>
+</span><span data-line="176"><span class="sd">        https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html</span>
+</span><span data-line="177">
+</span><span data-line="178"><span class="sd">    Examples:</span>
+</span><span data-line="179"><span class="sd">        &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="180"><span class="sd">        &gt;&gt;&gt; walk = iduedu.load_example("walk")</span>
+</span><span data-line="181"><span class="sd">        &gt;&gt;&gt; buildings = iduedu.load_example("buildings").head(3)</span>
+</span><span data-line="182"><span class="sd">        &gt;&gt;&gt; matches = iduedu.nearest_nodes(walk, buildings)</span>
+</span><span data-line="183"><span class="sd">        &gt;&gt;&gt; matches.tolist()</span>
+</span><span data-line="184"><span class="sd">        [19639, 2000, 20224]</span>
+</span><span data-line="185"><span class="sd">    """</span>
+</span><span data-line="186">
+</span><span data-line="187">    <span class="n">nodes_gdf</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span>
+</span><span data-line="188">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">nodes_gdf</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">):</span>
+</span><span data-line="189">        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"UrbanGraph nodes_gdf must be GeoDataFrame to calculate nearest graph nodes"</span><span class="p">)</span>
+</span><span data-line="190">    <span class="k">if</span> <span class="n">nodes_gdf</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="191">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"graph is empty"</span><span class="p">)</span>
+</span><span data-line="192">    <span class="k">if</span> <span class="n">nodes_gdf</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">has_duplicates</span><span class="p">:</span>
+</span><span data-line="193">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"graph.nodes_gdf.index must be unique"</span><span class="p">)</span>
+</span><span data-line="194">    <span class="n">nodes_gdf</span> <span class="o">=</span> <span class="n">nodes_on_foot</span><span class="p">(</span><span class="n">nodes_gdf</span><span class="p">)</span>
+</span><span data-line="195">    <span class="n">points_geom</span> <span class="o">=</span> <span class="n">_object_points</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">gdf_objects</span><span class="p">,</span> <span class="s2">"nearest graph nodes"</span><span class="p">)</span>
+</span><span data-line="196">
+</span><span data-line="197">    <span class="n">matches</span> <span class="o">=</span> <span class="n">nodes_gdf</span><span class="o">.</span><span class="n">sindex</span><span class="o">.</span><span class="n">nearest</span><span class="p">(</span><span class="n">points_geom</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">return_all</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="198">    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">matches</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+</span><span data-line="199">    <span class="n">nearest_positions</span> <span class="o">=</span> <span class="n">matches</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">order</span><span class="p">]</span>
+</span><span data-line="200">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">nearest_positions</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">gdf_objects</span><span class="p">):</span>
+</span><span data-line="201">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Could not find nearest graph node for some input geometries"</span><span class="p">)</span>
+</span><span data-line="202">
+</span><span data-line="203">    <span class="n">node_ids</span> <span class="o">=</span> <span class="n">nodes_gdf</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">nearest_positions</span><span class="p">]</span>
+</span><span data-line="204">    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">node_ids</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">gdf_objects</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">graph_node_column</span><span class="p">)</span></div>
+
+</span><span data-line="205">
+</span><span data-line="206">
+</span><span data-line="207"><span class="k">def</span><span class="w"> </span><span class="nf">resolve_graph_nodes_input</span><span class="p">(</span>
+</span><span data-line="208">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="209">    <span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span>
+</span><span data-line="210">    <span class="n">nodes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="211">    <span class="n">gdf</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="212">    <span class="n">graph_node_column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="213">    <span class="n">nodes_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="214">    <span class="n">gdf_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="215"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+</span><span data-line="216"><span class="w">    </span><span class="sd">"""Normalize ``nodes`` or ``gdf`` inputs into graph node ids.</span>
+</span><span data-line="217">
+</span><span data-line="218"><span class="sd">    If ``gdf`` already contains ``graph_node_column``, values are read from</span>
+</span><span data-line="219"><span class="sd">    that column. Otherwise ``gdf`` must be a GeoDataFrame and each geometry is</span>
+</span><span data-line="220"><span class="sd">    matched to the nearest graph node. Plain ``nodes`` input is validated and</span>
+</span><span data-line="221"><span class="sd">    returned as a Series indexed by node ids.</span>
+</span><span data-line="222"><span class="sd">    """</span>
+</span><span data-line="223">
+</span><span data-line="224">    <span class="k">if</span> <span class="n">nodes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">gdf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="225">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pass either </span><span class="si">{</span><span class="n">nodes_name</span><span class="si">}</span><span class="s2"> or </span><span class="si">{</span><span class="n">gdf_name</span><span class="si">}</span><span class="s2">, not both"</span><span class="p">)</span>
+</span><span data-line="226">    <span class="k">if</span> <span class="n">nodes</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">gdf</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="227">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pass </span><span class="si">{</span><span class="n">nodes_name</span><span class="si">}</span><span class="s2"> or </span><span class="si">{</span><span class="n">gdf_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="228">
+</span><span data-line="229">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">UrbanGraph</span><span class="p">):</span>
+</span><span data-line="230">        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"graph must be UrbanGraph, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="231">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="232">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"graph is empty"</span><span class="p">)</span>
+</span><span data-line="233">
+</span><span data-line="234">    <span class="n">graph_node_index</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">index</span>
+</span><span data-line="235">    <span class="k">if</span> <span class="n">graph_node_index</span><span class="o">.</span><span class="n">has_duplicates</span><span class="p">:</span>
+</span><span data-line="236">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"graph.nodes_gdf.index must be unique"</span><span class="p">)</span>
+</span><span data-line="237">
+</span><span data-line="238">    <span class="k">if</span> <span class="n">gdf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="239">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="p">(</span><span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)):</span>
+</span><span data-line="240">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">gdf_name</span><span class="si">}</span><span class="s2"> must be DataFrame or GeoDataFrame, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">gdf</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="241">        <span class="k">if</span> <span class="n">gdf</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="242">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">gdf_name</span><span class="si">}</span><span class="s2"> must not be empty"</span><span class="p">)</span>
+</span><span data-line="243">        <span class="k">if</span> <span class="n">gdf</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">has_duplicates</span><span class="p">:</span>
+</span><span data-line="244">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">gdf_name</span><span class="si">}</span><span class="s2">.index must be unique"</span><span class="p">)</span>
+</span><span data-line="245">        <span class="k">if</span> <span class="n">graph_node_column</span> <span class="ow">in</span> <span class="n">gdf</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+</span><span data-line="246">            <span class="k">if</span> <span class="n">gdf</span><span class="p">[</span><span class="n">graph_node_column</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="247">                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">gdf_name</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">graph_node_column</span><span class="si">!r}</span><span class="s2">] contains NaN"</span><span class="p">)</span>
+</span><span data-line="248">            <span class="n">result</span> <span class="o">=</span> <span class="n">gdf</span><span class="p">[</span><span class="n">graph_node_column</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</span><span data-line="249">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="250">            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">):</span>
+</span><span data-line="251">                <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">gdf_name</span><span class="si">}</span><span class="s2"> has no node column </span><span class="si">{</span><span class="n">graph_node_column</span><span class="si">!r}</span><span class="s2"> and no geometry"</span><span class="p">)</span>
+</span><span data-line="252">            <span class="n">result</span> <span class="o">=</span> <span class="n">nearest_nodes</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">gdf</span><span class="p">,</span> <span class="n">graph_node_column</span><span class="o">=</span><span class="n">graph_node_column</span><span class="p">)</span>
+</span><span data-line="253">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="254">        <span class="c1"># Keep integer arrays in their native representation for large OD inputs.</span>
+</span><span data-line="255">        <span class="n">resolved_nodes</span> <span class="o">=</span> <span class="n">nodes</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">if</span> <span class="n">_integer_node_array</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">graph_node_index</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+</span><span data-line="256">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">resolved_nodes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="257">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">nodes_name</span><span class="si">}</span><span class="s2"> must not be empty"</span><span class="p">)</span>
+</span><span data-line="258">        <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">resolved_nodes</span><span class="p">))</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="259">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">nodes_name</span><span class="si">}</span><span class="s2"> must not contain NaN"</span><span class="p">)</span>
+</span><span data-line="260">        <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">resolved_nodes</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">resolved_nodes</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="n">graph_node_column</span><span class="p">)</span>
+</span><span data-line="261">
+</span><span data-line="262">    <span class="n">values</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+</span><span data-line="263">    <span class="k">if</span> <span class="n">_integer_node_array</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">graph_node_index</span><span class="p">):</span>
+</span><span data-line="264">        <span class="n">missing_nodes</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">graph_node_index</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span data-line="265">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="266">        <span class="n">missing_nodes</span> <span class="o">=</span> <span class="p">[</span><span class="n">node</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">values</span> <span class="k">if</span> <span class="n">node</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">graph_node_index</span><span class="p">]</span>
+</span><span data-line="267">    <span class="k">if</span> <span class="n">missing_nodes</span><span class="p">:</span>
+</span><span data-line="268">        <span class="n">preview</span> <span class="o">=</span> <span class="n">missing_nodes</span><span class="p">[:</span><span class="mi">10</span><span class="p">]</span>
+</span><span data-line="269">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="270">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">nodes_name</span><span class="si">}</span><span class="s2"> contain nodes that are absent in graph: </span><span class="si">{</span><span class="n">preview</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="271">            <span class="o">+</span> <span class="p">(</span><span class="s2">" ..."</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing_nodes</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+</span><span data-line="272">        <span class="p">)</span>
+</span><span data-line="273">
+</span><span data-line="274">    <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="275">
+</span><span data-line="276">
+</span><span data-line="277"><span class="k">def</span><span class="w"> </span><span class="nf">_integer_node_array</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
+</span><span data-line="278">    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">and</span> <span class="n">nodes</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">nodes</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="ow">in</span> <span class="s2">"iu"</span> <span class="ow">and</span> <span class="n">nodes</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">index</span><span class="o">.</span><span class="n">dtype</span>
+</span><span data-line="279">
+</span><span data-line="280">
+</span><span data-line="281"><span class="k">def</span><span class="w"> </span><span class="nf">_positions</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">nodes</span><span class="p">):</span>
+</span><span data-line="282">    <span class="c1"># _prepare_graph aligns adjacency positions with the node index.</span>
+</span><span data-line="283">    <span class="n">index</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">index</span>
+</span><span data-line="284">    <span class="k">if</span> <span class="n">_integer_node_array</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
+</span><span data-line="285">        <span class="n">positions</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+</span><span data-line="286">        <span class="n">missing</span> <span class="o">=</span> <span class="n">nodes</span><span class="p">[</span><span class="n">positions</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span data-line="287">        <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="288">            <span class="k">return</span> <span class="n">positions</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="289">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="290">        <span class="n">nodes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+</span><span data-line="291">        <span class="n">position_of</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">node_to_adjacency_pos</span>
+</span><span data-line="292">        <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">node</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">nodes</span> <span class="k">if</span> <span class="n">node</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">position_of</span><span class="p">]</span>
+</span><span data-line="293">        <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="294">            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">position_of</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+</span><span data-line="295">    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Requested nodes are absent in graph: </span><span class="si">{</span><span class="n">missing</span><span class="p">[:</span><span class="mi">10</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="296">
+</span><span data-line="297">
+</span><span data-line="298"><span class="k">def</span><span class="w"> </span><span class="nf">_targets</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">target_nodes</span><span class="p">):</span>
+</span><span data-line="299">    <span class="k">if</span> <span class="n">target_nodes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="300">        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span> <span class="kc">None</span>
+</span><span data-line="301">    <span class="n">nodes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">target_nodes</span><span class="p">)</span>
+</span><span data-line="302">    <span class="k">if</span> <span class="ow">not</span> <span class="n">nodes</span><span class="p">:</span>
+</span><span data-line="303">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"target_nodes must not be empty; use None for all reachable nodes"</span><span class="p">)</span>
+</span><span data-line="304">    <span class="k">return</span> <span class="n">_positions</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">nodes</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"node"</span><span class="p">)</span>
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

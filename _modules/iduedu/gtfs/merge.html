@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iduedu.gtfs.merge - IduEdu 3.12.0 documentation</title>
+<link rel="shortcut icon" href="../../../_static/iduedufavicon.svg"/><link rel="index" title="Index" href="../../../genindex.html" /><link rel="search" title="Search" href="../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/_modules/iduedu/gtfs/merge.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../index.html">
+      <img class="light-logo" src="../../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../start.html">Getting started</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Building graphs</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="../../../building/sources.html">Data sources</a></li><li><a href="../../../building/features.html">OSM features</a></li><li><a href="../../../building/streets.html">Streets: drive, walk and bike</a></li><li><a href="../../../building/public_transport.html">Public transport from OpenStreetMap</a></li><li><a href="../../../building/gtfs.html">Public transport from GTFS</a></li><li><a href="../../../building/intermodal.html">Intermodal graphs</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Graph model</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../graph/urban_graph.html">The UrbanGraph model</a></li><li><a href="../../../graph/operations.html">Graph operations</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Routing</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../routing/shortest_paths.html">Shortest paths and matrices</a></li><li><a href="../../../routing/point_to_point.html">Routes between two points</a></li><li><a href="../../../routing/timetable.html">Routing by timetable</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Network analysis</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../analysis/statistics.html">Network statistics</a></li><li><a href="../../../analysis/objects.html">Objects around origins</a></li><li><a href="../../../analysis/centrality.html">Centrality</a></li><li><a href="../../../analysis/flows.html">Flow assignment</a></li><li><a href="../../../analysis/realistic_walks.html">Realistic walks</a></li><li><a href="../../../analysis/trips.html">Trips by time of day</a></li><li><a href="../../../analysis/steiner.html">Group Steiner tree</a></li><li><a href="../../../analysis/elevation.html">Elevation</a></li></ul>
+      </li><li class="link"><a href="../../../examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Reference</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../../../api.html">Function index</a></li><li><a href="../../../configuration.html">Configuration</a></li><li><a href="../../../performance.html">Performance</a></li><li><a href="../../../upgrading.html">Upgrading to 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../_modules/iduedu/gtfs/merge.html">English</a></li><li><a href="../../../ru/_modules/iduedu/gtfs/merge.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../start.html">Getting started</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Building graphs</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/sources.html">Data sources</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/features.html">OSM features</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/streets.html">Streets: drive, walk and bike</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/public_transport.html">Public transport from OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/gtfs.html">Public transport from GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/intermodal.html">Intermodal graphs</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Graph model</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../graph/urban_graph.html">The UrbanGraph model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../graph/operations.html">Graph operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Routing</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/shortest_paths.html">Shortest paths and matrices</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/point_to_point.html">Routes between two points</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/timetable.html">Routing by timetable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Network analysis</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/statistics.html">Network statistics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/objects.html">Objects around origins</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/centrality.html">Centrality</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/flows.html">Flow assignment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/realistic_walks.html">Realistic walks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/trips.html">Trips by time of day</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/steiner.html">Group Steiner tree</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/elevation.html">Elevation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/get_any_graph.html">Build transport graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/street_networks.html">Cycling, all modes in one network, and park and walk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/osm_features.html">Schools, parks, and shops from OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/transit_routes.html">Public transport routes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/urban_graph_basics.html">UrbanGraph basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/graph_operations.html">Graph operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/new_footbridge.html">A new footbridge: before and after</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/network_cleanup.html">Clean up a street network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/connectivity.html">Connectivity diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/objects_and_nearest_nodes.html">Objects, nearest nodes, and graph projection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/shortest_paths.html">Shortest paths and OD matrices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/routing_methods.html">Routes between two points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/timetable_routing.html">Routing by timetable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/network_analysis.html">Network analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/pedestrian_flows.html">Pedestrian flows on streets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/trips_by_hour.html">Trips by hour: walks, cars, and public transport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/steiner_tree.html">Connect places at a low cost: the group Steiner tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/elevation.html">Elevation and cycling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/transport_registry.html">Transport registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/gtfs_public_transport.html">GTFS public transport</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../api.html">Function index</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../configuration.html">Configuration</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../performance.html">Performance</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../upgrading.html">Upgrading to 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">Module code</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">iduedu.gtfs.merge</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Source code for iduedu.gtfs.merge</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">cKDTree</span>
+</span><span data-line="9">
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+</span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">estimate_crs_for_bounds</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">.reader</span><span class="w"> </span><span class="kn">import</span> <span class="n">GTFSFeed</span><span class="p">,</span> <span class="n">read_gtfs_feed</span>
+</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">.validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_gtfs_feed</span>
+</span><span data-line="15">
+</span><span data-line="16"><span class="n">logger</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">logger</span>
+</span><span data-line="17">
+</span><span data-line="18"><span class="c1">#: Column groups sharing one identifier space, as ``table -&gt; columns``. Both the</span>
+</span><span data-line="19"><span class="c1">#: definition and every reference are listed, because they must be rewritten</span>
+</span><span data-line="20"><span class="c1">#: together or the feed stops validating.</span>
+</span><span data-line="21">
+</span><span data-line="22"><span class="n">ID_COLUMNS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="23">    <span class="s2">"agency_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"agency"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"agency_id"</span><span class="p">,),</span> <span class="s2">"routes"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"agency_id"</span><span class="p">,)},</span>
+</span><span data-line="24">    <span class="s2">"stop_id"</span><span class="p">:</span> <span class="p">{</span>
+</span><span data-line="25">        <span class="s2">"stops"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"stop_id"</span><span class="p">,</span> <span class="s2">"parent_station"</span><span class="p">),</span>
+</span><span data-line="26">        <span class="s2">"stop_times"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"stop_id"</span><span class="p">,),</span>
+</span><span data-line="27">        <span class="s2">"pathways"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"from_stop_id"</span><span class="p">,</span> <span class="s2">"to_stop_id"</span><span class="p">),</span>
+</span><span data-line="28">    <span class="p">},</span>
+</span><span data-line="29">    <span class="s2">"route_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"routes"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"route_id"</span><span class="p">,),</span> <span class="s2">"trips"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"route_id"</span><span class="p">,)},</span>
+</span><span data-line="30">    <span class="s2">"trip_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"trips"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"trip_id"</span><span class="p">,),</span> <span class="s2">"stop_times"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"trip_id"</span><span class="p">,),</span> <span class="s2">"frequencies"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"trip_id"</span><span class="p">,)},</span>
+</span><span data-line="31">    <span class="s2">"service_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"trips"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"service_id"</span><span class="p">,),</span> <span class="s2">"calendar"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"service_id"</span><span class="p">,),</span> <span class="s2">"calendar_dates"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"service_id"</span><span class="p">,)},</span>
+</span><span data-line="32">    <span class="s2">"shape_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"shapes"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"shape_id"</span><span class="p">,),</span> <span class="s2">"trips"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"shape_id"</span><span class="p">,)},</span>
+</span><span data-line="33">    <span class="s2">"block_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"trips"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"block_id"</span><span class="p">,)},</span>
+</span><span data-line="34">    <span class="s2">"zone_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"stops"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"zone_id"</span><span class="p">,)},</span>
+</span><span data-line="35">    <span class="s2">"level_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"levels"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"level_id"</span><span class="p">,),</span> <span class="s2">"stops"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"level_id"</span><span class="p">,)},</span>
+</span><span data-line="36">    <span class="s2">"pathway_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"pathways"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pathway_id"</span><span class="p">,)},</span>
+</span><span data-line="37"><span class="p">}</span>
+</span><span data-line="38">
+</span><span data-line="39"><span class="c1">#: ``location_type`` values that denote a place a vehicle actually calls at.</span>
+</span><span data-line="40"><span class="c1">#: Stations, entrances, generic nodes and boarding areas are structure rather</span>
+</span><span data-line="41"><span class="c1">#: than service and are never fused by coordinate.</span>
+</span><span data-line="42"><span class="n">_STOP_LOCATION_TYPES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">}</span>
+</span><span data-line="43">
+</span><span data-line="44">
+</span><span data-line="45"><span class="k">def</span><span class="w"> </span><span class="nf">_feed_prefix</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="46"><span class="w">    </span><span class="sd">"""A short, stable name for a source, used to qualify its identifiers."""</span>
+</span><span data-line="47">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">GTFSFeed</span><span class="p">):</span>
+</span><span data-line="48">        <span class="n">source</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">source</span>
+</span><span data-line="49">    <span class="n">stem</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">source</span><span class="p">))</span><span class="o">.</span><span class="n">stem</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+</span><span data-line="50">    <span class="k">return</span> <span class="n">stem</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"feed</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="51">
+</span><span data-line="52">
+</span><span data-line="53"><span class="k">def</span><span class="w"> </span><span class="nf">_unique_prefixes</span><span class="p">(</span><span class="n">sources</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="54"><span class="w">    </span><span class="sd">"""One prefix per source, disambiguated when two sources share a name."""</span>
+</span><span data-line="55">    <span class="n">seen</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="56">    <span class="n">prefixes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="57">    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">source</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sources</span><span class="p">):</span>
+</span><span data-line="58">        <span class="n">base</span> <span class="o">=</span> <span class="n">_feed_prefix</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+</span><span data-line="59">        <span class="n">count</span> <span class="o">=</span> <span class="n">seen</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="60">        <span class="n">seen</span><span class="p">[</span><span class="n">base</span><span class="p">]</span> <span class="o">=</span> <span class="n">count</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="61">        <span class="n">prefixes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">base</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}{</span><span class="n">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="62">    <span class="k">return</span> <span class="n">prefixes</span>
+</span><span data-line="63">
+</span><span data-line="64">
+</span><span data-line="65"><span class="k">def</span><span class="w"> </span><span class="nf">_prefix_frame</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="66"><span class="w">    </span><span class="sd">"""Qualify the given columns with ``prefix``, leaving blanks blank.</span>
+</span><span data-line="67">
+</span><span data-line="68"><span class="sd">    An empty ``parent_station`` means "this stop has no parent"; turning it into</span>
+</span><span data-line="69"><span class="sd">    ``"nyct_subway:"`` would invent one, and the reference would not resolve.</span>
+</span><span data-line="70"><span class="sd">    """</span>
+</span><span data-line="71">    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+</span><span data-line="72">        <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+</span><span data-line="73">            <span class="k">continue</span>
+</span><span data-line="74">        <span class="n">values</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+</span><span data-line="75">        <span class="n">filled</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">len</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span>
+</span><span data-line="76">        <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">filled</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">":"</span> <span class="o">+</span> <span class="n">values</span><span class="p">[</span><span class="n">filled</span><span class="p">]</span>
+</span><span data-line="77">    <span class="k">return</span> <span class="n">frame</span>
+</span><span data-line="78">
+</span><span data-line="79">
+</span><span data-line="80"><span class="k">def</span><span class="w"> </span><span class="nf">_apply_prefix</span><span class="p">(</span><span class="n">feed</span><span class="p">:</span> <span class="n">GTFSFeed</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
+</span><span data-line="81">    <span class="n">tables</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">feed</span><span class="o">.</span><span class="n">tables</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</span><span data-line="82">    <span class="k">for</span> <span class="n">spaces</span> <span class="ow">in</span> <span class="n">ID_COLUMNS</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+</span><span data-line="83">        <span class="k">for</span> <span class="n">table</span><span class="p">,</span> <span class="n">columns</span> <span class="ow">in</span> <span class="n">spaces</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="84">            <span class="k">if</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">tables</span><span class="p">:</span>
+</span><span data-line="85">                <span class="n">tables</span><span class="p">[</span><span class="n">table</span><span class="p">]</span> <span class="o">=</span> <span class="n">_prefix_frame</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="n">table</span><span class="p">],</span> <span class="n">columns</span><span class="p">,</span> <span class="n">prefix</span><span class="p">)</span>
+</span><span data-line="86">    <span class="k">return</span> <span class="n">tables</span>
+</span><span data-line="87">
+</span><span data-line="88">
+</span><span data-line="89"><span class="k">def</span><span class="w"> </span><span class="nf">_concat</span><span class="p">(</span><span class="n">parts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
+</span><span data-line="90"><span class="w">    </span><span class="sd">"""Stack the tables of every source, unioning columns.</span>
+</span><span data-line="91">
+</span><span data-line="92"><span class="sd">    Feeds differ in which optional columns they carry, and a column absent from</span>
+</span><span data-line="93"><span class="sd">    one source must read as empty there rather than as NaN: every value in a</span>
+</span><span data-line="94"><span class="sd">    GTFSFeed is a string.</span>
+</span><span data-line="95"><span class="sd">    """</span>
+</span><span data-line="96">    <span class="n">names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="97">    <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">:</span>
+</span><span data-line="98">        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">part</span><span class="p">:</span>
+</span><span data-line="99">            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+</span><span data-line="100">                <span class="n">names</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="101">
+</span><span data-line="102">    <span class="n">merged</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="103">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+</span><span data-line="104">        <span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">part</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">part</span><span class="p">]</span>
+</span><span data-line="105">        <span class="n">columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="106">        <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
+</span><span data-line="107">            <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+</span><span data-line="108">                <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+</span><span data-line="109">                    <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">column</span><span class="p">)</span>
+</span><span data-line="110">        <span class="n">aligned</span> <span class="o">=</span> <span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>
+</span><span data-line="111">        <span class="n">merged</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">aligned</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="112">    <span class="k">return</span> <span class="n">merged</span>
+</span><span data-line="113">
+</span><span data-line="114">
+</span><span data-line="115"><span class="k">def</span><span class="w"> </span><span class="nf">_stop_points</span><span class="p">(</span><span class="n">stops</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="116"><span class="w">    </span><span class="sd">"""Stop rows that carry usable coordinates, with numeric lat/lon attached."""</span>
+</span><span data-line="117">    <span class="n">frame</span> <span class="o">=</span> <span class="n">stops</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</span><span data-line="118">    <span class="n">frame</span><span class="p">[</span><span class="s2">"_lat"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stop_lat"</span><span class="p">),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+</span><span data-line="119">    <span class="n">frame</span><span class="p">[</span><span class="s2">"_lon"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stop_lon"</span><span class="p">),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+</span><span data-line="120">    <span class="n">eligible</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"_lat"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"_lon"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+</span><span data-line="121">    <span class="k">if</span> <span class="s2">"location_type"</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+</span><span data-line="122">        <span class="n">eligible</span> <span class="o">&amp;=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"location_type"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">_STOP_LOCATION_TYPES</span><span class="p">)</span>
+</span><span data-line="123">    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">eligible</span><span class="p">]</span>
+</span><span data-line="124">
+</span><span data-line="125">
+</span><span data-line="126"><span class="k">def</span><span class="w"> </span><span class="nf">_stop_merge_map</span><span class="p">(</span>
+</span><span data-line="127">    <span class="n">stops</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefixes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="128"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="129"><span class="w">    </span><span class="sd">"""Map every fused stop_id onto the representative that survives.</span>
+</span><span data-line="130">
+</span><span data-line="131"><span class="sd">    The intent is the one the OSM public-transport builder applies to platforms</span>
+</span><span data-line="132"><span class="sd">    -- points close enough together are one place -- but not its mechanism. That</span>
+</span><span data-line="133"><span class="sd">    builder snaps to a one-metre grid, which is adequate when the coordinates</span>
+</span><span data-line="134"><span class="sd">    come from a single survey and platforms all but coincide. Across agencies the</span>
+</span><span data-line="135"><span class="sd">    same kerb is published tens of metres apart, and at that tolerance a grid</span>
+</span><span data-line="136"><span class="sd">    stops describing distance: whether two stops fuse would depend on where the</span>
+</span><span data-line="137"><span class="sd">    cell boundary happens to fall rather than on how far apart they are.</span>
+</span><span data-line="138">
+</span><span data-line="139"><span class="sd">    So the rule here is an explicit radius, assigned greedily in ``stop_id``</span>
+</span><span data-line="140"><span class="sd">    order: each stop either joins the first representative within ``tolerance``</span>
+</span><span data-line="141"><span class="sd">    or becomes one itself. Two properties follow, and both matter. Every fused</span>
+</span><span data-line="142"><span class="sd">    stop really is within the tolerance of the stop it was fused into. And the</span>
+</span><span data-line="143"><span class="sd">    result cannot chain -- under a transitive rule a line of stops each just</span>
+</span><span data-line="144"><span class="sd">    inside the tolerance of its neighbour would collapse end to end, however long</span>
+</span><span data-line="145"><span class="sd">    the line.</span>
+</span><span data-line="146">
+</span><span data-line="147"><span class="sd">    With ``prefixes``, a stop only ever joins a representative from another</span>
+</span><span data-line="148"><span class="sd">    source: two platforms one feed publishes side by side are that feed's own</span>
+</span><span data-line="149"><span class="sd">    decision and are never fused.</span>
+</span><span data-line="150"><span class="sd">    """</span>
+</span><span data-line="151">    <span class="n">points</span> <span class="o">=</span> <span class="n">_stop_points</span><span class="p">(</span><span class="n">stops</span><span class="p">)</span>
+</span><span data-line="152">    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="153">        <span class="k">return</span> <span class="p">{}</span>
+</span><span data-line="154">
+</span><span data-line="155">    <span class="n">target</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="156">        <span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="157">        <span class="k">if</span> <span class="n">crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span data-line="158">        <span class="k">else</span> <span class="n">estimate_crs_for_bounds</span><span class="p">(</span>
+</span><span data-line="159">            <span class="nb">float</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"_lon"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span>
+</span><span data-line="160">            <span class="nb">float</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"_lat"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span>
+</span><span data-line="161">            <span class="nb">float</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"_lon"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span>
+</span><span data-line="162">            <span class="nb">float</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"_lat"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span>
+</span><span data-line="163">        <span class="p">)</span>
+</span><span data-line="164">    <span class="p">)</span>
+</span><span data-line="165">    <span class="k">if</span> <span class="ow">not</span> <span class="n">target</span><span class="o">.</span><span class="n">is_projected</span><span class="p">:</span>
+</span><span data-line="166">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"merge_stops_within needs a projected CRS in metres, got </span><span class="si">{</span><span class="n">target</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="167">
+</span><span data-line="168">    <span class="n">projected</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">(</span><span class="n">gpd</span><span class="o">.</span><span class="n">points_from_xy</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"_lon"</span><span class="p">],</span> <span class="n">points</span><span class="p">[</span><span class="s2">"_lat"</span><span class="p">]),</span> <span class="n">crs</span><span class="o">=</span><span class="s2">"EPSG:4326"</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+</span><span data-line="169">
+</span><span data-line="170">    <span class="c1"># Sorting makes the surviving identifier a property of the data rather than</span>
+</span><span data-line="171">    <span class="c1"># of the order the feeds happened to be passed in.</span>
+</span><span data-line="172">    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"stop_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+</span><span data-line="173">    <span class="n">stop_ids</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="s2">"stop_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">order</span><span class="p">]</span>
+</span><span data-line="174">    <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">projected</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">order</span><span class="p">],</span> <span class="n">projected</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">order</span><span class="p">]])</span>
+</span><span data-line="175">
+</span><span data-line="176">    <span class="n">sources</span> <span class="o">=</span> <span class="n">_sources_of</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">stop_ids</span><span class="p">),</span> <span class="n">prefixes</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">if</span> <span class="n">prefixes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="177">
+</span><span data-line="178">    <span class="n">tree</span> <span class="o">=</span> <span class="n">cKDTree</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
+</span><span data-line="179">    <span class="n">assigned</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">stop_ids</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"int64"</span><span class="p">)</span>
+</span><span data-line="180">    <span class="n">mapping</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="181">    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">stop_ids</span><span class="p">)):</span>
+</span><span data-line="182">        <span class="k">if</span> <span class="n">assigned</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="183">            <span class="k">continue</span>
+</span><span data-line="184">        <span class="n">assigned</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">index</span>
+</span><span data-line="185">        <span class="k">for</span> <span class="n">neighbour</span> <span class="ow">in</span> <span class="n">tree</span><span class="o">.</span><span class="n">query_ball_point</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="n">index</span><span class="p">],</span> <span class="n">tolerance</span><span class="p">):</span>
+</span><span data-line="186">            <span class="k">if</span> <span class="n">sources</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">sources</span><span class="p">[</span><span class="n">neighbour</span><span class="p">]</span> <span class="o">==</span> <span class="n">sources</span><span class="p">[</span><span class="n">index</span><span class="p">]:</span>
+</span><span data-line="187">                <span class="k">continue</span>
+</span><span data-line="188">            <span class="k">if</span> <span class="n">assigned</span><span class="p">[</span><span class="n">neighbour</span><span class="p">]</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="189">                <span class="n">assigned</span><span class="p">[</span><span class="n">neighbour</span><span class="p">]</span> <span class="o">=</span> <span class="n">index</span>
+</span><span data-line="190">                <span class="n">mapping</span><span class="p">[</span><span class="n">stop_ids</span><span class="p">[</span><span class="n">neighbour</span><span class="p">]]</span> <span class="o">=</span> <span class="n">stop_ids</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+</span><span data-line="191">    <span class="k">return</span> <span class="n">mapping</span>
+</span><span data-line="192">
+</span><span data-line="193">
+</span><span data-line="194"><span class="k">def</span><span class="w"> </span><span class="nf">_sources_of</span><span class="p">(</span><span class="n">identifiers</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">prefixes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+</span><span data-line="195"><span class="w">    </span><span class="sd">"""The source prefix each qualified identifier carries ('' when none matches).</span>
+</span><span data-line="196">
+</span><span data-line="197"><span class="sd">    Longest prefix first, so a source named ``bus`` does not claim ``bus_night:7``.</span>
+</span><span data-line="198"><span class="sd">    """</span>
+</span><span data-line="199">    <span class="n">values</span> <span class="o">=</span> <span class="n">identifiers</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+</span><span data-line="200">    <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">values</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
+</span><span data-line="201">    <span class="k">for</span> <span class="n">prefix</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">prefixes</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="nb">len</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+</span><span data-line="202">        <span class="n">hit</span> <span class="o">=</span> <span class="p">(</span><span class="n">result</span> <span class="o">==</span> <span class="s2">""</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">values</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">":"</span><span class="p">)</span>
+</span><span data-line="203">        <span class="n">result</span><span class="p">[</span><span class="n">hit</span><span class="p">]</span> <span class="o">=</span> <span class="n">prefix</span>
+</span><span data-line="204">    <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="205">
+</span><span data-line="206">
+</span><span data-line="207"><span class="k">def</span><span class="w"> </span><span class="nf">_seconds_text</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+</span><span data-line="208"><span class="w">    </span><span class="sd">"""GTFS times (hours may exceed 24) as whole seconds in text: 8:05:00 equals 08:05:00."""</span>
+</span><span data-line="209">    <span class="n">parts</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="210">    <span class="k">if</span> <span class="n">parts</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+</span><span data-line="211">        <span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+</span><span data-line="212">    <span class="n">numbers</span> <span class="o">=</span> <span class="n">parts</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+</span><span data-line="213">    <span class="n">seconds</span> <span class="o">=</span> <span class="n">numbers</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3600</span> <span class="o">+</span> <span class="n">numbers</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">+</span> <span class="n">numbers</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span>
+</span><span data-line="214">    <span class="k">return</span> <span class="n">seconds</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)))</span>
+</span><span data-line="215">
+</span><span data-line="216">
+</span><span data-line="217"><span class="k">def</span><span class="w"> </span><span class="nf">_trip_signatures</span><span class="p">(</span><span class="n">tables</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+</span><span data-line="218"><span class="w">    </span><span class="sd">"""trip_id -&gt; what the trip does on the ground: mode, platforms, times, rules, headways."""</span>
+</span><span data-line="219">    <span class="n">trips</span><span class="p">,</span> <span class="n">stop_times</span> <span class="o">=</span> <span class="n">tables</span><span class="p">[</span><span class="s2">"trips"</span><span class="p">],</span> <span class="n">tables</span><span class="p">[</span><span class="s2">"stop_times"</span><span class="p">]</span>
+</span><span data-line="220">    <span class="n">ordered</span> <span class="o">=</span> <span class="n">stop_times</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">_seq</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">stop_times</span><span class="p">[</span><span class="s2">"stop_sequence"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">))</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
+</span><span data-line="221">        <span class="p">[</span><span class="s2">"trip_id"</span><span class="p">,</span> <span class="s2">"_seq"</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span>
+</span><span data-line="222">    <span class="p">)</span>
+</span><span data-line="223">    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"stop_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)]</span>
+</span><span data-line="224">    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"arrival_time"</span><span class="p">,</span> <span class="s2">"departure_time"</span><span class="p">):</span>
+</span><span data-line="225">        <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_seconds_text</span><span class="p">(</span><span class="n">ordered</span><span class="p">[</span><span class="n">column</span><span class="p">])</span> <span class="k">if</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">ordered</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">ordered</span><span class="o">.</span><span class="n">index</span><span class="p">))</span>
+</span><span data-line="226">    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"pickup_type"</span><span class="p">,</span> <span class="s2">"drop_off_type"</span><span class="p">):</span>
+</span><span data-line="227">        <span class="c1"># blank means 0, regular service (GTFS reference)</span>
+</span><span data-line="228">        <span class="n">values</span> <span class="o">=</span> <span class="n">ordered</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">ordered</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span data-line="229">        <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">ordered</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">))</span>
+</span><span data-line="230">    <span class="n">tokens</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="231">    <span class="n">signature</span> <span class="o">=</span> <span class="n">tokens</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="s2">";"</span><span class="o">.</span><span class="n">join</span><span class="p">)</span>
+</span><span data-line="232">
+</span><span data-line="233">    <span class="n">frequencies</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"frequencies"</span><span class="p">)</span>
+</span><span data-line="234">    <span class="k">if</span> <span class="n">frequencies</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">frequencies</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="235">        <span class="n">rows</span> <span class="o">=</span> <span class="n">frequencies</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"trip_id"</span><span class="p">,</span> <span class="s2">"start_time"</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+</span><span data-line="236">        <span class="n">headways</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="237">            <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+</span><span data-line="238">                <span class="p">[</span><span class="n">_seconds_text</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"start_time"</span><span class="p">]),</span> <span class="n">_seconds_text</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"end_time"</span><span class="p">]),</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"headway_secs"</span><span class="p">]],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+</span><span data-line="239">            <span class="p">)</span>
+</span><span data-line="240">            <span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+</span><span data-line="241">            <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="242">            <span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="243">            <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="s2">";"</span><span class="o">.</span><span class="n">join</span><span class="p">)</span>
+</span><span data-line="244">        <span class="p">)</span>
+</span><span data-line="245">        <span class="n">signature</span> <span class="o">=</span> <span class="n">signature</span> <span class="o">+</span> <span class="s2">"#"</span> <span class="o">+</span> <span class="n">signature</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">headways</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+</span><span data-line="246">
+</span><span data-line="247">    <span class="n">keyed</span> <span class="o">=</span> <span class="n">trips</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+</span><span data-line="248">    <span class="n">mode</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">trips</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</span><span data-line="249">    <span class="n">routes</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"routes"</span><span class="p">)</span>
+</span><span data-line="250">    <span class="k">if</span> <span class="n">routes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"route_type"</span> <span class="ow">in</span> <span class="n">routes</span><span class="p">:</span>
+</span><span data-line="251">        <span class="n">mode</span> <span class="o">=</span> <span class="n">trips</span><span class="p">[</span><span class="s2">"route_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">routes</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">routes</span><span class="p">[</span><span class="s2">"route_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))[</span><span class="s2">"route_type"</span><span class="p">])</span>
+</span><span data-line="252">    <span class="n">joined</span> <span class="o">=</span> <span class="n">mode</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"@"</span> <span class="o">+</span> <span class="n">keyed</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">signature</span><span class="p">)</span>
+</span><span data-line="253">    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">joined</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">index</span><span class="o">=</span><span class="n">keyed</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+</span><span data-line="254">
+</span><span data-line="255">
+</span><span data-line="256"><span class="k">def</span><span class="w"> </span><span class="nf">_drop_duplicate_trips</span><span class="p">(</span><span class="n">tables</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">],</span> <span class="n">prefixes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span data-line="257"><span class="w">    </span><span class="sd">"""Drop trips another source already publishes identically; return how many."""</span>
+</span><span data-line="258">    <span class="k">if</span> <span class="s2">"trips"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tables</span> <span class="ow">or</span> <span class="s2">"stop_times"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tables</span><span class="p">:</span>
+</span><span data-line="259">        <span class="k">return</span> <span class="mi">0</span>
+</span><span data-line="260">    <span class="n">signatures</span> <span class="o">=</span> <span class="n">_trip_signatures</span><span class="p">(</span><span class="n">tables</span><span class="p">)</span>
+</span><span data-line="261">    <span class="k">if</span> <span class="n">signatures</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="262">        <span class="k">return</span> <span class="mi">0</span>
+</span><span data-line="263">    <span class="n">sources</span> <span class="o">=</span> <span class="n">_sources_of</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">signatures</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">signatures</span><span class="o">.</span><span class="n">index</span><span class="p">),</span> <span class="n">prefixes</span><span class="p">)</span>
+</span><span data-line="264">    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"signature"</span><span class="p">:</span> <span class="n">signatures</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="n">sources</span><span class="p">})</span>
+</span><span data-line="265">    <span class="c1"># The source that sorts first keeps each timetable; later sources' identical</span>
+</span><span data-line="266">    <span class="c1"># trips are copies. Trips are never compared within one source: a feed listing</span>
+</span><span data-line="267">    <span class="c1"># one run under two services means two calendars.</span>
+</span><span data-line="268">    <span class="n">keeper</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"signature"</span><span class="p">)[</span><span class="s2">"source"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"min"</span><span class="p">)</span>
+</span><span data-line="269">    <span class="n">drop</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">keeper</span><span class="p">])</span>
+</span><span data-line="270">    <span class="k">if</span> <span class="ow">not</span> <span class="n">drop</span><span class="p">:</span>
+</span><span data-line="271">        <span class="k">return</span> <span class="mi">0</span>
+</span><span data-line="272">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"trips"</span><span class="p">,</span> <span class="s2">"stop_times"</span><span class="p">,</span> <span class="s2">"frequencies"</span><span class="p">):</span>
+</span><span data-line="273">        <span class="n">table</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="274">        <span class="k">if</span> <span class="n">table</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"trip_id"</span> <span class="ow">in</span> <span class="n">table</span><span class="p">:</span>
+</span><span data-line="275">            <span class="n">tables</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">table</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">drop</span><span class="p">)]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="276">    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">drop</span><span class="p">)</span>
+</span><span data-line="277">
+</span><span data-line="278">
+<div class="viewcode-block" id="deduplicate_across_feeds">
+<a class="viewcode-back" href="../../../api/generated/iduedu.deduplicate_across_feeds.html#iduedu.deduplicate_across_feeds">[docs]</a>
+</span><span data-line="279"><span class="k">def</span><span class="w"> </span><span class="nf">deduplicate_across_feeds</span><span class="p">(</span>
+</span><span data-line="280">    <span class="n">tables</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">],</span>
+</span><span data-line="281">    <span class="n">prefixes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+</span><span data-line="282">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="283">    <span class="n">platform_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+</span><span data-line="284">    <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="285"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+</span><span data-line="286"><span class="w">    </span><span class="sd">"""Deduplicate platforms and trips published by multiple feeds. Edits ``tables`` in place.</span>
+</span><span data-line="287">
+</span><span data-line="288"><span class="sd">    Catalogues overlap: two versions of one feed, a national feed and a city feed</span>
+</span><span data-line="289"><span class="sd">    of the same operator, a mirror and its original. Merged with qualified</span>
+</span><span data-line="290"><span class="sd">    identifiers, the copies never collide -- they sit side by side, and the graph</span>
+</span><span data-line="291"><span class="sd">    gets two patterns where the city runs one. Two rules remove them, both narrow</span>
+</span><span data-line="292"><span class="sd">    on purpose, because a wrong merge is worse than a leftover duplicate:</span>
+</span><span data-line="293">
+</span><span data-line="294"><span class="sd">    * **Platforms** -- ``stops`` rows with ``location_type`` 0 or empty, where</span>
+</span><span data-line="295"><span class="sd">      passengers board; the graph builder makes them ``platform`` nodes, while the</span>
+</span><span data-line="296"><span class="sd">      vehicle's stopping place is a separate node per pattern and is not touched.</span>
+</span><span data-line="297"><span class="sd">      Platforms of *different* sources within ``platform_tolerance`` metres are one</span>
+</span><span data-line="298"><span class="sd">      platform. The default of 0.5 m is based on measurements. Across 125 703 platforms of cities</span>
+</span><span data-line="299"><span class="sd">      merged from several feeds, 63% had another source's platform within 0.5 m</span>
+</span><span data-line="300"><span class="sd">      (the same coordinate republished), while distinct platforms of one feed</span>
+</span><span data-line="301"><span class="sd">      already occur 1-3 m apart. Stations, entrances, generic nodes and boarding</span>
+</span><span data-line="302"><span class="sd">      areas are never fused. Platforms from the same source remain separate.</span>
+</span><span data-line="303"><span class="sd">    * **Trips** -- after that, a trip of one source is a copy of a trip of another</span>
+</span><span data-line="304"><span class="sd">      when both run the same ``route_type`` through the same platforms with the</span>
+</span><span data-line="305"><span class="sd">      same arrival and departure times (in seconds), pickup and drop-off rules and,</span>
+</span><span data-line="306"><span class="sd">      for frequency-based trips, the same headways. The source that sorts first</span>
+</span><span data-line="307"><span class="sd">      keeps it.</span>
+</span><span data-line="308">
+</span><span data-line="309"><span class="sd">    Args:</span>
+</span><span data-line="310"><span class="sd">        tables: Merged tables keyed by GTFS table name without ``.txt``, identifiers</span>
+</span><span data-line="311"><span class="sd">            qualified as ``&lt;prefix&gt;:&lt;id&gt;``.</span>
+</span><span data-line="312"><span class="sd">        prefixes: The prefix of each source.</span>
+</span><span data-line="313"><span class="sd">        platform_tolerance: Metres within which two sources' platforms are one.</span>
+</span><span data-line="314"><span class="sd">        crs: Projected CRS in metres for the distance test; estimated when omitted.</span>
+</span><span data-line="315">
+</span><span data-line="316"><span class="sd">    Returns:</span>
+</span><span data-line="317"><span class="sd">        ``{"platforms_fused": n, "trips_dropped": m}``.</span>
+</span><span data-line="318">
+</span><span data-line="319"><span class="sd">    Examples:</span>
+</span><span data-line="320"><span class="sd">        &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="321"><span class="sd">        &gt;&gt;&gt; feed = iduedu.merge_gtfs_feeds(["gtfs.zip", "tram.zip"], prefixes=["bus", "tram"])</span>
+</span><span data-line="322"><span class="sd">        &gt;&gt;&gt; iduedu.deduplicate_across_feeds(feed.tables, ["bus", "tram"])</span>
+</span><span data-line="323"><span class="sd">        {'platforms_fused': 3, 'trips_dropped': 0}</span>
+</span><span data-line="324"><span class="sd">    """</span>
+</span><span data-line="325">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">prefixes</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="s2">"stops"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tables</span><span class="p">:</span>
+</span><span data-line="326">        <span class="k">return</span> <span class="p">{</span><span class="s2">"platforms_fused"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"trips_dropped"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+</span><span data-line="327">    <span class="k">if</span> <span class="n">platform_tolerance</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="328">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"platform_tolerance must be positive"</span><span class="p">)</span>
+</span><span data-line="329">    <span class="n">mapping</span> <span class="o">=</span> <span class="n">_stop_merge_map</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"stops"</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">platform_tolerance</span><span class="p">),</span> <span class="n">crs</span><span class="p">,</span> <span class="n">prefixes</span><span class="o">=</span><span class="n">prefixes</span><span class="p">)</span>
+</span><span data-line="330">    <span class="n">_apply_stop_merge</span><span class="p">(</span><span class="n">tables</span><span class="p">,</span> <span class="n">mapping</span><span class="p">)</span>
+</span><span data-line="331">    <span class="n">dropped</span> <span class="o">=</span> <span class="n">_drop_duplicate_trips</span><span class="p">(</span><span class="n">tables</span><span class="p">,</span> <span class="n">prefixes</span><span class="p">)</span>
+</span><span data-line="332">    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Deduplicated merged feeds: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mapping</span><span class="p">)</span><span class="si">}</span><span class="s2"> platforms fused, </span><span class="si">{</span><span class="n">dropped</span><span class="si">}</span><span class="s2"> duplicate trips dropped"</span><span class="p">)</span>
+</span><span data-line="333">    <span class="k">return</span> <span class="p">{</span><span class="s2">"platforms_fused"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">mapping</span><span class="p">),</span> <span class="s2">"trips_dropped"</span><span class="p">:</span> <span class="n">dropped</span><span class="p">}</span></div>
+
+</span><span data-line="334">
+</span><span data-line="335">
+</span><span data-line="336"><span class="k">def</span><span class="w"> </span><span class="nf">_apply_stop_merge</span><span class="p">(</span><span class="n">tables</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">],</span> <span class="n">mapping</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="337">    <span class="k">if</span> <span class="ow">not</span> <span class="n">mapping</span><span class="p">:</span>
+</span><span data-line="338">        <span class="k">return</span>
+</span><span data-line="339">
+</span><span data-line="340">    <span class="c1"># Drop the fused rows before rewriting anything: once ``stop_id`` has been</span>
+</span><span data-line="341">    <span class="c1"># replaced by its representative, a fused row is indistinguishable from the</span>
+</span><span data-line="342">    <span class="c1"># row that survives, and both would remain.</span>
+</span><span data-line="343">    <span class="n">stops</span> <span class="o">=</span> <span class="n">tables</span><span class="p">[</span><span class="s2">"stops"</span><span class="p">]</span>
+</span><span data-line="344">    <span class="n">tables</span><span class="p">[</span><span class="s2">"stops"</span><span class="p">]</span> <span class="o">=</span> <span class="n">stops</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">stops</span><span class="p">[</span><span class="s2">"stop_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">mapping</span><span class="p">)]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="345">
+</span><span data-line="346">    <span class="k">for</span> <span class="n">table</span><span class="p">,</span> <span class="n">columns</span> <span class="ow">in</span> <span class="n">ID_COLUMNS</span><span class="p">[</span><span class="s2">"stop_id"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="347">        <span class="k">if</span> <span class="n">table</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tables</span><span class="p">:</span>
+</span><span data-line="348">            <span class="k">continue</span>
+</span><span data-line="349">        <span class="n">frame</span> <span class="o">=</span> <span class="n">tables</span><span class="p">[</span><span class="n">table</span><span class="p">]</span>
+</span><span data-line="350">        <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+</span><span data-line="351">            <span class="c1"># ``stops.stop_id`` now holds only survivors and must not be rewritten.</span>
+</span><span data-line="352">            <span class="k">if</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">table</span> <span class="o">==</span> <span class="s2">"stops"</span> <span class="ow">and</span> <span class="n">column</span> <span class="o">==</span> <span class="s2">"stop_id"</span><span class="p">):</span>
+</span><span data-line="353">                <span class="c1"># ``map`` and not ``replace``: on a dictionary of thousands of keys</span>
+</span><span data-line="354">                <span class="c1"># ``Series.replace`` falls off its fast path, and ``stop_times`` runs</span>
+</span><span data-line="355">                <span class="c1"># to millions of rows in a city that publishes several feeds.</span>
+</span><span data-line="356">                <span class="n">values</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+</span><span data-line="357">                <span class="n">frame</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">mapping</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="358">
+</span><span data-line="359">    <span class="c1"># A pathway between two stops that are now one stop describes nothing.</span>
+</span><span data-line="360">    <span class="k">if</span> <span class="s2">"pathways"</span> <span class="ow">in</span> <span class="n">tables</span><span class="p">:</span>
+</span><span data-line="361">        <span class="n">pathways</span> <span class="o">=</span> <span class="n">tables</span><span class="p">[</span><span class="s2">"pathways"</span><span class="p">]</span>
+</span><span data-line="362">        <span class="n">loops</span> <span class="o">=</span> <span class="n">pathways</span><span class="p">[</span><span class="s2">"from_stop_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">==</span> <span class="n">pathways</span><span class="p">[</span><span class="s2">"to_stop_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+</span><span data-line="363">        <span class="k">if</span> <span class="n">loops</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="364">            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Dropping </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">loops</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> pathways whose endpoints were merged into one stop"</span><span class="p">)</span>
+</span><span data-line="365">            <span class="n">tables</span><span class="p">[</span><span class="s2">"pathways"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pathways</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">loops</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="366">
+</span><span data-line="367">
+<div class="viewcode-block" id="merge_gtfs_feeds">
+<a class="viewcode-back" href="../../../api/generated/iduedu.merge_gtfs_feeds.html#iduedu.merge_gtfs_feeds">[docs]</a>
+</span><span data-line="368"><span class="k">def</span><span class="w"> </span><span class="nf">merge_gtfs_feeds</span><span class="p">(</span>
+</span><span data-line="369">    <span class="n">sources</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">GTFSFeed</span><span class="p">],</span>
+</span><span data-line="370">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="371">    <span class="n">prefixes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="372">    <span class="n">merge_stops_within</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="373">    <span class="n">deduplicate</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="374">    <span class="n">duplicate_platform_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+</span><span data-line="375">    <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="376">    <span class="n">validate</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="377"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GTFSFeed</span><span class="p">:</span>
+</span><span data-line="378"><span class="w">    </span><span class="sd">"""Combine several GTFS feeds into one that the graph builder can consume.</span>
+</span><span data-line="379">
+</span><span data-line="380"><span class="sd">    Identifiers are qualified by their source, so a ``route_id`` of ``1`` in two</span>
+</span><span data-line="381"><span class="sd">    feeds becomes two distinct routes. Definitions and references are rewritten</span>
+</span><span data-line="382"><span class="sd">    together, and blank optional references stay blank.</span>
+</span><span data-line="383">
+</span><span data-line="384"><span class="sd">    Args:</span>
+</span><span data-line="385"><span class="sd">        sources: Paths to GTFS directories or ZIP archives, or already-read</span>
+</span><span data-line="386"><span class="sd">            feeds. A single source is returned unchanged unless stop merging is</span>
+</span><span data-line="387"><span class="sd">            requested.</span>
+</span><span data-line="388"><span class="sd">        prefixes: One prefix per source. Defaults to each source's file name,</span>
+</span><span data-line="389"><span class="sd">            with a numeric suffix where two sources share one.</span>
+</span><span data-line="390"><span class="sd">        merge_stops_within: Largest distance in metres at which stops published by</span>
+</span><span data-line="391"><span class="sd">            different feeds are treated as the same place and fused into one</span>
+</span><span data-line="392"><span class="sd">            node. ``None`` (the default) keeps every stop distinct: fusing stops</span>
+</span><span data-line="393"><span class="sd">            changes the topology of the network, and doing it silently would make</span>
+</span><span data-line="394"><span class="sd">            an inferred transfer indistinguishable from a published one. Values</span>
+</span><span data-line="395"><span class="sd">            around 15--25 m suit feeds from different agencies; the 1 m used for</span>
+</span><span data-line="396"><span class="sd">            OSM platforms is far too tight here, because two agencies survey the</span>
+</span><span data-line="397"><span class="sd">            same kerb independently.</span>
+</span><span data-line="398"><span class="sd">        deduplicate: Count once what several sources publish twice: fuse</span>
+</span><span data-line="399"><span class="sd">            platforms of different sources within ``duplicate_platform_tolerance``</span>
+</span><span data-line="400"><span class="sd">            metres and drop trips another source already runs identically. See</span>
+</span><span data-line="401"><span class="sd">            :func:`deduplicate_across_feeds`. Off by default: it changes the feed.</span>
+</span><span data-line="402"><span class="sd">        duplicate_platform_tolerance: Metres within which two sources' platforms</span>
+</span><span data-line="403"><span class="sd">            are treated as one when ``deduplicate`` is on.</span>
+</span><span data-line="404"><span class="sd">        crs: Projected CRS in metres used for the distance test. Estimated from</span>
+</span><span data-line="405"><span class="sd">            the stops when omitted.</span>
+</span><span data-line="406"><span class="sd">        validate: Run :func:`iduedu.gtfs.validate_gtfs_feed` to check the merged feed. Leave validation enabled to</span>
+</span><span data-line="407"><span class="sd">            verify the result.</span>
+</span><span data-line="408">
+</span><span data-line="409"><span class="sd">    Returns:</span>
+</span><span data-line="410"><span class="sd">        A :class:`iduedu.gtfs.GTFSFeed` whose ``source`` names the merged inputs.</span>
+</span><span data-line="411">
+</span><span data-line="412"><span class="sd">    Raises:</span>
+</span><span data-line="413"><span class="sd">        ValueError: If no sources are given, or the number of prefixes does not</span>
+</span><span data-line="414"><span class="sd">            match the number of sources.</span>
+</span><span data-line="415"><span class="sd">        GTFSValidationError: If the merged feed breaks a GTFS contract.</span>
+</span><span data-line="416">
+</span><span data-line="417"><span class="sd">    Examples:</span>
+</span><span data-line="418"><span class="sd">        &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="419"><span class="sd">        &gt;&gt;&gt; feed = iduedu.merge_gtfs_feeds(["gtfs.zip", "tram.zip"], prefixes=["bus", "tram"])</span>
+</span><span data-line="420"><span class="sd">        &gt;&gt;&gt; feed["routes"]["route_short_name"].tolist()</span>
+</span><span data-line="421"><span class="sd">        ['10', '40']</span>
+</span><span data-line="422"><span class="sd">    """</span>
+</span><span data-line="423">
+</span><span data-line="424">    <span class="n">sources</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">sources</span><span class="p">)</span>
+</span><span data-line="425">    <span class="k">if</span> <span class="ow">not</span> <span class="n">sources</span><span class="p">:</span>
+</span><span data-line="426">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"merge_gtfs_feeds needs at least one source"</span><span class="p">)</span>
+</span><span data-line="427">    <span class="k">if</span> <span class="n">prefixes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">prefixes</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sources</span><span class="p">):</span>
+</span><span data-line="428">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">prefixes</span><span class="p">)</span><span class="si">}</span><span class="s2"> prefixes for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sources</span><span class="p">)</span><span class="si">}</span><span class="s2"> sources"</span><span class="p">)</span>
+</span><span data-line="429">
+</span><span data-line="430">    <span class="n">feeds</span> <span class="o">=</span> <span class="p">[</span><span class="n">source</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">GTFSFeed</span><span class="p">)</span> <span class="k">else</span> <span class="n">read_gtfs_feed</span><span class="p">(</span><span class="n">source</span><span class="p">)</span> <span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="n">sources</span><span class="p">]</span>
+</span><span data-line="431">
+</span><span data-line="432">    <span class="c1"># One feed needs no qualification: returning it untouched keeps single-feed</span>
+</span><span data-line="433">    <span class="c1"># behaviour identical to reading it directly, which the rest of the library</span>
+</span><span data-line="434">    <span class="c1"># and its published results depend on.</span>
+</span><span data-line="435">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">feeds</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">prefixes</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">merge_stops_within</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="436">        <span class="k">return</span> <span class="n">feeds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="437">
+</span><span data-line="438">    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">prefixes</span><span class="p">)</span> <span class="k">if</span> <span class="n">prefixes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_unique_prefixes</span><span class="p">(</span><span class="n">sources</span><span class="p">)</span>
+</span><span data-line="439">
+</span><span data-line="440">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">feeds</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">prefixes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="441">        <span class="c1"># Nothing to disambiguate against: qualifying the only feed's identifiers</span>
+</span><span data-line="442">        <span class="c1"># would rename them for no reason.</span>
+</span><span data-line="443">        <span class="n">parts</span> <span class="o">=</span> <span class="p">[{</span><span class="n">name</span><span class="p">:</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">feeds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tables</span><span class="o">.</span><span class="n">items</span><span class="p">()}]</span>
+</span><span data-line="444">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="445">        <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">_apply_prefix</span><span class="p">(</span><span class="n">feed</span><span class="p">,</span> <span class="n">prefix</span><span class="p">)</span> <span class="k">for</span> <span class="n">feed</span><span class="p">,</span> <span class="n">prefix</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">feeds</span><span class="p">,</span> <span class="n">names</span><span class="p">)]</span>
+</span><span data-line="446">    <span class="n">tables</span> <span class="o">=</span> <span class="n">_concat</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+</span><span data-line="447">
+</span><span data-line="448">    <span class="k">if</span> <span class="n">merge_stops_within</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="449">        <span class="k">if</span> <span class="n">merge_stops_within</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="450">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"merge_stops_within must be positive"</span><span class="p">)</span>
+</span><span data-line="451">        <span class="n">mapping</span> <span class="o">=</span> <span class="n">_stop_merge_map</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"stops"</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">merge_stops_within</span><span class="p">),</span> <span class="n">crs</span><span class="p">)</span>
+</span><span data-line="452">        <span class="n">_apply_stop_merge</span><span class="p">(</span><span class="n">tables</span><span class="p">,</span> <span class="n">mapping</span><span class="p">)</span>
+</span><span data-line="453">        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Merged </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mapping</span><span class="p">)</span><span class="si">}</span><span class="s2"> stops into shared nodes at </span><span class="si">{</span><span class="n">merge_stops_within</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
+</span><span data-line="454">
+</span><span data-line="455">    <span class="k">if</span> <span class="n">deduplicate</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">feeds</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="456">        <span class="n">deduplicate_across_feeds</span><span class="p">(</span><span class="n">tables</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">platform_tolerance</span><span class="o">=</span><span class="n">duplicate_platform_tolerance</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="457">
+</span><span data-line="458">    <span class="n">merged</span> <span class="o">=</span> <span class="n">GTFSFeed</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">" + "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">)),</span> <span class="n">tables</span><span class="o">=</span><span class="n">tables</span><span class="p">)</span>
+</span><span data-line="459">    <span class="k">if</span> <span class="n">validate</span><span class="p">:</span>
+</span><span data-line="460">        <span class="n">validate_gtfs_feed</span><span class="p">(</span><span class="n">merged</span><span class="p">)</span>
+</span><span data-line="461">    <span class="k">return</span> <span class="n">merged</span></div>
+
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

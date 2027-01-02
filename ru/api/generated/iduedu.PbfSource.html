@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>iduedu.PbfSource - IduEdu</title>
+<link rel="shortcut icon" href="../../_static/iduedufavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../../genindex.html" /><link rel="search" title="Поиск" href="../../search.html" /><link rel="next" title="iduedu.split_by_polygons" href="iduedu.split_by_polygons.html" /><link rel="prev" title="iduedu.geofabrik_regions" href="iduedu.geofabrik_regions.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.PbfSource.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="description" content="Локальный файл OpenStreetMap .osm.pbf, отвечающий на запросы, которые IduEdu иначе отправляет в Overpass.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IduEdu">
+<meta property="og:title" content="iduedu.PbfSource">
+<meta property="og:description" content="Локальный файл OpenStreetMap .osm.pbf, отвечающий на запросы, которые IduEdu иначе отправляет в Overpass.">
+<meta property="og:url" content="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.PbfSource.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_streets.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.PbfSource.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/api/generated/iduedu.PbfSource.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/IduEdu/api/generated/iduedu.PbfSource.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../start.html">Первые шаги</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Построение графов</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="../../building/sources.html">Источники данных</a></li><li><a href="../../building/features.html">Объекты OSM</a></li><li><a href="../../building/streets.html">Улицы: автомобильные, пешеходные и велосипедные</a></li><li><a href="../../building/public_transport.html">Общественный транспорт по OpenStreetMap</a></li><li><a href="../../building/gtfs.html">Общественный транспорт из GTFS</a></li><li><a href="../../building/intermodal.html">Интермодальные графы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Модель графа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../graph/urban_graph.html">Модель UrbanGraph</a></li><li><a href="../../graph/operations.html">Операции с графами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Маршруты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../routing/shortest_paths.html">Кратчайшие пути и матрицы</a></li><li><a href="../../routing/point_to_point.html">Маршруты между двумя точками</a></li><li><a href="../../routing/timetable.html">Маршрутизация по расписанию</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Анализ сети</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../analysis/statistics.html">Статистика сети</a></li><li><a href="../../analysis/objects.html">Объекты вокруг точек отправления</a></li><li><a href="../../analysis/centrality.html">Центральность</a></li><li><a href="../../analysis/flows.html">Распределение потоков</a></li><li><a href="../../analysis/realistic_walks.html">Реалистичные прогулки</a></li><li><a href="../../analysis/trips.html">Поездки по часам</a></li><li><a href="../../analysis/steiner.html">Дерево Штейнера для групп узлов</a></li><li><a href="../../analysis/elevation.html">Рельеф</a></li></ul>
+      </li><li class="link"><a href="../../examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Справочник</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../../api.html">Указатель функций</a></li><li><a href="../../configuration.html">Настройки</a></li><li><a href="../../performance.html">Производительность</a></li><li><a href="../../upgrading.html">Переход на 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../api/generated/iduedu.PbfSource.html">English</a></li><li><a href="../../api/generated/iduedu.PbfSource.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../start.html">&#1055;&#1077;&#1088;&#1074;&#1099;&#1077; &#1096;&#1072;&#1075;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../building/sources.html">&#1048;&#1089;&#1090;&#1086;&#1095;&#1085;&#1080;&#1082;&#1080; &#1076;&#1072;&#1085;&#1085;&#1099;&#1093;</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../building/features.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; OSM</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../building/streets.html">&#1059;&#1083;&#1080;&#1094;&#1099;: &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1100;&#1085;&#1099;&#1077;, &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1085;&#1099;&#1077;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../building/public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1087;&#1086; OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../building/gtfs.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../building/intermodal.html">&#1048;&#1085;&#1090;&#1077;&#1088;&#1084;&#1086;&#1076;&#1072;&#1083;&#1100;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; &#1075;&#1088;&#1072;&#1092;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../graph/urban_graph.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; UrbanGraph</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../graph/operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../routing/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; &#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../routing/point_to_point.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../routing/timetable.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../analysis/statistics.html">&#1057;&#1090;&#1072;&#1090;&#1080;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../analysis/objects.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; &#1074;&#1086;&#1082;&#1088;&#1091;&#1075; &#1090;&#1086;&#1095;&#1077;&#1082; &#1086;&#1090;&#1087;&#1088;&#1072;&#1074;&#1083;&#1077;&#1085;&#1080;&#1103;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../analysis/centrality.html">&#1062;&#1077;&#1085;&#1090;&#1088;&#1072;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../analysis/flows.html">&#1056;&#1072;&#1089;&#1087;&#1088;&#1077;&#1076;&#1077;&#1083;&#1077;&#1085;&#1080;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../analysis/realistic_walks.html">&#1056;&#1077;&#1072;&#1083;&#1080;&#1089;&#1090;&#1080;&#1095;&#1085;&#1099;&#1077; &#1087;&#1088;&#1086;&#1075;&#1091;&#1083;&#1082;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../analysis/trips.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../analysis/steiner.html">&#1044;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../analysis/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/get_any_graph.html">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1085;&#1099;&#1093; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/street_networks.html">&#1042;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1099;, &#1074;&#1089;&#1077; &#1088;&#1077;&#1078;&#1080;&#1084;&#1099; &#1074; &#1086;&#1076;&#1085;&#1086;&#1081; &#1089;&#1077;&#1090;&#1080; &#1080; &#1087;&#1086;&#1077;&#1079;&#1076;&#1082;&#1072; &#1089; &#1087;&#1072;&#1088;&#1082;&#1086;&#1074;&#1082;&#1086;&#1081;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/osm_features.html">&#1064;&#1082;&#1086;&#1083;&#1099;, &#1087;&#1072;&#1088;&#1082;&#1080; &#1080; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085;&#1099; &#1080;&#1079; OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/transit_routes.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1075;&#1086; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/urban_graph_basics.html">&#1054;&#1089;&#1085;&#1086;&#1074;&#1099; UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/graph_operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/new_footbridge.html">&#1053;&#1086;&#1074;&#1099;&#1081; &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1081; &#1084;&#1086;&#1089;&#1090;: &#1076;&#1086; &#1080; &#1087;&#1086;&#1089;&#1083;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/network_cleanup.html">&#1054;&#1095;&#1080;&#1089;&#1090;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080; &#1091;&#1083;&#1080;&#1094;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/connectivity.html">&#1044;&#1080;&#1072;&#1075;&#1085;&#1086;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1074;&#1103;&#1079;&#1085;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/objects_and_nearest_nodes.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099;, &#1073;&#1083;&#1080;&#1078;&#1072;&#1081;&#1096;&#1080;&#1077; &#1091;&#1079;&#1083;&#1099; &#1080; &#1087;&#1088;&#1086;&#1077;&#1094;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1085;&#1072; &#1075;&#1088;&#1072;&#1092;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; OD-&#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/routing_methods.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/timetable_routing.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/network_analysis.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/pedestrian_flows.html">&#1055;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1080; &#1085;&#1072; &#1091;&#1083;&#1080;&#1094;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/trips_by_hour.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;: &#1087;&#1077;&#1096;&#1082;&#1086;&#1084;, &#1085;&#1072; &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1077; &#1080; &#1085;&#1072; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1084; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/steiner_tree.html">&#1057;&#1086;&#1077;&#1076;&#1080;&#1085;&#1080;&#1090;&#1100; &#1084;&#1077;&#1089;&#1090;&#1072; &#1089; &#1084;&#1072;&#1083;&#1099;&#1084;&#1080; &#1079;&#1072;&#1090;&#1088;&#1072;&#1090;&#1072;&#1084;&#1080;: &#1076;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/transport_registry.html">&#1056;&#1077;&#1077;&#1089;&#1090;&#1088; &#1074;&#1080;&#1076;&#1086;&#1074; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/gtfs_public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1087;&#1088;&#1072;&#1074;&#1086;&#1095;&#1085;&#1080;&#1082;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../api.html">&#1059;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100; &#1092;&#1091;&#1085;&#1082;&#1094;&#1080;&#1081;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../configuration.html">&#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../performance.html">&#1055;&#1088;&#1086;&#1080;&#1079;&#1074;&#1086;&#1076;&#1080;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#iduedu.PbfSource"><code class="docutils literal notranslate"><span class="pre">PbfSource</span></code></a><ul>
+<li><a class="reference internal" href="#iduedu.PbfSource.snapshot_time"><code class="docutils literal notranslate"><span class="pre">PbfSource.snapshot_time()</span></code></a></li>
+<li><a class="reference internal" href="#iduedu.PbfSource.ways_by_filter"><code class="docutils literal notranslate"><span class="pre">PbfSource.ways_by_filter()</span></code></a></li>
+<li><a class="reference internal" href="#iduedu.PbfSource.ways_table"><code class="docutils literal notranslate"><span class="pre">PbfSource.ways_table()</span></code></a></li>
+<li><a class="reference internal" href="#iduedu.PbfSource.features"><code class="docutils literal notranslate"><span class="pre">PbfSource.features()</span></code></a></li>
+<li><a class="reference internal" href="#iduedu.PbfSource.routes_by_poly"><code class="docutils literal notranslate"><span class="pre">PbfSource.routes_by_poly()</span></code></a></li>
+<li><a class="reference internal" href="#iduedu.PbfSource.member_elements"><code class="docutils literal notranslate"><span class="pre">PbfSource.member_elements()</span></code></a></li>
+<li><a class="reference internal" href="#iduedu.PbfSource.member_tags"><code class="docutils literal notranslate"><span class="pre">PbfSource.member_tags()</span></code></a></li>
+<li><a class="reference internal" href="#iduedu.PbfSource.boundary"><code class="docutils literal notranslate"><span class="pre">PbfSource.boundary()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/IduEdu/blob/main/docs/api/generated/iduedu.PbfSource.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../building/sources.html"><span itemprop="name">Источники данных</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">iduedu.PbfSource</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/IduEdu/ru/_sources/api/generated/iduedu.PbfSource.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/IduEdu/ru/_sources/api/generated/iduedu.PbfSource.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/IduEdu/ru/_sources/api/generated/iduedu.PbfSource.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/IduEdu/ru/_sources/api/generated/iduedu.PbfSource.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/IduEdu/ru/_sources/api/generated/iduedu.PbfSource.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="iduedu-pbfsource">
+<h1>iduedu.PbfSource<a class="headerlink" href="#iduedu-pbfsource" title="Ссылка на этот заголовок">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="iduedu.PbfSource">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">iduedu.</span></span><span class="sig-name descname"><span class="pre">PbfSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource" title="Ссылка на это определение">#</a></dt>
+<dd><p>Локальный файл OpenStreetMap <code class="docutils literal notranslate"><span class="pre">.osm.pbf</span></code>, отвечающий на запросы, которые IduEdu иначе отправляет в Overpass.</p>
+<p>Для города передайте компактный файл города, вырезанный <code class="xref py py-func docutils literal notranslate"><span class="pre">iduedu.osm_pbf.split_by_polygons()</span></code>; чтение выгрузки целой страны тоже работает, но тогда первый запрос просматривает весь файл. Следующие запросы к тому же источнику читают только нужные им блоки файла.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PathLike</span></code></a></span>) – Файл <code class="docutils literal notranslate"><span class="pre">.osm.pbf</span></code>.</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(в Python v3.15)"><strong>FileNotFoundError</strong></a> – Если <code class="docutils literal notranslate"><span class="pre">path</span></code> не существует.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(в Python v3.15)"><strong>ValueError</strong></a> – Если файл не является файлом OSM <code class="docutils literal notranslate"><span class="pre">.pbf</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Примеры</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">iduedu</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">source</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">PbfSource</span><span class="p">(</span><span class="n">iduedu</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"osm"</span><span class="p">))</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">source</span><span class="o">.</span><span class="n">snapshot_time</span><span class="p">()</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+</span><span data-line="4"><span class="go">'2026-11-05'</span>
+</span></pre></div>
+</div>
+<p class="rubric">Методы</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#iduedu.PbfSource.boundary" title="iduedu.PbfSource.boundary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary</span></code></a></p></td>
+<td><p>Отношение <code class="docutils literal notranslate"><span class="pre">osm_id</span></code> в том виде, в каком его возвращает <code class="docutils literal notranslate"><span class="pre">relation(&lt;osm_id&gt;);</span> <span class="pre">out</span> <span class="pre">geom;</span></code> (пустой список, если его нет).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#iduedu.PbfSource.features" title="iduedu.PbfSource.features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">features</span></code></a></p></td>
+<td><p>Точки, линии и отношения внутри полигона, теги которых подходят под <code class="docutils literal notranslate"><span class="pre">any_of</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#iduedu.PbfSource.member_elements" title="iduedu.PbfSource.member_elements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">member_elements</span></code></a></p></td>
+<td><p>Элементы <code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">center</span></code> переданных участников (словари с <code class="docutils literal notranslate"><span class="pre">type</span></code> и <code class="docutils literal notranslate"><span class="pre">ref</span></code>), отсортированные по типу и идентификатору.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#iduedu.PbfSource.member_tags" title="iduedu.PbfSource.member_tags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">member_tags</span></code></a></p></td>
+<td><p>Теги и координаты участников с ключами <code class="docutils literal notranslate"><span class="pre">(type,</span> <span class="pre">id)</span></code>, в том виде, в каком их возвращает <code class="docutils literal notranslate"><span class="pre">fetch_member_tags</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#iduedu.PbfSource.routes_by_poly" title="iduedu.PbfSource.routes_by_poly"><code class="xref py py-obj docutils literal notranslate"><span class="pre">routes_by_poly</span></code></a></p></td>
+<td><p>Элементы маршрутов общественного транспорта в полигоне, в том виде, в каком их возвращает <code class="docutils literal notranslate"><span class="pre">get_routes_by_poly</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#iduedu.PbfSource.snapshot_time" title="iduedu.PbfSource.snapshot_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">snapshot_time</span></code></a></p></td>
+<td><p>Метка времени репликации из заголовка файла, см. <a class="reference internal" href="iduedu.snapshot_time.html#iduedu.snapshot_time" title="iduedu.snapshot_time"><code class="xref py py-func docutils literal notranslate"><span class="pre">snapshot_time()</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#iduedu.PbfSource.ways_by_filter" title="iduedu.PbfSource.ways_by_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ways_by_filter</span></code></a></p></td>
+<td><p>Линии внутри полигона, подходящие под фильтр тегов Overpass.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#iduedu.PbfSource.ways_table" title="iduedu.PbfSource.ways_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ways_table</span></code></a></p></td>
+<td><p>Пути <a class="reference internal" href="#iduedu.PbfSource.ways_by_filter" title="iduedu.PbfSource.ways_by_filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ways_by_filter()</span></code></a> в виде таблицы, без словаря на каждую точку.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="iduedu.PbfSource.snapshot_time">
+<span class="sig-name descname"><span class="pre">snapshot_time</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource.snapshot_time"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource.snapshot_time" title="Ссылка на это определение">#</a></dt>
+<dd><p>Метка времени репликации из заголовка файла, см. <a class="reference internal" href="iduedu.snapshot_time.html#iduedu.snapshot_time" title="iduedu.snapshot_time"><code class="xref py py-func docutils literal notranslate"><span class="pre">snapshot_time()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">datetime</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(в Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="iduedu.PbfSource.ways_by_filter">
+<span class="sig-name descname"><span class="pre">ways_by_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polygon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">way_filter</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource.ways_by_filter"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource.ways_by_filter" title="Ссылка на это определение">#</a></dt>
+<dd><p>Линии внутри полигона, подходящие под фильтр тегов Overpass.</p>
+<p>Равносильно <code class="docutils literal notranslate"><span class="pre">way&lt;way_filter&gt;(poly:&quot;...&quot;);</span> <span class="pre">out</span> <span class="pre">geom;</span></code>. Возвращает элементы-линии Overpass <code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">geom</span></code> <code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;way&quot;,</span> <span class="pre">&quot;id&quot;,</span> <span class="pre">&quot;bounds&quot;,</span> <span class="pre">&quot;nodes&quot;,</span> <span class="pre">&quot;geometry&quot;:</span> <span class="pre">[{&quot;lat&quot;,</span> <span class="pre">&quot;lon&quot;}],</span> <span class="pre">&quot;tags&quot;}</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+<dt class="field-even">Параметры<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>polygon</strong> (<a class="reference external" href="https://shapely.readthedocs.io/en/stable/reference/shapely.Polygon.html#shapely.Polygon" title="(в Shapely)"><em>Polygon</em></a>)</p></li>
+<li><p><strong>way_filter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(в Python v3.15)"><em>str</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="iduedu.PbfSource.ways_table">
+<span class="sig-name descname"><span class="pre">ways_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polygon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">way_filter</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource.ways_table"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource.ways_table" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пути <a class="reference internal" href="#iduedu.PbfSource.ways_by_filter" title="iduedu.PbfSource.ways_by_filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ways_by_filter()</span></code></a> в виде таблицы, без словаря на каждую точку.</p>
+<p>Столбцы <code class="docutils literal notranslate"><span class="pre">type</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;way&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">nodes</span></code> (список идентификаторов узлов), <code class="docutils literal notranslate"><span class="pre">geometry</span></code> (массив <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">2)</span></code> долгот и широт) и <code class="docutils literal notranslate"><span class="pre">tags</span></code>. Его читают функции построения уличных графов; данные те же, что в элементах Overpass.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(в pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
+</dd>
+<dt class="field-even">Параметры<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>polygon</strong> (<a class="reference external" href="https://shapely.readthedocs.io/en/stable/reference/shapely.Polygon.html#shapely.Polygon" title="(в Shapely)"><em>Polygon</em></a>)</p></li>
+<li><p><strong>way_filter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(в Python v3.15)"><em>str</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="iduedu.PbfSource.features">
+<span class="sig-name descname"><span class="pre">features</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polygon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">any_of</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource.features"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource.features" title="Ссылка на это определение">#</a></dt>
+<dd><p>Точки, линии и отношения внутри полигона, теги которых подходят под <code class="docutils literal notranslate"><span class="pre">any_of</span></code>.</p>
+<p>Равносильно одному оператору <code class="docutils literal notranslate"><span class="pre">nwr[...](poly:&quot;...&quot;);</span> <span class="pre">out</span> <span class="pre">geom;</span></code> на каждую группу <code class="docutils literal notranslate"><span class="pre">any_of</span></code>: группа — это список условий <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">op,</span> <span class="pre">value,</span> <span class="pre">ignore_case)</span></code>, которые должны выполняться все (<code class="docutils literal notranslate"><span class="pre">op</span></code> — одно из <code class="docutils literal notranslate"><span class="pre">exists</span></code>, <code class="docutils literal notranslate"><span class="pre">absent</span></code>, <code class="docutils literal notranslate"><span class="pre">=</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>, <code class="docutils literal notranslate"><span class="pre">~</span></code>, <code class="docutils literal notranslate"><span class="pre">!~</span></code>), а элемент сохраняется, если выполняется любая группа. Возвращает элементы Overpass <code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">geom</span></code>: узлы с <code class="docutils literal notranslate"><span class="pre">lat</span></code>/<code class="docutils literal notranslate"><span class="pre">lon</span></code>, линии с <code class="docutils literal notranslate"><span class="pre">geometry</span></code>, отношения с участниками.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+<dt class="field-even">Параметры<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>polygon</strong> (<a class="reference external" href="https://shapely.readthedocs.io/en/stable/reference/shapely.Polygon.html#shapely.Polygon" title="(в Shapely)"><em>Polygon</em></a><em> | </em><a class="reference external" href="https://shapely.readthedocs.io/en/stable/reference/shapely.MultiPolygon.html#shapely.MultiPolygon" title="(в Shapely)"><em>MultiPolygon</em></a>)</p></li>
+<li><p><strong>any_of</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(в Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(в Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(в Python v3.15)"><em>tuple</em></a><em>]</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="iduedu.PbfSource.routes_by_poly">
+<span class="sig-name descname"><span class="pre">routes_by_poly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polygon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">public_transport_types</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource.routes_by_poly"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource.routes_by_poly" title="Ссылка на это определение">#</a></dt>
+<dd><p>Элементы маршрутов общественного транспорта в полигоне, в том виде, в каком их возвращает <code class="docutils literal notranslate"><span class="pre">get_routes_by_poly</span></code>.</p>
+<p>Воспроизводит, оператор за оператором и в том же порядке, запрос Overpass функции <code class="xref py py-func docutils literal notranslate"><span class="pre">iduedu.overpass.downloaders.get_routes_by_poly()</span></code>: теги линий-участников, а затем узлов-участников наземных маршрутов (<code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">tags</span></code>), отношения наземных маршрутов (<code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">geom</span></code>) и их отношения <code class="docutils literal notranslate"><span class="pre">route_master</span></code> (<code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">body</span></code>) и, для <code class="docutils literal notranslate"><span class="pre">subway</span></code>, отношения, имеющие общий узел с маршрутом метро (<code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">geom</span></code>), их группы зон остановок (<code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">body</span></code>), станции среди их участников (<code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">tags</span></code>), отношения <code class="docutils literal notranslate"><span class="pre">route_master</span></code> маршрутов метро (<code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">body</span></code>), маркер раздела <code class="docutils literal notranslate"><span class="pre">stop_area_members</span></code> и всех их участников (<code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">center</span></code>).</p>
+<p>Для линии, входящей в отношение наземного маршрута, поле <code class="docutils literal notranslate"><span class="pre">geometry</span></code> содержит массив <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">2)</span></code> с долготами и широтами. Массив доступен только для чтения и используется всеми маршрутами, проходящими по этой линии. Разборщик маршрутов принимает и такой массив, и списки словарей <code class="docutils literal notranslate"><span class="pre">{&quot;lat&quot;,</span> <span class="pre">&quot;lon&quot;}</span></code> из Overpass.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+<dt class="field-even">Параметры<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>polygon</strong> (<a class="reference external" href="https://shapely.readthedocs.io/en/stable/reference/shapely.Polygon.html#shapely.Polygon" title="(в Shapely)"><em>Polygon</em></a>)</p></li>
+<li><p><strong>public_transport_types</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(в Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(в Python v3.15)"><em>str</em></a><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="iduedu.PbfSource.member_elements">
+<span class="sig-name descname"><span class="pre">member_elements</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">members</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource.member_elements"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource.member_elements" title="Ссылка на это определение">#</a></dt>
+<dd><p>Элементы <code class="docutils literal notranslate"><span class="pre">out</span> <span class="pre">center</span></code> переданных участников (словари с <code class="docutils literal notranslate"><span class="pre">type</span></code> и <code class="docutils literal notranslate"><span class="pre">ref</span></code>), отсортированные по типу и идентификатору.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+<dt class="field-even">Параметры<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>members</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(в Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(в Python v3.15)"><em>Mapping</em></a><em>]</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="iduedu.PbfSource.member_tags">
+<span class="sig-name descname"><span class="pre">member_tags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">members</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource.member_tags"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource.member_tags" title="Ссылка на это определение">#</a></dt>
+<dd><p>Теги и координаты участников с ключами <code class="docutils literal notranslate"><span class="pre">(type,</span> <span class="pre">id)</span></code>, в том виде, в каком их возвращает <code class="docutils literal notranslate"><span class="pre">fetch_member_tags</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+<dt class="field-even">Параметры<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>members</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(в Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(в Python v3.15)"><em>Mapping</em></a><em>]</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="iduedu.PbfSource.boundary">
+<span class="sig-name descname"><span class="pre">boundary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">osm_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/iduedu/osm_pbf/reader.html#PbfSource.boundary"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#iduedu.PbfSource.boundary" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отношение <code class="docutils literal notranslate"><span class="pre">osm_id</span></code> в том виде, в каком его возвращает <code class="docutils literal notranslate"><span class="pre">relation(&lt;osm_id&gt;);</span> <span class="pre">out</span> <span class="pre">geom;</span></code> (пустой список, если его нет).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(в Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+<dt class="field-even">Параметры<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>osm_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(в Python v3.15)"><em>int</em></a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="iduedu.geofabrik_regions.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">iduedu.geofabrik_regions</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="iduedu.split_by_polygons.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">iduedu.split_by_polygons</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=757c28d1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=cd1d70c9"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

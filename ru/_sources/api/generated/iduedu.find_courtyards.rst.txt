@@ -1,0 +1,6 @@
+﻿iduedu.find\_courtyards
+=======================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: find_courtyards

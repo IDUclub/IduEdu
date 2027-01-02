@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Build a public transport graph from OpenStreetMap routes - IduEdu</title>
+<link rel="shortcut icon" href="../_static/iduedufavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="iduedu.get_public_transport_graph" href="../api/generated/iduedu.get_public_transport_graph.html" /><link rel="prev" title="iduedu.join_walk_drive_graph" href="../api/generated/iduedu.join_walk_drive_graph.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/building/public_transport.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Build a public transport graph from OpenStreetMap routes" name="title" />
+<meta content="Bus, trolleybus, tram, subway and train routes of a city from OpenStreetMap as a routable graph in Python, with stops, platforms, waiting times and run times from a speed model for each mode." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IduEdu">
+<meta property="og:title" content="Build a public transport graph from OpenStreetMap routes">
+<meta property="og:description" content="Bus, trolleybus, tram, subway and train routes of a city from OpenStreetMap as a routable graph in Python, with stops, platforms, waiting times and run times from a speed model for each mode.">
+<meta property="og:url" content="https://iduclub.github.io/IduEdu/building/public_transport.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_public_transport.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/public_transport.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/public_transport.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/IduEdu/building/public_transport.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Building graphs</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="sources.html">Data sources</a></li><li><a href="features.html">OSM features</a></li><li><a href="streets.html">Streets: drive, walk and bike</a></li><li><a href="#">Public transport from OpenStreetMap</a></li><li><a href="gtfs.html">Public transport from GTFS</a></li><li><a href="intermodal.html">Intermodal graphs</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Graph model</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../graph/urban_graph.html">The UrbanGraph model</a></li><li><a href="../graph/operations.html">Graph operations</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Routing</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../routing/shortest_paths.html">Shortest paths and matrices</a></li><li><a href="../routing/point_to_point.html">Routes between two points</a></li><li><a href="../routing/timetable.html">Routing by timetable</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Network analysis</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../analysis/statistics.html">Network statistics</a></li><li><a href="../analysis/objects.html">Objects around origins</a></li><li><a href="../analysis/centrality.html">Centrality</a></li><li><a href="../analysis/flows.html">Flow assignment</a></li><li><a href="../analysis/realistic_walks.html">Realistic walks</a></li><li><a href="../analysis/trips.html">Trips by time of day</a></li><li><a href="../analysis/steiner.html">Group Steiner tree</a></li><li><a href="../analysis/elevation.html">Elevation</a></li></ul>
+      </li><li class="link"><a href="../examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Reference</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../api.html">Function index</a></li><li><a href="../configuration.html">Configuration</a></li><li><a href="../performance.html">Performance</a></li><li><a href="../upgrading.html">Upgrading to 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../building/public_transport.html">English</a></li><li><a href="../ru/building/public_transport.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Building graphs</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="sources.html">Data sources</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="features.html">OSM features</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="streets.html">Streets: drive, walk and bike</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Public transport from OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="gtfs.html">Public transport from GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="intermodal.html">Intermodal graphs</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Graph model</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../graph/urban_graph.html">The UrbanGraph model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../graph/operations.html">Graph operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Routing</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/shortest_paths.html">Shortest paths and matrices</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/point_to_point.html">Routes between two points</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/timetable.html">Routing by timetable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Network analysis</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/statistics.html">Network statistics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/objects.html">Objects around origins</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/centrality.html">Centrality</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/flows.html">Flow assignment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/realistic_walks.html">Realistic walks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/trips.html">Trips by time of day</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/steiner.html">Group Steiner tree</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/elevation.html">Elevation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../examples/get_any_graph.html">Build transport graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/street_networks.html">Cycling, all modes in one network, and park and walk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/osm_features.html">Schools, parks, and shops from OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/transit_routes.html">Public transport routes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/urban_graph_basics.html">UrbanGraph basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/graph_operations.html">Graph operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/new_footbridge.html">A new footbridge: before and after</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/network_cleanup.html">Clean up a street network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/connectivity.html">Connectivity diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/objects_and_nearest_nodes.html">Objects, nearest nodes, and graph projection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/shortest_paths.html">Shortest paths and OD matrices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/routing_methods.html">Routes between two points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/timetable_routing.html">Routing by timetable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/network_analysis.html">Network analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/pedestrian_flows.html">Pedestrian flows on streets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/trips_by_hour.html">Trips by hour: walks, cars, and public transport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/steiner_tree.html">Connect places at a low cost: the group Steiner tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/elevation.html">Elevation and cycling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/transport_registry.html">Transport registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/gtfs_public_transport.html">GTFS public transport</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../api.html">Function index</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../configuration.html">Configuration</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../performance.html">Performance</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading to 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#inputs">Inputs</a></li>
+<li><a class="reference internal" href="#method">Method</a><ul>
+<li><a class="reference internal" href="#graph-structure">Graph structure</a></li>
+<li><a class="reference internal" href="#route-paths">Route paths</a></li>
+<li><a class="reference internal" href="#routes">Routes</a></li>
+<li><a class="reference internal" href="#travel-time-between-stops">Travel time between stops</a></li>
+<li><a class="reference internal" href="#transport-registry">Transport registry</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#outputs">Outputs</a></li>
+<li><a class="reference internal" href="#functions">Functions</a></li>
+<li><a class="reference internal" href="#figures">Figures</a></li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#example-notebooks">Example notebooks</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/IduEdu/blob/main/docs/building/public_transport.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Public transport from OpenStreetMap</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/IduEdu/_sources/building/public_transport.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/IduEdu/_sources/building/public_transport.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/IduEdu/_sources/building/public_transport.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/IduEdu/_sources/building/public_transport.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/IduEdu/_sources/building/public_transport.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="public-transport-from-openstreetmap">
+<h1>Public transport from OpenStreetMap<a class="headerlink" href="#public-transport-from-openstreetmap" title="Link to this heading">#</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/generated/iduedu.get_public_transport_graph.html#iduedu.get_public_transport_graph" title="iduedu.get_public_transport_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_public_transport_graph()</span></code></a> builds the bus, trolleybus, tram, subway, monorail and share-taxi routes of a
+territory from the route relations of OpenStreetMap. Travel times between stops come from a speed model for each mode.
+Boarding waits use the averages in the transport registry. For times based on a timetable, use a GTFS feed
+(<a class="reference internal" href="gtfs.html"><span class="doc">Public transport from GTFS</span></a>). To route on foot to and between stops, join the public-transport graph with a walk graph
+(<a class="reference internal" href="intermodal.html"><span class="doc">Intermodal graphs</span></a>).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">pt</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_public_transport_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="mi">1114252</span><span class="p">,</span> <span class="n">transport_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"bus"</span><span class="p">,</span> <span class="s2">"tram"</span><span class="p">,</span> <span class="s2">"subway"</span><span class="p">])</span>
+</span></pre></div>
+</div>
+</section>
+<section id="inputs">
+<h2>Inputs<a class="headerlink" href="#inputs" title="Link to this heading">#</a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">osm_id</span></code> or <code class="docutils literal notranslate"><span class="pre">territory</span></code></dt><dd><p>The territory, see <a class="reference internal" href="sources.html"><span class="doc">Data sources</span></a>. Every route relation that touches it is read with all its stops, also
+those outside; <code class="docutils literal notranslate"><span class="pre">clip_by_territory=True</span></code> cuts the graph at the boundary, and the routes table then keeps only
+the routes with an edge inside.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">transport_types</span></code></dt><dd><p>The modes to build: one name, a list, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for every mode of the registry. A requested mode must exist in
+the registry, otherwise the builder raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. OpenStreetMap tags some services under names the
+registry does not use: <code class="docutils literal notranslate"><span class="pre">tram</span></code> also reads <code class="docutils literal notranslate"><span class="pre">route=light_rail</span></code> relations and <code class="docutils literal notranslate"><span class="pre">taxi</span></code> reads
+<code class="docutils literal notranslate"><span class="pre">route=share_taxi</span></code> (<code class="docutils literal notranslate"><span class="pre">OSM_ROUTE_ALIASES</span></code> in <code class="docutils literal notranslate"><span class="pre">iduedu.constants.transport_specs</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">transport_registry</span></code></dt><dd><p>The speed and waiting-time parameters of every mode, <code class="docutils literal notranslate"><span class="pre">DEFAULT_REGISTRY</span></code> by default. Trains need a registry that
+defines them, such as <code class="docutils literal notranslate"><span class="pre">DEFAULT_REGISTRY_W_TRAIN</span></code>. See <a class="reference internal" href="#transport-registry">Transport registry</a>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">crs</span></code></dt><dd><p>The projected CRS of the graph, in metres. By default it is the UTM zone of the territory, which distorts the
+parts of long routes far from that zone, such as long-distance trains. A conformal CRS of the whole area (a
+Lambert conic, for example) keeps them, and one CRS given to graphs built in parts makes their shared stops
+fall on the same coordinates.</p>
+</dd>
+</dl>
+</section>
+<section id="method">
+<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<section id="graph-structure">
+<h3>Graph structure<a class="headerlink" href="#graph-structure" title="Link to this heading">#</a></h3>
+<p>Every route gets its own chain of <em>route stops</em>, one node per stop of the route, connected by travel edges whose
+<code class="docutils literal notranslate"><span class="pre">type</span></code> is the mode (<code class="docutils literal notranslate"><span class="pre">bus</span></code>, <code class="docutils literal notranslate"><span class="pre">tram</span></code>, …), whose <code class="docutils literal notranslate"><span class="pre">route</span></code> is the route number and whose <code class="docutils literal notranslate"><span class="pre">route_key</span></code> names
+the route (see <a class="reference internal" href="#routes">Routes</a>). Routes that stop at the same place share a <em>platform</em> node, the place where passengers
+wait: platforms in one cell of a metre grid (coordinates rounded to whole metres) are one node at the first of them,
+and so are the stops of one route in one cell. Every edge is drawn to the nodes it joins, and an edge between stops
+merged into one node is left out. A <code class="docutils literal notranslate"><span class="pre">boarding</span></code> edge leads from the platform to the
+route stop and carries the waiting time of the mode; an <code class="docutils literal notranslate"><span class="pre">alighting</span></code> edge leads back at no cost. A transfer between
+routes therefore passes through a platform and pays the wait of the route boarded.</p>
+</section>
+<section id="route-paths">
+<h3>Route paths<a class="headerlink" href="#route-paths" title="Link to this heading">#</a></h3>
+<p>One Rust kernel constructs paths from the relations for all routes at once, including subway routes. The member ways are
+joined in the order the relation lists them. Pieces that share no vertex are ordered and turned so that the straight
+joins between them are as short as possible in total, and a join longer than 1 km is not drawn: the route is cut there
+into parts. Each platform is paired with one of its two nearest stops within 100 m, the closest pairs first. A stop left
+without a platform gets one 7 m beside the path (a subway stop takes the platform its stop area links it to, when there
+is one), and a platform without a stop serves as its own stop. Stops are projected onto the path and ordered along it; a
+part is turned round when at least three stops within 100 m of it clearly list the opposite direction. Travel edges
+follow the path between consecutive stops, and their speed limit is the length-weighted speed of the ways under them.
+The builder issues a warning and omits routes whose paths cannot be constructed and routes with a single stop in the
+data. A single stop can be a fragment of a route that mostly lies outside the territory and offers no ride.</p>
+<p>The subway is built from the stop areas of its stations. Station entrances (<code class="docutils literal notranslate"><span class="pre">subway_entry_exit</span></code> nodes) are linked
+to the station by <code class="docutils literal notranslate"><span class="pre">subway_entrance</span></code> and <code class="docutils literal notranslate"><span class="pre">subway_exit</span></code> edges. Their length is the slanted distance from the
+entrance down to the station, the straight distance combined with the <code class="docutils literal notranslate"><span class="pre">depth</span></code> tag of the station, and their time
+is that length at 0.75 m/s, the speed of an escalator. Stations of one interchange are linked by
+<code class="docutils literal notranslate"><span class="pre">subway_transfer</span></code> edges of 1.5 times their straight distance at 5 km/h. When a station lacks mapped entrances or
+exits, its node becomes a <code class="docutils literal notranslate"><span class="pre">platform</span></code> and is joined to the walk graph directly.</p>
+</section>
+<section id="routes">
+<h3>Routes<a class="headerlink" href="#routes" title="Link to this heading">#</a></h3>
+<p>A route here is one <em>variant</em> of a line: one <code class="docutils literal notranslate"><span class="pre">type=route</span></code> relation of OpenStreetMap, such as bus 3 towards the
+station. Its key is <code class="docutils literal notranslate"><span class="pre">osm:r&lt;relation</span> <span class="pre">id&gt;</span></code>, stable between builds while the relation exists. The route stops, travel
+edges and boarding and alighting edges of a route carry its <code class="docutils literal notranslate"><span class="pre">route_key</span></code>, and a platform lists the keys of every route
+calling there. Route stops are grouped by key. The two directions of bus 3, for example, have separate chains even where
+they stop at the same points, as do bus 3 and tram 3.</p>
+<p>The graph keeps a table of its routes, <code class="docutils literal notranslate"><span class="pre">graph.routes</span></code>, one row per route and indexed by <code class="docutils literal notranslate"><span class="pre">route_key</span></code>: the
+<code class="docutils literal notranslate"><span class="pre">mode</span></code>, the tags of the relation (<code class="docutils literal notranslate"><span class="pre">ref</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">from</span></code>, <code class="docutils literal notranslate"><span class="pre">to</span></code>, <code class="docutils literal notranslate"><span class="pre">network</span></code>, <code class="docutils literal notranslate"><span class="pre">operator</span></code>, <code class="docutils literal notranslate"><span class="pre">colour</span></code>,
+<code class="docutils literal notranslate"><span class="pre">interval</span></code>; set others with <code class="docutils literal notranslate"><span class="pre">config.set_transport_route_attr</span></code>), <code class="docutils literal notranslate"><span class="pre">osm_id</span></code>, the raw <code class="docutils literal notranslate"><span class="pre">osm_route</span></code> value, and
+the line, the <code class="docutils literal notranslate"><span class="pre">route_master</span></code> relation that lists the route, as <code class="docutils literal notranslate"><span class="pre">line_key</span></code> (<code class="docutils literal notranslate"><span class="pre">osm:r&lt;master</span> <span class="pre">id&gt;</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">line_name</span></code>. The table holds attributes only: the geometry, the stops in their order, the length and the travel
+time of a route come from its edges, with <a class="reference internal" href="../api/generated/iduedu.route_edges.html#iduedu.route_edges" title="iduedu.route_edges"><code class="xref py py-func docutils literal notranslate"><span class="pre">route_edges()</span></code></a> and <a class="reference internal" href="../api/generated/iduedu.route_stops.html#iduedu.route_stops" title="iduedu.route_stops"><code class="xref py py-func docutils literal notranslate"><span class="pre">route_stops()</span></code></a>. <a class="reference internal" href="../api/generated/iduedu.routes_in_area.html#iduedu.routes_in_area" title="iduedu.routes_in_area"><code class="xref py py-func docutils literal notranslate"><span class="pre">routes_in_area()</span></code></a>
+finds the routes with an edge or a stop in an area.</p>
+</section>
+<section id="travel-time-between-stops">
+<h3>Travel time between stops<a class="headerlink" href="#travel-time-between-stops" title="Link to this heading">#</a></h3>
+<p>For a segment of length <code class="docutils literal notranslate"><span class="pre">L</span></code> between two stops, the cruising speed <code class="docutils literal notranslate"><span class="pre">v</span></code> is the free speed of the mode
+(<code class="docutils literal notranslate"><span class="pre">base_speed_kmh</span></code>, or <code class="docutils literal notranslate"><span class="pre">v(L)</span></code> below when <code class="docutils literal notranslate"><span class="pre">long_speed_kmh</span></code> is set), capped by <code class="docutils literal notranslate"><span class="pre">vmax_tech_kmh</span></code> and by the road
+speed limit where that is lower. With <code class="docutils literal notranslate"><span class="pre">span</span> <span class="pre">=</span> <span class="pre">accel_dist_m</span> <span class="pre">+</span> <span class="pre">brake_dist_m</span></code>:</p>
+<ul class="simple">
+<li><p>if <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">&gt;=</span> <span class="pre">span</span></code>, the time is <code class="docutils literal notranslate"><span class="pre">dwell_min</span> <span class="pre">+</span> <span class="pre">(L</span> <span class="pre">+</span> <span class="pre">span)</span> <span class="pre">/</span> <span class="pre">v</span></code>: accelerating and braking cost as much as covering
+<code class="docutils literal notranslate"><span class="pre">span</span></code> twice at cruising speed;</p></li>
+<li><p>if <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">&lt;</span> <span class="pre">span</span></code>, the vehicle never reaches <code class="docutils literal notranslate"><span class="pre">v</span></code>. Its peak speed is <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">*</span> <span class="pre">sqrt(L</span> <span class="pre">/</span> <span class="pre">span)</span></code> and the time is
+<code class="docutils literal notranslate"><span class="pre">dwell_min</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">L</span> <span class="pre">/</span> <span class="pre">v_peak</span></code>. Both cases give the same time at <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">==</span> <span class="pre">span</span></code>.</p></li>
+</ul>
+<p>When <code class="docutils literal notranslate"><span class="pre">long_speed_kmh</span></code> and <code class="docutils literal notranslate"><span class="pre">speed_half_length_m</span></code> are set, the free speed grows with the segment length from
+<code class="docutils literal notranslate"><span class="pre">base_speed_kmh</span></code> towards <code class="docutils literal notranslate"><span class="pre">long_speed_kmh</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">v(L) = base_speed_kmh + (long_speed_kmh - base_speed_kmh) * L / (L + speed_half_length_m)
+</span></pre></div>
+</div>
+<p>The free speed is halfway between the two values at <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">=</span> <span class="pre">speed_half_length_m</span></code>. Timetables of every mode show this
+growth. Longer segments use roads and tracks built for higher speeds. A posted road limit does not raise the free speed;
+it is honoured only where it is lower, so a motorway does not make a bus faster. Fitting the free speed as
+<code class="docutils literal notranslate"><span class="pre">base</span> <span class="pre">+</span> <span class="pre">coef</span> <span class="pre">*</span> <span class="pre">limit</span></code> against published timetables showed that the two terms cannot be told apart, and leaving the
+limit term out improved the accuracy for every mode measured.</p>
+</section>
+<section id="transport-registry">
+<h3>Transport registry<a class="headerlink" href="#transport-registry" title="Link to this heading">#</a></h3>
+<p>A <a class="reference internal" href="../api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry" title="iduedu.TransportRegistry"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransportRegistry</span></code></a> holds a base <a class="reference internal" href="../api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec" title="iduedu.TransportSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransportSpec</span></code></a> for each mode:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p>Mode identifier, usually the OSM <code class="docutils literal notranslate"><span class="pre">route=*</span></code> value</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vmax_tech_kmh</span></code></p></td>
+<td><p>Technical maximum speed, km/h</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">accel_dist_m</span></code>, <code class="docutils literal notranslate"><span class="pre">brake_dist_m</span></code></p></td>
+<td><p>Distances to accelerate to and brake from the cruising speed, metres</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">base_speed_kmh</span></code></p></td>
+<td><p>Free speed between stops, km/h</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">long_speed_kmh</span></code>, <code class="docutils literal notranslate"><span class="pre">speed_half_length_m</span></code></p></td>
+<td><p>Optional, set together: the free speed on long segments and the length at which half of the growth is
+reached</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dwell_min</span></code></p></td>
+<td><p>Time standing at a stop, added once per segment, minutes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">avg_wait_time_min</span></code></p></td>
+<td><p>Waiting time of the <code class="docutils literal notranslate"><span class="pre">boarding</span></code> edges, minutes</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">DEFAULT_REGISTRY</span></code> covers buses, trolleybuses, trams, subways, monorails and share taxis (<code class="docutils literal notranslate"><span class="pre">taxi</span></code>);
+<code class="docutils literal notranslate"><span class="pre">DEFAULT_REGISTRY_W_TRAIN</span></code> adds trains.</p>
+<p>The OSM builder uses a registered <code class="docutils literal notranslate"><span class="pre">&lt;mode&gt;:&lt;service&gt;</span></code> specification for travel on routes with the matching
+relation <code class="docutils literal notranslate"><span class="pre">service</span></code> tag and falls back to the base mode specification. <code class="docutils literal notranslate"><span class="pre">DEFAULT_REGISTRY_W_TRAIN</span></code> includes
+<code class="docutils literal notranslate"><span class="pre">train:high_speed</span></code> for <code class="docutils literal notranslate"><span class="pre">route=train</span></code> relations with <code class="docutils literal notranslate"><span class="pre">service=high_speed</span></code>, calibrated to Sapsan timetables.
+Request <code class="docutils literal notranslate"><span class="pre">train</span></code> in <code class="docutils literal notranslate"><span class="pre">transport_types</span></code>. Edge types, route modes and boarding waits still use the base mode.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mode</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">base_speed_kmh</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">long_speed_kmh</span></code> / <code class="docutils literal notranslate"><span class="pre">speed_half_length_m</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">avg_wait_time_min</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">dwell_min</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bus</span></code></p></td>
+<td><p>29.5</p></td>
+<td><p>none</p></td>
+<td><p>12.24</p></td>
+<td><p>0.387</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trolleybus</span></code></p></td>
+<td><p>20.0</p></td>
+<td><p>none</p></td>
+<td><p>8.02</p></td>
+<td><p>0.159</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tram</span></code></p></td>
+<td><p>11.5</p></td>
+<td><p>74.1 / 3506</p></td>
+<td><p>5.22</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">subway</span></code></p></td>
+<td><p>56.7</p></td>
+<td><p>none</p></td>
+<td><p>3.26</p></td>
+<td><p>0.694</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">monorail</span></code></p></td>
+<td><p>56.7</p></td>
+<td><p>none</p></td>
+<td><p>3.26</p></td>
+<td><p>0.694</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">taxi</span></code></p></td>
+<td><p>29.5</p></td>
+<td><p>none</p></td>
+<td><p>12.24</p></td>
+<td><p>0.387</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">train</span></code> (<code class="docutils literal notranslate"><span class="pre">DEFAULT_REGISTRY_W_TRAIN</span></code> only)</p></td>
+<td><p>33.5</p></td>
+<td><p>78.9 / 5270</p></td>
+<td><p>21.5</p></td>
+<td><p>0.365</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Speeds and dwell times are fitted on every published GTFS segment that has its own geometry (<code class="docutils literal notranslate"><span class="pre">shapes.txt</span></code>), about
+859 000 segments in 239 cities, minimising the error in scheduled minutes with every city weighing the same, and
+cross-validated on held-out cities. A free speed that grows with the segment length is used for trams and trains,
+where it carries over to unseen cities; buses, subways and trolleybuses keep one free speed, because the growing
+form does not improve them. Waiting times are medians across cities of the average-day timetable wait over regular
+services (06:00 to 22:00, a line counted towards the same next stop). Too few cities publish a timetable for
+monorails or share taxis, so monorails use the subway profile and share taxis use the bus profile.</p>
+<p>A custom registry changes the speeds or the waits of the modes:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_REGISTRY</span><span class="p">,</span> <span class="n">TransportRegistry</span><span class="p">,</span> <span class="n">TransportSpec</span><span class="p">,</span> <span class="n">get_public_transport_graph</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">registry</span> <span class="o">=</span> <span class="n">TransportRegistry</span><span class="p">({</span><span class="n">mode</span><span class="p">:</span> <span class="n">DEFAULT_REGISTRY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">mode</span><span class="p">)</span> <span class="k">for</span> <span class="n">mode</span> <span class="ow">in</span> <span class="n">DEFAULT_REGISTRY</span><span class="o">.</span><span class="n">list_types</span><span class="p">()})</span>
+</span><span data-line="4"><span class="n">registry</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="s2">"bus"</span><span class="p">,</span> <span class="n">base_speed_kmh</span><span class="o">=</span><span class="mf">32.0</span><span class="p">,</span> <span class="n">avg_wait_time_min</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">registry</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="s2">"tram"</span><span class="p">,</span> <span class="n">long_speed_kmh</span><span class="o">=</span><span class="mf">60.0</span><span class="p">,</span> <span class="n">speed_half_length_m</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">registry</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">TransportSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"ferry"</span><span class="p">,</span> <span class="n">vmax_tech_kmh</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">accel_dist_m</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">brake_dist_m</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
+</span><span data-line="7">                           <span class="n">base_speed_kmh</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">avg_wait_time_min</span><span class="o">=</span><span class="mf">15.0</span><span class="p">))</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="n">pt</span> <span class="o">=</span> <span class="n">get_public_transport_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="mi">1114252</span><span class="p">,</span> <span class="n">transport_registry</span><span class="o">=</span><span class="n">registry</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Mode names are normalized (lower case, stripped). <code class="docutils literal notranslate"><span class="pre">registry.update(&quot;bus&quot;,</span> <span class="pre">name=&quot;express_bus&quot;)</span></code> renames a mode,
+and <code class="docutils literal notranslate"><span class="pre">registry.ensure(&quot;ferry&quot;)</span></code> creates a mode with default parameters when it is missing.
+<a class="reference internal" href="../api/generated/iduedu.get_intermodal_graph.html#iduedu.get_intermodal_graph" title="iduedu.get_intermodal_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_intermodal_graph()</span></code></a> passes the registry on through <code class="docutils literal notranslate"><span class="pre">pt_kwargs</span></code>.</p>
+</section>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h2>
+<p>A directed <a class="reference internal" href="../api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph" title="iduedu.UrbanGraph"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></a> of type <code class="docutils literal notranslate"><span class="pre">public_transport</span></code>. Nodes have <code class="docutils literal notranslate"><span class="pre">type</span></code> (<code class="docutils literal notranslate"><span class="pre">platform</span></code>, the mode of a route
+stop, <code class="docutils literal notranslate"><span class="pre">subway_station</span></code>, <code class="docutils literal notranslate"><span class="pre">subway_platform</span></code>, <code class="docutils literal notranslate"><span class="pre">subway_entry_exit</span></code>), <code class="docutils literal notranslate"><span class="pre">route</span></code>, <code class="docutils literal notranslate"><span class="pre">route_key</span></code> (the key of the
+route of a route stop, the list of keys of the routes at a platform) and the tags of the OSM object a node is
+made from: <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">ref</span></code> (a stop code or an entrance number), <code class="docutils literal notranslate"><span class="pre">local_ref</span></code> (a platform or track number) and
+<code class="docutils literal notranslate"><span class="pre">wheelchair</span></code> when tagged, and <code class="docutils literal notranslate"><span class="pre">osm_id</span></code>, the object’s path on openstreetmap.org such as <code class="docutils literal notranslate"><span class="pre">node/123</span></code> or
+<code class="docutils literal notranslate"><span class="pre">way/456</span></code>. A platform made up from its stop takes the stop’s tags but no <code class="docutils literal notranslate"><span class="pre">osm_id</span></code>; subway stations also have
+<code class="docutils literal notranslate"><span class="pre">depth</span></code>. Edges have <code class="docutils literal notranslate"><span class="pre">type</span></code> (the mode, <code class="docutils literal notranslate"><span class="pre">boarding</span></code>, <code class="docutils literal notranslate"><span class="pre">alighting</span></code>, <code class="docutils literal notranslate"><span class="pre">subway_entrance</span></code>, <code class="docutils literal notranslate"><span class="pre">subway_exit</span></code>,
+<code class="docutils literal notranslate"><span class="pre">subway_station</span></code>, <code class="docutils literal notranslate"><span class="pre">subway_transfer</span></code>), <code class="docutils literal notranslate"><span class="pre">route</span></code>, <code class="docutils literal notranslate"><span class="pre">route_key</span></code> (missing on the edges of stations),
+<code class="docutils literal notranslate"><span class="pre">length_meter</span></code>, <code class="docutils literal notranslate"><span class="pre">time_min</span></code> and <code class="docutils literal notranslate"><span class="pre">oneway</span></code>. <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> is the length of the geometry on travel edges
+only. Boarding, alighting and <code class="docutils literal notranslate"><span class="pre">subway_station</span></code> edges have <code class="docutils literal notranslate"><span class="pre">length_meter</span> <span class="pre">=</span> <span class="pre">0</span></code>, while their geometry is the
+straight segment between their nodes; <code class="docutils literal notranslate"><span class="pre">subway_entrance</span></code> and <code class="docutils literal notranslate"><span class="pre">subway_exit</span></code> edges have the slanted escalator
+length and <code class="docutils literal notranslate"><span class="pre">subway_transfer</span></code> edges 1.5 times the straight distance (see <a class="reference internal" href="#method">Method</a>).
+<code class="docutils literal notranslate"><span class="pre">graph.routes</span></code> is the table of its routes (see <a class="reference internal" href="#routes">Routes</a>). <a class="reference internal" href="../api/generated/iduedu.transport_stats.html#iduedu.transport_stats" title="iduedu.transport_stats"><code class="xref py py-func docutils literal notranslate"><span class="pre">transport_stats()</span></code></a> summarizes stops, routes and
+stop spacing by mode.</p>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.get_public_transport_graph.html#iduedu.get_public_transport_graph" title="iduedu.get_public_transport_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_public_transport_graph</span></code></a></p></td>
+<td><p>Build a directed public-transport graph for one or multiple transport modes within a territory.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.route_edges.html#iduedu.route_edges" title="iduedu.route_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">route_edges</span></code></a></p></td>
+<td><p>Travel edges of one route in the order of travel.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.route_stops.html#iduedu.route_stops" title="iduedu.route_stops"><code class="xref py py-obj docutils literal notranslate"><span class="pre">route_stops</span></code></a></p></td>
+<td><p>Stop nodes of one route in the order the route calls at them.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.routes_in_area.html#iduedu.routes_in_area" title="iduedu.routes_in_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">routes_in_area</span></code></a></p></td>
+<td><p>Routes of the graph with a travel edge or a stop in an area.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec" title="iduedu.TransportSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransportSpec</span></code></a></p></td>
+<td><p>Configuration of a public-transport mode or service used to estimate travel time on graph edges.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry" title="iduedu.TransportRegistry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransportRegistry</span></code></a></p></td>
+<td><p>Registry of public-transport specifications for modes and service variants.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="figures">
+<h2>Figures<a class="headerlink" href="#figures" title="Link to this heading">#</a></h2>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_public_transport.png"><img alt="Public-transport routes of Vasilyevsky Island by mode, and the speed between stops by mode" src="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_public_transport.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Left: the routes of Vasilyevsky Island by mode with their platforms. Right: the mean speed between two stops,
+the distance over <code class="docutils literal notranslate"><span class="pre">time_min</span></code> with the dwell time included, for the modes of <code class="docutils literal notranslate"><span class="pre">DEFAULT_REGISTRY</span></code>. Short
+segments are slow for every mode because of acceleration, braking and dwell; trams and the subway gain most on
+long segments.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Travel and waiting times are averages of the mode, not of the route or the time of day. Use a GTFS feed for the
+timetable of a city (<a class="reference internal" href="gtfs.html"><span class="doc">Public transport from GTFS</span></a>); <a class="reference internal" href="../api/generated/iduedu.generate_timetable.html#iduedu.generate_timetable" title="iduedu.generate_timetable"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate_timetable()</span></code></a> makes regular trips for searches with a departure
+time, with a headway estimated per route (<a class="reference internal" href="../routing/timetable.html"><span class="doc">Routing by timetable</span></a>).</p></li>
+<li><p>Routes are only as complete as their relations in OpenStreetMap: a route without stops or with gaps in its ways
+gives a shorter or broken chain.</p></li>
+<li><p>The subway model needs mapped stop areas; entrances without a <code class="docutils literal notranslate"><span class="pre">depth</span></code> tag on the station are taken at ground
+level.</p></li>
+<li><p>The graph has one projected CRS, by default the UTM zone of the centre of the territory. Over a country it stretches
+lengths far from that zone; pass a <code class="docutils literal notranslate"><span class="pre">crs</span></code> that fits the whole area or build it in parts. The routes alone of a large
+area, without its streets, are cut out of a regional extract with <code class="docutils literal notranslate"><span class="pre">split_by_polygons(...,</span> <span class="pre">way_keys=())</span></code> or
+<code class="docutils literal notranslate"><span class="pre">download_osm_pbf(...,</span> <span class="pre">way_keys=())</span></code>.</p></li>
+</ul>
+</section>
+<section id="example-notebooks">
+<h2>Example notebooks<a class="headerlink" href="#example-notebooks" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../examples/transit_routes.html"><span class="doc">Public transport routes</span></a>, <a class="reference internal" href="../examples/transport_registry.html"><span class="doc">Transport registry</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="../api/generated/iduedu.join_walk_drive_graph.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">iduedu.join_walk_drive_graph</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="../api/generated/iduedu.get_public_transport_graph.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">iduedu.get_public_transport_graph</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

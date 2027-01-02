@@ -1,0 +1,6 @@
+﻿iduedu.find\_network\_gaps
+==========================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: find_network_gaps

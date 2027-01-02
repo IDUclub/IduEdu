@@ -1,0 +1,6 @@
+﻿iduedu.assign\_trips
+====================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: assign_trips

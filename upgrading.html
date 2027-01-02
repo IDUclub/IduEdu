@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Upgrade IduEdu 2.x code to 3.0: removed functions and replacements</title>
+<link rel="shortcut icon" href="_static/iduedufavicon.svg"/><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="prev" title="Performance" href="performance.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/upgrading.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Upgrade IduEdu 2.x code to 3.0: removed functions and replacements" name="title" />
+<meta content="What changed between IduEdu 2.x and 3.0: removed routing functions such as single_source_dijkstra_path_length and their replacements, dependencies, and results that differ." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IduEdu">
+<meta property="og:title" content="Upgrade IduEdu 2.x code to 3.0: removed functions and replacements">
+<meta property="og:description" content="What changed between IduEdu 2.x and 3.0: removed routing functions such as single_source_dijkstra_path_length and their replacements, dependencies, and results that differ.">
+<meta property="og:url" content="https://iduclub.github.io/IduEdu/upgrading.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_streets.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/upgrading.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/upgrading.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/IduEdu/upgrading.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="index.html">
+      <img class="light-logo" src="_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="start.html">Getting started</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Building graphs</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="building/sources.html">Data sources</a></li><li><a href="building/features.html">OSM features</a></li><li><a href="building/streets.html">Streets: drive, walk and bike</a></li><li><a href="building/public_transport.html">Public transport from OpenStreetMap</a></li><li><a href="building/gtfs.html">Public transport from GTFS</a></li><li><a href="building/intermodal.html">Intermodal graphs</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Graph model</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="graph/urban_graph.html">The UrbanGraph model</a></li><li><a href="graph/operations.html">Graph operations</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Routing</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="routing/shortest_paths.html">Shortest paths and matrices</a></li><li><a href="routing/point_to_point.html">Routes between two points</a></li><li><a href="routing/timetable.html">Routing by timetable</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Network analysis</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="analysis/statistics.html">Network statistics</a></li><li><a href="analysis/objects.html">Objects around origins</a></li><li><a href="analysis/centrality.html">Centrality</a></li><li><a href="analysis/flows.html">Flow assignment</a></li><li><a href="analysis/realistic_walks.html">Realistic walks</a></li><li><a href="analysis/trips.html">Trips by time of day</a></li><li><a href="analysis/steiner.html">Group Steiner tree</a></li><li><a href="analysis/elevation.html">Elevation</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Reference</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="api.html">Function index</a></li><li><a href="configuration.html">Configuration</a></li><li><a href="performance.html">Performance</a></li><li><a href="#">Upgrading to 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="upgrading.html">English</a></li><li><a href="ru/upgrading.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="start.html">Getting started</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Building graphs</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/sources.html">Data sources</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/features.html">OSM features</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/streets.html">Streets: drive, walk and bike</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/public_transport.html">Public transport from OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/gtfs.html">Public transport from GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/intermodal.html">Intermodal graphs</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Graph model</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="graph/urban_graph.html">The UrbanGraph model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="graph/operations.html">Graph operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Routing</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="routing/shortest_paths.html">Shortest paths and matrices</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="routing/point_to_point.html">Routes between two points</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="routing/timetable.html">Routing by timetable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Network analysis</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/statistics.html">Network statistics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/objects.html">Objects around origins</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/centrality.html">Centrality</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/flows.html">Flow assignment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/realistic_walks.html">Realistic walks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/trips.html">Trips by time of day</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/steiner.html">Group Steiner tree</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/elevation.html">Elevation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/get_any_graph.html">Build transport graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/street_networks.html">Cycling, all modes in one network, and park and walk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/osm_features.html">Schools, parks, and shops from OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/transit_routes.html">Public transport routes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/urban_graph_basics.html">UrbanGraph basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/graph_operations.html">Graph operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/new_footbridge.html">A new footbridge: before and after</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/network_cleanup.html">Clean up a street network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/connectivity.html">Connectivity diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/objects_and_nearest_nodes.html">Objects, nearest nodes, and graph projection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/shortest_paths.html">Shortest paths and OD matrices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/routing_methods.html">Routes between two points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable_routing.html">Routing by timetable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/network_analysis.html">Network analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/pedestrian_flows.html">Pedestrian flows on streets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/trips_by_hour.html">Trips by hour: walks, cars, and public transport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/steiner_tree.html">Connect places at a low cost: the group Steiner tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/elevation.html">Elevation and cycling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/transport_registry.html">Transport registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/gtfs_public_transport.html">GTFS public transport</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="api.html">Function index</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="configuration.html">Configuration</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="performance.html">Performance</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Upgrading to 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#installation">Installation</a></li>
+<li><a class="reference internal" href="#removed-functions-and-arguments">Removed functions and arguments</a></li>
+<li><a class="reference internal" href="#changed-behaviour">Changed behaviour</a></li>
+<li><a class="reference internal" href="#renamed-parameters">Renamed parameters</a></li>
+<li><a class="reference internal" href="#scenario-edits">Scenario edits</a></li>
+<li><a class="reference internal" href="#new-in-3-0">New in 3.0</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/IduEdu/blob/main/docs/upgrading.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Upgrading to 3.0</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/IduEdu/_sources/upgrading.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/IduEdu/_sources/upgrading.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/IduEdu/_sources/upgrading.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/IduEdu/_sources/upgrading.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/IduEdu/_sources/upgrading.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="upgrading-to-3-0">
+<h1>Upgrading to 3.0<a class="headerlink" href="#upgrading-to-3-0" title="Link to this heading">#</a></h1>
+<p>IduEdu 3.0 replaces the Numba kernels with a compiled Rust core and adds point-to-point routing, network
+statistics, object aggregations, centralities, elevation, and bike graphs. Most 2.x code runs unchanged.
+Check the removed interfaces and behaviour changes below when migrating code or comparing results.</p>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Numba and llvmlite are no longer dependencies, and there is no JIT warm-up on the first call. Wheels are
+available for Linux (x86_64, aarch64), Windows (x64), and macOS (arm64, x86_64). Building from source
+requires a stable Rust toolchain (1.82 or newer).</p></li>
+<li><p>The Rust core replaces pyosmium for reading and writing <code class="docutils literal notranslate"><span class="pre">.osm.pbf</span></code> files. Remove the <code class="docutils literal notranslate"><span class="pre">pbf</span></code> extra from your
+requirements, since <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;iduedu[pbf]&quot;</span></code> now warns about an unknown extra.</p></li>
+<li><p>The new <code class="docutils literal notranslate"><span class="pre">elevation</span></code> extra installs rasterio for <a class="reference internal" href="api/generated/iduedu.add_elevation.html#iduedu.add_elevation" title="iduedu.add_elevation"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_elevation()</span></code></a> with raster files.</p></li>
+</ul>
+</section>
+<section id="removed-functions-and-arguments">
+<h2>Removed functions and arguments<a class="headerlink" href="#removed-functions-and-arguments" title="Link to this heading">#</a></h2>
+<p>The routing wrappers deprecated in 2.4.1 are removed, as functions and as <a class="reference internal" href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph" title="iduedu.UrbanGraph"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></a> methods. Each called a
+general function with a fixed <code class="docutils literal notranslate"><span class="pre">output</span></code>:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 45.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Removed</p></th>
+<th class="head"><p>Replacement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">single_source_dijkstra_path_length</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">single_source_dijkstra(...,</span> <span class="pre">output=&quot;distances&quot;)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">multi_source_dijkstra_path_length</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">multi_source_dijkstra(...,</span> <span class="pre">output=&quot;distances&quot;)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dijkstra_path_length_parallel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dijkstra_parallel(...,</span> <span class="pre">output=&quot;distances&quot;)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">multi_source_dijkstra_path</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">od_matrix(...,</span> <span class="pre">output=&quot;paths&quot;)</span></code>; despite its name it computed independent origin–destination routes,
+not a nearest-source search</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">location_storage</span></code> argument of <a class="reference internal" href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource" title="iduedu.PbfSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">PbfSource</span></code></a>, <a class="reference internal" href="api/generated/iduedu.split_by_polygons.html#iduedu.split_by_polygons" title="iduedu.split_by_polygons"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_by_polygons()</span></code></a> and <a class="reference internal" href="api/generated/iduedu.download_osm_pbf.html#iduedu.download_osm_pbf" title="iduedu.download_osm_pbf"><code class="xref py py-func docutils literal notranslate"><span class="pre">download_osm_pbf()</span></code></a> is
+removed too: it chose the node index of pyosmium, and the Rust reader needs none.</p>
+</section>
+<section id="changed-behaviour">
+<h2>Changed behaviour<a class="headerlink" href="#changed-behaviour" title="Link to this heading">#</a></h2>
+<dl class="simple">
+<dt>Areas in EPSG:4326</dt><dd><p><a class="reference internal" href="api/generated/iduedu.clip_urban_graph.html#iduedu.clip_urban_graph" title="iduedu.clip_urban_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">clip_urban_graph()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.clip" title="iduedu.UrbanGraph.clip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">UrbanGraph.clip()</span></code></a> and <a class="reference internal" href="api/generated/iduedu.clip_nx_graph.html#iduedu.clip_nx_graph" title="iduedu.clip_nx_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">clip_nx_graph()</span></code></a> read a bare shapely polygon in
+EPSG:4326, like <code class="docutils literal notranslate"><span class="pre">territory</span></code> in the graph builders and <code class="docutils literal notranslate"><span class="pre">area</span></code> in the new analysis functions. A GeoSeries or
+GeoDataFrame carries its own CRS. To clip by a polygon in the graph CRS, pass
+<code class="docutils literal notranslate"><span class="pre">gpd.GeoSeries([polygon],</span> <span class="pre">crs=graph.crs)</span></code>.</p>
+</dd>
+<dt>Edges of simplified street graphs</dt><dd><p>With <code class="docutils literal notranslate"><span class="pre">simplify=True</span></code>, segments are merged only where the tags of the ways are equal, so an edge ends wherever
+a tag changes and keeps the tags of all its ways (see <a class="reference internal" href="building/streets.html"><span class="doc">Streets: drive, walk and bike</span></a>). Drive and walk graphs have more
+nodes and edges than in 2.x; network length, intersections and dead ends are unchanged. The <code class="docutils literal notranslate"><span class="pre">bridge</span></code> and
+<code class="docutils literal notranslate"><span class="pre">tunnel</span></code> columns are always present, and bridges and tunnels are separate edges.</p>
+</dd>
+<dt>Parallel edges of undirected graphs</dt><dd><p>The adjacency matrix takes the cheapest of the parallel edges between two nodes in either orientation. In 2.x
+two edges of opposite orientation in an undirected multigraph were summed, which made some walking routes too
+long. Travel times on walk graphs can therefore be shorter than in 2.x.</p>
+</dd>
+<dt>Local OSM files</dt><dd><p>Only <code class="docutils literal notranslate"><span class="pre">.osm.pbf</span></code> files are read; convert <code class="docutils literal notranslate"><span class="pre">.osm</span></code> and <code class="docutils literal notranslate"><span class="pre">.opl</span></code> files with
+<code class="docutils literal notranslate"><span class="pre">osmium</span> <span class="pre">cat</span> <span class="pre">city.osm</span> <span class="pre">-o</span> <span class="pre">city.osm.pbf</span></code>. Files written by <a class="reference internal" href="api/generated/iduedu.split_by_polygons.html#iduedu.split_by_polygons" title="iduedu.split_by_polygons"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_by_polygons()</span></code></a> carry no element metadata
+(versions, timestamps, users).</p>
+</dd>
+<dt>Edits of edge weights</dt><dd><p>The cached adjacency matrix is rebuilt when the weights, directions or ends of the edges change after a query,
+also when the weights are edited in place. In 2.x such edits were ignored until
+<a class="reference internal" href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.update_adjacency_matrix" title="iduedu.UrbanGraph.update_adjacency_matrix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">UrbanGraph.update_adjacency_matrix()</span></code></a> was called, and the queries returned the old costs. Values of <code class="docutils literal notranslate"><span class="pre">u</span></code> and
+<code class="docutils literal notranslate"><span class="pre">v</span></code> edited in place are still not detected.</p>
+</dd>
+<dt>Single routes</dt><dd><p><a class="reference internal" href="api/generated/iduedu.single_source_dijkstra_path.html#iduedu.single_source_dijkstra_path" title="iduedu.single_source_dijkstra_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">single_source_dijkstra_path()</span></code></a> and <a class="reference internal" href="api/generated/iduedu.od_matrix.html#iduedu.od_matrix" title="iduedu.od_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">od_matrix()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">mode=&quot;pairwise&quot;</span></code> run the bidirectional search
+(see <a class="reference internal" href="routing/point_to_point.html"><span class="doc">Routes between two points</span></a>). The costs are the same; where several routes are equally short, another of
+them can be returned.</p>
+</dd>
+</dl>
+</section>
+<section id="renamed-parameters">
+<h2>Renamed parameters<a class="headerlink" href="#renamed-parameters" title="Link to this heading">#</a></h2>
+<p>Since 3.10, functions and their matching <a class="reference internal" href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph" title="iduedu.UrbanGraph"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></a> methods use consistent parameter names. The old
+names still work with a <code class="docutils literal notranslate"><span class="pre">FutureWarning</span></code> and will be removed in 4.0. Positional arguments are not affected.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Old name</p></th>
+<th class="head"><p>New name</p></th>
+<th class="head"><p>Functions</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">origins_nodes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">origin_nodes</span></code></p></td>
+<td><p><a class="reference internal" href="api/generated/iduedu.od_matrix.html#iduedu.od_matrix" title="iduedu.od_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">od_matrix()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.iter_od_matrix.html#iduedu.iter_od_matrix" title="iduedu.iter_od_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">iter_od_matrix()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.route_directness.html#iduedu.route_directness" title="iduedu.route_directness"><code class="xref py py-func docutils literal notranslate"><span class="pre">route_directness()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.aggregate_objects.html#iduedu.aggregate_objects" title="iduedu.aggregate_objects"><code class="xref py py-func docutils literal notranslate"><span class="pre">aggregate_objects()</span></code></a>,
+<a class="reference internal" href="api/generated/iduedu.nearest_objects.html#iduedu.nearest_objects" title="iduedu.nearest_objects"><code class="xref py py-func docutils literal notranslate"><span class="pre">nearest_objects()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.diversity.html#iduedu.diversity" title="iduedu.diversity"><code class="xref py py-func docutils literal notranslate"><span class="pre">diversity()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">objects_gdf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gdf_objects</span></code></p></td>
+<td><p><a class="reference internal" href="api/generated/iduedu.project_objects2urban_graph.html#iduedu.project_objects2urban_graph" title="iduedu.project_objects2urban_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">project_objects2urban_graph()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.project_objects" title="iduedu.UrbanGraph.project_objects"><code class="xref py py-meth docutils literal notranslate"><span class="pre">UrbanGraph.project_objects()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.nearest_nodes" title="iduedu.UrbanGraph.nearest_nodes"><code class="xref py py-meth docutils literal notranslate"><span class="pre">UrbanGraph.nearest_nodes()</span></code></a>,
+<a class="reference internal" href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.nearest_edges" title="iduedu.UrbanGraph.nearest_edges"><code class="xref py py-meth docutils literal notranslate"><span class="pre">UrbanGraph.nearest_edges()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gdf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gdf_objects</span></code></p></td>
+<td><p><a class="reference internal" href="api/generated/iduedu.nearest_nodes.html#iduedu.nearest_nodes" title="iduedu.nearest_nodes"><code class="xref py py-func docutils literal notranslate"><span class="pre">nearest_nodes()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.nearest_edges.html#iduedu.nearest_edges" title="iduedu.nearest_edges"><code class="xref py py-func docutils literal notranslate"><span class="pre">nearest_edges()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">graph_gdf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">graph</span></code></p></td>
+<td><p><a class="reference internal" href="api/generated/iduedu.clip_urban_graph.html#iduedu.clip_urban_graph" title="iduedu.clip_urban_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">clip_urban_graph()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.subgraph_by_nodes.html#iduedu.subgraph_by_nodes" title="iduedu.subgraph_by_nodes"><code class="xref py py-func docutils literal notranslate"><span class="pre">subgraph_by_nodes()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.relabel_urban_graph.html#iduedu.relabel_urban_graph" title="iduedu.relabel_urban_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">relabel_urban_graph()</span></code></a>,
+<a class="reference internal" href="api/generated/iduedu.project_objects2urban_graph.html#iduedu.project_objects2urban_graph" title="iduedu.project_objects2urban_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">project_objects2urban_graph()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.apply_urban_graph_changes.html#iduedu.apply_urban_graph_changes" title="iduedu.apply_urban_graph_changes"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_urban_graph_changes()</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="scenario-edits">
+<h2>Scenario edits<a class="headerlink" href="#scenario-edits" title="Link to this heading">#</a></h2>
+<p>Since 3.10 <a class="reference internal" href="api/generated/iduedu.resolve_graph_edits.html#iduedu.resolve_graph_edits" title="iduedu.resolve_graph_edits"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_graph_edits()</span></code></a> joins added lines to the streets they cross, and its report is a GeoDataFrame
+that also holds warnings and explanations of applied edits. Select the edits that were not applied with
+<code class="docutils literal notranslate"><span class="pre">report[report[&quot;severity&quot;]</span> <span class="pre">==</span> <span class="pre">&quot;skipped&quot;]</span></code>. <code class="docutils literal notranslate"><span class="pre">crossings=&quot;ignore&quot;</span></code> binds only the ends, as before.</p>
+</section>
+<section id="new-in-3-0">
+<h2>New in 3.0<a class="headerlink" href="#new-in-3-0" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Routes between two points with bidirectional search, A* and ALT, alternative routes and k shortest routes:
+<a class="reference internal" href="routing/point_to_point.html"><span class="doc">Routes between two points</span></a>.</p></li>
+<li><p>Network statistics, objects around origins and centralities: <a class="reference internal" href="analysis/statistics.html"><span class="doc">Network statistics</span></a>,
+<a class="reference internal" href="analysis/objects.html"><span class="doc">Objects around origins</span></a>, <a class="reference internal" href="analysis/centrality.html"><span class="doc">Centrality</span></a>.</p></li>
+<li><p>Heights, grades and speeds on slopes: <a class="reference internal" href="analysis/elevation.html"><span class="doc">Elevation</span></a>.</p></li>
+<li><p>Bike graphs with the level of traffic stress: <a class="reference internal" href="building/streets.html"><span class="doc">Streets: drive, walk and bike</span></a>.</p></li>
+<li><p><a class="reference internal" href="api/generated/iduedu.nearest_edges.html#iduedu.nearest_edges" title="iduedu.nearest_edges"><code class="xref py py-func docutils literal notranslate"><span class="pre">nearest_edges()</span></code></a>, <a class="reference internal" href="api/generated/iduedu.unique_segments.html#iduedu.unique_segments" title="iduedu.unique_segments"><code class="xref py py-func docutils literal notranslate"><span class="pre">unique_segments()</span></code></a> and <a class="reference internal" href="api/generated/iduedu.consolidate_intersections.html#iduedu.consolidate_intersections" title="iduedu.consolidate_intersections"><code class="xref py py-func docutils literal notranslate"><span class="pre">consolidate_intersections()</span></code></a>: <a class="reference internal" href="graph/operations.html"><span class="doc">Graph operations</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="performance.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Performance</div></div>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/design-tabs.js?v=f930bc37"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script>
+      <script src="_static/lightbox.js?v=31747db2"></script></body>
+</html>

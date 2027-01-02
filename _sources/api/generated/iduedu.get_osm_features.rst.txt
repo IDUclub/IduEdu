@@ -1,0 +1,6 @@
+﻿iduedu.get\_osm\_features
+=========================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: get_osm_features

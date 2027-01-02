@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Скорость IduEdu в сравнении с OSMnx, Pyrosm и NetworKit</title>
+<link rel="shortcut icon" href="_static/iduedufavicon.svg"/><link rel="index" title="Алфавитный указатель" href="genindex.html" /><link rel="search" title="Поиск" href="search.html" /><link rel="next" title="Переход на 3.0" href="upgrading.html" /><link rel="prev" title="Настройки" href="configuration.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/ru/performance.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Скорость IduEdu в сравнении с OSMnx, Pyrosm и NetworKit" name="title" translated="True" />
+<meta content="Замеры IduEdu: время и память при построении уличных и транспортных графов и расчёте матриц времени в пути в сравнении с другими библиотеками Python, с описанием данных и компьютера." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IduEdu">
+<meta property="og:title" content="Скорость IduEdu в сравнении с OSMnx, Pyrosm и NetworKit">
+<meta property="og:description" content="Замеры IduEdu: время и память при построении уличных и транспортных графов и расчёте матриц времени в пути в сравнении с другими библиотеками Python, с описанием данных и компьютера.">
+<meta property="og:url" content="https://iduclub.github.io/IduEdu/ru/performance.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_build.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/performance.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/performance.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/IduEdu/performance.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="index.html">
+      <img class="light-logo" src="_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="start.html">Первые шаги</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Построение графов</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="building/sources.html">Источники данных</a></li><li><a href="building/features.html">Объекты OSM</a></li><li><a href="building/streets.html">Улицы: автомобильные, пешеходные и велосипедные</a></li><li><a href="building/public_transport.html">Общественный транспорт по OpenStreetMap</a></li><li><a href="building/gtfs.html">Общественный транспорт из GTFS</a></li><li><a href="building/intermodal.html">Интермодальные графы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Модель графа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="graph/urban_graph.html">Модель UrbanGraph</a></li><li><a href="graph/operations.html">Операции с графами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Маршруты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="routing/shortest_paths.html">Кратчайшие пути и матрицы</a></li><li><a href="routing/point_to_point.html">Маршруты между двумя точками</a></li><li><a href="routing/timetable.html">Маршрутизация по расписанию</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Анализ сети</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="analysis/statistics.html">Статистика сети</a></li><li><a href="analysis/objects.html">Объекты вокруг точек отправления</a></li><li><a href="analysis/centrality.html">Центральность</a></li><li><a href="analysis/flows.html">Распределение потоков</a></li><li><a href="analysis/realistic_walks.html">Реалистичные прогулки</a></li><li><a href="analysis/trips.html">Поездки по часам</a></li><li><a href="analysis/steiner.html">Дерево Штейнера для групп узлов</a></li><li><a href="analysis/elevation.html">Рельеф</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Справочник</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="api.html">Указатель функций</a></li><li><a href="configuration.html">Настройки</a></li><li><a href="#">Производительность</a></li><li><a href="upgrading.html">Переход на 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../performance.html">English</a></li><li><a href="performance.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="start.html">&#1055;&#1077;&#1088;&#1074;&#1099;&#1077; &#1096;&#1072;&#1075;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/sources.html">&#1048;&#1089;&#1090;&#1086;&#1095;&#1085;&#1080;&#1082;&#1080; &#1076;&#1072;&#1085;&#1085;&#1099;&#1093;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/features.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; OSM</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/streets.html">&#1059;&#1083;&#1080;&#1094;&#1099;: &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1100;&#1085;&#1099;&#1077;, &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1085;&#1099;&#1077;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1087;&#1086; OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/gtfs.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="building/intermodal.html">&#1048;&#1085;&#1090;&#1077;&#1088;&#1084;&#1086;&#1076;&#1072;&#1083;&#1100;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; &#1075;&#1088;&#1072;&#1092;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="graph/urban_graph.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; UrbanGraph</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="graph/operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="routing/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; &#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="routing/point_to_point.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="routing/timetable.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/statistics.html">&#1057;&#1090;&#1072;&#1090;&#1080;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/objects.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; &#1074;&#1086;&#1082;&#1088;&#1091;&#1075; &#1090;&#1086;&#1095;&#1077;&#1082; &#1086;&#1090;&#1087;&#1088;&#1072;&#1074;&#1083;&#1077;&#1085;&#1080;&#1103;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/centrality.html">&#1062;&#1077;&#1085;&#1090;&#1088;&#1072;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/flows.html">&#1056;&#1072;&#1089;&#1087;&#1088;&#1077;&#1076;&#1077;&#1083;&#1077;&#1085;&#1080;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/realistic_walks.html">&#1056;&#1077;&#1072;&#1083;&#1080;&#1089;&#1090;&#1080;&#1095;&#1085;&#1099;&#1077; &#1087;&#1088;&#1086;&#1075;&#1091;&#1083;&#1082;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/trips.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/steiner.html">&#1044;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="analysis/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/get_any_graph.html">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1085;&#1099;&#1093; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/street_networks.html">&#1042;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1099;, &#1074;&#1089;&#1077; &#1088;&#1077;&#1078;&#1080;&#1084;&#1099; &#1074; &#1086;&#1076;&#1085;&#1086;&#1081; &#1089;&#1077;&#1090;&#1080; &#1080; &#1087;&#1086;&#1077;&#1079;&#1076;&#1082;&#1072; &#1089; &#1087;&#1072;&#1088;&#1082;&#1086;&#1074;&#1082;&#1086;&#1081;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/osm_features.html">&#1064;&#1082;&#1086;&#1083;&#1099;, &#1087;&#1072;&#1088;&#1082;&#1080; &#1080; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085;&#1099; &#1080;&#1079; OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/transit_routes.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1075;&#1086; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/urban_graph_basics.html">&#1054;&#1089;&#1085;&#1086;&#1074;&#1099; UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/graph_operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/new_footbridge.html">&#1053;&#1086;&#1074;&#1099;&#1081; &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1081; &#1084;&#1086;&#1089;&#1090;: &#1076;&#1086; &#1080; &#1087;&#1086;&#1089;&#1083;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/network_cleanup.html">&#1054;&#1095;&#1080;&#1089;&#1090;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080; &#1091;&#1083;&#1080;&#1094;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/connectivity.html">&#1044;&#1080;&#1072;&#1075;&#1085;&#1086;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1074;&#1103;&#1079;&#1085;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/objects_and_nearest_nodes.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099;, &#1073;&#1083;&#1080;&#1078;&#1072;&#1081;&#1096;&#1080;&#1077; &#1091;&#1079;&#1083;&#1099; &#1080; &#1087;&#1088;&#1086;&#1077;&#1094;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1085;&#1072; &#1075;&#1088;&#1072;&#1092;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; OD-&#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/routing_methods.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable_routing.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/network_analysis.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/pedestrian_flows.html">&#1055;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1080; &#1085;&#1072; &#1091;&#1083;&#1080;&#1094;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/trips_by_hour.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;: &#1087;&#1077;&#1096;&#1082;&#1086;&#1084;, &#1085;&#1072; &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1077; &#1080; &#1085;&#1072; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1084; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/steiner_tree.html">&#1057;&#1086;&#1077;&#1076;&#1080;&#1085;&#1080;&#1090;&#1100; &#1084;&#1077;&#1089;&#1090;&#1072; &#1089; &#1084;&#1072;&#1083;&#1099;&#1084;&#1080; &#1079;&#1072;&#1090;&#1088;&#1072;&#1090;&#1072;&#1084;&#1080;: &#1076;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/transport_registry.html">&#1056;&#1077;&#1077;&#1089;&#1090;&#1088; &#1074;&#1080;&#1076;&#1086;&#1074; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/gtfs_public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1087;&#1088;&#1072;&#1074;&#1086;&#1095;&#1085;&#1080;&#1082;</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="api.html">&#1059;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100; &#1092;&#1091;&#1085;&#1082;&#1094;&#1080;&#1081;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="configuration.html">&#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1080;</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1055;&#1088;&#1086;&#1080;&#1079;&#1074;&#1086;&#1076;&#1080;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#setup">&#1059;&#1089;&#1083;&#1086;&#1074;&#1080;&#1103; &#1080;&#1079;&#1084;&#1077;&#1088;&#1077;&#1085;&#1080;&#1081;</a></li>
+<li><a class="reference internal" href="#street-graphs">&#1059;&#1083;&#1080;&#1095;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a></li>
+<li><a class="reference internal" href="#origin-destination-matrices">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099; &#1082;&#1086;&#1088;&#1088;&#1077;&#1089;&#1087;&#1086;&#1085;&#1076;&#1077;&#1085;&#1094;&#1080;&#1081;</a></li>
+<li><a class="reference internal" href="#public-transport-from-gtfs">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a></li>
+<li><a class="reference internal" href="#reading-the-numbers">&#1050;&#1072;&#1082; &#1095;&#1080;&#1090;&#1072;&#1090;&#1100; &#1101;&#1090;&#1080; &#1095;&#1080;&#1089;&#1083;&#1072;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/IduEdu/blob/main/docs/performance.md">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Производительность</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/IduEdu/ru/_sources/performance.md.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/IduEdu/ru/_sources/performance.md.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/IduEdu/ru/_sources/performance.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/IduEdu/ru/_sources/performance.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/IduEdu/ru/_sources/performance.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="performance">
+<h1>Производительность<a class="headerlink" href="#performance" title="Ссылка на этот заголовок">#</a></h1>
+<p>В IduEdu 3 для поиска по алгоритму Дейкстры используется скомпилированное расширение на Rust <code class="docutils literal notranslate"><span class="pre">iduedu._rust</span></code>. Поиск идёт по кешированной разреженной матрице в формате CSR и может выполняться параллельно из нескольких источников. Расширение также читает и записывает файлы <code class="docutils literal notranslate"><span class="pre">.osm.pbf</span></code>, объединяет уличные отрезки в рёбра между перекрёстками и рассчитывает сетевые показатели. Пакет wheel содержит скомпилированное расширение, поэтому новому процессу не требуется JIT-компиляция и ему не нужны <code class="docutils literal notranslate"><span class="pre">numba</span></code> и <code class="docutils literal notranslate"><span class="pre">llvmlite</span></code>.</p>
+<p>В замерах IduEdu 3.4.0 сравнивается с OSMnx и Pyrosm при построении уличных графов, с NetworKit, igraph и rustworkx при расчёте матриц времени в пути и с peartree при построении графов общественного транспорта из GTFS. Каждый показатель представляет собой медиану трёх запусков.</p>
+<section id="setup">
+<h2>Условия измерений<a class="headerlink" href="#setup" title="Ссылка на этот заголовок">#</a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Компьютер</p></td>
+<td><p>Intel Core i7-12700F (12 ядер, 20 потоков), Windows 11</p></td>
+</tr>
+<tr class="row-odd"><td><p>Python</p></td>
+<td><p>3.14.10; peartree в отдельном окружении на Python 3.11.9</p></td>
+</tr>
+<tr class="row-even"><td><p>Библиотеки</p></td>
+<td><p>IduEdu 3.4.0, OSMnx 2.2.0, Pyrosm 0.29.1, NetworkX 3.7, NetworKit 11.3, igraph 1.0.0, rustworkx 0.18.1, peartree 0.6.4</p></td>
+</tr>
+<tr class="row-odd"><td><p>Данные OSM</p></td>
+<td><p>Ответы Overpass от 26 ноября 2026 года, которые каждая библиотека кеширует после пробного вызова; выгрузки Geofabrik для запусков с <code class="docutils literal notranslate"><span class="pre">.osm.pbf</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Запуски</p></td>
+<td><p>25–29 ноября 2026 года, три попытки на измерение, показаны медианы</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="street-graphs">
+<h2>Уличные графы<a class="headerlink" href="#street-graphs" title="Ссылка на этот заголовок">#</a></h2>
+<p>В тесте строятся пешеходные и автомобильные графы для ограничивающих прямоугольников центральных частей Хельсинки, Санкт-Петербурга, Москвы, Лондона, Сеула и Нью-Йорка. IduEdu и OSMnx читают одни и те же кешированные ответы Overpass. IduEdu в режиме pbf и Pyrosm читают одну и ту же локальную выгрузку. Обе библиотеки читают файл заново при каждой попытке. IduEdu и OSMnx оставляют наибольшую компоненту связности. Pyrosm не упрощает граф, поэтому его граф сравнивается с упрощённым графом IduEdu.</p>
+<p><img alt="Время построения уличных графов" src="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_build.png" /></p>
+<p>IduEdu строит упрощённые графы <strong>в 4,7–16 раз быстрее, чем OSMnx</strong>, и <strong>в 1,9–19 раз быстрее, чем Pyrosm</strong>. Разница больше всего для пешеходных сетей, в которых больше всего отрезков для слияния.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Город</p></th>
+<th class="head"><p>Сеть</p></th>
+<th class="head text-right"><p>OSMnx, с</p></th>
+<th class="head text-right"><p>IduEdu, с</p></th>
+<th class="head text-right"><p>Pyrosm, с</p></th>
+<th class="head text-right"><p>IduEdu pbf, с</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Хельсинки</p></td>
+<td><p>пешеходная</p></td>
+<td class="text-right"><p>99,3</p></td>
+<td class="text-right"><p>7,1</p></td>
+<td class="text-right"><p>85,1</p></td>
+<td class="text-right"><p>4,4</p></td>
+</tr>
+<tr class="row-odd"><td><p>Хельсинки</p></td>
+<td><p>автомобильная</p></td>
+<td class="text-right"><p>20,7</p></td>
+<td class="text-right"><p>3,0</p></td>
+<td class="text-right"><p>13,6</p></td>
+<td class="text-right"><p>2,6</p></td>
+</tr>
+<tr class="row-even"><td><p>Санкт-Петербург</p></td>
+<td><p>пешеходная</p></td>
+<td class="text-right"><p>103,3</p></td>
+<td class="text-right"><p>7,5</p></td>
+<td class="text-right"><p>37,7</p></td>
+<td class="text-right"><p>4,5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Санкт-Петербург</p></td>
+<td><p>автомобильная</p></td>
+<td class="text-right"><p>10,1</p></td>
+<td class="text-right"><p>1,8</p></td>
+<td class="text-right"><p>4,7</p></td>
+<td class="text-right"><p>1,6</p></td>
+</tr>
+<tr class="row-even"><td><p>Москва</p></td>
+<td><p>пешеходная</p></td>
+<td class="text-right"><p>164,4</p></td>
+<td class="text-right"><p>11,9</p></td>
+<td class="text-right"><p>64,2</p></td>
+<td class="text-right"><p>7,2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Москва</p></td>
+<td><p>автомобильная</p></td>
+<td class="text-right"><p>20,1</p></td>
+<td class="text-right"><p>3,0</p></td>
+<td class="text-right"><p>9,3</p></td>
+<td class="text-right"><p>2,9</p></td>
+</tr>
+<tr class="row-even"><td><p>Лондон</p></td>
+<td><p>пешеходная</p></td>
+<td class="text-right"><p>282,5</p></td>
+<td class="text-right"><p>19,4</p></td>
+<td class="text-right"><p>149,3</p></td>
+<td class="text-right"><p>12,2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Лондон</p></td>
+<td><p>автомобильная</p></td>
+<td class="text-right"><p>106,3</p></td>
+<td class="text-right"><p>16,0</p></td>
+<td class="text-right"><p>48,7</p></td>
+<td class="text-right"><p>14,7</p></td>
+</tr>
+<tr class="row-even"><td><p>Сеул</p></td>
+<td><p>пешеходная</p></td>
+<td class="text-right"><p>137,7</p></td>
+<td class="text-right"><p>8,6</p></td>
+<td class="text-right"><p>51,7</p></td>
+<td class="text-right"><p>5,1</p></td>
+</tr>
+<tr class="row-odd"><td><p>Сеул</p></td>
+<td><p>автомобильная</p></td>
+<td class="text-right"><p>52,0</p></td>
+<td class="text-right"><p>11,1</p></td>
+<td class="text-right"><p>18,8</p></td>
+<td class="text-right"><p>10,0</p></td>
+</tr>
+<tr class="row-even"><td><p>Нью-Йорк</p></td>
+<td><p>пешеходная</p></td>
+<td class="text-right"><p>208,4</p></td>
+<td class="text-right"><p>13,8</p></td>
+<td class="text-right"><p>94,8</p></td>
+<td class="text-right"><p>10,8</p></td>
+</tr>
+<tr class="row-odd"><td><p>Нью-Йорк</p></td>
+<td><p>автомобильная</p></td>
+<td class="text-right"><p>75,6</p></td>
+<td class="text-right"><p>14,3</p></td>
+<td class="text-right"><p>32,2</p></td>
+<td class="text-right"><p>12,6</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Объём памяти, занимаемой графом, измеряется на неупрощённых графах, где библиотеки хранят одни и те же улицы. Для <code class="docutils literal notranslate"><span class="pre">UrbanGraph</span></code> учитывается полный размер таблиц узлов и рёбер вместе с буферами геометрий, а для NetworkX учитывается полный размер графа вместе с атрибутами и геометриями. По объёму памяти <code class="docutils literal notranslate"><span class="pre">UrbanGraph</span></code> <strong>в 7,3–11 раз меньше графа OSMnx</strong> и <strong>в 11–24 раза меньше графа Pyrosm</strong>. В таблицах хранится одна строка на уличный отрезок, двусторонние рёбра помечаются признаком, а числа хранятся в столбцах.</p>
+<p><img alt="Размер графа в памяти" src="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_memory.png" /></p>
+</section>
+<section id="origin-destination-matrices">
+<h2>Матрицы корреспонденций<a class="headerlink" href="#origin-destination-matrices" title="Ссылка на этот заголовок">#</a></h2>
+<p>В тесте рассчитывается время в пути по интермодальному графу Санкт-Петербурга с весом <code class="docutils literal notranslate"><span class="pre">time_min</span></code>. Граф объединяет пешеходное движение и общественный транспорт и содержит 438 441 узел и 623 313 ориентированных рёбер. Точки отправления представляют собой случайно выбранные здания (начальное значение генератора 42). В качестве точек назначения используются 911 городских школ для прямоугольных матриц или те же здания для квадратных матриц. Все библиотеки получают одни и те же узлы. Замеры времени включают привязку объектов к узлам и, для других библиотек, преобразование графа в их формат (1,4–1,6 с). IduEdu строит свою матрицу один раз заранее (0,15 с). IduEdu и NetworKit работают в 12 потоках, а igraph и rustworkx работают в одном потоке. Вызов останавливается через 120 с. Матрицы всех библиотек совпадают с точностью до 0,0002 минуты.</p>
+<p><img alt="Матрицы корреспонденций" src="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_od.png" /></p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Источники × назначения</p></th>
+<th class="head text-right"><p>IduEdu, с</p></th>
+<th class="head text-right"><p>NetworKit, с</p></th>
+<th class="head text-right"><p>igraph, с</p></th>
+<th class="head text-right"><p>rustworkx, с</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>512 × 911</p></td>
+<td class="text-right"><p>1,7</p></td>
+<td class="text-right"><p>5,9</p></td>
+<td class="text-right"><p>39,4</p></td>
+<td class="text-right"><p>59,2</p></td>
+</tr>
+<tr class="row-odd"><td><p>2 048 × 911</p></td>
+<td class="text-right"><p>4,0</p></td>
+<td class="text-right"><p>18,1</p></td>
+<td class="text-right"><p>&gt; 120</p></td>
+<td class="text-right"><p>&gt; 120</p></td>
+</tr>
+<tr class="row-even"><td><p>16 384 × 911</p></td>
+<td class="text-right"><p>4,7</p></td>
+<td class="text-right"><p>118,0</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>131 072 × 911</p></td>
+<td class="text-right"><p>11,1</p></td>
+<td class="text-right"><p>&gt; 120 at 32,768</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p>512 × 512</p></td>
+<td class="text-right"><p>1,7</p></td>
+<td class="text-right"><p>5,8</p></td>
+<td class="text-right"><p>40,5</p></td>
+<td class="text-right"><p>60,7</p></td>
+</tr>
+<tr class="row-odd"><td><p>4 096 × 4 096</p></td>
+<td class="text-right"><p>12,3</p></td>
+<td class="text-right"><p>33,9</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p>16 384 × 16 384</p></td>
+<td class="text-right"><p>56,8</p></td>
+<td class="text-right"><p>&gt; 120</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Прямоугольные матрицы.</strong> IduEdu в 3,2–25 раз быстрее NetworKit. Когда источников намного больше, чем назначений, поиск идёт в обратную сторону от назначений (направление выбирает <code class="docutils literal notranslate"><span class="pre">od_matrix</span></code>), поэтому время растёт с числом назначений, а не источников: 131 072 источника обрабатываются за 11 с.</p></li>
+<li><p><strong>Квадратные матрицы.</strong> IduEdu в 2,6–5,7 раза быстрее NetworKit вплоть до 16 384 × 16 384; на 32 768 × 32 768 запуск упирается в предел памяти.</p></li>
+<li><p><strong>Отсечки.</strong> Параметр <code class="docutils literal notranslate"><span class="pre">cutoff</span></code> останавливает каждый поиск на заданном времени в пути (тонкие линии). На квадратных матрицах отсечка в 5 минут ускоряет вызов в 44–146 раз, отсечка в 60 минут — в 2,4–3,6 раза; на прямоугольных — в 4,7–130 и 1,7–3,2 раза.</p></li>
+</ul>
+</section>
+<section id="public-transport-from-gtfs">
+<h2>Общественный транспорт из GTFS<a class="headerlink" href="#public-transport-from-gtfs" title="Ссылка на этот заголовок">#</a></h2>
+<p>IduEdu и peartree строят графы общественного транспорта по одним и тем же рейсам с 07:00 до 09:00 в самый загруженный день движения в Хельсинки (HSL), Санкт-Петербурге, Москве и Лондоне. Замеры времени включают чтение фида и построение графа. Пиковое потребление памяти измеряется для всего процесса. Для Нью-Йорка есть результаты только IduEdu, которая объединяет девять фидов, поскольку peartree не читает несколько фидов.</p>
+<p><img alt="Построение графов из GTFS" src="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/performance_gtfs.png" /></p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Город</p></th>
+<th class="head text-right"><p>Рейсы</p></th>
+<th class="head text-right"><p>IduEdu, с</p></th>
+<th class="head text-right"><p>peartree, с</p></th>
+<th class="head text-right"><p>IduEdu, ГБ</p></th>
+<th class="head text-right"><p>peartree, ГБ</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Хельсинки</p></td>
+<td class="text-right"><p>4 077</p></td>
+<td class="text-right"><p>22,1</p></td>
+<td class="text-right"><p>77,1</p></td>
+<td class="text-right"><p>4,6</p></td>
+<td class="text-right"><p>9,0</p></td>
+</tr>
+<tr class="row-odd"><td><p>Санкт-Петербург</p></td>
+<td class="text-right"><p>11 284</p></td>
+<td class="text-right"><p>12,4</p></td>
+<td class="text-right"><p>66,5</p></td>
+<td class="text-right"><p>0,9</p></td>
+<td class="text-right"><p>1,4</p></td>
+</tr>
+<tr class="row-even"><td><p>Москва</p></td>
+<td class="text-right"><p>19 861</p></td>
+<td class="text-right"><p>19,9</p></td>
+<td class="text-right"><p>134,4</p></td>
+<td class="text-right"><p>2,5</p></td>
+<td class="text-right"><p>6,7</p></td>
+</tr>
+<tr class="row-odd"><td><p>Лондон</p></td>
+<td class="text-right"><p>20 642</p></td>
+<td class="text-right"><p>35,9</p></td>
+<td class="text-right"><p>219,4</p></td>
+<td class="text-right"><p>5,9</p></td>
+<td class="text-right"><p>13,4</p></td>
+</tr>
+<tr class="row-even"><td><p>Нью-Йорк</p></td>
+<td class="text-right"><p>12 473</p></td>
+<td class="text-right"><p>26,5</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>0,9</p></td>
+<td class="text-right"><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>IduEdu строит графы в 3,5–6,8 раза быстрее и расходует в пике в 1,6–2,7 раза меньше памяти. Графы IduEdu включают платформы, варианты маршрутов и рёбра посадки. Поэтому узлов и рёбер в них больше, чем в графах peartree, где на каждую остановку приходится один узел.</p>
+</section>
+<section id="reading-the-numbers">
+<h2>Как читать эти числа<a class="headerlink" href="#reading-the-numbers" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Замеры охватывают полные вызовы с настройками по умолчанию для каждой библиотеки. Модели графов различаются способом хранения данных. В <code class="docutils literal notranslate"><span class="pre">UrbanGraph</span></code> данные хранятся в таблицах, а в графах NetworkX в объектах Python.</p></li>
+<li><p>Загрузки из Overpass не входят во время построения уличных графов: все библиотеки читают кешированные ответы.</p></li>
+<li><p>Измерения IduEdu 2.x с его ядрами на Numba сохранены в <a class="reference external" href="https://github.com/IDUclub/IduEdu/blob/v2.4.2/docs/benchmarks.md">истории репозитория</a>.</p></li>
+</ul>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="configuration.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Настройки</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="upgrading.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Переход на 3.0</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=757c28d1"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+      <script src="_static/design-tabs.js?v=f930bc37"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script>
+      <script src="_static/lightbox.js?v=31747db2"></script></body>
+</html>

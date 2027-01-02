@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iduedu.graph.trips - документация IduEdu 3.12.0</title>
+<link rel="shortcut icon" href="../../../_static/iduedufavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../../../genindex.html" /><link rel="search" title="Поиск" href="../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/ru/_modules/iduedu/graph/trips.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../index.html">
+      <img class="light-logo" src="../../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../start.html">Первые шаги</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Построение графов</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="../../../building/sources.html">Источники данных</a></li><li><a href="../../../building/features.html">Объекты OSM</a></li><li><a href="../../../building/streets.html">Улицы: автомобильные, пешеходные и велосипедные</a></li><li><a href="../../../building/public_transport.html">Общественный транспорт по OpenStreetMap</a></li><li><a href="../../../building/gtfs.html">Общественный транспорт из GTFS</a></li><li><a href="../../../building/intermodal.html">Интермодальные графы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Модель графа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../graph/urban_graph.html">Модель UrbanGraph</a></li><li><a href="../../../graph/operations.html">Операции с графами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Маршруты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../routing/shortest_paths.html">Кратчайшие пути и матрицы</a></li><li><a href="../../../routing/point_to_point.html">Маршруты между двумя точками</a></li><li><a href="../../../routing/timetable.html">Маршрутизация по расписанию</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Анализ сети</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../analysis/statistics.html">Статистика сети</a></li><li><a href="../../../analysis/objects.html">Объекты вокруг точек отправления</a></li><li><a href="../../../analysis/centrality.html">Центральность</a></li><li><a href="../../../analysis/flows.html">Распределение потоков</a></li><li><a href="../../../analysis/realistic_walks.html">Реалистичные прогулки</a></li><li><a href="../../../analysis/trips.html">Поездки по часам</a></li><li><a href="../../../analysis/steiner.html">Дерево Штейнера для групп узлов</a></li><li><a href="../../../analysis/elevation.html">Рельеф</a></li></ul>
+      </li><li class="link"><a href="../../../examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Справочник</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../../../api.html">Указатель функций</a></li><li><a href="../../../configuration.html">Настройки</a></li><li><a href="../../../performance.html">Производительность</a></li><li><a href="../../../upgrading.html">Переход на 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../../_modules/iduedu/graph/trips.html">English</a></li><li><a href="../../../_modules/iduedu/graph/trips.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../start.html">&#1055;&#1077;&#1088;&#1074;&#1099;&#1077; &#1096;&#1072;&#1075;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/sources.html">&#1048;&#1089;&#1090;&#1086;&#1095;&#1085;&#1080;&#1082;&#1080; &#1076;&#1072;&#1085;&#1085;&#1099;&#1093;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/features.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; OSM</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/streets.html">&#1059;&#1083;&#1080;&#1094;&#1099;: &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1100;&#1085;&#1099;&#1077;, &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1085;&#1099;&#1077;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1087;&#1086; OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/gtfs.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/intermodal.html">&#1048;&#1085;&#1090;&#1077;&#1088;&#1084;&#1086;&#1076;&#1072;&#1083;&#1100;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; &#1075;&#1088;&#1072;&#1092;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../graph/urban_graph.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; UrbanGraph</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../graph/operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; &#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/point_to_point.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/timetable.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/statistics.html">&#1057;&#1090;&#1072;&#1090;&#1080;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/objects.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; &#1074;&#1086;&#1082;&#1088;&#1091;&#1075; &#1090;&#1086;&#1095;&#1077;&#1082; &#1086;&#1090;&#1087;&#1088;&#1072;&#1074;&#1083;&#1077;&#1085;&#1080;&#1103;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/centrality.html">&#1062;&#1077;&#1085;&#1090;&#1088;&#1072;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/flows.html">&#1056;&#1072;&#1089;&#1087;&#1088;&#1077;&#1076;&#1077;&#1083;&#1077;&#1085;&#1080;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/realistic_walks.html">&#1056;&#1077;&#1072;&#1083;&#1080;&#1089;&#1090;&#1080;&#1095;&#1085;&#1099;&#1077; &#1087;&#1088;&#1086;&#1075;&#1091;&#1083;&#1082;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/trips.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/steiner.html">&#1044;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/get_any_graph.html">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1085;&#1099;&#1093; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/street_networks.html">&#1042;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1099;, &#1074;&#1089;&#1077; &#1088;&#1077;&#1078;&#1080;&#1084;&#1099; &#1074; &#1086;&#1076;&#1085;&#1086;&#1081; &#1089;&#1077;&#1090;&#1080; &#1080; &#1087;&#1086;&#1077;&#1079;&#1076;&#1082;&#1072; &#1089; &#1087;&#1072;&#1088;&#1082;&#1086;&#1074;&#1082;&#1086;&#1081;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/osm_features.html">&#1064;&#1082;&#1086;&#1083;&#1099;, &#1087;&#1072;&#1088;&#1082;&#1080; &#1080; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085;&#1099; &#1080;&#1079; OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/transit_routes.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1075;&#1086; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/urban_graph_basics.html">&#1054;&#1089;&#1085;&#1086;&#1074;&#1099; UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/graph_operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/new_footbridge.html">&#1053;&#1086;&#1074;&#1099;&#1081; &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1081; &#1084;&#1086;&#1089;&#1090;: &#1076;&#1086; &#1080; &#1087;&#1086;&#1089;&#1083;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/network_cleanup.html">&#1054;&#1095;&#1080;&#1089;&#1090;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080; &#1091;&#1083;&#1080;&#1094;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/connectivity.html">&#1044;&#1080;&#1072;&#1075;&#1085;&#1086;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1074;&#1103;&#1079;&#1085;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/objects_and_nearest_nodes.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099;, &#1073;&#1083;&#1080;&#1078;&#1072;&#1081;&#1096;&#1080;&#1077; &#1091;&#1079;&#1083;&#1099; &#1080; &#1087;&#1088;&#1086;&#1077;&#1094;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1085;&#1072; &#1075;&#1088;&#1072;&#1092;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; OD-&#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/routing_methods.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/timetable_routing.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/network_analysis.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/pedestrian_flows.html">&#1055;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1080; &#1085;&#1072; &#1091;&#1083;&#1080;&#1094;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/trips_by_hour.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;: &#1087;&#1077;&#1096;&#1082;&#1086;&#1084;, &#1085;&#1072; &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1077; &#1080; &#1085;&#1072; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1084; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/steiner_tree.html">&#1057;&#1086;&#1077;&#1076;&#1080;&#1085;&#1080;&#1090;&#1100; &#1084;&#1077;&#1089;&#1090;&#1072; &#1089; &#1084;&#1072;&#1083;&#1099;&#1084;&#1080; &#1079;&#1072;&#1090;&#1088;&#1072;&#1090;&#1072;&#1084;&#1080;: &#1076;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/transport_registry.html">&#1056;&#1077;&#1077;&#1089;&#1090;&#1088; &#1074;&#1080;&#1076;&#1086;&#1074; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/gtfs_public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1087;&#1088;&#1072;&#1074;&#1086;&#1095;&#1085;&#1080;&#1082;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../api.html">&#1059;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100; &#1092;&#1091;&#1085;&#1082;&#1094;&#1080;&#1081;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../configuration.html">&#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../performance.html">&#1055;&#1088;&#1086;&#1080;&#1079;&#1074;&#1086;&#1076;&#1080;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">Код модуля</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">iduedu.graph.trips</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Исходный код iduedu.graph.trips</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="sd">"""Loading a network with given trips: who goes where, and when.</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="sd">A table of trips (``origin``, ``destination``, ``departure``, ``trips``) is put on the network. On a graph without a</span>
+</span><span data-line="4"><span class="sd">timetable every trip takes the cheapest path; on a graph with one, trips follow the vehicles, so the loads are known</span>
+</span><span data-line="5"><span class="sd">for every vehicle between every two stops. :func:`iduedu.assign_traffic` loads roads whose travel times grow with the</span>
+</span><span data-line="6"><span class="sd">traffic. Where the trips come from (population, jobs, surveys) is outside this module.</span>
+</span><span data-line="7"><span class="sd">"""</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="12"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="13">
+</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+</span><span data-line="15"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.centrality</span><span class="w"> </span><span class="kn">import</span> <span class="n">arcs_to_edges</span>
+</span><span data-line="16"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.graph_inputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">_positions</span>
+</span><span data-line="17"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.passengers</span><span class="w"> </span><span class="kn">import</span> <span class="n">VehicleLoads</span>
+</span><span data-line="18"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.routing</span><span class="w"> </span><span class="kn">import</span> <span class="n">_prepare_graph</span><span class="p">,</span> <span class="n">_turn_graph</span>
+</span><span data-line="19"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.timetable_routing</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_clock</span><span class="p">,</span> <span class="n">transfer_minutes</span>
+</span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.turns</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_spread</span><span class="p">,</span> <span class="n">check_turns</span><span class="p">,</span> <span class="n">felt_graphs</span>
+</span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.graph.urban_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">UrbanGraph</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="c1">#: Name of the only period of trips without departure times.</span>
+</span><span data-line="24"><span class="n">ALL_DAY</span> <span class="o">=</span> <span class="s2">"all"</span>
+</span><span data-line="25">
+</span><span data-line="26">
+<div class="viewcode-block" id="TripFlows">
+<a class="viewcode-back" href="../../../api/generated/iduedu.TripFlows.html#iduedu.TripFlows">[документация]</a>
+</span><span data-line="27"><span class="nd">@dataclass</span>
+</span><span data-line="28"><span class="k">class</span><span class="w"> </span><span class="nc">TripFlows</span><span class="p">:</span>  <span class="c1"># pylint: disable=too-many-instance-attributes</span>
+</span><span data-line="29"><span class="w">    </span><span class="sd">"""Loads of a network by trips: the result of :func:`assign_trips` and :func:`assign_traffic`.</span>
+</span><span data-line="30">
+</span><span data-line="31"><span class="sd">    Flows are tables indexed like ``edges_gdf`` with one column per period, named by its start (``"08:00"``; hours</span>
+</span><span data-line="32"><span class="sd">    may exceed 23; ``"all"`` when the trips have no departure times).</span>
+</span><span data-line="33">
+</span><span data-line="34"><span class="sd">    Attributes:</span>
+</span><span data-line="35"><span class="sd">        flow: Trips on every edge in every period, both directions together.</span>
+</span><span data-line="36"><span class="sd">        flow_uv: The part of ``flow`` going from ``u`` to ``v``.</span>
+</span><span data-line="37"><span class="sd">        flow_vu: The part going from ``v`` to ``u``.</span>
+</span><span data-line="38"><span class="sd">        trips: The rows of the input with ``cost`` (mean cost of the trips that arrive, in the units of the weight,</span>
+</span><span data-line="39"><span class="sd">            with waiting), ``served`` (share of the trips that arrive) and, with a timetable, ``boardings`` (mean</span>
+</span><span data-line="40"><span class="sd">            number of vehicles boarded).</span>
+</span><span data-line="41"><span class="sd">        period_min: Length of a period in minutes.</span>
+</span><span data-line="42"><span class="sd">        vehicles: With a timetable, one row per vehicle and pair of neighbouring stops: ``route_key``, ``mode``,</span>
+</span><span data-line="43"><span class="sd">            ``pattern_id``, ``trip_id``, ``stop_position``, ``edge`` (label in ``edges_gdf``), ``departure_min``,</span>
+</span><span data-line="44"><span class="sd">            ``arrival_min``, ``passengers`` on board, those who ``boarded`` at the first stop and, with</span>
+</span><span data-line="45"><span class="sd">            ``vehicle_capacity``, ``places``.</span>
+</span><span data-line="46"><span class="sd">        time_uv: After :func:`assign_traffic`, minutes along every edge from ``u`` to ``v`` with the traffic.</span>
+</span><span data-line="47"><span class="sd">        time_vu: The same from ``v`` to ``u`` (missing where the edge is one-way).</span>
+</span><span data-line="48"><span class="sd">        saturation: After :func:`assign_traffic`, flow divided by the capacity in the busier direction.</span>
+</span><span data-line="49"><span class="sd">        convergence: After :func:`assign_traffic`, ``iterations`` and the relative ``gap`` of every period.</span>
+</span><span data-line="50">
+</span><span data-line="51"><span class="sd">    Examples:</span>
+</span><span data-line="52"><span class="sd">        &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="53"><span class="sd">        &gt;&gt;&gt; import pandas as pd</span>
+</span><span data-line="54"><span class="sd">        &gt;&gt;&gt; walk = iduedu.load_example("walk")</span>
+</span><span data-line="55"><span class="sd">        &gt;&gt;&gt; homes = iduedu.load_example("buildings").nlargest(2, "resident_number")</span>
+</span><span data-line="56"><span class="sd">        &gt;&gt;&gt; start, end = walk.nearest_nodes(homes)</span>
+</span><span data-line="57"><span class="sd">        &gt;&gt;&gt; hours = {"departure": ["08:00", "09:00"], "trips": [120, 40]}</span>
+</span><span data-line="58"><span class="sd">        &gt;&gt;&gt; trips = pd.DataFrame({"origin": start, "destination": end, **hours})</span>
+</span><span data-line="59"><span class="sd">        &gt;&gt;&gt; flows = iduedu.assign_trips(walk, trips, weight="length_meter")</span>
+</span><span data-line="60"><span class="sd">        &gt;&gt;&gt; flows.flow.max().to_dict()</span>
+</span><span data-line="61"><span class="sd">        {'08:00': 120.0, '09:00': 40.0}</span>
+</span><span data-line="62"><span class="sd">        &gt;&gt;&gt; flows.trips[["departure", "trips", "cost", "served"]].round(0)</span>
+</span><span data-line="63"><span class="sd">          departure  trips    cost  served</span>
+</span><span data-line="64"><span class="sd">        0     08:00    120  1053.0     1.0</span>
+</span><span data-line="65"><span class="sd">        1     09:00     40  1053.0     1.0</span>
+</span><span data-line="66"><span class="sd">    """</span>
+</span><span data-line="67">
+</span><span data-line="68">    <span class="n">flow</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+</span><span data-line="69">    <span class="n">flow_uv</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+</span><span data-line="70">    <span class="n">flow_vu</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+</span><span data-line="71">    <span class="n">trips</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+</span><span data-line="72">    <span class="n">period_min</span><span class="p">:</span> <span class="nb">float</span>
+</span><span data-line="73">    <span class="n">vehicles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="74">    <span class="n">time_uv</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="75">    <span class="n">time_vu</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="76">    <span class="n">saturation</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="77">    <span class="n">convergence</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="78">
+<div class="viewcode-block" id="TripFlows.route_loads">
+<a class="viewcode-back" href="../../../api/generated/iduedu.TripFlows.html#iduedu.TripFlows.route_loads">[документация]</a>
+</span><span data-line="79">    <span class="k">def</span><span class="w"> </span><span class="nf">route_loads</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">capacity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="80"><span class="w">        </span><span class="sd">"""How full the vehicles of every route are in every period.</span>
+</span><span data-line="81">
+</span><span data-line="82"><span class="sd">        A route is as full as its busiest section: the pair of neighbouring stops with the most passengers in the</span>
+</span><span data-line="83"><span class="sd">        period. The places offered there are those of the vehicles that pass it in the period.</span>
+</span><span data-line="84">
+</span><span data-line="85"><span class="sd">        Args:</span>
+</span><span data-line="86"><span class="sd">            capacity: Places in one vehicle: one number, or a dict by mode (``"bus"``) or ``route_key``, the route</span>
+</span><span data-line="87"><span class="sd">                key taking priority. None (default) takes the ``vehicle_capacity`` of :func:`assign_trips`; without</span>
+</span><span data-line="88"><span class="sd">                it ``places`` and ``load`` are left out.</span>
+</span><span data-line="89">
+</span><span data-line="90"><span class="sd">        Returns:</span>
+</span><span data-line="91"><span class="sd">            DataFrame indexed by ``route_key`` and ``period`` with ``mode``, ``boardings`` (passengers who got on</span>
+</span><span data-line="92"><span class="sd">            in the period), ``vehicles`` (passing the busiest section), ``passengers`` on that section, its</span>
+</span><span data-line="93"><span class="sd">            ``edge``, ``fullest_vehicle`` (most passengers in one vehicle on any section) and, with ``capacity``,</span>
+</span><span data-line="94"><span class="sd">            ``places`` offered on the section and ``load`` = ``passengers / places`` (above 1: not everyone fits).</span>
+</span><span data-line="95">
+</span><span data-line="96"><span class="sd">        Examples:</span>
+</span><span data-line="97"><span class="sd">            &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="98"><span class="sd">            &gt;&gt;&gt; import pandas as pd</span>
+</span><span data-line="99"><span class="sd">            &gt;&gt;&gt; graph = iduedu.load_example("graph")</span>
+</span><span data-line="100"><span class="sd">            &gt;&gt;&gt; graph = iduedu.generate_timetable(graph, start_time="07:00", end_time="12:00", seed=1)</span>
+</span><span data-line="101"><span class="sd">            &gt;&gt;&gt; homes = graph.nearest_nodes(iduedu.load_example("buildings").nlargest(200, "resident_number"))</span>
+</span><span data-line="102"><span class="sd">            &gt;&gt;&gt; station = graph.nodes_gdf.index[graph.nodes_gdf["type"] == "subway_platform"][0]</span>
+</span><span data-line="103"><span class="sd">            &gt;&gt;&gt; trips = pd.DataFrame({"origin": homes, "destination": station, "departure": "08:00", "trips": 20})</span>
+</span><span data-line="104"><span class="sd">            &gt;&gt;&gt; riders = iduedu.assign_trips(graph, trips)</span>
+</span><span data-line="105"><span class="sd">            &gt;&gt;&gt; loads = riders.route_loads(capacity={"bus": 90, "trolleybus": 90, "tram": 170, "subway": 1200})</span>
+</span><span data-line="106"><span class="sd">            &gt;&gt;&gt; loads.nlargest(3, "load")[["mode", "vehicles", "places", "load"]].round(1)</span>
+</span><span data-line="107"><span class="sd">                                       mode  vehicles  places  load</span>
+</span><span data-line="108"><span class="sd">            route_key    period</span>
+</span><span data-line="109"><span class="sd">            osm:r969277  08:00   trolleybus         3   270.0   1.5</span>
+</span><span data-line="110"><span class="sd">            osm:r946405  08:00          bus         3   270.0   1.1</span>
+</span><span data-line="111"><span class="sd">            osm:r6207340 08:00          bus         3   270.0   1.1</span>
+</span><span data-line="112"><span class="sd">        """</span>
+</span><span data-line="113">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">vehicles</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="114">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"route_loads needs trips assigned to a graph with a timetable"</span><span class="p">)</span>
+</span><span data-line="115">        <span class="n">legs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">vehicles</span>
+</span><span data-line="116">        <span class="n">legs</span> <span class="o">=</span> <span class="n">legs</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">period</span><span class="o">=</span><span class="n">period_names</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">legs</span><span class="p">[</span><span class="s2">"departure_min"</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">period_min</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">period_min</span><span class="p">))</span>
+</span><span data-line="117">        <span class="n">by</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"route_key"</span><span class="p">,</span> <span class="s2">"period"</span><span class="p">]</span>
+</span><span data-line="118">        <span class="n">sections</span> <span class="o">=</span> <span class="n">legs</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="o">*</span><span class="n">by</span><span class="p">,</span> <span class="s2">"edge"</span><span class="p">],</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+</span><span data-line="119">            <span class="n">mode</span><span class="o">=</span><span class="p">(</span><span class="s2">"mode"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">),</span> <span class="n">vehicles</span><span class="o">=</span><span class="p">(</span><span class="s2">"passengers"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span> <span class="n">passengers</span><span class="o">=</span><span class="p">(</span><span class="s2">"passengers"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">)</span>
+</span><span data-line="120">        <span class="p">)</span>
+</span><span data-line="121">        <span class="n">sections</span> <span class="o">=</span> <span class="n">sections</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="o">*</span><span class="n">by</span><span class="p">,</span> <span class="s2">"passengers"</span><span class="p">],</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+</span><span data-line="122">        <span class="n">result</span> <span class="o">=</span> <span class="n">sections</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">by</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"last"</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">by</span><span class="p">)</span>
+</span><span data-line="123">        <span class="n">whole</span> <span class="o">=</span> <span class="n">legs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">by</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">boardings</span><span class="o">=</span><span class="p">(</span><span class="s2">"boarded"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">),</span> <span class="n">fullest_vehicle</span><span class="o">=</span><span class="p">(</span><span class="s2">"passengers"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">))</span>
+</span><span data-line="124">        <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">whole</span><span class="p">)[[</span><span class="s2">"mode"</span><span class="p">,</span> <span class="s2">"boardings"</span><span class="p">,</span> <span class="s2">"vehicles"</span><span class="p">,</span> <span class="s2">"passengers"</span><span class="p">,</span> <span class="s2">"edge"</span><span class="p">,</span> <span class="s2">"fullest_vehicle"</span><span class="p">]]</span>
+</span><span data-line="125">        <span class="n">places</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="126">        <span class="k">if</span> <span class="n">capacity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="127">            <span class="n">places</span> <span class="o">=</span> <span class="n">vehicle_places</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"route_key"</span><span class="p">),</span> <span class="n">result</span><span class="p">[</span><span class="s2">"mode"</span><span class="p">],</span> <span class="n">capacity</span><span class="p">)</span>
+</span><span data-line="128">        <span class="k">elif</span> <span class="s2">"places"</span> <span class="ow">in</span> <span class="n">legs</span><span class="p">:</span>
+</span><span data-line="129">            <span class="n">places</span> <span class="o">=</span> <span class="n">legs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">by</span><span class="p">)[</span><span class="s2">"places"</span><span class="p">]</span><span class="o">.</span><span class="n">first</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+</span><span data-line="130">        <span class="k">if</span> <span class="n">places</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="131">            <span class="n">result</span><span class="p">[</span><span class="s2">"places"</span><span class="p">]</span> <span class="o">=</span> <span class="n">places</span> <span class="o">*</span> <span class="n">result</span><span class="p">[</span><span class="s2">"vehicles"</span><span class="p">]</span>
+</span><span data-line="132">            <span class="n">result</span><span class="p">[</span><span class="s2">"load"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"passengers"</span><span class="p">]</span> <span class="o">/</span> <span class="n">result</span><span class="p">[</span><span class="s2">"places"</span><span class="p">]</span>
+</span><span data-line="133">        <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span></div>
+</div>
+
+</span><span data-line="134">
+</span><span data-line="135">
+</span><span data-line="136"><span class="k">def</span><span class="w"> </span><span class="nf">vehicle_places</span><span class="p">(</span><span class="n">route_keys</span><span class="p">,</span> <span class="n">modes</span><span class="p">,</span> <span class="n">capacity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span data-line="137"><span class="w">    </span><span class="sd">"""Places in the vehicles of the routes (NaN: unknown), from a number or a dict by route key or mode."""</span>
+</span><span data-line="138">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">capacity</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="139">        <span class="n">limits</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">capacity</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span data-line="140">        <span class="n">places</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">route_keys</span><span class="p">))</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">limits</span><span class="p">)</span>
+</span><span data-line="141">        <span class="n">places</span> <span class="o">=</span> <span class="n">places</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">modes</span><span class="p">))</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">limits</span><span class="p">))</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span data-line="142">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="143">        <span class="n">limits</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="n">capacity</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span data-line="144">        <span class="n">places</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">route_keys</span><span class="p">),</span> <span class="n">limits</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span data-line="145">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">limits</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+</span><span data-line="146">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the capacity of vehicles must be positive"</span><span class="p">)</span>
+</span><span data-line="147">    <span class="k">return</span> <span class="n">places</span>
+</span><span data-line="148">
+</span><span data-line="149">
+</span><span data-line="150"><span class="k">def</span><span class="w"> </span><span class="nf">period_names</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">period_min</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span data-line="151"><span class="w">    </span><span class="sd">"""Start of every period (its number from midnight) as ``"HH:MM"``."""</span>
+</span><span data-line="152">    <span class="n">minutes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">period_min</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="153">    <span class="n">found</span><span class="p">,</span> <span class="n">where</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">minutes</span><span class="p">,</span> <span class="n">return_inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="154">    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">m</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">found</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)[</span><span class="n">where</span><span class="p">]</span>
+</span><span data-line="155">
+</span><span data-line="156">
+</span><span data-line="157"><span class="k">class</span><span class="w"> </span><span class="nc">TripTable</span><span class="p">:</span>  <span class="c1"># pylint: disable=too-many-instance-attributes</span>
+</span><span data-line="158"><span class="w">    </span><span class="sd">"""Checked rows of trips as positions of ``urban_graph``, with their departures in minutes."""</span>
+</span><span data-line="159">
+</span><span data-line="160">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">urban_graph</span><span class="p">,</span> <span class="n">trips</span><span class="p">,</span> <span class="n">period_min</span><span class="p">,</span> <span class="n">interval_min</span><span class="p">):</span>
+</span><span data-line="161">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
+</span><span data-line="162">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trips must be a DataFrame, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">trips</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="163">        <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"origin"</span><span class="p">,</span> <span class="s2">"destination"</span><span class="p">,</span> <span class="s2">"trips"</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">]</span>
+</span><span data-line="164">        <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="165">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trips is missing columns: </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="166">        <span class="bp">self</span><span class="o">.</span><span class="n">table</span> <span class="o">=</span> <span class="n">trips</span>
+</span><span data-line="167">        <span class="bp">self</span><span class="o">.</span><span class="n">origins</span> <span class="o">=</span> <span class="n">_positions</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">trips</span><span class="p">[</span><span class="s2">"origin"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+</span><span data-line="168">        <span class="bp">self</span><span class="o">.</span><span class="n">destinations</span> <span class="o">=</span> <span class="n">_positions</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">trips</span><span class="p">[</span><span class="s2">"destination"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+</span><span data-line="169">        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="n">trips</span><span class="p">[</span><span class="s2">"trips"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+</span><span data-line="170">        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="171">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"trips must hold finite non-negative numbers in the column 'trips'"</span><span class="p">)</span>
+</span><span data-line="172">        <span class="bp">self</span><span class="o">.</span><span class="n">period</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">period_min</span><span class="p">,</span> <span class="s2">"period_min"</span><span class="p">)</span>
+</span><span data-line="173">        <span class="bp">self</span><span class="o">.</span><span class="n">interval</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span> <span class="k">if</span> <span class="n">interval_min</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">interval_min</span><span class="p">)</span>
+</span><span data-line="174">        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interval</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">interval</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="175">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"interval_min must be a non-negative number of minutes, got </span><span class="si">{</span><span class="n">interval_min</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="176">        <span class="bp">self</span><span class="o">.</span><span class="n">departures</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="177">        <span class="k">if</span> <span class="s2">"departure"</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">:</span>
+</span><span data-line="178">            <span class="n">codes</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="s2">"departure"</span><span class="p">])</span>
+</span><span data-line="179">            <span class="k">if</span> <span class="p">(</span><span class="n">codes</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="180">                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"trips has missing departures"</span><span class="p">)</span>
+</span><span data-line="181">            <span class="n">minutes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">parse_clock</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"departure"</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+</span><span data-line="182">            <span class="bp">self</span><span class="o">.</span><span class="n">departures</span> <span class="o">=</span> <span class="n">minutes</span><span class="p">[</span><span class="n">codes</span><span class="p">]</span>
+</span><span data-line="183">
+</span><span data-line="184">    <span class="k">def</span><span class="w"> </span><span class="nf">by_period</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="185"><span class="w">        </span><span class="sd">"""Rows split by the periods in which they leave: ``(row, period number, trips)`` and the periods' names.</span>
+</span><span data-line="186">
+</span><span data-line="187"><span class="sd">        The trips of a row leave evenly during ``interval`` minutes after its departure.</span>
+</span><span data-line="188"><span class="sd">        """</span>
+</span><span data-line="189">        <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">))</span>
+</span><span data-line="190">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">departures</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="191">            <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="p">[</span><span class="n">ALL_DAY</span><span class="p">]</span>
+</span><span data-line="192">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="193">            <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="p">[]</span>
+</span><span data-line="194">        <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">departures</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">departures</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">interval</span>
+</span><span data-line="195">        <span class="n">first</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">start</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="196">        <span class="n">last</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">end</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">first</span><span class="p">)</span>
+</span><span data-line="197">        <span class="n">size</span> <span class="o">=</span> <span class="n">last</span> <span class="o">-</span> <span class="n">first</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="198">        <span class="n">row</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>
+</span><span data-line="199">        <span class="n">number</span> <span class="o">=</span> <span class="n">first</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">row</span><span class="p">))</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">size</span><span class="p">)</span> <span class="o">-</span> <span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>
+</span><span data-line="200">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">interval</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="201">            <span class="n">part</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">end</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="p">(</span><span class="n">number</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">start</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">number</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">)</span>
+</span><span data-line="202">            <span class="n">count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">*</span> <span class="n">part</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">interval</span>
+</span><span data-line="203">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="204">            <span class="n">count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
+</span><span data-line="205">        <span class="n">low</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
+</span><span data-line="206">        <span class="k">return</span> <span class="n">row</span><span class="p">,</span> <span class="n">number</span> <span class="o">-</span> <span class="n">low</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">period_names</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">last</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">))</span>
+</span><span data-line="207">
+</span><span data-line="208">    <span class="k">def</span><span class="w"> </span><span class="nf">result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">served</span><span class="p">,</span> <span class="o">**</span><span class="n">more</span><span class="p">):</span>
+</span><span data-line="209"><span class="w">        </span><span class="sd">"""The input rows with their costs."""</span>
+</span><span data-line="210">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">cost</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">served</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span> <span class="n">served</span><span class="o">=</span><span class="n">served</span><span class="p">,</span> <span class="o">**</span><span class="n">more</span><span class="p">)</span>
+</span><span data-line="211">
+</span><span data-line="212">
+</span><span data-line="213"><span class="k">def</span><span class="w"> </span><span class="nf">_positive</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+</span><span data-line="214">    <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="215">    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="216">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be a positive number of minutes, got </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="217">    <span class="k">return</span> <span class="n">value</span>
+</span><span data-line="218">
+</span><span data-line="219">
+</span><span data-line="220"><span class="k">def</span><span class="w"> </span><span class="nf">_weight</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+</span><span data-line="221">    <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="222">    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="223">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be a number not below 1, got </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="224">    <span class="k">return</span> <span class="n">value</span>
+</span><span data-line="225">
+</span><span data-line="226">
+</span><span data-line="227"><span class="k">def</span><span class="w"> </span><span class="nf">grouped</span><span class="p">(</span><span class="o">*</span><span class="n">keys</span><span class="p">):</span>
+</span><span data-line="228"><span class="w">    </span><span class="sd">"""Order that puts equal keys together, the first row of every group and the groups' offsets."""</span>
+</span><span data-line="229">    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">lexsort</span><span class="p">(</span><span class="n">keys</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</span><span data-line="230">    <span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+</span><span data-line="231">    <span class="n">new</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+</span><span data-line="232">    <span class="n">new</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="233">    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+</span><span data-line="234">        <span class="n">new</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">|=</span> <span class="n">key</span><span class="p">[</span><span class="n">order</span><span class="p">][</span><span class="mi">1</span><span class="p">:]</span> <span class="o">!=</span> <span class="n">key</span><span class="p">[</span><span class="n">order</span><span class="p">][:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</span><span data-line="235">    <span class="n">first</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">new</span><span class="p">)</span>
+</span><span data-line="236">    <span class="k">return</span> <span class="n">order</span><span class="p">,</span> <span class="n">order</span><span class="p">[</span><span class="n">first</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="237">
+</span><span data-line="238">
+</span><span data-line="239"><span class="k">def</span><span class="w"> </span><span class="nf">warn_unserved</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">served</span><span class="p">):</span>
+</span><span data-line="240"><span class="w">    </span><span class="sd">"""Tell how many trips did not reach their destination."""</span>
+</span><span data-line="241">    <span class="n">lost</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="n">count</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">served</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</span><span data-line="242">    <span class="k">if</span> <span class="n">lost</span> <span class="o">&gt;</span> <span class="mf">1e-9</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="n">count</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="mf">1.0</span><span class="p">):</span>
+</span><span data-line="243">        <span class="n">config</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+</span><span data-line="244">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lost</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">count</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> trips cannot reach their destination and are left out; "</span>
+</span><span data-line="245">            <span class="s2">"see the column 'served' of the result's trips"</span>
+</span><span data-line="246">        <span class="p">)</span>
+</span><span data-line="247">
+</span><span data-line="248">
+</span><span data-line="249"><span class="k">def</span><span class="w"> </span><span class="nf">_edge_tables</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">arcs</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+</span><span data-line="250">    <span class="n">forward</span><span class="p">,</span> <span class="n">backward</span> <span class="o">=</span> <span class="n">arcs_to_edges</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">arcs</span><span class="p">)</span>
+</span><span data-line="251">    <span class="n">index</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">edges_gdf</span><span class="o">.</span><span class="n">index</span>
+</span><span data-line="252">    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">names</span><span class="p">)</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="p">(</span><span class="n">forward</span> <span class="o">+</span> <span class="n">backward</span><span class="p">,</span> <span class="n">forward</span><span class="p">,</span> <span class="n">backward</span><span class="p">))</span>
+</span><span data-line="253">
+</span><span data-line="254">
+</span><span data-line="255"><span class="k">def</span><span class="w"> </span><span class="nf">_static_flows</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
+</span><span data-line="256">    <span class="n">weight</span><span class="p">,</span> <span class="n">turns</span><span class="p">,</span> <span class="n">spread</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="s2">"weight"</span><span class="p">],</span> <span class="n">options</span><span class="p">[</span><span class="s2">"turns"</span><span class="p">],</span> <span class="n">options</span><span class="p">[</span><span class="s2">"spread"</span><span class="p">]</span>
+</span><span data-line="257">    <span class="n">csr</span> <span class="o">=</span> <span class="n">_prepare_graph</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">weight</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">options</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="258">    <span class="n">row</span><span class="p">,</span> <span class="n">period</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">by_period</span><span class="p">()</span>
+</span><span data-line="259">    <span class="n">order</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="n">grouped</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">origins</span><span class="p">[</span><span class="n">row</span><span class="p">])</span>
+</span><span data-line="260">    <span class="n">row</span><span class="p">,</span> <span class="n">period</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">period</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">count</span><span class="p">[</span><span class="n">order</span><span class="p">]</span>
+</span><span data-line="261">    <span class="n">graph</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">turns</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_turn_graph</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">turns</span><span class="p">)</span>
+</span><span data-line="262">    <span class="n">destinations</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">destinations</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="n">graph</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">graph</span><span class="o">.</span><span class="n">homes</span><span class="p">)</span>
+</span><span data-line="263">    <span class="n">args</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="264">        <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">origins</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">offsets</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]]],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span>
+</span><span data-line="265">        <span class="n">offsets</span><span class="p">,</span>
+</span><span data-line="266">        <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">destinations</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span>
+</span><span data-line="267">        <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
+</span><span data-line="268">        <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">period</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint32</span><span class="p">),</span>
+</span><span data-line="269">        <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">),</span> <span class="mi">1</span><span class="p">),</span>
+</span><span data-line="270">        <span class="n">options</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span>
+</span><span data-line="271">        <span class="n">options</span><span class="p">[</span><span class="s2">"max_workers"</span><span class="p">],</span>
+</span><span data-line="272">    <span class="p">)</span>
+</span><span data-line="273">    <span class="n">arcs</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">served</span><span class="p">,</span> <span class="n">runs</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">count</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">count</span><span class="p">)),</span> <span class="mi">0</span>
+</span><span data-line="274">    <span class="k">for</span> <span class="n">searched</span> <span class="ow">in</span> <span class="n">felt_graphs</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">csr</span><span class="p">,</span> <span class="n">graph</span><span class="p">,</span> <span class="n">spread</span><span class="p">,</span> <span class="n">options</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">]):</span>
+</span><span data-line="275">        <span class="n">loads</span><span class="p">,</span> <span class="n">found</span> <span class="o">=</span> <span class="n">searched</span><span class="o">.</span><span class="n">load_trips</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+</span><span data-line="276">        <span class="n">arcs</span><span class="p">,</span> <span class="n">runs</span> <span class="o">=</span> <span class="n">arcs</span> <span class="o">+</span> <span class="n">loads</span><span class="p">,</span> <span class="n">runs</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="277">        <span class="c1"># The rows of one input row differ only in the period: any of them gives its cost.</span>
+</span><span data-line="278">        <span class="n">found_of</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">count</span><span class="p">))</span>
+</span><span data-line="279">        <span class="n">found_of</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span>
+</span><span data-line="280">        <span class="n">reached</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">found_of</span><span class="p">)</span>
+</span><span data-line="281">        <span class="n">cost</span><span class="p">[</span><span class="n">reached</span><span class="p">]</span> <span class="o">+=</span> <span class="n">found_of</span><span class="p">[</span><span class="n">reached</span><span class="p">]</span>
+</span><span data-line="282">        <span class="n">served</span> <span class="o">+=</span> <span class="n">reached</span>
+</span><span data-line="283">    <span class="n">arcs</span> <span class="o">=</span> <span class="p">(</span><span class="n">arcs</span> <span class="k">if</span> <span class="n">graph</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">graph</span><span class="o">.</span><span class="n">on_arcs</span><span class="p">(</span><span class="n">arcs</span><span class="p">))</span> <span class="o">/</span> <span class="n">runs</span>
+</span><span data-line="284">    <span class="n">flow</span><span class="p">,</span> <span class="n">flow_uv</span><span class="p">,</span> <span class="n">flow_vu</span> <span class="o">=</span> <span class="n">_edge_tables</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">arcs</span><span class="p">[:,</span> <span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)],</span> <span class="n">names</span><span class="p">)</span>
+</span><span data-line="285">    <span class="n">warn_unserved</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">served</span> <span class="o">/</span> <span class="n">runs</span><span class="p">)</span>
+</span><span data-line="286">    <span class="n">trips</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">result</span><span class="p">(</span><span class="n">cost</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">served</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">served</span> <span class="o">/</span> <span class="n">runs</span><span class="p">)</span>
+</span><span data-line="287">    <span class="k">return</span> <span class="n">TripFlows</span><span class="p">(</span><span class="n">flow</span><span class="p">,</span> <span class="n">flow_uv</span><span class="p">,</span> <span class="n">flow_vu</span><span class="p">,</span> <span class="n">trips</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">period</span><span class="p">)</span>
+</span><span data-line="288">
+</span><span data-line="289">
+</span><span data-line="290"><span class="k">def</span><span class="w"> </span><span class="nf">_clock_flows</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
+</span><span data-line="291">    <span class="n">step</span><span class="p">,</span> <span class="n">random</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">options</span><span class="p">[</span><span class="s2">"step_min"</span><span class="p">],</span> <span class="s2">"step_min"</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">options</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">])</span>
+</span><span data-line="292">    <span class="n">_</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="n">grouped</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">origins</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">departures</span><span class="p">)</span>
+</span><span data-line="293">    <span class="n">samples</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">interval</span> <span class="o">/</span> <span class="n">step</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">)),</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="294">    <span class="c1"># The people of one origin and departure leave together: every such group has its own random shift.</span>
+</span><span data-line="295">    <span class="n">group</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">count</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="296">    <span class="n">group</span><span class="p">[</span><span class="n">grouped</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">origins</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">departures</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">first</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">offsets</span><span class="p">))</span>
+</span><span data-line="297">    <span class="n">phase</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">first</span><span class="p">))[</span><span class="n">group</span><span class="p">]</span> <span class="k">if</span> <span class="n">table</span><span class="o">.</span><span class="n">interval</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">))</span>
+</span><span data-line="298">    <span class="n">departures</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">departures</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span> <span class="o">+</span> <span class="n">phase</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">interval</span> <span class="o">/</span> <span class="n">samples</span><span class="p">)</span>
+</span><span data-line="299">    <span class="c1"># Vehicles run and people leave from the first period on; the last one also holds what happens later.</span>
+</span><span data-line="300">    <span class="n">low</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">departures</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span> <span class="o">/</span> <span class="n">table</span><span class="o">.</span><span class="n">period</span><span class="p">))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">first</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+</span><span data-line="301">    <span class="n">last</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">urban_graph</span><span class="o">.</span><span class="n">timetable</span><span class="p">[</span><span class="s2">"arrival_min"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="n">departures</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">))</span>
+</span><span data-line="302">    <span class="n">names</span> <span class="o">=</span> <span class="n">period_names</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">last</span> <span class="o">//</span> <span class="n">table</span><span class="o">.</span><span class="n">period</span><span class="p">),</span> <span class="n">low</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">table</span><span class="o">.</span><span class="n">period</span><span class="p">)</span>
+</span><span data-line="303">    <span class="n">loads</span> <span class="o">=</span> <span class="n">VehicleLoads</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="n">departures</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
+</span><span data-line="304">    <span class="n">vehicles</span><span class="p">,</span> <span class="n">places</span> <span class="o">=</span> <span class="n">loads</span><span class="o">.</span><span class="n">vehicles</span><span class="p">,</span> <span class="kc">None</span>
+</span><span data-line="305">    <span class="k">if</span> <span class="n">options</span><span class="p">[</span><span class="s2">"vehicle_capacity"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="306">        <span class="n">places</span> <span class="o">=</span> <span class="n">vehicle_places</span><span class="p">(</span><span class="n">vehicles</span><span class="p">[</span><span class="s2">"route_key"</span><span class="p">],</span> <span class="n">vehicles</span><span class="p">[</span><span class="s2">"mode"</span><span class="p">],</span> <span class="n">options</span><span class="p">[</span><span class="s2">"vehicle_capacity"</span><span class="p">])</span>
+</span><span data-line="307">        <span class="n">vehicles</span><span class="p">[</span><span class="s2">"places"</span><span class="p">]</span> <span class="o">=</span> <span class="n">places</span>
+</span><span data-line="308">    <span class="n">found</span> <span class="o">=</span> <span class="n">loads</span><span class="o">.</span><span class="n">settle</span><span class="p">(</span>
+</span><span data-line="309">        <span class="n">places</span><span class="p">,</span> <span class="n">options</span><span class="p">[</span><span class="s2">"crowding"</span><span class="p">],</span> <span class="n">options</span><span class="p">[</span><span class="s2">"max_iterations"</span><span class="p">],</span> <span class="p">(</span><span class="n">low</span> <span class="o">*</span> <span class="n">table</span><span class="o">.</span><span class="n">period</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">period</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">))</span>
+</span><span data-line="310">    <span class="p">)</span>
+</span><span data-line="311">    <span class="n">riders</span><span class="p">,</span> <span class="n">boarded</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span><span class="p">,</span> <span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">boardings</span><span class="p">,</span> <span class="n">arcs</span><span class="p">)</span> <span class="o">=</span> <span class="n">found</span>
+</span><span data-line="312">    <span class="n">used</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">arcs</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+</span><span data-line="313">    <span class="n">used</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">used</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">used</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="314">    <span class="n">flow</span><span class="p">,</span> <span class="n">flow_uv</span><span class="p">,</span> <span class="n">flow_vu</span> <span class="o">=</span> <span class="n">_edge_tables</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="s2">"time_min"</span><span class="p">,</span> <span class="n">arcs</span><span class="p">[:,</span> <span class="n">used</span><span class="p">],</span> <span class="n">names</span><span class="p">[</span><span class="n">used</span><span class="p">])</span>
+</span><span data-line="315">    <span class="n">part</span> <span class="o">=</span> <span class="n">part</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">samples</span><span class="p">)</span>
+</span><span data-line="316">    <span class="n">arrived</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">1e-12</span><span class="p">)</span>
+</span><span data-line="317">    <span class="n">served</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">)</span>
+</span><span data-line="318">    <span class="n">cost</span><span class="p">,</span> <span class="n">boardings</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="319">        <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">part</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">samples</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">part</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">arrived</span>
+</span><span data-line="320">        <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">boardings</span><span class="p">)</span>
+</span><span data-line="321">    <span class="p">)</span>
+</span><span data-line="322">    <span class="n">warn_unserved</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">served</span><span class="p">)</span>
+</span><span data-line="323">    <span class="n">trips</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">result</span><span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">served</span><span class="p">,</span> <span class="n">boardings</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">served</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">boardings</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span>
+</span><span data-line="324">    <span class="n">vehicles</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">vehicles</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">get_loc</span><span class="p">(</span><span class="s2">"arrival_min"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"passengers"</span><span class="p">,</span> <span class="n">riders</span><span class="p">)</span>
+</span><span data-line="325">    <span class="n">vehicles</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">vehicles</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">get_loc</span><span class="p">(</span><span class="s2">"passengers"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"boarded"</span><span class="p">,</span> <span class="n">boarded</span><span class="p">)</span>
+</span><span data-line="326">    <span class="n">vehicles</span> <span class="o">=</span> <span class="n">vehicles</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"pattern_id"</span><span class="p">,</span> <span class="s2">"trip_id"</span><span class="p">,</span> <span class="s2">"stop_position"</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="327">    <span class="k">return</span> <span class="n">TripFlows</span><span class="p">(</span><span class="n">flow</span><span class="p">,</span> <span class="n">flow_uv</span><span class="p">,</span> <span class="n">flow_vu</span><span class="p">,</span> <span class="n">trips</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">period</span><span class="p">,</span> <span class="n">vehicles</span><span class="p">)</span>
+</span><span data-line="328">
+</span><span data-line="329">
+<div class="viewcode-block" id="assign_trips">
+<a class="viewcode-back" href="../../../api/generated/iduedu.assign_trips.html#iduedu.assign_trips">[документация]</a>
+</span><span data-line="330"><span class="k">def</span><span class="w"> </span><span class="nf">assign_trips</span><span class="p">(</span>  <span class="c1"># pylint: disable=too-many-arguments</span>
+</span><span data-line="331">    <span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span>
+</span><span data-line="332">    <span class="n">trips</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+</span><span data-line="333">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="334">    <span class="n">weight</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"time_min"</span><span class="p">,</span>
+</span><span data-line="335">    <span class="n">period_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">60.0</span><span class="p">,</span>
+</span><span data-line="336">    <span class="n">interval_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="337">    <span class="n">cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="338">    <span class="n">step_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">,</span>
+</span><span data-line="339">    <span class="n">max_walk_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">30.0</span><span class="p">,</span>
+</span><span data-line="340">    <span class="n">min_transfer_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="341">    <span class="n">transfer_penalty</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="342">    <span class="n">wait_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+</span><span data-line="343">    <span class="n">walk_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+</span><span data-line="344">    <span class="n">route_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="345">    <span class="n">vehicle_capacity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="346">    <span class="n">crowding</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="347">    <span class="n">max_iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">25</span><span class="p">,</span>
+</span><span data-line="348">    <span class="n">turn_cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="349">    <span class="n">turn_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">45.0</span><span class="p">,</span>
+</span><span data-line="350">    <span class="n">route_spread</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="351">    <span class="n">route_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span>
+</span><span data-line="352">    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="353">    <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="354"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TripFlows</span><span class="p">:</span>
+</span><span data-line="355"><span class="w">    </span><span class="sd">"""Load a network with given trips and return the flows by time of day.</span>
+</span><span data-line="356">
+</span><span data-line="357"><span class="sd">    ``trips`` is an origin-destination matrix in long form, one row per pair and departure time:</span>
+</span><span data-line="358">
+</span><span data-line="359"><span class="sd">    ========== ============= =========== =======</span>
+</span><span data-line="360"><span class="sd">    origin     destination   departure   trips</span>
+</span><span data-line="361"><span class="sd">    ========== ============= =========== =======</span>
+</span><span data-line="362"><span class="sd">    10         52            "08:00"     14.5</span>
+</span><span data-line="363"><span class="sd">    10         77            "08:00"     3</span>
+</span><span data-line="364"><span class="sd">    10         52            "09:00"     6</span>
+</span><span data-line="365"><span class="sd">    ========== ============= =========== =======</span>
+</span><span data-line="366">
+</span><span data-line="367"><span class="sd">    On a street graph without a timetable, each trip is assigned to the cheapest path and counted in its departure</span>
+</span><span data-line="368"><span class="sd">    period. With a timetable and departure times, the default route includes walking, waiting, and boarding to</span>
+</span><span data-line="369"><span class="sd">    reach the destination at the earliest time. The edge counts use the time each trip enters the edge, and</span>
+</span><span data-line="370"><span class="sd">    :attr:`TripFlows.vehicles` reports passenger counts for each vehicle between successive stops.</span>
+</span><span data-line="371">
+</span><span data-line="372"><span class="sd">    With a timetable people choose by how long a trip feels: ``wait_weight``, ``walk_weight``, ``transfer_penalty`` and</span>
+</span><span data-line="373"><span class="sd">    ``crowding`` make a minute at a stop, a minute on foot, a transfer and a minute in a full vehicle longer than a</span>
+</span><span data-line="374"><span class="sd">    minute in an empty one. By default, all minutes have equal weight. With</span>
+</span><span data-line="375"><span class="sd">    ``route_tolerance`` people split over the ways that feel almost as short as the best one. Values that fit the</span>
+</span><span data-line="376"><span class="sd">    published loads of the London rail network: ``transfer_penalty=5, wait_weight=1.5, walk_weight=2``.</span>
+</span><span data-line="377">
+</span><span data-line="378"><span class="sd">    Without ``vehicle_capacity`` the vehicles take everybody who comes: loads above the capacity show where people</span>
+</span><span data-line="379"><span class="sd">    want to go and places are missing. With it, those who do not fit wait for the next vehicle or go another way, and</span>
+</span><span data-line="380"><span class="sd">    people avoid the vehicles they may not get into. The trips are then loaded again and again until the loads agree</span>
+</span><span data-line="381"><span class="sd">    with the places; what is still above the capacity at the end is reported in the log.</span>
+</span><span data-line="382">
+</span><span data-line="383"><span class="sd">    Args:</span>
+</span><span data-line="384"><span class="sd">        urban_graph: Streets, or an intermodal graph with a timetable (from GTFS with ``service_date`` or from</span>
+</span><span data-line="385"><span class="sd">            :func:`iduedu.generate_timetable`).</span>
+</span><span data-line="386"><span class="sd">        trips: Table with the columns ``origin`` and ``destination`` (ids of graph nodes), ``trips`` (any</span>
+</span><span data-line="387"><span class="sd">            non-negative number) and optionally ``departure`` (``"HH:MM"``, a time or minutes after midnight). More</span>
+</span><span data-line="388"><span class="sd">            columns are kept in the result. Without ``departure`` the trips are not split by time.</span>
+</span><span data-line="389"><span class="sd">        weight: Edge cost column, ``time_min`` (minutes, default), ``length_meter`` or a column of your own. A</span>
+</span><span data-line="390"><span class="sd">            timetable needs ``time_min``.</span>
+</span><span data-line="391"><span class="sd">        period_min: Length in minutes of the periods the flows are given for.</span>
+</span><span data-line="392"><span class="sd">        interval_min: The trips of a row leave evenly during this many minutes after ``departure``; None (default)</span>
+</span><span data-line="393"><span class="sd">            for ``period_min``, 0 for exactly at ``departure``.</span>
+</span><span data-line="394"><span class="sd">        cutoff: Largest cost of a trip; costlier ones are not served. None for no limit. With a timetable, the limit of</span>
+</span><span data-line="395"><span class="sd">            the felt minutes.</span>
+</span><span data-line="396"><span class="sd">        step_min: With a timetable, departures within an interval are sampled this many minutes apart, every origin</span>
+</span><span data-line="397"><span class="sd">            with its own random shift. Smaller steps spread people over the vehicles better and take longer.</span>
+</span><span data-line="398"><span class="sd">        max_walk_min: With a timetable, the longest walk in minutes: to the first stop, between two vehicles, from the</span>
+</span><span data-line="399"><span class="sd">            last stop, or the whole way.</span>
+</span><span data-line="400"><span class="sd">        min_transfer_min: With a timetable, the least time for a transfer.</span>
+</span><span data-line="401"><span class="sd">        transfer_penalty: With a timetable, how many minutes longer a trip may feel to save one transfer.</span>
+</span><span data-line="402"><span class="sd">        wait_weight: With a timetable, how many minutes on board a minute of waiting feels like.</span>
+</span><span data-line="403"><span class="sd">        walk_weight: The same for a minute on foot.</span>
+</span><span data-line="404"><span class="sd">        route_tolerance: With a timetable, minutes by which a way may feel longer than the best one and still be taken</span>
+</span><span data-line="405"><span class="sd">            by some people; the closer to the best one, the more people take it. None or 0 (default): the best way only.</span>
+</span><span data-line="406"><span class="sd">        vehicle_capacity: Places in one vehicle: one number, or a dict by mode (``"bus"``) or ``route_key``, the</span>
+</span><span data-line="407"><span class="sd">            route key taking priority; modes left out have no limit. None (default): no limit at all.</span>
+</span><span data-line="408"><span class="sd">        crowding: With ``vehicle_capacity``, how many minutes in an empty vehicle a minute in a full one feels like;</span>
+</span><span data-line="409"><span class="sd">            in between it grows with the load. None (default) for 1: crowds do not matter.</span>
+</span><span data-line="410"><span class="sd">        max_iterations: With ``vehicle_capacity``, the most repetitions of the loading.</span>
+</span><span data-line="411"><span class="sd">        turn_cost: Price of one turn, as in :func:`iduedu.assign_flows`. Not with a timetable.</span>
+</span><span data-line="412"><span class="sd">        turn_angle: Smallest change of direction that counts as a turn, in degrees.</span>
+</span><span data-line="413"><span class="sd">        route_spread: Spread the trips over several near-shortest routes, as in :func:`iduedu.assign_flows`. Not with</span>
+</span><span data-line="414"><span class="sd">            a timetable.</span>
+</span><span data-line="415"><span class="sd">        route_samples: Number of runs with ``route_spread``.</span>
+</span><span data-line="416"><span class="sd">        seed: Seed of these runs and of the shifts of departures.</span>
+</span><span data-line="417"><span class="sd">        max_workers: Number of threads; ``None`` uses all cores.</span>
+</span><span data-line="418">
+</span><span data-line="419"><span class="sd">    Returns:</span>
+</span><span data-line="420"><span class="sd">        :class:`TripFlows`. Trips that cannot reach their destination are left out of the flows; their share is in</span>
+</span><span data-line="421"><span class="sd">        ``served`` of :attr:`TripFlows.trips`.</span>
+</span><span data-line="422">
+</span><span data-line="423"><span class="sd">    Examples:</span>
+</span><span data-line="424"><span class="sd">        &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="425"><span class="sd">        &gt;&gt;&gt; import pandas as pd</span>
+</span><span data-line="426"><span class="sd">        &gt;&gt;&gt; graph = iduedu.load_example("graph")</span>
+</span><span data-line="427"><span class="sd">        &gt;&gt;&gt; graph = iduedu.generate_timetable(graph, start_time="07:00", end_time="12:00", seed=1)</span>
+</span><span data-line="428"><span class="sd">        &gt;&gt;&gt; homes = graph.nearest_nodes(iduedu.load_example("buildings").nlargest(200, "resident_number"))</span>
+</span><span data-line="429"><span class="sd">        &gt;&gt;&gt; station = graph.nodes_gdf.index[graph.nodes_gdf["type"] == "subway_platform"][0]</span>
+</span><span data-line="430"><span class="sd">        &gt;&gt;&gt; trips = pd.DataFrame({"origin": homes, "destination": station, "departure": "08:00", "trips": 20})</span>
+</span><span data-line="431"><span class="sd">        &gt;&gt;&gt; places = {"bus": 90, "trolleybus": 90, "tram": 170, "subway": 1200}</span>
+</span><span data-line="432"><span class="sd">        &gt;&gt;&gt; riders = iduedu.assign_trips(graph, trips, transfer_penalty=5, vehicle_capacity=places)</span>
+</span><span data-line="433"><span class="sd">        &gt;&gt;&gt; round(riders.trips["cost"].mean())  # minutes per trip, with the penalties</span>
+</span><span data-line="434"><span class="sd">        17</span>
+</span><span data-line="435"><span class="sd">        &gt;&gt;&gt; round(float(riders.flow["08:00"].max()))  # people on the busiest section between 8 and 9</span>
+</span><span data-line="436"><span class="sd">        2720</span>
+</span><span data-line="437"><span class="sd">    """</span>
+</span><span data-line="438">    <span class="n">_prepare_graph</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">weight</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">cutoff</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="439">    <span class="n">table</span> <span class="o">=</span> <span class="n">TripTable</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">trips</span><span class="p">,</span> <span class="n">period_min</span><span class="p">,</span> <span class="n">interval_min</span><span class="p">)</span>
+</span><span data-line="440">    <span class="n">clock</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="s2">"timetable"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">table</span><span class="o">.</span><span class="n">departures</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span data-line="441">    <span class="n">options</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="442">        <span class="s2">"weight"</span><span class="p">:</span> <span class="n">weight</span><span class="p">,</span>
+</span><span data-line="443">        <span class="s2">"cutoff"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">cutoff</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">cutoff</span><span class="p">),</span>
+</span><span data-line="444">        <span class="s2">"turns"</span><span class="p">:</span> <span class="n">check_turns</span><span class="p">(</span><span class="n">turn_cost</span><span class="p">,</span> <span class="n">turn_angle</span><span class="p">,</span> <span class="n">clock</span><span class="p">),</span>
+</span><span data-line="445">        <span class="s2">"spread"</span><span class="p">:</span> <span class="n">check_spread</span><span class="p">(</span><span class="n">route_spread</span><span class="p">,</span> <span class="n">route_samples</span><span class="p">,</span> <span class="n">clock</span><span class="p">),</span>
+</span><span data-line="446">        <span class="s2">"seed"</span><span class="p">:</span> <span class="n">seed</span><span class="p">,</span>
+</span><span data-line="447">        <span class="s2">"max_workers"</span><span class="p">:</span> <span class="n">max_workers</span><span class="p">,</span>
+</span><span data-line="448">        <span class="s2">"step_min"</span><span class="p">:</span> <span class="n">step_min</span><span class="p">,</span>
+</span><span data-line="449">        <span class="s2">"max_walk_min"</span><span class="p">:</span> <span class="n">_positive</span><span class="p">(</span><span class="n">max_walk_min</span><span class="p">,</span> <span class="s2">"max_walk_min"</span><span class="p">),</span>
+</span><span data-line="450">        <span class="s2">"min_transfer_min"</span><span class="p">:</span> <span class="n">transfer_minutes</span><span class="p">(</span><span class="n">min_transfer_min</span><span class="p">),</span>
+</span><span data-line="451">        <span class="s2">"transfer_penalty"</span><span class="p">:</span> <span class="n">transfer_minutes</span><span class="p">(</span><span class="n">transfer_penalty</span><span class="p">,</span> <span class="s2">"transfer_penalty"</span><span class="p">),</span>
+</span><span data-line="452">        <span class="s2">"wait_weight"</span><span class="p">:</span> <span class="n">_weight</span><span class="p">(</span><span class="n">wait_weight</span><span class="p">,</span> <span class="s2">"wait_weight"</span><span class="p">),</span>
+</span><span data-line="453">        <span class="s2">"walk_weight"</span><span class="p">:</span> <span class="n">_weight</span><span class="p">(</span><span class="n">walk_weight</span><span class="p">,</span> <span class="s2">"walk_weight"</span><span class="p">),</span>
+</span><span data-line="454">        <span class="s2">"route_tolerance"</span><span class="p">:</span> <span class="n">transfer_minutes</span><span class="p">(</span><span class="n">route_tolerance</span><span class="p">,</span> <span class="s2">"route_tolerance"</span><span class="p">),</span>
+</span><span data-line="455">        <span class="s2">"vehicle_capacity"</span><span class="p">:</span> <span class="n">vehicle_capacity</span><span class="p">,</span>
+</span><span data-line="456">        <span class="s2">"crowding"</span><span class="p">:</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">crowding</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_weight</span><span class="p">(</span><span class="n">crowding</span><span class="p">,</span> <span class="s2">"crowding"</span><span class="p">),</span>
+</span><span data-line="457">        <span class="s2">"max_iterations"</span><span class="p">:</span> <span class="n">max_iterations</span><span class="p">,</span>
+</span><span data-line="458">    <span class="p">}</span>
+</span><span data-line="459">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">max_iterations</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">max_iterations</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">))</span> <span class="ow">or</span> <span class="n">max_iterations</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="460">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max_iterations must be a positive integer, got </span><span class="si">{</span><span class="n">max_iterations</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="461">    <span class="k">if</span> <span class="n">crowding</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">vehicle_capacity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="462">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"crowding needs vehicle_capacity"</span><span class="p">)</span>
+</span><span data-line="463">    <span class="k">if</span> <span class="ow">not</span> <span class="n">clock</span><span class="p">:</span>
+</span><span data-line="464">        <span class="n">chosen</span> <span class="o">=</span> <span class="p">(</span><span class="n">min_transfer_min</span><span class="p">,</span> <span class="n">transfer_penalty</span><span class="p">,</span> <span class="n">route_tolerance</span><span class="p">,</span> <span class="n">vehicle_capacity</span><span class="p">)</span>
+</span><span data-line="465">        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">chosen</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">wait_weight</span><span class="p">,</span> <span class="n">walk_weight</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">):</span>
+</span><span data-line="466">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="467">                <span class="s2">"min_transfer_min, transfer_penalty, wait_weight, walk_weight, route_tolerance and vehicle_capacity "</span>
+</span><span data-line="468">                <span class="s2">"need a graph with a timetable and trips with the column 'departure'"</span>
+</span><span data-line="469">            <span class="p">)</span>
+</span><span data-line="470">        <span class="k">return</span> <span class="n">_static_flows</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
+</span><span data-line="471">    <span class="k">if</span> <span class="n">weight</span> <span class="o">!=</span> <span class="s2">"time_min"</span><span class="p">:</span>
+</span><span data-line="472">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trips along a timetable use weight='time_min', got </span><span class="si">{</span><span class="n">weight</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="473">    <span class="k">return</span> <span class="n">_clock_flows</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span></div>
+
+</span><span data-line="474">
+</span><span data-line="475">
+</span><span data-line="476"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"TripFlows"</span><span class="p">,</span> <span class="s2">"assign_trips"</span><span class="p">]</span>
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../_static/documentation_options.js?v=757c28d1"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/translations.js?v=cd1d70c9"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Пешеходный, автомобильный и велосипедный граф из OpenStreetMap на Python - IduEdu</title>
+<link rel="shortcut icon" href="../_static/iduedufavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../genindex.html" /><link rel="search" title="Поиск" href="../search.html" /><link rel="next" title="iduedu.get_drive_graph" href="../api/generated/iduedu.get_drive_graph.html" /><link rel="prev" title="iduedu.get_osm_features" href="../api/generated/iduedu.get_osm_features.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/ru/building/streets.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Пешеходный, автомобильный и велосипедный граф из OpenStreetMap на Python" name="title" translated="True" />
+<meta content="Уличные сети города из OpenStreetMap: пешеходный, автомобильный и велосипедный графы с временем в пути, уровень транспортного стресса, единый граф улиц для всех режимов и граф для поездок пешком и на автомобиле." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IduEdu">
+<meta property="og:title" content="Пешеходный, автомобильный и велосипедный граф из OpenStreetMap на Python">
+<meta property="og:description" content="Уличные сети города из OpenStreetMap: пешеходный, автомобильный и велосипедный графы с временем в пути, уровень транспортного стресса, единый граф улиц для всех режимов и граф для поездок пешком и на автомобиле.">
+<meta property="og:url" content="https://iduclub.github.io/IduEdu/ru/building/streets.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_streets.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/building/streets.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/building/streets.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/IduEdu/building/streets.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Первые шаги</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Построение графов</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="sources.html">Источники данных</a></li><li><a href="features.html">Объекты OSM</a></li><li><a href="#">Улицы: автомобильные, пешеходные и велосипедные</a></li><li><a href="public_transport.html">Общественный транспорт по OpenStreetMap</a></li><li><a href="gtfs.html">Общественный транспорт из GTFS</a></li><li><a href="intermodal.html">Интермодальные графы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Модель графа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../graph/urban_graph.html">Модель UrbanGraph</a></li><li><a href="../graph/operations.html">Операции с графами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Маршруты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../routing/shortest_paths.html">Кратчайшие пути и матрицы</a></li><li><a href="../routing/point_to_point.html">Маршруты между двумя точками</a></li><li><a href="../routing/timetable.html">Маршрутизация по расписанию</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Анализ сети</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../analysis/statistics.html">Статистика сети</a></li><li><a href="../analysis/objects.html">Объекты вокруг точек отправления</a></li><li><a href="../analysis/centrality.html">Центральность</a></li><li><a href="../analysis/flows.html">Распределение потоков</a></li><li><a href="../analysis/realistic_walks.html">Реалистичные прогулки</a></li><li><a href="../analysis/trips.html">Поездки по часам</a></li><li><a href="../analysis/steiner.html">Дерево Штейнера для групп узлов</a></li><li><a href="../analysis/elevation.html">Рельеф</a></li></ul>
+      </li><li class="link"><a href="../examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Справочник</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../api.html">Указатель функций</a></li><li><a href="../configuration.html">Настройки</a></li><li><a href="../performance.html">Производительность</a></li><li><a href="../upgrading.html">Переход на 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../building/streets.html">English</a></li><li><a href="../building/streets.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">&#1055;&#1077;&#1088;&#1074;&#1099;&#1077; &#1096;&#1072;&#1075;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="sources.html">&#1048;&#1089;&#1090;&#1086;&#1095;&#1085;&#1080;&#1082;&#1080; &#1076;&#1072;&#1085;&#1085;&#1099;&#1093;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="features.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; OSM</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1059;&#1083;&#1080;&#1094;&#1099;: &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1100;&#1085;&#1099;&#1077;, &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1085;&#1099;&#1077;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1087;&#1086; OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="gtfs.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="intermodal.html">&#1048;&#1085;&#1090;&#1077;&#1088;&#1084;&#1086;&#1076;&#1072;&#1083;&#1100;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; &#1075;&#1088;&#1072;&#1092;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../graph/urban_graph.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; UrbanGraph</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../graph/operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; &#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/point_to_point.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/timetable.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/statistics.html">&#1057;&#1090;&#1072;&#1090;&#1080;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/objects.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; &#1074;&#1086;&#1082;&#1088;&#1091;&#1075; &#1090;&#1086;&#1095;&#1077;&#1082; &#1086;&#1090;&#1087;&#1088;&#1072;&#1074;&#1083;&#1077;&#1085;&#1080;&#1103;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/centrality.html">&#1062;&#1077;&#1085;&#1090;&#1088;&#1072;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/flows.html">&#1056;&#1072;&#1089;&#1087;&#1088;&#1077;&#1076;&#1077;&#1083;&#1077;&#1085;&#1080;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/realistic_walks.html">&#1056;&#1077;&#1072;&#1083;&#1080;&#1089;&#1090;&#1080;&#1095;&#1085;&#1099;&#1077; &#1087;&#1088;&#1086;&#1075;&#1091;&#1083;&#1082;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/trips.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/steiner.html">&#1044;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../examples/get_any_graph.html">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1085;&#1099;&#1093; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/street_networks.html">&#1042;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1099;, &#1074;&#1089;&#1077; &#1088;&#1077;&#1078;&#1080;&#1084;&#1099; &#1074; &#1086;&#1076;&#1085;&#1086;&#1081; &#1089;&#1077;&#1090;&#1080; &#1080; &#1087;&#1086;&#1077;&#1079;&#1076;&#1082;&#1072; &#1089; &#1087;&#1072;&#1088;&#1082;&#1086;&#1074;&#1082;&#1086;&#1081;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/osm_features.html">&#1064;&#1082;&#1086;&#1083;&#1099;, &#1087;&#1072;&#1088;&#1082;&#1080; &#1080; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085;&#1099; &#1080;&#1079; OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/transit_routes.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1075;&#1086; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/urban_graph_basics.html">&#1054;&#1089;&#1085;&#1086;&#1074;&#1099; UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/graph_operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/new_footbridge.html">&#1053;&#1086;&#1074;&#1099;&#1081; &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1081; &#1084;&#1086;&#1089;&#1090;: &#1076;&#1086; &#1080; &#1087;&#1086;&#1089;&#1083;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/network_cleanup.html">&#1054;&#1095;&#1080;&#1089;&#1090;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080; &#1091;&#1083;&#1080;&#1094;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/connectivity.html">&#1044;&#1080;&#1072;&#1075;&#1085;&#1086;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1074;&#1103;&#1079;&#1085;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/objects_and_nearest_nodes.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099;, &#1073;&#1083;&#1080;&#1078;&#1072;&#1081;&#1096;&#1080;&#1077; &#1091;&#1079;&#1083;&#1099; &#1080; &#1087;&#1088;&#1086;&#1077;&#1094;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1085;&#1072; &#1075;&#1088;&#1072;&#1092;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; OD-&#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/routing_methods.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/timetable_routing.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/network_analysis.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/pedestrian_flows.html">&#1055;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1080; &#1085;&#1072; &#1091;&#1083;&#1080;&#1094;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/trips_by_hour.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;: &#1087;&#1077;&#1096;&#1082;&#1086;&#1084;, &#1085;&#1072; &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1077; &#1080; &#1085;&#1072; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1084; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/steiner_tree.html">&#1057;&#1086;&#1077;&#1076;&#1080;&#1085;&#1080;&#1090;&#1100; &#1084;&#1077;&#1089;&#1090;&#1072; &#1089; &#1084;&#1072;&#1083;&#1099;&#1084;&#1080; &#1079;&#1072;&#1090;&#1088;&#1072;&#1090;&#1072;&#1084;&#1080;: &#1076;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/transport_registry.html">&#1056;&#1077;&#1077;&#1089;&#1090;&#1088; &#1074;&#1080;&#1076;&#1086;&#1074; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/gtfs_public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1087;&#1088;&#1072;&#1074;&#1086;&#1095;&#1085;&#1080;&#1082;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../api.html">&#1059;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100; &#1092;&#1091;&#1085;&#1082;&#1094;&#1080;&#1081;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../configuration.html">&#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../performance.html">&#1055;&#1088;&#1086;&#1080;&#1079;&#1074;&#1086;&#1076;&#1080;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">&#1054;&#1073;&#1079;&#1086;&#1088;</a></li>
+<li><a class="reference internal" href="#inputs">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+<li><a class="reference internal" href="#method">&#1052;&#1077;&#1090;&#1086;&#1076;</a><ul>
+<li><a class="reference internal" href="#edges-and-tags">&#1056;&#1105;&#1073;&#1088;&#1072; &#1080; &#1090;&#1077;&#1075;&#1080;</a></li>
+<li><a class="reference internal" href="#drive-graphs">&#1040;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1100;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a></li>
+<li><a class="reference internal" href="#walk-graphs">&#1055;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a></li>
+<li><a class="reference internal" href="#bike-graphs">&#1042;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a></li>
+<li><a class="reference internal" href="#one-network-for-all-modes">&#1054;&#1076;&#1085;&#1072; &#1089;&#1077;&#1090;&#1100; &#1076;&#1083;&#1103; &#1074;&#1089;&#1077;&#1093; &#1088;&#1077;&#1078;&#1080;&#1084;&#1086;&#1074;</a></li>
+<li><a class="reference internal" href="#walking-and-driving-in-one-graph">&#1061;&#1086;&#1076;&#1100;&#1073;&#1072; &#1080; &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1100; &#1074; &#1086;&#1076;&#1085;&#1086;&#1084; &#1075;&#1088;&#1072;&#1092;&#1077;</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#outputs">&#1056;&#1077;&#1079;&#1091;&#1083;&#1100;&#1090;&#1072;&#1090;&#1099;</a></li>
+<li><a class="reference internal" href="#functions">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080;</a></li>
+<li><a class="reference internal" href="#figures">&#1056;&#1080;&#1089;&#1091;&#1085;&#1082;&#1080;</a></li>
+<li><a class="reference internal" href="#limitations">&#1054;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1080;&#1103;</a></li>
+<li><a class="reference internal" href="#references">&#1051;&#1080;&#1090;&#1077;&#1088;&#1072;&#1090;&#1091;&#1088;&#1072;</a></li>
+<li><a class="reference internal" href="#example-notebooks">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099; &#1074; &#1073;&#1083;&#1086;&#1082;&#1085;&#1086;&#1090;&#1072;&#1093;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/IduEdu/blob/main/docs/building/streets.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Улицы: автомобильные, пешеходные и велосипедные</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/IduEdu/ru/_sources/building/streets.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/IduEdu/ru/_sources/building/streets.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/IduEdu/ru/_sources/building/streets.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/IduEdu/ru/_sources/building/streets.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/IduEdu/ru/_sources/building/streets.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="streets-drive-walk-and-bike">
+<h1>Улицы: автомобильные, пешеходные и велосипедные<a class="headerlink" href="#streets-drive-walk-and-bike" title="Ссылка на этот заголовок">#</a></h1>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Ссылка на этот заголовок">#</a></h2>
+<p>Три построителя превращают линии OpenStreetMap территории в уличные сети.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 16.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Построитель</p></th>
+<th class="head"><p>Граф</p></th>
+<th class="head"><p>Время в пути <code class="docutils literal notranslate"><span class="pre">time_min</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.get_drive_graph.html#iduedu.get_drive_graph" title="iduedu.get_drive_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_drive_graph()</span></code></a></p></td>
+<td><p>ориентированный</p></td>
+<td><p>Длина, делённая на ограничение скорости: тег <code class="docutils literal notranslate"><span class="pre">maxspeed</span></code> или значение по умолчанию для класса <code class="docutils literal notranslate"><span class="pre">highway</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.get_walk_graph.html#iduedu.get_walk_graph" title="iduedu.get_walk_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_walk_graph()</span></code></a></p></td>
+<td><p>неориентированный</p></td>
+<td><p>Длина, делённая на <code class="docutils literal notranslate"><span class="pre">walk_speed</span></code> (по умолчанию 5 км/ч)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.get_bike_graph.html#iduedu.get_bike_graph" title="iduedu.get_bike_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_bike_graph()</span></code></a></p></td>
+<td><p>ориентированный</p></td>
+<td><p>Длина, делённая на <code class="docutils literal notranslate"><span class="pre">bike_speed</span></code> (по умолчанию 15 км/ч), с поправкой на уклон, если задан <code class="docutils literal notranslate"><span class="pre">elevation</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">drive</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_drive_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="mi">1114252</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">walk</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_walk_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="mi">1114252</span><span class="p">,</span> <span class="n">walk_speed</span><span class="o">=</span><span class="mf">4.5</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">/</span> <span class="mi">60</span><span class="p">)</span>   <span class="c1"># metres per minute</span>
+</span><span data-line="3"><span class="n">bike</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_bike_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="mi">1114252</span><span class="p">,</span> <span class="n">max_lts</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>                     <span class="c1"># the low-stress network</span>
+</span></pre></div>
+</div>
+<p>У каждого ребра есть <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> (метры), <code class="docutils literal notranslate"><span class="pre">time_min</span></code> (минуты) и геометрия в локальной проекционной системе координат территории. Территория и источник OSM задаются, как описано в <a class="reference internal" href="sources.html"><span class="doc">Источники данных</span></a>.</p>
+<p><a class="reference internal" href="../api/generated/iduedu.get_street_graph.html#iduedu.get_street_graph" title="iduedu.get_street_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_street_graph()</span></code></a> строит одну сеть для всех трёх режимов, где каждая улица хранится один раз, а <a class="reference internal" href="../api/generated/iduedu.mode_graph.html#iduedu.mode_graph" title="iduedu.mode_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">mode_graph()</span></code></a> выделяет из неё граф одного режима (см. <a class="reference internal" href="#one-network-for-all-modes">Одна сеть для всех режимов</a>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">street</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_street_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="mi">1114252</span><span class="p">)</span>        <span class="c1"># walk, drive and bike together</span>
+</span><span data-line="2"><span class="n">drive</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">mode_graph</span><span class="p">(</span><span class="n">street</span><span class="p">,</span> <span class="s2">"drive"</span><span class="p">)</span>               <span class="c1"># routes like get_drive_graph</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="../api/generated/iduedu.get_walk_drive_graph.html#iduedu.get_walk_drive_graph" title="iduedu.get_walk_drive_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_walk_drive_graph()</span></code></a> строит граф для поездок, в которых сочетаются оба режима: дойти до машины, проехать, припарковаться и пойти дальше (см. <a class="reference internal" href="#walking-and-driving-in-one-graph">Ходьба и автомобиль в одном графе</a>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">walk_drive</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_walk_drive_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="mi">1114252</span><span class="p">,</span> <span class="n">parking_time_min</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">times</span> <span class="o">=</span> <span class="n">walk_drive</span><span class="o">.</span><span class="n">od_matrix</span><span class="p">(</span><span class="n">gdf_origins</span><span class="o">=</span><span class="n">homes</span><span class="p">,</span> <span class="n">gdf_destinations</span><span class="o">=</span><span class="n">clinics</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</section>
+<section id="inputs">
+<h2>Входные данные<a class="headerlink" href="#inputs" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">osm_id</span></code> или <code class="docutils literal notranslate"><span class="pre">territory</span></code></dt><dd><p>Территория, см. <a class="reference internal" href="sources.html"><span class="doc">Источники данных</span></a>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">simplify</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> (по умолчанию) сливает отрезки линий в рёбра от перекрёстка до перекрёстка, см. <a class="reference internal" href="#edges-and-tags">Edges and tags</a>. <code class="docutils literal notranslate"><span class="pre">False</span></code> оставляет по ребру на каждый прямой отрезок.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">clip_by_territory</span></code></dt><dd><p>Обрезать рёбра по границе территории. Без этого линии, касающиеся территории, сохраняются целиком.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">keep_largest_subgraph</span></code></dt><dd><p>Сохранить только наибольшую компоненту связности (сильной связности для ориентированных автомобильного и велосипедного графов), чтобы из каждого узла можно было попасть в любой другой.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">network_type</span></code> и <code class="docutils literal notranslate"><span class="pre">custom_filter</span></code></dt><dd><p>Параметр задаёт фильтр линий Overpass. Вариант <code class="docutils literal notranslate"><span class="pre">&quot;drive&quot;</span></code> читает дороги для автомобилей и исключает дороги, доступные только автобусам. Вариант <code class="docutils literal notranslate"><span class="pre">&quot;drive_service&quot;</span></code> добавляет служебные проезды. Вариант <code class="docutils literal notranslate"><span class="pre">&quot;walk&quot;</span></code> читает все пути, доступные пешеходам, а <code class="docutils literal notranslate"><span class="pre">&quot;bike&quot;</span></code> читает все пути, доступные велосипедистам. Вариант <code class="docutils literal notranslate"><span class="pre">&quot;custom&quot;</span></code> использует заданный вами фильтр из <code class="docutils literal notranslate"><span class="pre">custom_filter</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">osm_edge_tags</span></code></dt><dd><p>Теги OSM, сохраняемые как столбцы рёбер; по умолчанию из <code class="docutils literal notranslate"><span class="pre">config.drive_useful_edges_attr</span></code>, <code class="docutils literal notranslate"><span class="pre">config.walk_useful_edges_attr</span></code> и <code class="docutils literal notranslate"><span class="pre">config.bike_useful_edges_attr</span></code>.</p>
+</dd>
+</dl>
+</section>
+<section id="method">
+<h2>Метод<a class="headerlink" href="#method" title="Ссылка на этот заголовок">#</a></h2>
+<section id="edges-and-tags">
+<h3>Рёбра и теги<a class="headerlink" href="#edges-and-tags" title="Ссылка на этот заголовок">#</a></h3>
+<p>Каждая линия OSM разрезается на прямые отрезки, а в автомобильном и велосипедном графах направление каждого отрезка берётся из тега <code class="docutils literal notranslate"><span class="pre">oneway</span></code>. При <code class="docutils literal notranslate"><span class="pre">simplify=True</span></code> построитель соединяет отрезки в точках, где сходятся ровно два отрезка с согласованными направлениями и одинаковыми значениями всех тегов, которые читает построитель. Направления отрезков двусторонних линий всегда можно согласовать. Если в общей точке сходятся начала или концы двух таких линий, одну из линий разворачивают, меняя местами её начальную и конечную точки и обращая порядок точек геометрии. Ребро при этом сохраняет непрерывную геометрию от <code class="docutils literal notranslate"><span class="pre">u</span></code> до <code class="docutils literal notranslate"><span class="pre">v</span></code>. Отрезки односторонних линий соединяются только там, где заканчивается один отрезок и начинается следующий. С отрезками двусторонних линий они не соединяются. Поэтому ребро проходит между перекрёстками, если до следующего перекрёстка ни один тег не меняется. Слияние выполняется тем же ядром на Rust, что и в <a class="reference internal" href="../api/generated/iduedu.simplify_graph.html#iduedu.simplify_graph" title="iduedu.simplify_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify_graph()</span></code></a>.</p>
+<p>Функция читает три группы тегов:</p>
+<ul class="simple">
+<li><p>теги, сохраняемые как столбцы рёбер, задаются <code class="docutils literal notranslate"><span class="pre">osm_edge_tags</span></code> или значениями <code class="docutils literal notranslate"><span class="pre">config</span></code> по умолчанию;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bridge</span></code> и <code class="docutils literal notranslate"><span class="pre">tunnel</span></code> всегда читаются и всегда сохраняются, потому что мост или тоннель не следует рельефу и не должен сливаться с продолжающей его дорогой (на них опирается <a class="reference internal" href="../api/generated/iduedu.add_elevation.html#iduedu.add_elevation" title="iduedu.add_elevation"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_elevation()</span></code></a>);</p></li>
+<li><p>теги, нужные построителю для его расчётов; они тоже разделяют рёбра, но не сохраняются как столбцы.</p></li>
+</ul>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Граф</p></th>
+<th class="head"><p>Сохраняемые теги (по умолчанию; меняются через <code class="docutils literal notranslate"><span class="pre">config</span></code> или <code class="docutils literal notranslate"><span class="pre">osm_edge_tags</span></code>)</p></th>
+<th class="head"><p>Сохраняются всегда</p></th>
+<th class="head"><p>Читаются, но не сохраняются</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>автомобильный</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">highway</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">lanes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bridge</span></code>, <code class="docutils literal notranslate"><span class="pre">tunnel</span></code>, <code class="docutils literal notranslate"><span class="pre">oneway</span></code>, <code class="docutils literal notranslate"><span class="pre">category</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">maxspeed</span></code> (для времени в пути)</p></td>
+</tr>
+<tr class="row-odd"><td><p>пешеходный</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">highway</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bridge</span></code>, <code class="docutils literal notranslate"><span class="pre">tunnel</span></code></p></td>
+<td><p>нет</p></td>
+</tr>
+<tr class="row-even"><td><p>велосипедный</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">highway</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">lanes</span></code>, <code class="docutils literal notranslate"><span class="pre">maxspeed</span></code>, <code class="docutils literal notranslate"><span class="pre">surface</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bridge</span></code>, <code class="docutils literal notranslate"><span class="pre">tunnel</span></code>, <code class="docutils literal notranslate"><span class="pre">oneway</span></code>, <code class="docutils literal notranslate"><span class="pre">cycle_infra</span></code>, <code class="docutils literal notranslate"><span class="pre">lts</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cycleway</span></code>, <code class="docutils literal notranslate"><span class="pre">cycleway:left</span></code>, <code class="docutils literal notranslate"><span class="pre">cycleway:right</span></code>, <code class="docutils literal notranslate"><span class="pre">cycleway:both</span></code>, <code class="docutils literal notranslate"><span class="pre">bicycle</span></code>, <code class="docutils literal notranslate"><span class="pre">oneway:bicycle</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Автомобильный граф всегда читает ещё <code class="docutils literal notranslate"><span class="pre">highway</span></code> и <code class="docutils literal notranslate"><span class="pre">oneway</span></code>, а велосипедный — <code class="docutils literal notranslate"><span class="pre">highway</span></code>, <code class="docutils literal notranslate"><span class="pre">maxspeed</span></code>, <code class="docutils literal notranslate"><span class="pre">lanes</span></code> и <code class="docutils literal notranslate"><span class="pre">oneway</span></code>, даже если в <code class="docutils literal notranslate"><span class="pre">osm_edge_tags</span></code> их нет. Поэтому чем меньше сохраняемых тегов, тем длиннее рёбра: с <code class="docutils literal notranslate"><span class="pre">osm_edge_tags=[]</span></code> пешеходный граф разделяется только на перекрёстках, мостах и тоннелях, а автомобильный — ещё и там, где меняется ограничение скорости или класс дороги.</p>
+</section>
+<section id="drive-graphs">
+<h3>Автомобильные графы<a class="headerlink" href="#drive-graphs" title="Ссылка на этот заголовок">#</a></h3>
+<p>Скорость ребра — число в его теге <code class="docutils literal notranslate"><span class="pre">maxspeed</span></code> или скорость по умолчанию для его класса <code class="docutils literal notranslate"><span class="pre">highway</span></code>: 110 км/ч на автомагистралях, 90 км/ч на магистралях и съездах автомагистралей и магистралей, 60 км/ч на первичных, вторичных и третичных дорогах и их съездах, 40 км/ч на жилых и неклассифицированных улицах и 20 км/ч в жилых зонах. <code class="docutils literal notranslate"><span class="pre">category</span></code> (<code class="docutils literal notranslate"><span class="pre">federal</span></code>, <code class="docutils literal notranslate"><span class="pre">regional</span></code> или <code class="docutils literal notranslate"><span class="pre">local</span></code>) выводится из класса; для линии с несколькими классами берутся наименьшая категория и наименьшая скорость. Время в пути — длина, делённая на эту скорость: время свободного движения без пробок и задержек на перекрёстках.</p>
+</section>
+<section id="walk-graphs">
+<h3>Пешеходные графы<a class="headerlink" href="#walk-graphs" title="Ссылка на этот заголовок">#</a></h3>
+<p>Пешеходный граф неориентирован: по каждой линии можно идти в обе стороны. Он содержит улицы и их тротуары, пешеходные дорожки, тропы, лестницы и пешеходные зоны так, как их рисует OSM, поэтому улица с нанесёнными тротуарами выглядит как три параллельные линии. Время в пути — длина, делённая на <code class="docutils literal notranslate"><span class="pre">walk_speed</span></code> в метрах в минуту; <a class="reference internal" href="../api/generated/iduedu.apply_grade_speed.html#iduedu.apply_grade_speed" title="iduedu.apply_grade_speed"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_grade_speed()</span></code></a> делает его зависящим от уклона (см. <a class="reference internal" href="../analysis/elevation.html"><span class="doc">Рельеф</span></a>).</p>
+</section>
+<section id="bike-graphs">
+<h3>Велосипедные графы<a class="headerlink" href="#bike-graphs" title="Ссылка на этот заголовок">#</a></h3>
+<p>Велосипедный граф содержит все пути, доступные велосипеду: улицы, кроме автомагистралей и закрытых для велосипедов дорог, велодорожки, тропы и грунтовые дороги, а также пешеходные дорожки и улицы, где езда на велосипеде разрешена (<code class="docutils literal notranslate"><span class="pre">bicycle=yes</span></code>, <code class="docutils literal notranslate"><span class="pre">designated</span></code> или <code class="docutils literal notranslate"><span class="pre">permissive</span></code>; <code class="docutils literal notranslate"><span class="pre">allow_footways=True</span></code> берёт их все). Улицы с односторонним движением односторонние и для велосипедов, если только линия не разрешает ехать навстречу (<code class="docutils literal notranslate"><span class="pre">oneway:bicycle=no</span></code> или тег <code class="docutils literal notranslate"><span class="pre">cycleway*=opposite*</span></code>).</p>
+<p>Каждое ребро получает вид велоинфраструктуры <code class="docutils literal notranslate"><span class="pre">cycle_infra</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">track</span></code>: отдельный путь или путь без автомобильного движения (<code class="docutils literal notranslate"><span class="pre">highway=cycleway</span></code>, тропы и пешеходные дорожки, <code class="docutils literal notranslate"><span class="pre">cycleway*=track</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lane</span></code>: размеченная полоса на проезжей части (<code class="docutils literal notranslate"><span class="pre">cycleway*=lane</span></code> или общая полоса с автобусами);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mixed</span></code>: езда в общем потоке.</p></li>
+</ul>
+<p>У каждого ребра также есть уровень транспортного стресса <code class="docutils literal notranslate"><span class="pre">lts</span></code> от 1 (подходит любому велосипедисту) до 4 (подходит только самым уверенным велосипедистам). Уровни определяются по упрощённым критериям Мекурии, Ферта и Никсона (Mekuria, Furth и Nixon, 2012) на основе доступных тегов OSM об инфраструктуре, ограничении скорости (<code class="docutils literal notranslate"><span class="pre">maxspeed</span></code> или значение по умолчанию для класса дороги) и числе полос (<code class="docutils literal notranslate"><span class="pre">lanes</span></code>, 2 при отсутствии тега).</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Инфраструктура</p></th>
+<th class="head"><p>Уровень транспортного стресса</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>track</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>lane</p></td>
+<td><p>1 до 30 км/ч и двух полос, 2 до 50 км/ч и двух полос, 3 до 60 км/ч или при большем числе полос, иначе 4</p></td>
+</tr>
+<tr class="row-even"><td><p>mixed, на жилых улицах, в жилых зонах, на неклассифицированных улицах и служебных проездах</p></td>
+<td><p>1 до 30 км/ч и двух полос (в жилых зонах всегда), 2 до 50 км/ч и двух полос, 3 при большем числе полос, 4 выше 50 км/ч</p></td>
+</tr>
+<tr class="row-odd"><td><p>mixed, на других дорогах</p></td>
+<td><p>2 до 30 км/ч и двух полос, 3 до 50 км/ч и трёх полос, иначе 4</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">max_lts</span></code> сохраняет только рёбра до заданного уровня, например 2 для сети, по которой готово ездить большинство взрослых. С <code class="docutils literal notranslate"><span class="pre">elevation</span></code> построитель добавляет высоты и уклоны и пересчитывает время в пути по велосипедной модели <a class="reference internal" href="../api/generated/iduedu.apply_grade_speed.html#iduedu.apply_grade_speed" title="iduedu.apply_grade_speed"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_grade_speed()</span></code></a>.</p>
+</section>
+<section id="one-network-for-all-modes">
+<h3>Одна сеть для всех режимов<a class="headerlink" href="#one-network-for-all-modes" title="Ссылка на этот заголовок">#</a></h3>
+<p>Пешеходный, автомобильный и велосипедный графы территории делят большую часть улиц: жилая улица есть во всех трёх. <a class="reference internal" href="../api/generated/iduedu.get_street_graph.html#iduedu.get_street_graph" title="iduedu.get_street_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_street_graph()</span></code></a> читает пути выбранных <code class="docutils literal notranslate"><span class="pre">modes</span></code> одним запросом или одним проходом по локальному файлу и решает для каждого пути и режима то же, что отдельные сборщики: может ли режим пользоваться путём (с теми же фильтрами) и в каких направлениях. Пешком — в обе стороны; на автомобиле — по <code class="docutils literal notranslate"><span class="pre">oneway</span></code> (<code class="docutils literal notranslate"><span class="pre">-1</span></code> против направления рисования, <code class="docutils literal notranslate"><span class="pre">reversible</span></code> в обе стороны); на велосипеде — по <code class="docutils literal notranslate"><span class="pre">oneway</span></code>, если путь не разрешает велосипедам ехать навстречу движению.</p>
+<p>Отрезки склеиваются там, где всё это не меняется вместе с сохраняемыми тегами, <code class="docutils literal notranslate"><span class="pre">category</span></code> дороги и велосипедными <code class="docutils literal notranslate"><span class="pre">cycle_infra</span></code> и <code class="docutils literal notranslate"><span class="pre">lts</span></code>, поэтому ребро никогда не пересекает смену ни для одного режима, а мосты и тоннели остаются отдельными. Каждое ребро хранится один раз, его геометрия идёт от <code class="docutils literal notranslate"><span class="pre">u</span></code> к <code class="docutils literal notranslate"><span class="pre">v</span></code>, а флаги говорят, какие режимы и в каком направлении могут по нему двигаться. Против направления рисования своего пути записываются только рёбра, которыми каждый режим может пользоваться в обе стороны или не может вовсе, поэтому флаги остальных рёбер сохраняют направление, в котором нарисован путь.</p>
+<p><a class="reference internal" href="../api/generated/iduedu.mode_graph.html#iduedu.mode_graph" title="iduedu.mode_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">mode_graph()</span></code></a> берёт рёбра, которыми режим может пользоваться хотя бы в одном направлении, со временем в пути режима в <code class="docutils literal notranslate"><span class="pre">time_min</span></code>. Пешеходный режим даёт неориентированный граф; автомобильный и велосипедный — ориентированные графы с <code class="docutils literal notranslate"><span class="pre">oneway</span></code>, а ребро, открытое режиму только против направления рисования, разворачивается. С <code class="docutils literal notranslate"><span class="pre">simplify=True</span></code> (по умолчанию) рёбра снова склеиваются через узлы, у которых только два ребра этого режима, функцией <a class="reference internal" href="../api/generated/iduedu.simplify_graph.html#iduedu.simplify_graph" title="iduedu.simplify_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify_graph()</span></code></a>: дорога не разрезается там, где к ней примыкает только тротуар.</p>
+<p>На Васильевском острове графы трёх режимов прокладывают маршруты как их сборщики: связаны те же пары узлов, расстояния совпадают с точностью до 1 см, а время в пути — до 0,01 мин, то есть до округления <code class="docutils literal notranslate"><span class="pre">time_min</span></code> до 0,001 мин на каждом ребре. Уличная сеть Санкт-Петербурга содержит 32 317 км улиц, каждую один раз, в 808 тысячах рёбер; выделенные из неё пешеходный, автомобильный и велосипедный графы имеют 711, 44 и 329 тысяч рёбер.</p>
+</section>
+<section id="walking-and-driving-in-one-graph">
+<h3>Ходьба и автомобиль в одном графе<a class="headerlink" href="#walking-and-driving-in-one-graph" title="Ссылка на этот заголовок">#</a></h3>
+<p>Функция <a class="reference internal" href="../api/generated/iduedu.get_walk_drive_graph.html#iduedu.get_walk_drive_graph" title="iduedu.get_walk_drive_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_walk_drive_graph()</span></code></a> читает данные об улицах один раз для ходьбы и езды на автомобиле и объединяет графы двух режимов функцией <a class="reference internal" href="../api/generated/iduedu.join_walk_drive_graph.html#iduedu.join_walk_drive_graph" title="iduedu.join_walk_drive_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">join_walk_drive_graph()</span></code></a>. Режимы образуют два слоя. В каждом месте, доступном обоим режимам, есть пешеходный и автомобильный узлы. Ребро <code class="docutils literal notranslate"><span class="pre">car_access</span></code> ведёт из пешеходного слоя в автомобильный и занимает <code class="docutils literal notranslate"><span class="pre">access_time_min</span></code> (по умолчанию 1 минуту). Ребро <code class="docutils literal notranslate"><span class="pre">parking</span></code> ведёт обратно и занимает <code class="docutils literal notranslate"><span class="pre">parking_time_min</span></code> (по умолчанию 2 минуты). Если бы на каждом уличном ребре использовался более быстрый режим, автомобиль мог бы пересечь парк по пешеходной дорожке. Два слоя позволяют продолжить путь пешком только с учётом времени парковки.</p>
+<p>Точки отправления, назначения и платформы относятся к пешему слою: <a class="reference internal" href="../api/generated/iduedu.nearest_nodes.html#iduedu.nearest_nodes" title="iduedu.nearest_nodes"><code class="xref py py-func docutils literal notranslate"><span class="pre">nearest_nodes()</span></code></a>, <a class="reference internal" href="../api/generated/iduedu.nearest_edges.html#iduedu.nearest_edges" title="iduedu.nearest_edges"><code class="xref py py-func docutils literal notranslate"><span class="pre">nearest_edges()</span></code></a>, <a class="reference internal" href="../api/generated/iduedu.project_objects2urban_graph.html#iduedu.project_objects2urban_graph" title="iduedu.project_objects2urban_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">project_objects2urban_graph()</span></code></a> и <a class="reference internal" href="../api/generated/iduedu.join_pt_walk_graph.html#iduedu.join_pt_walk_graph" title="iduedu.join_pt_walk_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">join_pt_walk_graph()</span></code></a> никогда не привязывают объект к автомобильному узлу. Поездка, которая начинается уже в машине, начинается в узле типа <code class="docutils literal notranslate"><span class="pre">&quot;drive&quot;</span></code>. Если присоединить общественный транспорт, в графе появятся и поездки с парковкой у остановки:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">transport</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_public_transport_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="mi">1114252</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">park_and_ride</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">join_pt_walk_graph</span><span class="p">(</span><span class="n">transport</span><span class="p">,</span> <span class="n">walk_drive</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>На Васильевском острове граф содержит 30 510 пеших рёбер, 4 251 автомобильное ребро и 3 170 мест, где можно сесть в машину или оставить её. Между 300 случайными пешими узлами медианное время падает с 32,7 минуты пешком до 8,1 минуты, и 97% поездок проходят на машине.</p>
+</section>
+</section>
+<section id="outputs">
+<h2>Результаты<a class="headerlink" href="#outputs" title="Ссылка на этот заголовок">#</a></h2>
+<p>Каждый построитель возвращает <a class="reference internal" href="../api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph" title="iduedu.UrbanGraph"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></a> в локальной проекционной системе координат территории. Узлы находятся на концах рёбер. У рёбер есть <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">k</span></code>, <code class="docutils literal notranslate"><span class="pre">geometry</span></code>, <code class="docutils literal notranslate"><span class="pre">length_meter</span></code>, <code class="docutils literal notranslate"><span class="pre">time_min</span></code>, сохранённые теги, <code class="docutils literal notranslate"><span class="pre">bridge</span></code> и <code class="docutils literal notranslate"><span class="pre">tunnel</span></code>. У рёбер автомобильного графа также есть <code class="docutils literal notranslate"><span class="pre">oneway</span></code> и <code class="docutils literal notranslate"><span class="pre">category</span></code>, если не задано <code class="docutils literal notranslate"><span class="pre">add_road_category=False</span></code>. У рёбер велосипедного графа также есть <code class="docutils literal notranslate"><span class="pre">oneway</span></code>, <code class="docutils literal notranslate"><span class="pre">cycle_infra</span></code>, <code class="docutils literal notranslate"><span class="pre">lts</span></code> и, при заданном <code class="docutils literal notranslate"><span class="pre">elevation</span></code>, <code class="docutils literal notranslate"><span class="pre">grade</span></code>, <code class="docutils literal notranslate"><span class="pre">grade_max</span></code>, <code class="docutils literal notranslate"><span class="pre">ascent</span></code> и <code class="docutils literal notranslate"><span class="pre">descent</span></code>.</p>
+<p>Для Васильевского острова пешеходный граф содержит 22 289 узлов и 29 149 рёбер при <code class="docutils literal notranslate"><span class="pre">simplify=True</span></code> и 38 727 узлов и 45 587 рёбер при <code class="docutils literal notranslate"><span class="pre">simplify=False</span></code>. Автомобильный граф содержит 1 381 ориентированное ребро.</p>
+<p><a class="reference internal" href="../api/generated/iduedu.get_street_graph.html#iduedu.get_street_graph" title="iduedu.get_street_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_street_graph()</span></code></a> возвращает неориентированный мультиграф типа <code class="docutils literal notranslate"><span class="pre">&quot;street&quot;</span></code>. У его рёбер есть <code class="docutils literal notranslate"><span class="pre">length_meter</span></code>; флаги <code class="docutils literal notranslate"><span class="pre">walk</span></code>, <code class="docutils literal notranslate"><span class="pre">drive_forward</span></code>, <code class="docutils literal notranslate"><span class="pre">drive_backward</span></code>, <code class="docutils literal notranslate"><span class="pre">bike_forward</span></code> и <code class="docutils literal notranslate"><span class="pre">bike_backward</span></code>, где <code class="docutils literal notranslate"><span class="pre">forward</span></code> — от <code class="docutils literal notranslate"><span class="pre">u</span></code> к <code class="docutils literal notranslate"><span class="pre">v</span></code>; время в пути <code class="docutils literal notranslate"><span class="pre">time_walk_min</span></code>, <code class="docutils literal notranslate"><span class="pre">time_drive_min</span></code> и <code class="docutils literal notranslate"><span class="pre">time_bike_min</span></code>, пропущенное там, где режим не проходит; <code class="docutils literal notranslate"><span class="pre">category</span></code>, <code class="docutils literal notranslate"><span class="pre">cycle_infra</span></code> и <code class="docutils literal notranslate"><span class="pre">lts</span></code>; сохраняемые теги (по умолчанию <code class="docutils literal notranslate"><span class="pre">highway</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">lanes</span></code>, <code class="docutils literal notranslate"><span class="pre">maxspeed</span></code> и <code class="docutils literal notranslate"><span class="pre">surface</span></code>), <code class="docutils literal notranslate"><span class="pre">bridge</span></code> и <code class="docutils literal notranslate"><span class="pre">tunnel</span></code>. Его <code class="docutils literal notranslate"><span class="pre">time_min</span></code> пропущен, поскольку для маршрутов нужен граф режима. <a class="reference internal" href="../api/generated/iduedu.mode_graph.html#iduedu.mode_graph" title="iduedu.mode_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">mode_graph()</span></code></a> возвращает столбцы соответствующего сборщика.</p>
+<p><a class="reference internal" href="../api/generated/iduedu.get_walk_drive_graph.html#iduedu.get_walk_drive_graph" title="iduedu.get_walk_drive_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_walk_drive_graph()</span></code></a> возвращает ориентированный мультиграф типа <code class="docutils literal notranslate"><span class="pre">&quot;walk_drive&quot;</span></code> со столбцом <code class="docutils literal notranslate"><span class="pre">oneway</span></code>. <code class="docutils literal notranslate"><span class="pre">type</span></code> его рёбер — <code class="docutils literal notranslate"><span class="pre">walk</span></code>, <code class="docutils literal notranslate"><span class="pre">drive</span></code>, <code class="docutils literal notranslate"><span class="pre">car_access</span></code> или <code class="docutils literal notranslate"><span class="pre">parking</span></code>; у последних двух нулевая длина. У автомобильных узлов <code class="docutils literal notranslate"><span class="pre">type</span></code> равен <code class="docutils literal notranslate"><span class="pre">drive</span></code>, у пеших он не задан.</p>
+</section>
+<section id="functions">
+<h2>Функции<a class="headerlink" href="#functions" title="Ссылка на этот заголовок">#</a></h2>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.get_drive_graph.html#iduedu.get_drive_graph" title="iduedu.get_drive_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_drive_graph</span></code></a></p></td>
+<td><p>Строит автомобильный UrbanGraph по OpenStreetMap в пределах заданной территории.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.get_walk_graph.html#iduedu.get_walk_graph" title="iduedu.get_walk_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_walk_graph</span></code></a></p></td>
+<td><p>Строит пешеходный UrbanGraph по OpenStreetMap в пределах заданной территории.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.get_bike_graph.html#iduedu.get_bike_graph" title="iduedu.get_bike_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_bike_graph</span></code></a></p></td>
+<td><p>Строит велосипедный UrbanGraph по OpenStreetMap в пределах заданной территории.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.get_street_graph.html#iduedu.get_street_graph" title="iduedu.get_street_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_street_graph</span></code></a></p></td>
+<td><p>Строит одну уличную сеть для пешеходов, автомобилей и велосипедов, где каждая улица хранится один раз.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.mode_graph.html#iduedu.mode_graph" title="iduedu.mode_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mode_graph</span></code></a></p></td>
+<td><p>Выделяет граф одного режима из уличного графа <a class="reference internal" href="../api/generated/iduedu.get_street_graph.html#iduedu.get_street_graph" title="iduedu.get_street_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_street_graph()</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.get_walk_drive_graph.html#iduedu.get_walk_drive_graph" title="iduedu.get_walk_drive_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_walk_drive_graph</span></code></a></p></td>
+<td><p>Построить один граф для поездок, в которых пешая ходьба сочетается с автомобилем.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.join_walk_drive_graph.html#iduedu.join_walk_drive_graph" title="iduedu.join_walk_drive_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">join_walk_drive_graph</span></code></a></p></td>
+<td><p>Соединить пешеходный и автомобильный графы в один, где в пути можно сменить ходьбу на автомобиль и обратно.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="figures">
+<h2>Рисунки<a class="headerlink" href="#figures" title="Ссылка на этот заголовок">#</a></h2>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_streets.png"><img alt="Автомобильный граф, раскрашенный по скорости, и велосипедный граф, раскрашенный по уровню транспортного стресса" src="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_streets.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Васильевский остров. Слева: автомобильный граф, раскрашенный по скорости рёбер, <code class="docutils literal notranslate"><span class="pre">length_meter</span></code>, делённой на <code class="docutils literal notranslate"><span class="pre">time_min</span></code>. Справа: велосипедный граф по уровню транспортного стресса с долей длины на каждом уровне. Проспекты без велополос имеют уровень 4; жилые улицы, по умолчанию с 40 км/ч, — уровень 2.</span><a class="headerlink" href="#id1" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_simplify.png"><img alt="Одни и те же кварталы пешеходного графа при simplify=False и simplify=True" src="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_simplify.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Одни и те же кварталы пешеходного графа, построенного при <code class="docutils literal notranslate"><span class="pre">simplify=False</span></code> и <code class="docutils literal notranslate"><span class="pre">simplify=True</span></code>. Слияние убирает узлы, где сходятся только два отрезка с одинаковыми тегами; мосты и тоннели (оранжевые, здесь в основном проходы через здания, <code class="docutils literal notranslate"><span class="pre">tunnel=building_passage</span></code>) остаются отдельными рёбрами.</span><a class="headerlink" href="#id2" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="limitations">
+<h2>Ограничения<a class="headerlink" href="#limitations" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Время в пути — время свободного движения с ограничением скорости или со скоростью пешехода и велосипедиста; оно не учитывает пробки, светофоры и повороты.</p></li>
+<li><p>Если тега <code class="docutils literal notranslate"><span class="pre">maxspeed</span></code> нет, берётся значение по умолчанию для класса дороги, которое может отличаться от местных правил.</p></li>
+<li><p>Уровень транспортного стресса использует только теги, которые есть в OpenStreetMap. Полосы парковки, ширина полосы, интенсивность движения и перекрёстки не учитываются.</p></li>
+<li><p>В пешеходно-автомобильном графе сменить режим движения можно в любом месте, где есть узлы обоих режимов. Граф не учитывает запреты парковки, расположение стоянок и цены. Время доступа к автомобилю и время парковки одинаковы во всех точках. После парковки маршрут может снова перейти к поездке на автомобиле, и в расчёте учитываются обе затраты времени.</p></li>
+<li><p>Пешеходный граф отражает то, что нанесено на карту: тротуары отдельными линиями или только осевые линии улиц.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>Литература<a class="headerlink" href="#references" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Mekuria, M. C., Furth, P. G. and Nixon, H. (2012). <em>Low-stress bicycling and network connectivity</em>. Report
+11-19, Mineta Transportation Institute, San José.</p></li>
+</ul>
+</section>
+<section id="example-notebooks">
+<h2>Примеры в блокнотах<a class="headerlink" href="#example-notebooks" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="../examples/get_any_graph.html"><span class="doc">Построение транспортных графов</span></a>, <a class="reference internal" href="../examples/street_networks.html"><span class="doc">Велосипеды, все режимы в одной сети и поездка с парковкой</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="../api/generated/iduedu.get_osm_features.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">iduedu.get_osm_features</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="../api/generated/iduedu.get_drive_graph.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">iduedu.get_drive_graph</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=757c28d1"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

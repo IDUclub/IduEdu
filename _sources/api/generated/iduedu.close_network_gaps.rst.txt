@@ -1,0 +1,6 @@
+﻿iduedu.close\_network\_gaps
+===========================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: close_network_gaps

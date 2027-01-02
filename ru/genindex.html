@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Алфавитный указатель - документация IduEdu 3.12.0</title><link rel="shortcut icon" href="_static/iduedufavicon.svg"/><link rel="index" title="Алфавитный указатель" href="#" /><link rel="search" title="Поиск" href="search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/ru/genindex.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="index.html">
+      <img class="light-logo" src="_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="start.html">Первые шаги</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Построение графов</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="building/sources.html">Источники данных</a></li><li><a href="building/features.html">Объекты OSM</a></li><li><a href="building/streets.html">Улицы: автомобильные, пешеходные и велосипедные</a></li><li><a href="building/public_transport.html">Общественный транспорт по OpenStreetMap</a></li><li><a href="building/gtfs.html">Общественный транспорт из GTFS</a></li><li><a href="building/intermodal.html">Интермодальные графы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Модель графа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="graph/urban_graph.html">Модель UrbanGraph</a></li><li><a href="graph/operations.html">Операции с графами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Маршруты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="routing/shortest_paths.html">Кратчайшие пути и матрицы</a></li><li><a href="routing/point_to_point.html">Маршруты между двумя точками</a></li><li><a href="routing/timetable.html">Маршрутизация по расписанию</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Анализ сети</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="analysis/statistics.html">Статистика сети</a></li><li><a href="analysis/objects.html">Объекты вокруг точек отправления</a></li><li><a href="analysis/centrality.html">Центральность</a></li><li><a href="analysis/flows.html">Распределение потоков</a></li><li><a href="analysis/realistic_walks.html">Реалистичные прогулки</a></li><li><a href="analysis/trips.html">Поездки по часам</a></li><li><a href="analysis/steiner.html">Дерево Штейнера для групп узлов</a></li><li><a href="analysis/elevation.html">Рельеф</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Справочник</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="api.html">Указатель функций</a></li><li><a href="configuration.html">Настройки</a></li><li><a href="performance.html">Производительность</a></li><li><a href="upgrading.html">Переход на 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../genindex.html">English</a></li><li><a href="genindex.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div><div class="sy-container mx-auto body">
+    <main class="sy-content mx-auto pt-12 px-6 xl:px-12 break-words">
+      <article class="yue" role="main">
+        
+
+<h1 id="index">Алфавитный указатель</h1>
+
+<div class="genindex-jumpbox">
+ <a href="#A"><strong>A</strong></a>
+ | <a href="#B"><strong>B</strong></a>
+ | <a href="#C"><strong>C</strong></a>
+ | <a href="#D"><strong>D</strong></a>
+ | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
+ | <a href="#G"><strong>G</strong></a>
+ | <a href="#I"><strong>I</strong></a>
+ | <a href="#J"><strong>J</strong></a>
+ | <a href="#K"><strong>K</strong></a>
+ | <a href="#L"><strong>L</strong></a>
+ | <a href="#M"><strong>M</strong></a>
+ | <a href="#N"><strong>N</strong></a>
+ | <a href="#O"><strong>O</strong></a>
+ | <a href="#P"><strong>P</strong></a>
+ | <a href="#R"><strong>R</strong></a>
+ | <a href="#S"><strong>S</strong></a>
+ | <a href="#T"><strong>T</strong></a>
+ | <a href="#U"><strong>U</strong></a>
+ | <a href="#V"><strong>V</strong></a>
+ | <a href="#W"><strong>W</strong></a>
+ 
+</div>
+<h2 id="A">A</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.accel_dist_m">accel_dist_m (атрибут iduedu.TransportSpec)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry.add">add() (метод iduedu.TransportRegistry)</a>
+</li>
+      <li><a href="api/generated/iduedu.add_elevation.html#iduedu.add_elevation">add_elevation() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.add_elevation">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.add_felt_cost.html#iduedu.add_felt_cost">add_felt_cost() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.add_road_capacity.html#iduedu.add_road_capacity">add_road_capacity() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.aggregate_objects.html#iduedu.aggregate_objects">aggregate_objects() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.aggregate_objects">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.alternative_paths.html#iduedu.alternative_paths">alternative_paths() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.alternative_paths">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.apply_grade_speed.html#iduedu.apply_grade_speed">apply_grade_speed() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.apply_grade_speed">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.apply_urban_graph_changes.html#iduedu.apply_urban_graph_changes">apply_urban_graph_changes() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.assign_flows.html#iduedu.assign_flows">assign_flows() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.assign_traffic.html#iduedu.assign_traffic">assign_traffic() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.assign_trips.html#iduedu.assign_trips">assign_trips() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.avg_wait_time_min">avg_wait_time_min (атрибут iduedu.TransportSpec)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="B">B</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.base_speed_kmh">base_speed_kmh (атрибут iduedu.TransportSpec)</a>
+</li>
+      <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource.boundary">boundary() (метод iduedu.PbfSource)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.brake_dist_m">brake_dist_m (атрибут iduedu.TransportSpec)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.build_overpass_header">build_overpass_header() (метод iduedu.config.Config)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="C">C</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.centrality.html#iduedu.centrality">centrality() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.centrality">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.clip">clip() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.clip_nx_graph.html#iduedu.clip_nx_graph">clip_nx_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.clip_urban_graph.html#iduedu.clip_urban_graph">clip_urban_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.close_gaps">close_gaps() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.close_network_gaps.html#iduedu.close_network_gaps">close_network_gaps() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.SteinerTree.html#iduedu.SteinerTree.components">components (атрибут iduedu.SteinerTree)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config">Config (класс в iduedu.config)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="configuration.html#iduedu.config.Config.configure_logging">configure_logging() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="api/generated/iduedu.connected_components.html#iduedu.connected_components">connected_components() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.connected_components">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.consolidate_intersections.html#iduedu.consolidate_intersections">consolidate_intersections() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.consolidate_intersections">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.convergence">convergence (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.coordinate_node_ids.html#iduedu.coordinate_node_ids">coordinate_node_ids() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.copy">copy() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.SteinerTree.html#iduedu.SteinerTree.cost">cost (атрибут iduedu.SteinerTree)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="D">D</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.deduplicate_across_feeds.html#iduedu.deduplicate_across_feeds">deduplicate_across_feeds() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.dijkstra_parallel.html#iduedu.dijkstra_parallel">dijkstra_parallel() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.dijkstra_parallel">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult.distances">distances (атрибут iduedu.ShortestPathResult)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.diversity.html#iduedu.diversity">diversity() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.diversity">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.download_geofabrik_region.html#iduedu.download_geofabrik_region">download_geofabrik_region() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.download_osm_pbf.html#iduedu.download_osm_pbf">download_osm_pbf() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.dwell_min">dwell_min (атрибут iduedu.TransportSpec)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="E">E</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.edge_betweenness.html#iduedu.edge_betweenness">edge_betweenness() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.edge_betweenness">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.edge_stats.html#iduedu.edge_stats">edge_stats() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.edge_stats">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.SteinerTree.html#iduedu.SteinerTree.edges">edges (атрибут iduedu.SteinerTree)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.empty">empty() (метод класса iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry.ensure">ensure() (метод iduedu.TransportRegistry)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource.features">features() (метод iduedu.PbfSource)</a>
+</li>
+      <li><a href="api/generated/iduedu.find_courtyards.html#iduedu.find_courtyards">find_courtyards() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.find_gaps">find_gaps() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.find_geofabrik_region.html#iduedu.find_geofabrik_region">find_geofabrik_region() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.find_network_gaps.html#iduedu.find_network_gaps">find_network_gaps() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.flow">flow (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.flow_uv">flow_uv (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.flow_vu">flow_vu (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.free_speed_kmh">free_speed_kmh() (метод iduedu.TransportSpec)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.from_env">from_env() (метод класса iduedu.config.Config)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.from_nx_graph">from_nx_graph() (метод класса iduedu.UrbanGraph)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="G">G</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.gdf2graph.html#iduedu.gdf2graph">gdf2graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.generate_timetable.html#iduedu.generate_timetable">generate_timetable() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.geofabrik_regions.html#iduedu.geofabrik_regions">geofabrik_regions() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.gtfs.GTFSFeed.html#iduedu.gtfs.GTFSFeed.get">get() (метод iduedu.gtfs.GTFSFeed)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry.get">(метод iduedu.TransportRegistry)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.get_4326_boundary.html#iduedu.get_4326_boundary">get_4326_boundary() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_bike_graph.html#iduedu.get_bike_graph">get_bike_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_drive_graph.html#iduedu.get_drive_graph">get_drive_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_gtfs_public_transport_graph.html#iduedu.get_gtfs_public_transport_graph">get_gtfs_public_transport_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_intermodal_graph.html#iduedu.get_intermodal_graph">get_intermodal_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_osm_features.html#iduedu.get_osm_features">get_osm_features() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult.get_path">get_path() (метод iduedu.ShortestPathResult)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult.get_path_at">get_path_at() (метод iduedu.ShortestPathResult)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_public_transport_graph.html#iduedu.get_public_transport_graph">get_public_transport_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_street_graph.html#iduedu.get_street_graph">get_street_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_walk_drive_graph.html#iduedu.get_walk_drive_graph">get_walk_drive_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.get_walk_graph.html#iduedu.get_walk_graph">get_walk_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.graph2gdf.html#iduedu.graph2gdf">graph2gdf() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.graph_stats.html#iduedu.graph_stats">graph_stats() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.graph_stats">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.GraphEdits.html#iduedu.GraphEdits">GraphEdits (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.group_distances_csr.html#iduedu.group_distances_csr">group_distances_csr() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.gtfs.GTFSFeed.html#iduedu.gtfs.GTFSFeed">GTFSFeed (класс в iduedu.gtfs)</a>
+</li>
+      <li><a href="api/generated/iduedu.gtfs.GTFSValidationError.html#iduedu.gtfs.GTFSValidationError">GTFSValidationError</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="I">I</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.iter_od_matrix.html#iduedu.iter_od_matrix">iter_od_matrix() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.iter_od_matrix">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="J">J</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.join">join() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.join_pt_walk_graph.html#iduedu.join_pt_walk_graph">join_pt_walk_graph() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.join_urban_graphs.html#iduedu.join_urban_graphs">join_urban_graphs() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.join_walk_drive_graph.html#iduedu.join_walk_drive_graph">join_walk_drive_graph() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="K">K</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.k_shortest_paths.html#iduedu.k_shortest_paths">k_shortest_paths() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.k_shortest_paths">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.keep_largest_connected_component.html#iduedu.keep_largest_connected_component">keep_largest_connected_component() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.keep_largest_connected_component">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.keep_largest_nx_component.html#iduedu.keep_largest_nx_component">keep_largest_nx_component() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="L">L</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.largest_component.html#iduedu.largest_component">largest_component() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.largest_component">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.largest_connected_component.html#iduedu.largest_connected_component">largest_connected_component() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.largest_strongly_connected_component.html#iduedu.largest_strongly_connected_component">largest_strongly_connected_component() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.largest_weakly_connected_component.html#iduedu.largest_weakly_connected_component">largest_weakly_connected_component() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.SteinerTree.html#iduedu.SteinerTree.links">links (атрибут iduedu.SteinerTree)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry.list_modes">list_modes() (метод iduedu.TransportRegistry)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry.list_types">list_types() (метод iduedu.TransportRegistry)</a>
+</li>
+      <li><a href="api/generated/iduedu.load_example.html#iduedu.load_example">load_example() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.local_stats.html#iduedu.local_stats">local_stats() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.local_stats">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.long_speed_kmh">long_speed_kmh (атрибут iduedu.TransportSpec)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="M">M</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource.member_elements">member_elements() (метод iduedu.PbfSource)</a>
+</li>
+      <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource.member_tags">member_tags() (метод iduedu.PbfSource)</a>
+</li>
+      <li><a href="api/generated/iduedu.merge_gtfs_feeds.html#iduedu.merge_gtfs_feeds">merge_gtfs_feeds() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.mode_graph.html#iduedu.mode_graph">mode_graph() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.multi_source_dijkstra.html#iduedu.multi_source_dijkstra">multi_source_dijkstra() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.multi_source_dijkstra">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.multi_source_dijkstra_nearest_source.html#iduedu.multi_source_dijkstra_nearest_source">multi_source_dijkstra_nearest_source() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.multi_source_dijkstra_nearest_source">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="N">N</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.name">name (атрибут iduedu.TransportSpec)</a>
+</li>
+      <li><a href="api/generated/iduedu.nearest_edges.html#iduedu.nearest_edges">nearest_edges() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.nearest_edges">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.nearest_nodes.html#iduedu.nearest_nodes">nearest_nodes() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.nearest_nodes">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.nearest_objects.html#iduedu.nearest_objects">nearest_objects() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.nearest_objects">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult.nearest_sources">nearest_sources (атрибут iduedu.ShortestPathResult)</a>
+</li>
+      <li><a href="api/generated/iduedu.number_connected_components.html#iduedu.number_connected_components">number_connected_components() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.number_strongly_connected_components.html#iduedu.number_strongly_connected_components">number_strongly_connected_components() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.number_weakly_connected_components.html#iduedu.number_weakly_connected_components">number_weakly_connected_components() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.nx_graph2urban_graph.html#iduedu.nx_graph2urban_graph">nx_graph2urban_graph() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="O">O</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.od_matrix.html#iduedu.od_matrix">od_matrix() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.od_matrix">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="configuration.html#iduedu.config.Config.overpass_header">overpass_header (свойство iduedu.config.Config)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="P">P</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.osm_pbf.parse_way_filter.html#iduedu.osm_pbf.parse_way_filter">parse_way_filter() (в модуле iduedu.osm_pbf)</a>
+</li>
+      <li><a href="api/generated/iduedu.path_to_edges.html#iduedu.path_to_edges">path_to_edges() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.path_to_edges">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult.paths">paths (свойство iduedu.ShortestPathResult)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult.paths_materialized">paths_materialized (свойство iduedu.ShortestPathResult)</a>
+</li>
+      <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource">PbfSource (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.period_min">period_min (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.project_objects">project_objects() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.project_objects2urban_graph.html#iduedu.project_objects2urban_graph">project_objects2urban_graph() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="R">R</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.read">read() (метод класса iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.read_gml.html#iduedu.read_gml">read_gml() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.gtfs.read_gtfs_feed.html#iduedu.gtfs.read_gtfs_feed">read_gtfs_feed() (в модуле iduedu.gtfs)</a>
+</li>
+      <li><a href="api/generated/iduedu.read_urban_graph.html#iduedu.read_urban_graph">read_urban_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.relabel">relabel() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.relabel_urban_graph.html#iduedu.relabel_urban_graph">relabel_urban_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry.remove">remove() (метод iduedu.TransportRegistry)</a>
+</li>
+      <li><a href="api/generated/iduedu.reproject_graph.html#iduedu.reproject_graph">reproject_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.resolve_graph_edits.html#iduedu.resolve_graph_edits">resolve_graph_edits() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.route_directness.html#iduedu.route_directness">route_directness() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.route_directness">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.route_edges.html#iduedu.route_edges">route_edges() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.route_edges">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.route_loads">route_loads() (метод iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.route_stops.html#iduedu.route_stops">route_stops() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.route_stops">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource.routes_by_poly">routes_by_poly() (метод iduedu.PbfSource)</a>
+</li>
+      <li><a href="api/generated/iduedu.routes_in_area.html#iduedu.routes_in_area">routes_in_area() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.routes_in_area">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="S">S</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.saturation">saturation (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_bike_useful_edges_attr">set_bike_useful_edges_attr() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_drive_useful_edges_attr">set_drive_useful_edges_attr() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_enable_tqdm">set_enable_tqdm() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_osm_source">set_osm_source() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_overpass_cache">set_overpass_cache() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_overpass_date">set_overpass_date() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_overpass_url">set_overpass_url() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_rate_limit">set_rate_limit() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_timeout">set_timeout() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_transport_route_attr">set_transport_route_attr() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_transport_useful_edges_attr">set_transport_useful_edges_attr() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.set_walk_useful_edges_attr">set_walk_useful_edges_attr() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="api/generated/iduedu.shortest_path.html#iduedu.shortest_path">shortest_path() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.shortest_path">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult">ShortestPathResult (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.simplify_graph.html#iduedu.simplify_graph">simplify_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.simplify_multiedges.html#iduedu.simplify_multiedges">simplify_multiedges() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.simplify_multiedges">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.single_source_dijkstra.html#iduedu.single_source_dijkstra">single_source_dijkstra() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.single_source_dijkstra">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.single_source_dijkstra_path.html#iduedu.single_source_dijkstra_path">single_source_dijkstra_path() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.single_source_dijkstra_path">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.snapshot_time.html#iduedu.snapshot_time">snapshot_time() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource.snapshot_time">(метод iduedu.PbfSource)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.speed_half_length_m">speed_half_length_m (атрибут iduedu.TransportSpec)</a>
+</li>
+      <li><a href="api/generated/iduedu.split_by_polygons.html#iduedu.split_by_polygons">split_by_polygons() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.steiner_tree.html#iduedu.steiner_tree">steiner_tree() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.steiner_tree">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.steiner_tree_csr.html#iduedu.steiner_tree_csr">steiner_tree_csr() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.SteinerTree.html#iduedu.SteinerTree">SteinerTree (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.streets_per_node.html#iduedu.streets_per_node">streets_per_node() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.streets_per_node">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.strongly_connected_components.html#iduedu.strongly_connected_components">strongly_connected_components() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.strongly_connected_components">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.subgraph_by_nodes.html#iduedu.subgraph_by_nodes">subgraph_by_nodes() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.subgraph_by_nodes">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="T">T</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.time_uv">time_uv (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.time_vu">time_vu (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.to_csr">to_csr() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="configuration.html#iduedu.config.Config.to_dict">to_dict() (метод iduedu.config.Config)</a>
+</li>
+      <li><a href="api/generated/iduedu.to_directed.html#iduedu.to_directed">to_directed() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.to_directed">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.to_nx_graph">to_nx_graph() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.to_undirected.html#iduedu.to_undirected">to_undirected() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.to_undirected">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.transport_stats.html#iduedu.transport_stats">transport_stats() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.transport_stats">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry">TransportRegistry (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec">TransportSpec (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.travel_time_min">travel_time_min() (метод iduedu.TransportSpec)</a>
+</li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows">TripFlows (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.trips">trips (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry.try_get">try_get() (метод iduedu.TransportRegistry)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="U">U</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.unique_segments.html#iduedu.unique_segments">unique_segments() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.unique_segments">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.osm_pbf.UnsupportedFilterError.html#iduedu.osm_pbf.UnsupportedFilterError">UnsupportedFilterError</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportRegistry.html#iduedu.TransportRegistry.update">update() (метод iduedu.TransportRegistry)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.update_adjacency_matrix">update_adjacency_matrix() (метод iduedu.UrbanGraph)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.urban_graph2nx_graph.html#iduedu.urban_graph2nx_graph">urban_graph2nx_graph() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph">UrbanGraph (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.UrbanGraphChanges.html#iduedu.UrbanGraphChanges">UrbanGraphChanges (класс в iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.use_pbf.html#iduedu.use_pbf">use_pbf() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="configuration.html#iduedu.config.Config.use_pbf">(метод iduedu.config.Config)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="V">V</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.validate">validate() (метод iduedu.TransportSpec)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.validate">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+      <li><a href="api/generated/iduedu.validate_graph.html#iduedu.validate_graph">validate_graph() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.gtfs.validate_gtfs_feed.html#iduedu.gtfs.validate_gtfs_feed">validate_gtfs_feed() (в модуле iduedu.gtfs)</a>
+</li>
+      <li><a href="api/generated/iduedu.TripFlows.html#iduedu.TripFlows.vehicles">vehicles (атрибут iduedu.TripFlows)</a>
+</li>
+      <li><a href="api/generated/iduedu.TransportSpec.html#iduedu.TransportSpec.vmax_tech_kmh">vmax_tech_kmh (атрибут iduedu.TransportSpec)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="W">W</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.osm_pbf.WayFilter.html#iduedu.osm_pbf.WayFilter">WayFilter (класс в iduedu.osm_pbf)</a>
+</li>
+      <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource.ways_by_filter">ways_by_filter() (метод iduedu.PbfSource)</a>
+</li>
+      <li><a href="api/generated/iduedu.PbfSource.html#iduedu.PbfSource.ways_table">ways_table() (метод iduedu.PbfSource)</a>
+</li>
+      <li><a href="api/generated/iduedu.weakly_connected_components.html#iduedu.weakly_connected_components">weakly_connected_components() (в модуле iduedu)</a>
+
+      <ul>
+        <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.weakly_connected_components">(метод iduedu.UrbanGraph)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/generated/iduedu.UrbanGraph.html#iduedu.UrbanGraph.write">write() (метод iduedu.UrbanGraph)</a>
+</li>
+      <li><a href="api/generated/iduedu.write_gml.html#iduedu.write_gml">write_gml() (в модуле iduedu)</a>
+</li>
+      <li><a href="api/generated/iduedu.write_urban_graph.html#iduedu.write_urban_graph">write_urban_graph() (в модуле iduedu)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+
+
+      </article>
+      
+    </main>
+  </div><footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=757c28d1"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+      <script src="_static/design-tabs.js?v=f930bc37"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script>
+      <script src="_static/lightbox.js?v=31747db2"></script></body>
+</html>

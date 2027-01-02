@@ -1,0 +1,19 @@
+﻿iduedu.TripFlows
+================
+
+.. currentmodule:: iduedu
+
+.. autoclass:: TripFlows
+   :members:
+
+   
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+      :nosignatures:
+   
+      ~TripFlows.route_loads
+   
+   

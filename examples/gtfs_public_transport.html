@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>GTFS public transport - IduEdu</title>
+<link rel="shortcut icon" href="../_static/iduedufavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Function index" href="../api.html" /><link rel="prev" title="Transport registry" href="transport_registry.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/examples/gtfs_public_transport.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="description" content="This notebook builds static public-transport UrbanGraph objects from GTFS Schedule feeds: it reads and validates a feed, selects a service day and time window, merges several feeds of one city, and joins the result to an OpenStreetMap walking network for routing.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IduEdu">
+<meta property="og:title" content="GTFS public transport">
+<meta property="og:description" content="This notebook builds static public-transport UrbanGraph objects from GTFS Schedule feeds: it reads and validates a feed, selects a service day and time window, merges several feeds of one city, and joins the result to an OpenStreetMap walking network for routing.">
+<meta property="og:url" content="https://iduclub.github.io/IduEdu/examples/gtfs_public_transport.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_streets.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/examples/gtfs_public_transport.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/examples/gtfs_public_transport.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/IduEdu/examples/gtfs_public_transport.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Building graphs</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="../building/sources.html">Data sources</a></li><li><a href="../building/features.html">OSM features</a></li><li><a href="../building/streets.html">Streets: drive, walk and bike</a></li><li><a href="../building/public_transport.html">Public transport from OpenStreetMap</a></li><li><a href="../building/gtfs.html">Public transport from GTFS</a></li><li><a href="../building/intermodal.html">Intermodal graphs</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Graph model</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../graph/urban_graph.html">The UrbanGraph model</a></li><li><a href="../graph/operations.html">Graph operations</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Routing</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../routing/shortest_paths.html">Shortest paths and matrices</a></li><li><a href="../routing/point_to_point.html">Routes between two points</a></li><li><a href="../routing/timetable.html">Routing by timetable</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Network analysis</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../analysis/statistics.html">Network statistics</a></li><li><a href="../analysis/objects.html">Objects around origins</a></li><li><a href="../analysis/centrality.html">Centrality</a></li><li><a href="../analysis/flows.html">Flow assignment</a></li><li><a href="../analysis/realistic_walks.html">Realistic walks</a></li><li><a href="../analysis/trips.html">Trips by time of day</a></li><li><a href="../analysis/steiner.html">Group Steiner tree</a></li><li><a href="../analysis/elevation.html">Elevation</a></li></ul>
+      </li><li class="link"><a href="index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Reference</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../api.html">Function index</a></li><li><a href="../configuration.html">Configuration</a></li><li><a href="../performance.html">Performance</a></li><li><a href="../upgrading.html">Upgrading to 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../examples/gtfs_public_transport.html">English</a></li><li><a href="../ru/examples/gtfs_public_transport.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Building graphs</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/sources.html">Data sources</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/features.html">OSM features</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/streets.html">Streets: drive, walk and bike</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/public_transport.html">Public transport from OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/gtfs.html">Public transport from GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/intermodal.html">Intermodal graphs</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Graph model</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../graph/urban_graph.html">The UrbanGraph model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../graph/operations.html">Graph operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Routing</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/shortest_paths.html">Shortest paths and matrices</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/point_to_point.html">Routes between two points</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/timetable.html">Routing by timetable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Network analysis</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/statistics.html">Network statistics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/objects.html">Objects around origins</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/centrality.html">Centrality</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/flows.html">Flow assignment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/realistic_walks.html">Realistic walks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/trips.html">Trips by time of day</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/steiner.html">Group Steiner tree</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../analysis/elevation.html">Elevation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Examples</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="get_any_graph.html">Build transport graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="street_networks.html">Cycling, all modes in one network, and park and walk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="osm_features.html">Schools, parks, and shops from OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="transit_routes.html">Public transport routes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="urban_graph_basics.html">UrbanGraph basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graph_operations.html">Graph operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="new_footbridge.html">A new footbridge: before and after</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network_cleanup.html">Clean up a street network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="connectivity.html">Connectivity diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objects_and_nearest_nodes.html">Objects, nearest nodes, and graph projection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shortest_paths.html">Shortest paths and OD matrices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="routing_methods.html">Routes between two points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="timetable_routing.html">Routing by timetable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="network_analysis.html">Network analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pedestrian_flows.html">Pedestrian flows on streets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="trips_by_hour.html">Trips by hour: walks, cars, and public transport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="steiner_tree.html">Connect places at a low cost: the group Steiner tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="elevation.html">Elevation and cycling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="transport_registry.html">Transport registry</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">GTFS public transport</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../api.html">Function index</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../configuration.html">Configuration</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../performance.html">Performance</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading to 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#example-feeds">Example feeds</a></li>
+<li><a class="reference internal" href="#read-and-validate-a-feed">Read and validate a feed</a></li>
+<li><a class="reference internal" href="#build-a-graph-for-one-service-day">Build a graph for one service day</a></li>
+<li><a class="reference internal" href="#the-average-day">The average day</a></li>
+<li><a class="reference internal" href="#merge-several-feeds">Merge several feeds</a><ul>
+<li><a class="reference internal" href="#fuse-stops-shared-by-several-feeds">Fuse stops shared by several feeds</a></li>
+<li><a class="reference internal" href="#count-duplicated-feeds-once">Count duplicated feeds once</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#boarding-waits-by-route">Boarding waits by route</a></li>
+<li><a class="reference internal" href="#stations">Stations</a></li>
+<li><a class="reference internal" href="#plot-the-graph">Plot the graph</a></li>
+<li><a class="reference internal" href="#join-with-the-walking-network">Join with the walking network</a></li>
+<li><a class="reference internal" href="#route-across-the-layers">Route across the layers</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/IduEdu/blob/main/docs/examples/gtfs_public_transport.ipynb">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Examples</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">GTFS public transport</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/IduEdu/_sources/examples/gtfs_public_transport.ipynb.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/IduEdu/_sources/examples/gtfs_public_transport.ipynb.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/IduEdu/_sources/examples/gtfs_public_transport.ipynb.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/IduEdu/_sources/examples/gtfs_public_transport.ipynb.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/IduEdu/_sources/examples/gtfs_public_transport.ipynb.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="gtfs-public-transport">
+<h1>GTFS public transport<a class="headerlink" href="#gtfs-public-transport" title="Link to this heading">#</a></h1>
+<p><a class="reference external" href="https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/gtfs_public_transport.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></p>
+<p>This notebook builds static public-transport <code class="docutils literal notranslate"><span class="pre">UrbanGraph</span></code> objects from GTFS Schedule feeds: it reads and validates a feed, selects a service day and time window, merges several feeds of one city, and joins the result to an OpenStreetMap walking network for routing.</p>
+<p>The feeds are small synthetic examples placed on approximate coordinates in Saint Petersburg’s Vasileostrovsky District, so the notebook runs without downloading a real feed. Replace the paths with your own GTFS directories or ZIP archives.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="k">if</span> <span class="s2">"google.colab"</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
+</span><span data-line="4">    <span class="o">%</span><span class="k">pip</span> install -q "iduedu[examples]"
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">iduedu</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="n">OSM_ID</span> <span class="o">=</span> <span class="mi">1114252</span>  <span class="c1"># Vasilyevsky Island, Saint Petersburg</span>
+</span><span data-line="9"><span class="c1"># A small file of the IduEdu repository is read instead of Overpass. For your own area remove this line.</span>
+</span><span data-line="10"><span class="n">iduedu</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set_osm_source</span><span class="p">(</span><span class="s2">"pbf"</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="n">iduedu</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"osm"</span><span class="p">))</span>
+</span><span data-line="11"><span class="n">SERVICE_DATE</span> <span class="o">=</span> <span class="s2">"2026-09-14"</span>  <span class="c1"># a Monday</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+<section id="example-feeds">
+<h2>Example feeds<a class="headerlink" href="#example-feeds" title="Link to this heading">#</a></h2>
+<p>Three agencies publish their own feed, and each of them numbers its only route <code class="docutils literal notranslate"><span class="pre">1</span></code>:</p>
+<ul class="simple">
+<li><p><strong>metro</strong>: two stations with entrances, escalator pathways, and boarding areas, a <code class="docutils literal notranslate"><span class="pre">frequencies.txt</span></code> service every 4
+minutes, and route geometry in <code class="docutils literal notranslate"><span class="pre">shapes.txt</span></code>;</p></li>
+<li><p><strong>bus</strong>: five stops along Sredny Prospekt with a scheduled departure every 10 minutes and no shapes;</p></li>
+<li><p><strong>trolleybus</strong>: three stops with a scheduled departure every 12 minutes; its stop on Sredny Prospekt is about 10 m from the bus stop.</p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">FEEDS_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"iduedu_gtfs_"</span><span class="p">))</span>
+</span><span data-line="7"><span class="n">WEEKDAYS</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="8">    <span class="s2">"monday"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"tuesday"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"wednesday"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"thursday"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"friday"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"saturday"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"sunday"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="9"><span class="p">}</span>
+</span><span data-line="10">
+</span><span data-line="11">
+</span><span data-line="12"><span class="k">def</span><span class="w"> </span><span class="nf">write_feed</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">tables</span><span class="p">):</span>
+</span><span data-line="13"><span class="w">    </span><span class="sd">"""Write GTFS tables given as lists of rows to FEEDS_DIR / name."""</span>
+</span><span data-line="14">    <span class="n">folder</span> <span class="o">=</span> <span class="n">FEEDS_DIR</span> <span class="o">/</span> <span class="n">name</span>
+</span><span data-line="15">    <span class="n">folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="16">    <span class="k">for</span> <span class="n">table</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="n">tables</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="17">        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2">.txt"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="18">    <span class="k">return</span> <span class="n">folder</span>
+</span><span data-line="19">
+</span><span data-line="20">
+</span><span data-line="21"><span class="k">def</span><span class="w"> </span><span class="nf">agency_and_calendar</span><span class="p">(</span><span class="n">agency_name</span><span class="p">):</span>
+</span><span data-line="22">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="23">        <span class="s2">"agency"</span><span class="p">:</span> <span class="p">[</span>
+</span><span data-line="24">            <span class="p">{</span><span class="s2">"agency_id"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"agency_name"</span><span class="p">:</span> <span class="n">agency_name</span><span class="p">,</span> <span class="s2">"agency_url"</span><span class="p">:</span> <span class="s2">"https://example.org"</span><span class="p">,</span> <span class="s2">"agency_timezone"</span><span class="p">:</span> <span class="s2">"Europe/Moscow"</span><span class="p">}</span>
+</span><span data-line="25">        <span class="p">],</span>
+</span><span data-line="26">        <span class="s2">"calendar"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"service_id"</span><span class="p">:</span> <span class="s2">"weekdays"</span><span class="p">,</span> <span class="o">**</span><span class="n">WEEKDAYS</span><span class="p">,</span> <span class="s2">"start_date"</span><span class="p">:</span> <span class="s2">"20260101"</span><span class="p">,</span> <span class="s2">"end_date"</span><span class="p">:</span> <span class="s2">"20261231"</span><span class="p">}],</span>
+</span><span data-line="27">    <span class="p">}</span>
+</span><span data-line="28">
+</span><span data-line="29">
+</span><span data-line="30"><span class="k">def</span><span class="w"> </span><span class="nf">clock</span><span class="p">(</span><span class="n">minutes</span><span class="p">):</span>
+</span><span data-line="31">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">minutes</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">minutes</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">:00"</span>
+</span><span data-line="32">
+</span><span data-line="33">
+</span><span data-line="34"><span class="k">def</span><span class="w"> </span><span class="nf">scheduled_trips</span><span class="p">(</span><span class="n">stop_ids</span><span class="p">,</span> <span class="n">run_minutes</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">headway</span><span class="p">):</span>
+</span><span data-line="35"><span class="w">    </span><span class="sd">"""Trips in both directions, leaving every `headway` minutes between `first` and `last` (minutes after midnight)."""</span>
+</span><span data-line="36">    <span class="n">trips</span><span class="p">,</span> <span class="n">stop_times</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+</span><span data-line="37">    <span class="k">for</span> <span class="n">direction</span><span class="p">,</span> <span class="p">(</span><span class="n">stops</span><span class="p">,</span> <span class="n">runs</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([(</span><span class="n">stop_ids</span><span class="p">,</span> <span class="n">run_minutes</span><span class="p">),</span> <span class="p">(</span><span class="n">stop_ids</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">run_minutes</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])]):</span>
+</span><span data-line="38">        <span class="k">for</span> <span class="n">departure</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">headway</span><span class="p">):</span>
+</span><span data-line="39">            <span class="n">trip_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">direction</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">clock</span><span class="p">(</span><span class="n">departure</span><span class="p">)[:</span><span class="mi">5</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="40">            <span class="n">trips</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"route_id"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"service_id"</span><span class="p">:</span> <span class="s2">"weekdays"</span><span class="p">,</span> <span class="s2">"trip_id"</span><span class="p">:</span> <span class="n">trip_id</span><span class="p">,</span> <span class="s2">"direction_id"</span><span class="p">:</span> <span class="n">direction</span><span class="p">})</span>
+</span><span data-line="41">            <span class="n">minute</span> <span class="o">=</span> <span class="n">departure</span>
+</span><span data-line="42">            <span class="k">for</span> <span class="n">sequence</span><span class="p">,</span> <span class="n">stop_id</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">stops</span><span class="p">):</span>
+</span><span data-line="43">                <span class="n">minute</span> <span class="o">+=</span> <span class="n">runs</span><span class="p">[</span><span class="n">sequence</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">sequence</span> <span class="k">else</span> <span class="mi">0</span>
+</span><span data-line="44">                <span class="n">stop_times</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span data-line="45">                    <span class="p">{</span><span class="s2">"trip_id"</span><span class="p">:</span> <span class="n">trip_id</span><span class="p">,</span> <span class="s2">"arrival_time"</span><span class="p">:</span> <span class="n">clock</span><span class="p">(</span><span class="n">minute</span><span class="p">),</span> <span class="s2">"departure_time"</span><span class="p">:</span> <span class="n">clock</span><span class="p">(</span><span class="n">minute</span><span class="p">),</span> <span class="s2">"stop_id"</span><span class="p">:</span> <span class="n">stop_id</span><span class="p">,</span> <span class="s2">"stop_sequence"</span><span class="p">:</span> <span class="n">sequence</span> <span class="o">+</span> <span class="mi">1</span><span class="p">}</span>
+</span><span data-line="46">                <span class="p">)</span>
+</span><span data-line="47">    <span class="k">return</span> <span class="n">trips</span><span class="p">,</span> <span class="n">stop_times</span>
+</span><span data-line="48">
+</span><span data-line="49">
+</span><span data-line="50"><span class="k">def</span><span class="w"> </span><span class="nf">station</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">):</span>
+</span><span data-line="51"><span class="w">    </span><span class="sd">"""A station with a platform, a boarding area on that platform, and a street entrance."""</span>
+</span><span data-line="52">    <span class="k">def</span><span class="w"> </span><span class="nf">near</span><span class="p">(</span><span class="n">d_lat</span><span class="p">,</span> <span class="n">d_lon</span><span class="p">):</span>
+</span><span data-line="53">        <span class="k">return</span> <span class="p">{</span><span class="s2">"stop_lat"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">lat</span> <span class="o">+</span> <span class="n">d_lat</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="s2">"stop_lon"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">lon</span> <span class="o">+</span> <span class="n">d_lon</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
+</span><span data-line="54">
+</span><span data-line="55">    <span class="k">return</span> <span class="p">[</span>
+</span><span data-line="56">        <span class="p">{</span><span class="s2">"stop_id"</span><span class="p">:</span> <span class="n">prefix</span><span class="p">,</span> <span class="s2">"stop_name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">near</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">"location_type"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"parent_station"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+</span><span data-line="57">        <span class="p">{</span><span class="s2">"stop_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">_P"</span><span class="p">,</span> <span class="s2">"stop_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> platform"</span><span class="p">,</span> <span class="o">**</span><span class="n">near</span><span class="p">(</span><span class="o">-</span><span class="mf">0.00005</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.00005</span><span class="p">),</span> <span class="s2">"location_type"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"parent_station"</span><span class="p">:</span> <span class="n">prefix</span><span class="p">},</span>
+</span><span data-line="58">        <span class="p">{</span><span class="s2">"stop_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">_BA"</span><span class="p">,</span> <span class="s2">"stop_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> boarding area"</span><span class="p">,</span> <span class="o">**</span><span class="n">near</span><span class="p">(</span><span class="o">-</span><span class="mf">0.00004</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.00002</span><span class="p">),</span> <span class="s2">"location_type"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"parent_station"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">_P"</span><span class="p">},</span>
+</span><span data-line="59">        <span class="p">{</span><span class="s2">"stop_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">_E"</span><span class="p">,</span> <span class="s2">"stop_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> entrance"</span><span class="p">,</span> <span class="o">**</span><span class="n">near</span><span class="p">(</span><span class="o">-</span><span class="mf">0.00040</span><span class="p">,</span> <span class="mf">0.00050</span><span class="p">),</span> <span class="s2">"location_type"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"parent_station"</span><span class="p">:</span> <span class="n">prefix</span><span class="p">},</span>
+</span><span data-line="60">    <span class="p">]</span>
+</span><span data-line="61">
+</span><span data-line="62">
+</span><span data-line="63"><span class="n">primorskaya</span> <span class="o">=</span> <span class="p">(</span><span class="mf">59.94860</span><span class="p">,</span> <span class="mf">30.23450</span><span class="p">)</span>
+</span><span data-line="64"><span class="n">vasileostrovskaya</span> <span class="o">=</span> <span class="p">(</span><span class="mf">59.94270</span><span class="p">,</span> <span class="mf">30.27830</span><span class="p">)</span>
+</span><span data-line="65"><span class="n">metro_shape</span> <span class="o">=</span> <span class="p">[</span><span class="n">primorskaya</span><span class="p">,</span> <span class="p">(</span><span class="mf">59.94660</span><span class="p">,</span> <span class="mf">30.25600</span><span class="p">),</span> <span class="n">vasileostrovskaya</span><span class="p">]</span>
+</span><span data-line="66"><span class="n">metro_dir</span> <span class="o">=</span> <span class="n">write_feed</span><span class="p">(</span>
+</span><span data-line="67">    <span class="s2">"metro"</span><span class="p">,</span>
+</span><span data-line="68">    <span class="o">**</span><span class="n">agency_and_calendar</span><span class="p">(</span><span class="s2">"Metro"</span><span class="p">),</span>
+</span><span data-line="69">    <span class="n">stops</span><span class="o">=</span><span class="n">station</span><span class="p">(</span><span class="s2">"PRI"</span><span class="p">,</span> <span class="s2">"Primorskaya"</span><span class="p">,</span> <span class="o">*</span><span class="n">primorskaya</span><span class="p">)</span> <span class="o">+</span> <span class="n">station</span><span class="p">(</span><span class="s2">"VAS"</span><span class="p">,</span> <span class="s2">"Vasileostrovskaya"</span><span class="p">,</span> <span class="o">*</span><span class="n">vasileostrovskaya</span><span class="p">),</span>
+</span><span data-line="70">    <span class="n">routes</span><span class="o">=</span><span class="p">[{</span><span class="s2">"route_id"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"agency_id"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"route_short_name"</span><span class="p">:</span> <span class="s2">"M3"</span><span class="p">,</span> <span class="s2">"route_long_name"</span><span class="p">:</span> <span class="s2">"Line 3"</span><span class="p">,</span> <span class="s2">"route_type"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}],</span>
+</span><span data-line="71">    <span class="n">trips</span><span class="o">=</span><span class="p">[</span>
+</span><span data-line="72">        <span class="p">{</span><span class="s2">"route_id"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"service_id"</span><span class="p">:</span> <span class="s2">"weekdays"</span><span class="p">,</span> <span class="s2">"trip_id"</span><span class="p">:</span> <span class="s2">"to_vas"</span><span class="p">,</span> <span class="s2">"direction_id"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"shape_id"</span><span class="p">:</span> <span class="s2">"to_vas"</span><span class="p">},</span>
+</span><span data-line="73">        <span class="p">{</span><span class="s2">"route_id"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"service_id"</span><span class="p">:</span> <span class="s2">"weekdays"</span><span class="p">,</span> <span class="s2">"trip_id"</span><span class="p">:</span> <span class="s2">"to_pri"</span><span class="p">,</span> <span class="s2">"direction_id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"shape_id"</span><span class="p">:</span> <span class="s2">"to_pri"</span><span class="p">},</span>
+</span><span data-line="74">    <span class="p">],</span>
+</span><span data-line="75">    <span class="n">stop_times</span><span class="o">=</span><span class="p">[</span>
+</span><span data-line="76">        <span class="p">{</span><span class="s2">"trip_id"</span><span class="p">:</span> <span class="s2">"to_vas"</span><span class="p">,</span> <span class="s2">"arrival_time"</span><span class="p">:</span> <span class="s2">"07:00:00"</span><span class="p">,</span> <span class="s2">"departure_time"</span><span class="p">:</span> <span class="s2">"07:00:00"</span><span class="p">,</span> <span class="s2">"stop_id"</span><span class="p">:</span> <span class="s2">"PRI_P"</span><span class="p">,</span> <span class="s2">"stop_sequence"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+</span><span data-line="77">        <span class="p">{</span><span class="s2">"trip_id"</span><span class="p">:</span> <span class="s2">"to_vas"</span><span class="p">,</span> <span class="s2">"arrival_time"</span><span class="p">:</span> <span class="s2">"07:04:00"</span><span class="p">,</span> <span class="s2">"departure_time"</span><span class="p">:</span> <span class="s2">"07:04:00"</span><span class="p">,</span> <span class="s2">"stop_id"</span><span class="p">:</span> <span class="s2">"VAS_P"</span><span class="p">,</span> <span class="s2">"stop_sequence"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span>
+</span><span data-line="78">        <span class="p">{</span><span class="s2">"trip_id"</span><span class="p">:</span> <span class="s2">"to_pri"</span><span class="p">,</span> <span class="s2">"arrival_time"</span><span class="p">:</span> <span class="s2">"07:00:00"</span><span class="p">,</span> <span class="s2">"departure_time"</span><span class="p">:</span> <span class="s2">"07:00:00"</span><span class="p">,</span> <span class="s2">"stop_id"</span><span class="p">:</span> <span class="s2">"VAS_P"</span><span class="p">,</span> <span class="s2">"stop_sequence"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+</span><span data-line="79">        <span class="p">{</span><span class="s2">"trip_id"</span><span class="p">:</span> <span class="s2">"to_pri"</span><span class="p">,</span> <span class="s2">"arrival_time"</span><span class="p">:</span> <span class="s2">"07:04:00"</span><span class="p">,</span> <span class="s2">"departure_time"</span><span class="p">:</span> <span class="s2">"07:04:00"</span><span class="p">,</span> <span class="s2">"stop_id"</span><span class="p">:</span> <span class="s2">"PRI_P"</span><span class="p">,</span> <span class="s2">"stop_sequence"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span>
+</span><span data-line="80">    <span class="p">],</span>
+</span><span data-line="81">    <span class="n">frequencies</span><span class="o">=</span><span class="p">[</span>
+</span><span data-line="82">        <span class="p">{</span><span class="s2">"trip_id"</span><span class="p">:</span> <span class="n">trip_id</span><span class="p">,</span> <span class="s2">"start_time"</span><span class="p">:</span> <span class="s2">"06:00:00"</span><span class="p">,</span> <span class="s2">"end_time"</span><span class="p">:</span> <span class="s2">"23:00:00"</span><span class="p">,</span> <span class="s2">"headway_secs"</span><span class="p">:</span> <span class="mi">240</span><span class="p">}</span>
+</span><span data-line="83">        <span class="k">for</span> <span class="n">trip_id</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"to_vas"</span><span class="p">,</span> <span class="s2">"to_pri"</span><span class="p">)</span>
+</span><span data-line="84">    <span class="p">],</span>
+</span><span data-line="85">    <span class="n">shapes</span><span class="o">=</span><span class="p">[</span>
+</span><span data-line="86">        <span class="p">{</span><span class="s2">"shape_id"</span><span class="p">:</span> <span class="n">shape_id</span><span class="p">,</span> <span class="s2">"shape_pt_lat"</span><span class="p">:</span> <span class="n">lat</span><span class="p">,</span> <span class="s2">"shape_pt_lon"</span><span class="p">:</span> <span class="n">lon</span><span class="p">,</span> <span class="s2">"shape_pt_sequence"</span><span class="p">:</span> <span class="n">sequence</span><span class="p">}</span>
+</span><span data-line="87">        <span class="k">for</span> <span class="n">shape_id</span><span class="p">,</span> <span class="n">points</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"to_vas"</span><span class="p">,</span> <span class="n">metro_shape</span><span class="p">),</span> <span class="p">(</span><span class="s2">"to_pri"</span><span class="p">,</span> <span class="n">metro_shape</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+</span><span data-line="88">        <span class="k">for</span> <span class="n">sequence</span><span class="p">,</span> <span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="89">    <span class="p">],</span>
+</span><span data-line="90">    <span class="n">pathways</span><span class="o">=</span><span class="p">[</span>
+</span><span data-line="91">        <span class="p">{</span><span class="s2">"pathway_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">_escalator"</span><span class="p">,</span> <span class="s2">"from_stop_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">_E"</span><span class="p">,</span> <span class="s2">"to_stop_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">_BA"</span><span class="p">,</span> <span class="s2">"pathway_mode"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"is_bidirectional"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"traversal_time"</span><span class="p">:</span> <span class="n">seconds</span><span class="p">}</span>
+</span><span data-line="92">        <span class="k">for</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">seconds</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"PRI"</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="s2">"VAS"</span><span class="p">,</span> <span class="mi">150</span><span class="p">))</span>
+</span><span data-line="93">    <span class="p">],</span>
+</span><span data-line="94"><span class="p">)</span>
+</span><span data-line="95">
+</span><span data-line="96"><span class="n">bus_stops</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="97">    <span class="p">(</span><span class="s2">"B1"</span><span class="p">,</span> <span class="s2">"1-ya Liniya"</span><span class="p">,</span> <span class="mf">59.94120</span><span class="p">,</span> <span class="mf">30.28550</span><span class="p">),</span>
+</span><span data-line="98">    <span class="p">(</span><span class="s2">"B2"</span><span class="p">,</span> <span class="s2">"7-ya Liniya"</span><span class="p">,</span> <span class="mf">59.94285</span><span class="p">,</span> <span class="mf">30.27790</span><span class="p">),</span>
+</span><span data-line="99">    <span class="p">(</span><span class="s2">"B3"</span><span class="p">,</span> <span class="s2">"16-ya Liniya"</span><span class="p">,</span> <span class="mf">59.94480</span><span class="p">,</span> <span class="mf">30.26500</span><span class="p">),</span>
+</span><span data-line="100">    <span class="p">(</span><span class="s2">"B4"</span><span class="p">,</span> <span class="s2">"24-ya Liniya"</span><span class="p">,</span> <span class="mf">59.94670</span><span class="p">,</span> <span class="mf">30.25300</span><span class="p">),</span>
+</span><span data-line="101">    <span class="p">(</span><span class="s2">"B5"</span><span class="p">,</span> <span class="s2">"Kosaya Liniya"</span><span class="p">,</span> <span class="mf">59.94930</span><span class="p">,</span> <span class="mf">30.23750</span><span class="p">),</span>
+</span><span data-line="102"><span class="p">]</span>
+</span><span data-line="103"><span class="n">bus_trips</span><span class="p">,</span> <span class="n">bus_stop_times</span> <span class="o">=</span> <span class="n">scheduled_trips</span><span class="p">([</span><span class="n">stop_id</span> <span class="k">for</span> <span class="n">stop_id</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">bus_stops</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="mi">7</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">10</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+</span><span data-line="104"><span class="n">bus_dir</span> <span class="o">=</span> <span class="n">write_feed</span><span class="p">(</span>
+</span><span data-line="105">    <span class="s2">"bus"</span><span class="p">,</span>
+</span><span data-line="106">    <span class="o">**</span><span class="n">agency_and_calendar</span><span class="p">(</span><span class="s2">"Bus"</span><span class="p">),</span>
+</span><span data-line="107">    <span class="n">stops</span><span class="o">=</span><span class="p">[{</span><span class="s2">"stop_id"</span><span class="p">:</span> <span class="n">stop_id</span><span class="p">,</span> <span class="s2">"stop_name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"stop_lat"</span><span class="p">:</span> <span class="n">lat</span><span class="p">,</span> <span class="s2">"stop_lon"</span><span class="p">:</span> <span class="n">lon</span><span class="p">}</span> <span class="k">for</span> <span class="n">stop_id</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="ow">in</span> <span class="n">bus_stops</span><span class="p">],</span>
+</span><span data-line="108">    <span class="n">routes</span><span class="o">=</span><span class="p">[{</span><span class="s2">"route_id"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"agency_id"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"route_short_name"</span><span class="p">:</span> <span class="s2">"7"</span><span class="p">,</span> <span class="s2">"route_type"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}],</span>
+</span><span data-line="109">    <span class="n">trips</span><span class="o">=</span><span class="n">bus_trips</span><span class="p">,</span>
+</span><span data-line="110">    <span class="n">stop_times</span><span class="o">=</span><span class="n">bus_stop_times</span><span class="p">,</span>
+</span><span data-line="111"><span class="p">)</span>
+</span><span data-line="112">
+</span><span data-line="113"><span class="n">trolleybus_stops</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="114">    <span class="p">(</span><span class="s2">"T1"</span><span class="p">,</span> <span class="s2">"Bolshoy Prospekt"</span><span class="p">,</span> <span class="mf">59.94200</span><span class="p">,</span> <span class="mf">30.26200</span><span class="p">),</span>
+</span><span data-line="115">    <span class="p">(</span><span class="s2">"T2"</span><span class="p">,</span> <span class="s2">"Sredny Prospekt"</span><span class="p">,</span> <span class="mf">59.94488</span><span class="p">,</span> <span class="mf">30.26508</span><span class="p">),</span>
+</span><span data-line="116">    <span class="p">(</span><span class="s2">"T3"</span><span class="p">,</span> <span class="s2">"Maly Prospekt"</span><span class="p">,</span> <span class="mf">59.94780</span><span class="p">,</span> <span class="mf">30.26850</span><span class="p">),</span>
+</span><span data-line="117"><span class="p">]</span>
+</span><span data-line="118"><span class="n">trolleybus_trips</span><span class="p">,</span> <span class="n">trolleybus_stop_times</span> <span class="o">=</span> <span class="n">scheduled_trips</span><span class="p">([</span><span class="n">stop_id</span> <span class="k">for</span> <span class="n">stop_id</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">trolleybus_stops</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="mi">7</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">10</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+</span><span data-line="119"><span class="n">trolleybus_dir</span> <span class="o">=</span> <span class="n">write_feed</span><span class="p">(</span>
+</span><span data-line="120">    <span class="s2">"trolleybus"</span><span class="p">,</span>
+</span><span data-line="121">    <span class="o">**</span><span class="n">agency_and_calendar</span><span class="p">(</span><span class="s2">"Trolleybus"</span><span class="p">),</span>
+</span><span data-line="122">    <span class="n">stops</span><span class="o">=</span><span class="p">[{</span><span class="s2">"stop_id"</span><span class="p">:</span> <span class="n">stop_id</span><span class="p">,</span> <span class="s2">"stop_name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"stop_lat"</span><span class="p">:</span> <span class="n">lat</span><span class="p">,</span> <span class="s2">"stop_lon"</span><span class="p">:</span> <span class="n">lon</span><span class="p">}</span> <span class="k">for</span> <span class="n">stop_id</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="ow">in</span> <span class="n">trolleybus_stops</span><span class="p">],</span>
+</span><span data-line="123">    <span class="n">routes</span><span class="o">=</span><span class="p">[{</span><span class="s2">"route_id"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"agency_id"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"route_short_name"</span><span class="p">:</span> <span class="s2">"10"</span><span class="p">,</span> <span class="s2">"route_type"</span><span class="p">:</span> <span class="mi">11</span><span class="p">}],</span>
+</span><span data-line="124">    <span class="n">trips</span><span class="o">=</span><span class="n">trolleybus_trips</span><span class="p">,</span>
+</span><span data-line="125">    <span class="n">stop_times</span><span class="o">=</span><span class="n">trolleybus_stop_times</span><span class="p">,</span>
+</span><span data-line="126"><span class="p">)</span>
+</span><span data-line="127">
+</span><span data-line="128"><span class="nb">sorted</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">FEEDS_DIR</span><span class="o">.</span><span class="n">iterdir</span><span class="p">())</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">['bus', 'metro', 'trolleybus']
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="read-and-validate-a-feed">
+<h2>Read and validate a feed<a class="headerlink" href="#read-and-validate-a-feed" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">read_gtfs_feed</span></code> loads every table of a directory or ZIP archive as strings. <code class="docutils literal notranslate"><span class="pre">validate_gtfs_feed</span></code> checks required tables
+and columns, identifier uniqueness, and references between tables. If validation fails, it raises <code class="docutils literal notranslate"><span class="pre">GTFSValidationError</span></code>.
+The graph builder runs the same checks.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu.gtfs</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_gtfs_feed</span><span class="p">,</span> <span class="n">validate_gtfs_feed</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">metro_feed</span> <span class="o">=</span> <span class="n">read_gtfs_feed</span><span class="p">(</span><span class="n">metro_dir</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">validate_gtfs_feed</span><span class="p">(</span><span class="n">metro_feed</span><span class="p">)</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">metro_feed</span><span class="o">.</span><span class="n">tables</span><span class="p">))</span>
+</span><span data-line="7"><span class="n">metro_feed</span><span class="p">[</span><span class="s2">"stops"</span><span class="p">]</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">['agency', 'calendar', 'frequencies', 'pathways', 'routes', 'shapes', 'stop_times', 'stops', 'trips']
+</span></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>stop_id</th>
+      <th>stop_name</th>
+      <th>stop_lat</th>
+      <th>stop_lon</th>
+      <th>location_type</th>
+      <th>parent_station</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>PRI</td>
+      <td>Primorskaya</td>
+      <td>59.9486</td>
+      <td>30.2345</td>
+      <td>1</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>PRI_P</td>
+      <td>Primorskaya platform</td>
+      <td>59.94855</td>
+      <td>30.23445</td>
+      <td>0</td>
+      <td>PRI</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>PRI_BA</td>
+      <td>Primorskaya boarding area</td>
+      <td>59.94856</td>
+      <td>30.23448</td>
+      <td>4</td>
+      <td>PRI_P</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>PRI_E</td>
+      <td>Primorskaya entrance</td>
+      <td>59.9482</td>
+      <td>30.235</td>
+      <td>2</td>
+      <td>PRI</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>VAS</td>
+      <td>Vasileostrovskaya</td>
+      <td>59.9427</td>
+      <td>30.2783</td>
+      <td>1</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>VAS_P</td>
+      <td>Vasileostrovskaya platform</td>
+      <td>59.94265</td>
+      <td>30.27825</td>
+      <td>0</td>
+      <td>VAS</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>VAS_BA</td>
+      <td>Vasileostrovskaya boarding area</td>
+      <td>59.94266</td>
+      <td>30.27828</td>
+      <td>4</td>
+      <td>VAS_P</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>VAS_E</td>
+      <td>Vasileostrovskaya entrance</td>
+      <td>59.9423</td>
+      <td>30.2788</td>
+      <td>2</td>
+      <td>VAS</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="build-a-graph-for-one-service-day">
+<h2>Build a graph for one service day<a class="headerlink" href="#build-a-graph-for-one-service-day" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">service_date</span></code> selects trips scheduled for that day. <code class="docutils literal notranslate"><span class="pre">start_time</span></code> and <code class="docutils literal notranslate"><span class="pre">end_time</span></code> select the departures used to estimate
+boarding waits. For scheduled service, the wait is half the mean gap between departures, so the bus that leaves every 10
+minutes has a 5-minute <code class="docutils literal notranslate"><span class="pre">boarding</span></code> edge. The vehicle edge weight is the median scheduled travel time between its stops.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_gtfs_public_transport_graph</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">bus_graph</span> <span class="o">=</span> <span class="n">get_gtfs_public_transport_graph</span><span class="p">(</span><span class="n">bus_dir</span><span class="p">,</span> <span class="n">service_date</span><span class="o">=</span><span class="n">SERVICE_DATE</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="s2">"07:00"</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="s2">"10:00"</span><span class="p">)</span>
+</span><span data-line="4"><span class="nb">print</span><span class="p">(</span><span class="n">bus_graph</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">bus_graph</span><span class="o">.</span><span class="n">edges_gdf</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">UrbanGraph(nodes=15, edges=28, is_multigraph=True, is_directed=True, edge_direction_column='oneway', crs='EPSG:32636', type='public_transport', routes=2, timetable=180)
+</span></pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">
+</span></pre></div>
+</div>
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">type
+</span><span data-line="2">boarding     10
+</span><span data-line="3">alighting    10
+</span><span data-line="4">bus           8
+</span><span data-line="5">Name: count, dtype: int64
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">bus_edges</span> <span class="o">=</span> <span class="n">bus_graph</span><span class="o">.</span><span class="n">edges_gdf</span>
+</span><span data-line="2"><span class="n">bus_edges</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bus_edges</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"boarding"</span><span class="p">,</span> <span class="s2">"bus"</span><span class="p">]),</span> <span class="p">[</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">"route"</span><span class="p">,</span> <span class="s2">"length_meter"</span><span class="p">,</span> <span class="s2">"time_min"</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>type</th>
+      <th>route</th>
+      <th>length_meter</th>
+      <th>time_min</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>boarding</td>
+      <td>7</td>
+      <td>0.000000</td>
+      <td>5.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>bus</td>
+      <td>7</td>
+      <td>654.547498</td>
+      <td>3.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>boarding</td>
+      <td>7</td>
+      <td>0.000000</td>
+      <td>5.0</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>bus</td>
+      <td>7</td>
+      <td>1064.862804</td>
+      <td>4.0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>boarding</td>
+      <td>7</td>
+      <td>0.000000</td>
+      <td>5.0</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>bus</td>
+      <td>7</td>
+      <td>994.515679</td>
+      <td>3.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The bus feed has no shapes, so each vehicle edge is a straight line between two stops, and its <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> is that line’s length multiplied by √2 to approximate the street path.</p>
+<p>A day without service gives an empty graph and a warning:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">sunday_graph</span> <span class="o">=</span> <span class="n">get_gtfs_public_transport_graph</span><span class="p">(</span><span class="n">bus_dir</span><span class="p">,</span> <span class="n">service_date</span><span class="o">=</span><span class="s2">"2026-09-13"</span><span class="p">)</span>
+</span><span data-line="2"><span class="nb">print</span><span class="p">(</span><span class="n">sunday_graph</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">2026-12-26 20:17:24.112 | WARNING  | No GTFS trips match the requested service date or period
+</span></pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">UrbanGraph(nodes=0, edges=0, is_multigraph=True, is_directed=True, edge_direction_column='oneway', crs=None, type='public_transport', routes=0)
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-average-day">
+<h2>The average day<a class="headerlink" href="#the-average-day" title="Link to this heading">#</a></h2>
+<p>Without <code class="docutils literal notranslate"><span class="pre">service_date</span></code>, the graph includes every pattern that runs on at least one day. The <strong>average day</strong> boarding
+wait is calculated from each day’s trips and then averaged with equal weight per calendar day. Select the days from the
+feed calendar or with <code class="docutils literal notranslate"><span class="pre">service_period=(first,</span> <span class="pre">last)</span></code>, for example to use a reference week.</p>
+<p>Compare a bus running every 10 minutes on weekdays with one running every 20 minutes on Saturdays and Sundays.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">WEEKENDS</span> <span class="o">=</span> <span class="p">{</span><span class="n">day</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">runs</span> <span class="k">for</span> <span class="n">day</span><span class="p">,</span> <span class="n">runs</span> <span class="ow">in</span> <span class="n">WEEKDAYS</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</span><span data-line="2"><span class="n">weekend_trips</span><span class="p">,</span> <span class="n">weekend_stop_times</span> <span class="o">=</span> <span class="n">scheduled_trips</span><span class="p">([</span><span class="n">stop_id</span> <span class="k">for</span> <span class="n">stop_id</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">bus_stops</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="mi">7</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">10</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+</span><span data-line="3"><span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">weekend_trips</span> <span class="o">+</span> <span class="n">weekend_stop_times</span><span class="p">:</span>
+</span><span data-line="4">    <span class="n">row</span><span class="p">[</span><span class="s2">"trip_id"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"weekend-</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'trip_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="5"><span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">weekend_trips</span><span class="p">:</span>
+</span><span data-line="6">    <span class="n">trip</span><span class="p">[</span><span class="s2">"service_id"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"weekends"</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="n">bus_tables</span> <span class="o">=</span> <span class="n">agency_and_calendar</span><span class="p">(</span><span class="s2">"Bus"</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">bus_week_dir</span> <span class="o">=</span> <span class="n">write_feed</span><span class="p">(</span>
+</span><span data-line="10">    <span class="s2">"bus_week"</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">agency</span><span class="o">=</span><span class="n">bus_tables</span><span class="p">[</span><span class="s2">"agency"</span><span class="p">],</span>
+</span><span data-line="12">    <span class="n">calendar</span><span class="o">=</span><span class="n">bus_tables</span><span class="p">[</span><span class="s2">"calendar"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[{</span><span class="s2">"service_id"</span><span class="p">:</span> <span class="s2">"weekends"</span><span class="p">,</span> <span class="o">**</span><span class="n">WEEKENDS</span><span class="p">,</span> <span class="s2">"start_date"</span><span class="p">:</span> <span class="s2">"20260101"</span><span class="p">,</span> <span class="s2">"end_date"</span><span class="p">:</span> <span class="s2">"20261231"</span><span class="p">}],</span>
+</span><span data-line="13">    <span class="n">stops</span><span class="o">=</span><span class="p">[{</span><span class="s2">"stop_id"</span><span class="p">:</span> <span class="n">stop_id</span><span class="p">,</span> <span class="s2">"stop_name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"stop_lat"</span><span class="p">:</span> <span class="n">lat</span><span class="p">,</span> <span class="s2">"stop_lon"</span><span class="p">:</span> <span class="n">lon</span><span class="p">}</span> <span class="k">for</span> <span class="n">stop_id</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="ow">in</span> <span class="n">bus_stops</span><span class="p">],</span>
+</span><span data-line="14">    <span class="n">routes</span><span class="o">=</span><span class="p">[{</span><span class="s2">"route_id"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"agency_id"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"route_short_name"</span><span class="p">:</span> <span class="s2">"7"</span><span class="p">,</span> <span class="s2">"route_type"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}],</span>
+</span><span data-line="15">    <span class="n">trips</span><span class="o">=</span><span class="n">bus_trips</span> <span class="o">+</span> <span class="n">weekend_trips</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">stop_times</span><span class="o">=</span><span class="n">bus_stop_times</span> <span class="o">+</span> <span class="n">weekend_stop_times</span><span class="p">,</span>
+</span><span data-line="17"><span class="p">)</span>
+</span><span data-line="18">
+</span><span data-line="19"><span class="n">WEEK</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"2026-09-14"</span><span class="p">,</span> <span class="s2">"2026-09-20"</span><span class="p">)</span>  <span class="c1"># Monday to Sunday</span>
+</span><span data-line="20"><span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">days</span> <span class="ow">in</span> <span class="p">{</span>
+</span><span data-line="21">    <span class="s2">"Monday"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"service_date"</span><span class="p">:</span> <span class="s2">"2026-09-14"</span><span class="p">},</span>
+</span><span data-line="22">    <span class="s2">"Saturday"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"service_date"</span><span class="p">:</span> <span class="s2">"2026-09-19"</span><span class="p">},</span>
+</span><span data-line="23">    <span class="s2">"average day of the week"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"service_period"</span><span class="p">:</span> <span class="n">WEEK</span><span class="p">},</span>
+</span><span data-line="24"><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="25">    <span class="n">day_graph</span> <span class="o">=</span> <span class="n">get_gtfs_public_transport_graph</span><span class="p">(</span><span class="n">bus_week_dir</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="s2">"07:00"</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="s2">"10:00"</span><span class="p">,</span> <span class="o">**</span><span class="n">days</span><span class="p">)</span>
+</span><span data-line="26">    <span class="n">day_edges</span> <span class="o">=</span> <span class="n">day_graph</span><span class="o">.</span><span class="n">edges_gdf</span>
+</span><span data-line="27">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="s2">&gt;24</span><span class="si">}</span><span class="s2">: boarding wait </span><span class="si">{</span><span class="n">day_edges</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">day_edges</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'boarding'</span><span class="p">,</span><span class="w"> </span><span class="s1">'time_min'</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">                  Monday: boarding wait 5.00 min
+</span></pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">
+</span></pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">                Saturday: boarding wait 10.00 min
+</span></pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1"> average day of the week: boarding wait 6.43 min
+</span></pre></div>
+</div>
+</div>
+</div>
+<p>Five weekdays at 5 minutes and two weekend days at 10 minutes give (5·5 + 2·10) / 7 ≈ 6.4 minutes. Gaps are measured
+only between departures on the same day, so the calculation never combines weekday and weekend departure times. Use
+<code class="docutils literal notranslate"><span class="pre">service_dates=[...]</span></code> to list dates explicitly, for example a reference week plus service weeks for merged sources that
+were inactive that week.</p>
+</section>
+<section id="merge-several-feeds">
+<h2>Merge several feeds<a class="headerlink" href="#merge-several-feeds" title="Link to this heading">#</a></h2>
+<p>Concatenating the three feeds would attach the trips of three agencies to one <code class="docutils literal notranslate"><span class="pre">route_id</span></code> <code class="docutils literal notranslate"><span class="pre">1</span></code>. <code class="docutils literal notranslate"><span class="pre">merge_gtfs_feeds</span></code> qualifies every identifier with the name of its source, here the folder name, and rewrites references together with definitions. The graph builder does the same when it receives a list of feeds.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">merge_gtfs_feeds</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">merged</span> <span class="o">=</span> <span class="n">merge_gtfs_feeds</span><span class="p">([</span><span class="n">metro_dir</span><span class="p">,</span> <span class="n">bus_dir</span><span class="p">,</span> <span class="n">trolleybus_dir</span><span class="p">])</span>
+</span><span data-line="4"><span class="n">merged</span><span class="p">[</span><span class="s2">"routes"</span><span class="p">][[</span><span class="s2">"route_id"</span><span class="p">,</span> <span class="s2">"route_short_name"</span><span class="p">,</span> <span class="s2">"route_type"</span><span class="p">]]</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>route_id</th>
+      <th>route_short_name</th>
+      <th>route_type</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>metro:1</td>
+      <td>M3</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>bus:1</td>
+      <td>7</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>trolleybus:1</td>
+      <td>10</td>
+      <td>11</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<section id="fuse-stops-shared-by-several-feeds">
+<h3>Fuse stops shared by several feeds<a class="headerlink" href="#fuse-stops-shared-by-several-feeds" title="Link to this heading">#</a></h3>
+<p>The bus and trolleybus stops on Sredny Prospekt are published about 10 m apart. They remain separate nodes unless you
+set <code class="docutils literal notranslate"><span class="pre">merge_stops_within</span></code>. Stops within the specified distance then share one node, so transfers between the routes
+require no walk. The merge applies only to stops where vehicles call and excludes stations, entrances, and boarding
+areas.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">fused</span> <span class="o">=</span> <span class="n">merge_gtfs_feeds</span><span class="p">([</span><span class="n">metro_dir</span><span class="p">,</span> <span class="n">bus_dir</span><span class="p">,</span> <span class="n">trolleybus_dir</span><span class="p">],</span> <span class="n">merge_stops_within</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</span><span data-line="2"><span class="nb">print</span><span class="p">(</span><span class="s2">"stops before:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">merged</span><span class="p">[</span><span class="s2">"stops"</span><span class="p">]),</span> <span class="s2">"after:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fused</span><span class="p">[</span><span class="s2">"stops"</span><span class="p">]))</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">public_transport</span> <span class="o">=</span> <span class="n">get_gtfs_public_transport_graph</span><span class="p">(</span><span class="n">fused</span><span class="p">,</span> <span class="n">service_date</span><span class="o">=</span><span class="n">SERVICE_DATE</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="s2">"07:00"</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="s2">"10:00"</span><span class="p">)</span>
+</span><span data-line="5"><span class="nb">print</span><span class="p">(</span><span class="n">public_transport</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">public_transport</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">stops before:
+</span></pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1"> 16 after: 15
+</span><span data-line="2">UrbanGraph(nodes=33, edges=58, is_multigraph=True, is_directed=True, edge_direction_column='oneway', crs='EPSG:32636', type='public_transport', routes=6, timetable=1290)
+</span></pre></div>
+</div>
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">type
+</span><span data-line="2">bus                      10
+</span><span data-line="3">platform                  7
+</span><span data-line="4">trolleybus                6
+</span><span data-line="5">subway                    4
+</span><span data-line="6">station_boarding_area     2
+</span><span data-line="7">station_entry_exit        2
+</span><span data-line="8">station_platform          2
+</span><span data-line="9">Name: count, dtype: int64
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">edges</span> <span class="o">=</span> <span class="n">public_transport</span><span class="o">.</span><span class="n">edges_gdf</span>
+</span><span data-line="2"><span class="n">edges</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">type
+</span><span data-line="2">boarding        20
+</span><span data-line="3">alighting       20
+</span><span data-line="4">bus              8
+</span><span data-line="5">trolleybus       4
+</span><span data-line="6">subway           2
+</span><span data-line="7">pathway          2
+</span><span data-line="8">station_link     2
+</span><span data-line="9">Name: count, dtype: int64
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="count-duplicated-feeds-once">
+<h3>Count duplicated feeds once<a class="headerlink" href="#count-duplicated-feeds-once" title="Link to this heading">#</a></h3>
+<p>Feeds from several catalogues often overlap when a feed is published twice or a national feed includes a city operator.
+A merge assigns qualified identifiers to each copy and leaves every duplicated trip in the result twice.
+<code class="docutils literal notranslate"><span class="pre">deduplicate=True</span></code> fuses platforms of different sources within <code class="docutils literal notranslate"><span class="pre">duplicate_platform_tolerance</span></code> (0.5 m by default)
+and drops the trips another source already runs through the same platforms at the same times. Platforms of one feed are
+never fused with each other.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">bus_mirror_dir</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">copytree</span><span class="p">(</span><span class="n">bus_dir</span><span class="p">,</span> <span class="n">FEEDS_DIR</span> <span class="o">/</span> <span class="s2">"bus_mirror"</span><span class="p">)</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="n">doubled</span> <span class="o">=</span> <span class="n">merge_gtfs_feeds</span><span class="p">([</span><span class="n">bus_dir</span><span class="p">,</span> <span class="n">bus_mirror_dir</span><span class="p">])</span>
+</span><span data-line="6"><span class="n">deduplicated</span> <span class="o">=</span> <span class="n">merge_gtfs_feeds</span><span class="p">([</span><span class="n">bus_dir</span><span class="p">,</span> <span class="n">bus_mirror_dir</span><span class="p">],</span> <span class="n">deduplicate</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="7"><span class="k">for</span> <span class="n">table</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"stops"</span><span class="p">,</span> <span class="s2">"trips"</span><span class="p">):</span>
+</span><span data-line="8">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">doubled</span><span class="p">[</span><span class="n">table</span><span class="p">])</span><span class="si">}</span><span class="s2"> merged as they are, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">deduplicated</span><span class="p">[</span><span class="n">table</span><span class="p">])</span><span class="si">}</span><span class="s2"> deduplicated"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">stops: 10 merged as they are, 5 deduplicated
+</span><span data-line="2">trips: 72 merged as they are, 36 deduplicated
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="boarding-waits-by-route">
+<h2>Boarding waits by route<a class="headerlink" href="#boarding-waits-by-route" title="Link to this heading">#</a></h2>
+<p>The boarding wait for scheduled services is half the mean headway. For a <code class="docutils literal notranslate"><span class="pre">frequencies.txt</span></code> service, the wait is
+<code class="docutils literal notranslate"><span class="pre">headway_secs</span> <span class="pre">/</span> <span class="pre">120</span></code> minutes, or 2 minutes for the metro running every 240 seconds.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">edges</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">edges</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"boarding"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"route"</span><span class="p">)[</span><span class="s2">"time_min"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">route
+</span><span data-line="2">10    6.0
+</span><span data-line="3">7     5.0
+</span><span data-line="4">M3    2.0
+</span><span data-line="5">Name: time_min, dtype: float64
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="stations">
+<h2>Stations<a class="headerlink" href="#stations" title="Link to this heading">#</a></h2>
+<p>The metro feed describes each station down to a boarding area. The street entrance leads through an escalator <code class="docutils literal notranslate"><span class="pre">pathway</span></code> to the boarding area, and a zero-cost <code class="docutils literal notranslate"><span class="pre">station_link</span></code> connects the boarding area to its platform. Because the platform is reached through the station, its node type is <code class="docutils literal notranslate"><span class="pre">station_platform</span></code>, and only the entrance (<code class="docutils literal notranslate"><span class="pre">station_entry_exit</span></code>) is later attached to the walking network.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">edges</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">edges</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"pathway"</span><span class="p">,</span> <span class="s2">"station_link"</span><span class="p">]),</span> <span class="p">[</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">"u"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"length_meter"</span><span class="p">,</span> <span class="s2">"time_min"</span><span class="p">,</span> <span class="s2">"oneway"</span><span class="p">]]</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>type</th>
+      <th>u</th>
+      <th>v</th>
+      <th>length_meter</th>
+      <th>time_min</th>
+      <th>oneway</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>54</th>
+      <td>pathway</td>
+      <td>6</td>
+      <td>5</td>
+      <td>49.524590</td>
+      <td>2.0</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>55</th>
+      <td>pathway</td>
+      <td>9</td>
+      <td>8</td>
+      <td>49.527140</td>
+      <td>2.5</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>56</th>
+      <td>station_link</td>
+      <td>5</td>
+      <td>7</td>
+      <td>2.012799</td>
+      <td>0.0</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>57</th>
+      <td>station_link</td>
+      <td>8</td>
+      <td>10</td>
+      <td>2.013028</td>
+      <td>0.0</td>
+      <td>False</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="plot-the-graph">
+<h2>Plot the graph<a class="headerlink" href="#plot-the-graph" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">EDGE_STYLE</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="4">    <span class="s2">"subway"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"#377eb8"</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">),</span>
+</span><span data-line="5">    <span class="s2">"bus"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"#e41a1c"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span>
+</span><span data-line="6">    <span class="s2">"trolleybus"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"#984ea3"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span>
+</span><span data-line="7">    <span class="s2">"pathway"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"#4daf4a"</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">),</span>
+</span><span data-line="8">    <span class="s2">"station_link"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"#4daf4a"</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">),</span>
+</span><span data-line="9">    <span class="s2">"boarding"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"#999999"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+</span><span data-line="10">    <span class="s2">"alighting"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"#999999"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+</span><span data-line="11"><span class="p">}</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+</span><span data-line="14"><span class="k">for</span> <span class="n">edge_type</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">edges</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"type"</span><span class="p">):</span>
+</span><span data-line="15">    <span class="n">color</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">EDGE_STYLE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">edge_type</span><span class="p">,</span> <span class="p">(</span><span class="s2">"#bdbdbd"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+</span><span data-line="16">    <span class="n">group</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">edge_type</span><span class="p">)</span>
+</span><span data-line="17"><span class="n">nodes</span> <span class="o">=</span> <span class="n">public_transport</span><span class="o">.</span><span class="n">nodes_gdf</span>
+</span><span data-line="18"><span class="n">nodes</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">nodes</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"platform"</span><span class="p">,</span> <span class="s2">"station_platform"</span><span class="p">,</span> <span class="s2">"station_entry_exit"</span><span class="p">])]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+</span><span data-line="19">    <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#222222"</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span>
+</span><span data-line="20"><span class="p">)</span>
+</span><span data-line="21"><span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">)</span>
+</span><span data-line="22"><span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+</span><span data-line="23"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/728f0dde44ed601084874e0aceddd9a2f8e49f200571e106c229ed24b98ab794.png" class="align-center" src="../_images/728f0dde44ed601084874e0aceddd9a2f8e49f200571e106c229ed24b98ab794.png" />
+</div>
+</div>
+</section>
+<section id="join-with-the-walking-network">
+<h2>Join with the walking network<a class="headerlink" href="#join-with-the-walking-network" title="Link to this heading">#</a></h2>
+<p>Build the walking graph first and pass its CRS to the GTFS builder, so both layers share one metric projection. <code class="docutils literal notranslate"><span class="pre">join_pt_walk_graph</span></code> then attaches platforms and station entrances to nearby walking edges.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_walk_graph</span><span class="p">,</span> <span class="n">join_pt_walk_graph</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">walk</span> <span class="o">=</span> <span class="n">get_walk_graph</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="n">OSM_ID</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">public_transport</span> <span class="o">=</span> <span class="n">get_gtfs_public_transport_graph</span><span class="p">(</span>
+</span><span data-line="5">    <span class="n">fused</span><span class="p">,</span> <span class="n">service_date</span><span class="o">=</span><span class="n">SERVICE_DATE</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="s2">"07:00"</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="s2">"10:00"</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">walk</span><span class="o">.</span><span class="n">crs</span>
+</span><span data-line="6"><span class="p">)</span>
+</span><span data-line="7"><span class="n">intermodal</span> <span class="o">=</span> <span class="n">join_pt_walk_graph</span><span class="p">(</span><span class="n">public_transport</span><span class="p">,</span> <span class="n">walk</span><span class="p">,</span> <span class="n">max_dist</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">intermodal</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">UrbanGraph(nodes=22034, edges=28928, is_multigraph=True, is_directed=True, edge_direction_column='oneway', crs='EPSG:32636', type='intermodal', routes=6, timetable=1290)
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="route-across-the-layers">
+<h2>Route across the layers<a class="headerlink" href="#route-across-the-layers" title="Link to this heading">#</a></h2>
+<p>Take the walking nodes nearest to a point by Primorskaya and a point on 1-ya Liniya, find the fastest route between
+them, and turn it into edges to see how the time splits between walking, waiting, and riding.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Point</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">path_to_edges</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">points</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">Point</span><span class="p">(</span><span class="mf">30.2330</span><span class="p">,</span> <span class="mf">59.9490</span><span class="p">),</span> <span class="n">Point</span><span class="p">(</span><span class="mf">30.2860</span><span class="p">,</span> <span class="mf">59.9410</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">intermodal</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">walk_nodes</span> <span class="o">=</span> <span class="n">intermodal</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">intermodal</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()]</span>
+</span><span data-line="8"><span class="n">origin</span><span class="p">,</span> <span class="n">destination</span> <span class="o">=</span> <span class="n">walk_nodes</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">walk_nodes</span><span class="o">.</span><span class="n">sindex</span><span class="o">.</span><span class="n">nearest</span><span class="p">(</span><span class="n">points</span><span class="p">)[</span><span class="mi">1</span><span class="p">]]</span>
+</span><span data-line="9">
+</span><span data-line="10"><span class="n">journey</span> <span class="o">=</span> <span class="n">intermodal</span><span class="o">.</span><span class="n">single_source_dijkstra</span><span class="p">(</span>
+</span><span data-line="11">    <span class="n">origin</span><span class="p">,</span> <span class="n">target_nodes</span><span class="o">=</span><span class="p">[</span><span class="n">destination</span><span class="p">],</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"time_min"</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">output</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">path_storage</span><span class="o">=</span><span class="s2">"lazy"</span><span class="p">,</span>
+</span><span data-line="13"><span class="p">)</span>
+</span><span data-line="14"><span class="n">path</span> <span class="o">=</span> <span class="n">journey</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="n">destination</span><span class="p">)</span>
+</span><span data-line="15"><span class="n">route</span> <span class="o">=</span> <span class="n">path_to_edges</span><span class="p">(</span><span class="n">intermodal</span><span class="p">,</span> <span class="n">path</span> <span class="ow">or</span> <span class="p">[])</span>
+</span><span data-line="16"><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"travel time: </span><span class="si">{</span><span class="n">journey</span><span class="o">.</span><span class="n">distances</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">destination</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
+</span><span data-line="17"><span class="n">route</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="s2">"time_min"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">travel time: 21.9 min
+</span></pre></div>
+</div>
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">type
+</span><span data-line="2">walk            11.4
+</span><span data-line="3">pathway          4.5
+</span><span data-line="4">station_link     0.0
+</span><span data-line="5">boarding         2.0
+</span><span data-line="6">subway           4.0
+</span><span data-line="7">alighting        0.0
+</span><span data-line="8">Name: time_min, dtype: float64
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+</span><span data-line="2"><span class="n">intermodal</span><span class="o">.</span><span class="n">edges_gdf</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#e0e0e0"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+</span><span data-line="3"><span class="k">for</span> <span class="n">edge_type</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">route</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+</span><span data-line="4">    <span class="n">color</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">EDGE_STYLE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">edge_type</span><span class="p">,</span> <span class="p">(</span><span class="s2">"#4d4d4d"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">))</span>
+</span><span data-line="5">    <span class="n">group</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="n">width</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">edge_type</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">xmin</span><span class="p">,</span> <span class="n">ymin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">ymax</span> <span class="o">=</span> <span class="n">route</span><span class="o">.</span><span class="n">total_bounds</span>
+</span><span data-line="7"><span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">xmin</span> <span class="o">-</span> <span class="mi">300</span><span class="p">,</span> <span class="n">xmax</span> <span class="o">+</span> <span class="mi">300</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">ymin</span> <span class="o">-</span> <span class="mi">300</span><span class="p">,</span> <span class="n">ymax</span> <span class="o">+</span> <span class="mi">300</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+</span><span data-line="11"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/e40ca4776c4f073b76ba30259779b436fee7e3472c4c6b908b597f7ee059589d.png" class="align-center" src="../_images/e40ca4776c4f073b76ba30259779b436fee7e3472c4c6b908b597f7ee059589d.png" />
+</div>
+</div>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="transport_registry.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Transport registry</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="../api.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Function index</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iduedu.graph.routing_result - документация IduEdu 3.12.0</title>
+<link rel="shortcut icon" href="../../../_static/iduedufavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../../../genindex.html" /><link rel="search" title="Поиск" href="../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/ru/_modules/iduedu/graph/routing_result.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../index.html">
+      <img class="light-logo" src="../../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../start.html">Первые шаги</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Построение графов</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="../../../building/sources.html">Источники данных</a></li><li><a href="../../../building/features.html">Объекты OSM</a></li><li><a href="../../../building/streets.html">Улицы: автомобильные, пешеходные и велосипедные</a></li><li><a href="../../../building/public_transport.html">Общественный транспорт по OpenStreetMap</a></li><li><a href="../../../building/gtfs.html">Общественный транспорт из GTFS</a></li><li><a href="../../../building/intermodal.html">Интермодальные графы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Модель графа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../graph/urban_graph.html">Модель UrbanGraph</a></li><li><a href="../../../graph/operations.html">Операции с графами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Маршруты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../routing/shortest_paths.html">Кратчайшие пути и матрицы</a></li><li><a href="../../../routing/point_to_point.html">Маршруты между двумя точками</a></li><li><a href="../../../routing/timetable.html">Маршрутизация по расписанию</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Анализ сети</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../analysis/statistics.html">Статистика сети</a></li><li><a href="../../../analysis/objects.html">Объекты вокруг точек отправления</a></li><li><a href="../../../analysis/centrality.html">Центральность</a></li><li><a href="../../../analysis/flows.html">Распределение потоков</a></li><li><a href="../../../analysis/realistic_walks.html">Реалистичные прогулки</a></li><li><a href="../../../analysis/trips.html">Поездки по часам</a></li><li><a href="../../../analysis/steiner.html">Дерево Штейнера для групп узлов</a></li><li><a href="../../../analysis/elevation.html">Рельеф</a></li></ul>
+      </li><li class="link"><a href="../../../examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Справочник</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../../../api.html">Указатель функций</a></li><li><a href="../../../configuration.html">Настройки</a></li><li><a href="../../../performance.html">Производительность</a></li><li><a href="../../../upgrading.html">Переход на 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../../_modules/iduedu/graph/routing_result.html">English</a></li><li><a href="../../../_modules/iduedu/graph/routing_result.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../start.html">&#1055;&#1077;&#1088;&#1074;&#1099;&#1077; &#1096;&#1072;&#1075;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/sources.html">&#1048;&#1089;&#1090;&#1086;&#1095;&#1085;&#1080;&#1082;&#1080; &#1076;&#1072;&#1085;&#1085;&#1099;&#1093;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/features.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; OSM</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/streets.html">&#1059;&#1083;&#1080;&#1094;&#1099;: &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1100;&#1085;&#1099;&#1077;, &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1085;&#1099;&#1077;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1087;&#1086; OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/gtfs.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../building/intermodal.html">&#1048;&#1085;&#1090;&#1077;&#1088;&#1084;&#1086;&#1076;&#1072;&#1083;&#1100;&#1085;&#1099;&#1077; &#1075;&#1088;&#1072;&#1092;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; &#1075;&#1088;&#1072;&#1092;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../graph/urban_graph.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1100; UrbanGraph</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../graph/operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; &#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/point_to_point.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../routing/timetable.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/statistics.html">&#1057;&#1090;&#1072;&#1090;&#1080;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/objects.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099; &#1074;&#1086;&#1082;&#1088;&#1091;&#1075; &#1090;&#1086;&#1095;&#1077;&#1082; &#1086;&#1090;&#1087;&#1088;&#1072;&#1074;&#1083;&#1077;&#1085;&#1080;&#1103;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/centrality.html">&#1062;&#1077;&#1085;&#1090;&#1088;&#1072;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/flows.html">&#1056;&#1072;&#1089;&#1087;&#1088;&#1077;&#1076;&#1077;&#1083;&#1077;&#1085;&#1080;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/realistic_walks.html">&#1056;&#1077;&#1072;&#1083;&#1080;&#1089;&#1090;&#1080;&#1095;&#1085;&#1099;&#1077; &#1087;&#1088;&#1086;&#1075;&#1091;&#1083;&#1082;&#1080;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/trips.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/steiner.html">&#1044;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../analysis/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/get_any_graph.html">&#1055;&#1086;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085;&#1080;&#1077; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1085;&#1099;&#1093; &#1075;&#1088;&#1072;&#1092;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/street_networks.html">&#1042;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;&#1099;, &#1074;&#1089;&#1077; &#1088;&#1077;&#1078;&#1080;&#1084;&#1099; &#1074; &#1086;&#1076;&#1085;&#1086;&#1081; &#1089;&#1077;&#1090;&#1080; &#1080; &#1087;&#1086;&#1077;&#1079;&#1076;&#1082;&#1072; &#1089; &#1087;&#1072;&#1088;&#1082;&#1086;&#1074;&#1082;&#1086;&#1081;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/osm_features.html">&#1064;&#1082;&#1086;&#1083;&#1099;, &#1087;&#1072;&#1088;&#1082;&#1080; &#1080; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085;&#1099; &#1080;&#1079; OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/transit_routes.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1075;&#1086; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/urban_graph_basics.html">&#1054;&#1089;&#1085;&#1086;&#1074;&#1099; UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/graph_operations.html">&#1054;&#1087;&#1077;&#1088;&#1072;&#1094;&#1080;&#1080; &#1089; &#1075;&#1088;&#1072;&#1092;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/new_footbridge.html">&#1053;&#1086;&#1074;&#1099;&#1081; &#1087;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1081; &#1084;&#1086;&#1089;&#1090;: &#1076;&#1086; &#1080; &#1087;&#1086;&#1089;&#1083;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/network_cleanup.html">&#1054;&#1095;&#1080;&#1089;&#1090;&#1082;&#1072; &#1089;&#1077;&#1090;&#1080; &#1091;&#1083;&#1080;&#1094;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/connectivity.html">&#1044;&#1080;&#1072;&#1075;&#1085;&#1086;&#1089;&#1090;&#1080;&#1082;&#1072; &#1089;&#1074;&#1103;&#1079;&#1085;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/objects_and_nearest_nodes.html">&#1054;&#1073;&#1098;&#1077;&#1082;&#1090;&#1099;, &#1073;&#1083;&#1080;&#1078;&#1072;&#1081;&#1096;&#1080;&#1077; &#1091;&#1079;&#1083;&#1099; &#1080; &#1087;&#1088;&#1086;&#1077;&#1094;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1085;&#1072; &#1075;&#1088;&#1072;&#1092;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/shortest_paths.html">&#1050;&#1088;&#1072;&#1090;&#1095;&#1072;&#1081;&#1096;&#1080;&#1077; &#1087;&#1091;&#1090;&#1080; &#1080; OD-&#1084;&#1072;&#1090;&#1088;&#1080;&#1094;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/routing_methods.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1099; &#1084;&#1077;&#1078;&#1076;&#1091; &#1076;&#1074;&#1091;&#1084;&#1103; &#1090;&#1086;&#1095;&#1082;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/timetable_routing.html">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1087;&#1086; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1102;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/network_analysis.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1089;&#1077;&#1090;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/pedestrian_flows.html">&#1055;&#1077;&#1096;&#1077;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1087;&#1086;&#1090;&#1086;&#1082;&#1080; &#1085;&#1072; &#1091;&#1083;&#1080;&#1094;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/trips_by_hour.html">&#1055;&#1086;&#1077;&#1079;&#1076;&#1082;&#1080; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;: &#1087;&#1077;&#1096;&#1082;&#1086;&#1084;, &#1085;&#1072; &#1072;&#1074;&#1090;&#1086;&#1084;&#1086;&#1073;&#1080;&#1083;&#1077; &#1080; &#1085;&#1072; &#1086;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1086;&#1084; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1077;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/steiner_tree.html">&#1057;&#1086;&#1077;&#1076;&#1080;&#1085;&#1080;&#1090;&#1100; &#1084;&#1077;&#1089;&#1090;&#1072; &#1089; &#1084;&#1072;&#1083;&#1099;&#1084;&#1080; &#1079;&#1072;&#1090;&#1088;&#1072;&#1090;&#1072;&#1084;&#1080;: &#1076;&#1077;&#1088;&#1077;&#1074;&#1086; &#1064;&#1090;&#1077;&#1081;&#1085;&#1077;&#1088;&#1072; &#1076;&#1083;&#1103; &#1075;&#1088;&#1091;&#1087;&#1087; &#1091;&#1079;&#1083;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/elevation.html">&#1056;&#1077;&#1083;&#1100;&#1077;&#1092; &#1080; &#1074;&#1077;&#1083;&#1086;&#1089;&#1080;&#1087;&#1077;&#1076;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/transport_registry.html">&#1056;&#1077;&#1077;&#1089;&#1090;&#1088; &#1074;&#1080;&#1076;&#1086;&#1074; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples/gtfs_public_transport.html">&#1054;&#1073;&#1097;&#1077;&#1089;&#1090;&#1074;&#1077;&#1085;&#1085;&#1099;&#1081; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090; &#1080;&#1079; GTFS</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1087;&#1088;&#1072;&#1074;&#1086;&#1095;&#1085;&#1080;&#1082;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../api.html">&#1059;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100; &#1092;&#1091;&#1085;&#1082;&#1094;&#1080;&#1081;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../configuration.html">&#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../performance.html">&#1055;&#1088;&#1086;&#1080;&#1079;&#1074;&#1086;&#1076;&#1080;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;&#1089;&#1090;&#1100;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">Код модуля</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">iduedu.graph.routing_result</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Исходный код iduedu.graph.routing_result</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="sd">"""Routing results and compact, graph-independent shortest-path storage."""</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">pandas._libs.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntIndex</span>  <span class="c1"># pylint: disable=no-name-in-module</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">sparse</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">_rust</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="n">DistanceFormat</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"frame"</span><span class="p">,</span> <span class="s2">"dense"</span><span class="p">,</span> <span class="s2">"sparse"</span><span class="p">]</span>
+</span><span data-line="14"><span class="n">_MAX_INT32</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span><span class="o">.</span><span class="n">max</span>
+</span><span data-line="15">
+</span><span data-line="16">
+</span><span data-line="17"><span class="k">def</span><span class="w"> </span><span class="nf">_validate_distance_format</span><span class="p">(</span><span class="n">distance_format</span><span class="p">,</span> <span class="n">output</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">one_dimensional</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span data-line="18">    <span class="k">if</span> <span class="n">distance_format</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"frame"</span><span class="p">,</span> <span class="s2">"dense"</span><span class="p">,</span> <span class="s2">"sparse"</span><span class="p">):</span>
+</span><span data-line="19">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"distance_format must be 'frame', 'dense' or 'sparse'"</span><span class="p">)</span>
+</span><span data-line="20">    <span class="k">if</span> <span class="n">distance_format</span> <span class="o">!=</span> <span class="s2">"frame"</span> <span class="ow">and</span> <span class="n">output</span> <span class="o">==</span> <span class="s2">"paths"</span><span class="p">:</span>
+</span><span data-line="21">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Array distance formats require output='distances' or output='both'"</span><span class="p">)</span>
+</span><span data-line="22">    <span class="k">if</span> <span class="n">distance_format</span> <span class="o">==</span> <span class="s2">"sparse"</span> <span class="ow">and</span> <span class="n">one_dimensional</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="23">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"distance_format='sparse' is unavailable for </span><span class="si">{</span><span class="n">one_dimensional</span><span class="si">}</span><span class="s2">; use 'dense' or 'frame'"</span><span class="p">)</span>
+</span><span data-line="24">
+</span><span data-line="25">
+</span><span data-line="26"><span class="k">def</span><span class="w"> </span><span class="nf">_sparse_array</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">fill_value</span><span class="p">,</span> <span class="n">sparse_dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span data-line="27"><span class="w">    </span><span class="sd">"""Wrap stored values at sorted unique positions without a dense round trip."""</span>
+</span><span data-line="28">    <span class="k">if</span> <span class="n">sparse_dtype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="29">        <span class="n">sparse_dtype</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">SparseDtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">fill_value</span><span class="p">)</span>
+</span><span data-line="30">    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+</span><span data-line="31">    <span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+</span><span data-line="32">    <span class="n">simple_new</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">arrays</span><span class="o">.</span><span class="n">SparseArray</span><span class="p">,</span> <span class="s2">"_simple_new"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="33">    <span class="k">if</span> <span class="n">simple_new</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="34">        <span class="c1"># Skips the validation of the public constructor, which dominates wide tables (one array per column).</span>
+</span><span data-line="35">        <span class="k">return</span> <span class="n">simple_new</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">IntIndex</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">positions</span><span class="p">),</span> <span class="n">sparse_dtype</span><span class="p">)</span>
+</span><span data-line="36">    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">arrays</span><span class="o">.</span><span class="n">SparseArray</span><span class="p">,</span> <span class="s2">"from_indices"</span><span class="p">):</span>  <span class="c1"># pragma: no cover - pandas without _simple_new</span>
+</span><span data-line="37">        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">arrays</span><span class="o">.</span><span class="n">SparseArray</span><span class="o">.</span><span class="n">from_indices</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">fill_value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+</span><span data-line="38">    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">arrays</span><span class="o">.</span><span class="n">SparseArray</span><span class="p">(</span>
+</span><span data-line="39">        <span class="n">values</span><span class="p">,</span> <span class="n">sparse_index</span><span class="o">=</span><span class="n">IntIndex</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">positions</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">sparse_dtype</span>
+</span><span data-line="40">    <span class="p">)</span>  <span class="c1"># pragma: no cover</span>
+</span><span data-line="41">
+</span><span data-line="42">
+</span><span data-line="43"><span class="k">def</span><span class="w"> </span><span class="nf">_frame</span><span class="p">(</span><span class="n">arrays</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="p">):</span>
+</span><span data-line="44">    <span class="n">from_arrays</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="s2">"_from_arrays"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="45">    <span class="k">if</span> <span class="n">from_arrays</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">arrays</span><span class="p">:</span>
+</span><span data-line="46">        <span class="k">return</span> <span class="n">from_arrays</span><span class="p">(</span><span class="n">arrays</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">verify_integrity</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="47">    <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">arrays</span><span class="p">)),</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">)</span> <span class="k">if</span> <span class="n">arrays</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">)</span>
+</span><span data-line="48">    <span class="n">result</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="n">columns</span>
+</span><span data-line="49">    <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="50">
+</span><span data-line="51">
+</span><span data-line="52"><span class="k">def</span><span class="w"> </span><span class="nf">_sparse_frame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">fill_value</span><span class="p">):</span>
+</span><span data-line="53"><span class="w">    </span><span class="sd">"""Build a sparse table column by column from coordinate entries (each cell at most once)."""</span>
+</span><span data-line="54">    <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="55">    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">object</span><span class="p">:</span>
+</span><span data-line="56">        <span class="c1"># Counting sort by column in SciPy; explicit zeros (zero costs) are kept.</span>
+</span><span data-line="57">        <span class="n">matrix</span> <span class="o">=</span> <span class="n">sparse</span><span class="o">.</span><span class="n">csc_matrix</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">),</span> <span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">index</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">)))</span>
+</span><span data-line="58">        <span class="n">matrix</span><span class="o">.</span><span class="n">sort_indices</span><span class="p">()</span>
+</span><span data-line="59">        <span class="n">bounds</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">indptr</span><span class="p">,</span> <span class="n">matrix</span><span class="o">.</span><span class="n">indices</span><span class="p">,</span> <span class="n">matrix</span><span class="o">.</span><span class="n">data</span>
+</span><span data-line="60">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="61">        <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">lexsort</span><span class="p">((</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">))</span>
+</span><span data-line="62">        <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">cols</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">values</span><span class="p">[</span><span class="n">order</span><span class="p">]</span>
+</span><span data-line="63">        <span class="n">bounds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+</span><span data-line="64">    <span class="n">sparse_dtype</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">SparseDtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">fill_value</span><span class="p">)</span>
+</span><span data-line="65">    <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="66">    <span class="n">arrays</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="67">        <span class="n">_sparse_array</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">index</span><span class="p">),</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">fill_value</span><span class="p">,</span> <span class="n">sparse_dtype</span><span class="p">)</span>
+</span><span data-line="68">        <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">bounds</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+</span><span data-line="69">    <span class="p">]</span>
+</span><span data-line="70">    <span class="k">return</span> <span class="n">_frame</span><span class="p">(</span><span class="n">arrays</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="p">)</span>
+</span><span data-line="71">
+</span><span data-line="72">
+</span><span data-line="73"><span class="k">def</span><span class="w"> </span><span class="nf">_lookup</span><span class="p">(</span><span class="n">search</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">):</span>
+</span><span data-line="74">    <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">targets</span><span class="p">),</span> <span class="n">fill</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+</span><span data-line="75">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">search</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+</span><span data-line="76">        <span class="n">offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">search</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">targets</span><span class="p">)</span>
+</span><span data-line="77">        <span class="n">valid</span> <span class="o">=</span> <span class="n">offsets</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">search</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span data-line="78">        <span class="n">matches</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
+</span><span data-line="79">        <span class="n">matches</span> <span class="o">=</span> <span class="n">matches</span><span class="p">[</span><span class="n">search</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">offsets</span><span class="p">[</span><span class="n">matches</span><span class="p">]]</span> <span class="o">==</span> <span class="n">targets</span><span class="p">[</span><span class="n">matches</span><span class="p">]]</span>
+</span><span data-line="80">        <span class="n">result</span><span class="p">[</span><span class="n">matches</span><span class="p">]</span> <span class="o">=</span> <span class="n">search</span><span class="p">[</span><span class="n">field</span><span class="p">][</span><span class="n">offsets</span><span class="p">[</span><span class="n">matches</span><span class="p">]]</span>
+</span><span data-line="81">    <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="82">
+</span><span data-line="83">
+</span><span data-line="84"><span class="k">def</span><span class="w"> </span><span class="nf">_distance_series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">attrs</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"dist"</span><span class="p">):</span>
+</span><span data-line="85">    <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+</span><span data-line="86">        <span class="n">pd</span><span class="o">.</span><span class="n">arrays</span><span class="o">.</span><span class="n">SparseArray</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">),</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span>
+</span><span data-line="87">    <span class="p">)</span>
+</span><span data-line="88">    <span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span>
+</span><span data-line="89">    <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="90">
+</span><span data-line="91">
+</span><span data-line="92"><span class="k">def</span><span class="w"> </span><span class="nf">_target_columns</span><span class="p">(</span><span class="n">searches</span><span class="p">,</span> <span class="n">targets</span><span class="p">):</span>
+</span><span data-line="93"><span class="w">    </span><span class="sd">"""Per search: (column positions, costs) of the settled requested targets (unique ones)."""</span>
+</span><span data-line="94">    <span class="k">if</span> <span class="n">targets</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="95">        <span class="k">for</span> <span class="n">nodes</span><span class="p">,</span> <span class="n">costs</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">searches</span><span class="p">:</span>
+</span><span data-line="96">            <span class="k">yield</span> <span class="n">nodes</span><span class="p">,</span> <span class="n">costs</span>
+</span><span data-line="97">        <span class="k">return</span>
+</span><span data-line="98">    <span class="c1"># One gather per search instead of a binary search for every target.</span>
+</span><span data-line="99">    <span class="n">column_of</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">targets</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="100">    <span class="n">column_of</span><span class="p">[</span><span class="n">targets</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">targets</span><span class="p">))</span>
+</span><span data-line="101">    <span class="k">for</span> <span class="n">search</span> <span class="ow">in</span> <span class="n">searches</span><span class="p">:</span>
+</span><span data-line="102">        <span class="n">nodes</span> <span class="o">=</span> <span class="n">search</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="103">        <span class="n">columns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="104">        <span class="n">inside</span> <span class="o">=</span> <span class="n">nodes</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">column_of</span><span class="p">)</span>
+</span><span data-line="105">        <span class="n">columns</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span> <span class="o">=</span> <span class="n">column_of</span><span class="p">[</span><span class="n">nodes</span><span class="p">[</span><span class="n">inside</span><span class="p">]]</span>
+</span><span data-line="106">        <span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">columns</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="107">        <span class="k">yield</span> <span class="n">columns</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">search</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">keep</span><span class="p">]</span>
+</span><span data-line="108">
+</span><span data-line="109">
+</span><span data-line="110"><span class="k">def</span><span class="w"> </span><span class="nf">_take_rows</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+</span><span data-line="111"><span class="w">    </span><span class="sd">"""Rows of a CSR matrix in the given order, repeats included."""</span>
+</span><span data-line="112">    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">indptr</span><span class="p">)[</span><span class="n">rows</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_MAX_INT32</span><span class="p">:</span>
+</span><span data-line="113">        <span class="c1"># SciPy sizes the result with the index type of its input, which the repeated rows may overflow.</span>
+</span><span data-line="114">        <span class="n">matrix</span><span class="o">.</span><span class="n">indptr</span><span class="p">,</span> <span class="n">matrix</span><span class="o">.</span><span class="n">indices</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">indptr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span> <span class="n">matrix</span><span class="o">.</span><span class="n">indices</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="115">    <span class="k">return</span> <span class="n">matrix</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span>
+</span><span data-line="116">
+</span><span data-line="117">
+</span><span data-line="118"><span class="k">def</span><span class="w"> </span><span class="nf">_distance_csr</span><span class="p">(</span><span class="n">searches</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">inverse</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">transposed</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">node_count</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span data-line="119"><span class="w">    </span><span class="sd">"""Assemble settled costs in public row and column order, including explicit zeros.</span>
+</span><span data-line="120">
+</span><span data-line="121"><span class="sd">    Repeated targets are looked up once; their finished rows or columns are copied afterwards.</span>
+</span><span data-line="122"><span class="sd">    """</span>
+</span><span data-line="123">    <span class="n">repeated</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="124">    <span class="k">if</span> <span class="n">targets</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="125">        <span class="n">targets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="126">        <span class="n">unique</span><span class="p">,</span> <span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">return_inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="127">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">targets</span><span class="p">):</span>
+</span><span data-line="128">            <span class="n">targets</span><span class="p">,</span> <span class="n">repeated</span> <span class="o">=</span> <span class="n">unique</span><span class="p">,</span> <span class="n">positions</span>
+</span><span data-line="129">    <span class="n">data</span><span class="p">,</span> <span class="n">column_indices</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="130">    <span class="k">for</span> <span class="n">found</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">_target_columns</span><span class="p">(</span><span class="n">searches</span><span class="p">,</span> <span class="n">targets</span><span class="p">):</span>
+</span><span data-line="131">        <span class="n">data</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="132">        <span class="n">column_indices</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">found</span><span class="p">)</span>
+</span><span data-line="133">        <span class="n">offsets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">offsets</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">))</span>
+</span><span data-line="134">    <span class="n">matrix</span> <span class="o">=</span> <span class="n">sparse</span><span class="o">.</span><span class="n">csr_matrix</span><span class="p">(</span>
+</span><span data-line="135">        <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">column_indices</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">offsets</span><span class="p">)),</span>
+</span><span data-line="136">        <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">searches</span><span class="p">),</span> <span class="n">node_count</span> <span class="k">if</span> <span class="n">targets</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">targets</span><span class="p">)),</span>
+</span><span data-line="137">    <span class="p">)</span>
+</span><span data-line="138">    <span class="k">if</span> <span class="n">repeated</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">transposed</span><span class="p">:</span>
+</span><span data-line="139">        <span class="n">matrix</span> <span class="o">=</span> <span class="n">_take_rows</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">tocsr</span><span class="p">(),</span> <span class="n">repeated</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">tocsr</span><span class="p">()</span>
+</span><span data-line="140">    <span class="n">matrix</span> <span class="o">=</span> <span class="n">_take_rows</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">inverse</span><span class="p">)</span>
+</span><span data-line="141">    <span class="k">if</span> <span class="n">transposed</span><span class="p">:</span>
+</span><span data-line="142">        <span class="n">matrix</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">tocsr</span><span class="p">()</span>
+</span><span data-line="143">        <span class="k">if</span> <span class="n">repeated</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="144">            <span class="n">matrix</span> <span class="o">=</span> <span class="n">_take_rows</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">repeated</span><span class="p">)</span>
+</span><span data-line="145">    <span class="k">return</span> <span class="n">matrix</span>
+</span><span data-line="146">
+</span><span data-line="147">
+</span><span data-line="148"><span class="k">def</span><span class="w"> </span><span class="nf">_distance_table</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">attrs</span><span class="p">,</span> <span class="n">distance_format</span><span class="p">):</span>
+</span><span data-line="149"><span class="w">    </span><span class="sd">"""Format settled costs, keeping explicit zeros and treating missing entries as unreachable."""</span>
+</span><span data-line="150">    <span class="k">if</span> <span class="n">distance_format</span> <span class="o">==</span> <span class="s2">"sparse"</span><span class="p">:</span>
+</span><span data-line="151">        <span class="k">return</span> <span class="n">sparse</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+</span><span data-line="152">    <span class="n">entries</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">tocoo</span><span class="p">()</span>
+</span><span data-line="153">    <span class="k">if</span> <span class="n">distance_format</span> <span class="o">==</span> <span class="s2">"dense"</span><span class="p">:</span>
+</span><span data-line="154">        <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+</span><span data-line="155">        <span class="n">result</span><span class="p">[</span><span class="n">entries</span><span class="o">.</span><span class="n">row</span><span class="p">,</span> <span class="n">entries</span><span class="o">.</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">entries</span><span class="o">.</span><span class="n">data</span>
+</span><span data-line="156">        <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="157">    <span class="n">result</span> <span class="o">=</span> <span class="n">_sparse_frame</span><span class="p">(</span><span class="n">entries</span><span class="o">.</span><span class="n">row</span><span class="p">,</span> <span class="n">entries</span><span class="o">.</span><span class="n">col</span><span class="p">,</span> <span class="n">entries</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">),</span> <span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+</span><span data-line="158">    <span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span>
+</span><span data-line="159">    <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="160">
+</span><span data-line="161">
+</span><span data-line="162"><span class="k">def</span><span class="w"> </span><span class="nf">_groups</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">count</span><span class="p">):</span>
+</span><span data-line="163"><span class="w">    </span><span class="sd">"""Return positions ordered by label and offsets of each label's run."""</span>
+</span><span data-line="164">    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+</span><span data-line="165">    <span class="n">offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">count</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="166">    <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="n">count</span><span class="p">),</span> <span class="n">out</span><span class="o">=</span><span class="n">offsets</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+</span><span data-line="167">    <span class="k">return</span> <span class="n">order</span><span class="p">,</span> <span class="n">offsets</span>
+</span><span data-line="168">
+</span><span data-line="169">
+</span><span data-line="170"><span class="k">def</span><span class="w"> </span><span class="nf">_object_array</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+</span><span data-line="171">    <span class="c1"># Fill cells one by one: equally long routes must remain individual cells</span>
+</span><span data-line="172">    <span class="c1"># rather than becoming a two-dimensional numpy array.</span>
+</span><span data-line="173">    <span class="n">objects</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
+</span><span data-line="174">    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+</span><span data-line="175">        <span class="n">objects</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+</span><span data-line="176">    <span class="k">return</span> <span class="n">objects</span>
+</span><span data-line="177">
+</span><span data-line="178">
+</span><span data-line="179"><span class="k">def</span><span class="w"> </span><span class="nf">_path_series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+</span><span data-line="180">    <span class="n">objects</span> <span class="o">=</span> <span class="n">_object_array</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="181">    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">arrays</span><span class="o">.</span><span class="n">SparseArray</span><span class="p">(</span><span class="n">objects</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="182">
+</span><span data-line="183">
+</span><span data-line="184"><span class="nd">@dataclass</span>
+</span><span data-line="185"><span class="k">class</span><span class="w"> </span><span class="nc">_PathTree</span><span class="p">:</span>
+</span><span data-line="186"><span class="w">    </span><span class="sd">"""Only settled node positions and their parents, sorted by node position."""</span>
+</span><span data-line="187">
+</span><span data-line="188">    <span class="n">nodes</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="189">    <span class="n">parents</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="190">
+</span><span data-line="191">    <span class="k">def</span><span class="w"> </span><span class="nf">reconstruct</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">node_ids</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">reverse</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="192">        <span class="n">routes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reconstruct_many</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">target</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span> <span class="n">node_ids</span><span class="p">,</span> <span class="n">reverse</span><span class="p">)</span>
+</span><span data-line="193">        <span class="k">return</span> <span class="n">routes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="194">
+</span><span data-line="195">    <span class="k">def</span><span class="w"> </span><span class="nf">reconstruct_many</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">targets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">node_ids</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">reverse</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="196"><span class="w">        </span><span class="sd">"""Routes to several targets in one kernel call; None for a target outside the tree."""</span>
+</span><span data-line="197">        <span class="n">flat</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="n">_rust</span><span class="o">.</span><span class="n">reconstruct_paths</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span> <span class="n">reverse</span><span class="p">)</span>
+</span><span data-line="198">        <span class="n">ids</span> <span class="o">=</span> <span class="n">node_ids</span><span class="p">[</span><span class="n">flat</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span data-line="199">        <span class="k">return</span> <span class="p">[</span><span class="n">ids</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">start</span> <span class="k">else</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">offsets</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">offsets</span><span class="p">[</span><span class="mi">1</span><span class="p">:])]</span>
+</span><span data-line="200">
+</span><span data-line="201">
+</span><span data-line="202"><span class="nd">@dataclass</span>
+</span><span data-line="203"><span class="k">class</span><span class="w"> </span><span class="nc">_ExplicitPaths</span><span class="p">:</span>
+</span><span data-line="204"><span class="w">    </span><span class="sd">"""One route per settled target of a search with label-specific parents."""</span>
+</span><span data-line="205">
+</span><span data-line="206">    <span class="n">nodes</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="207">    <span class="n">flat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="208">    <span class="n">offsets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="209">
+</span><span data-line="210">    <span class="k">def</span><span class="w"> </span><span class="nf">reconstruct</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">node_ids</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">reverse</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="211">        <span class="n">position</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+</span><span data-line="212">        <span class="k">if</span> <span class="n">position</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">position</span><span class="p">]</span> <span class="o">!=</span> <span class="n">target</span><span class="p">:</span>
+</span><span data-line="213">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="214">        <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="n">position</span> <span class="p">:</span> <span class="n">position</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span>
+</span><span data-line="215">        <span class="n">route</span> <span class="o">=</span> <span class="n">node_ids</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">flat</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span data-line="216">        <span class="k">return</span> <span class="n">route</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">reverse</span> <span class="k">else</span> <span class="n">route</span>
+</span><span data-line="217">
+</span><span data-line="218">    <span class="k">def</span><span class="w"> </span><span class="nf">reconstruct_many</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">targets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">node_ids</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">reverse</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="219"><span class="w">        </span><span class="sd">"""Map only the requested routes to public node IDs."""</span>
+</span><span data-line="220">        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">reconstruct</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">node_ids</span><span class="p">,</span> <span class="n">reverse</span><span class="p">)</span> <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">]</span>
+</span><span data-line="221">
+</span><span data-line="222">
+</span><span data-line="223"><span class="nd">@dataclass</span>
+</span><span data-line="224"><span class="k">class</span><span class="w"> </span><span class="nc">_Route</span><span class="p">:</span>
+</span><span data-line="225"><span class="w">    </span><span class="sd">"""One ready route of a point-to-point query, standing in for a search tree."""</span>
+</span><span data-line="226">
+</span><span data-line="227">    <span class="n">routes</span><span class="p">:</span> <span class="s2">"_RouteList"</span>
+</span><span data-line="228">    <span class="n">position</span><span class="p">:</span> <span class="nb">int</span>
+</span><span data-line="229">
+</span><span data-line="230">    <span class="k">def</span><span class="w"> </span><span class="nf">reconstruct</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">node_ids</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">reverse</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="231">        <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">routes</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">position</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">routes</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">position</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+</span><span data-line="232">        <span class="k">if</span> <span class="n">end</span> <span class="o">==</span> <span class="n">start</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">routes</span><span class="o">.</span><span class="n">flat</span><span class="p">[</span><span class="n">end</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">target</span><span class="p">:</span>
+</span><span data-line="233">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="234">        <span class="n">route</span> <span class="o">=</span> <span class="n">node_ids</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">routes</span><span class="o">.</span><span class="n">flat</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span data-line="235">        <span class="k">return</span> <span class="n">route</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">reverse</span> <span class="k">else</span> <span class="n">route</span>
+</span><span data-line="236">
+</span><span data-line="237">
+</span><span data-line="238"><span class="nd">@dataclass</span>
+</span><span data-line="239"><span class="k">class</span><span class="w"> </span><span class="nc">_RouteList</span><span class="p">:</span>
+</span><span data-line="240"><span class="w">    </span><span class="sd">"""Routes of point-to-point queries as flat node positions with offsets, one per query."""</span>
+</span><span data-line="241">
+</span><span data-line="242">    <span class="n">flat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="243">    <span class="n">offsets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="244">
+</span><span data-line="245">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span data-line="246">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">offsets</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+</span><span data-line="247">
+</span><span data-line="248">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Route</span><span class="p">:</span>
+</span><span data-line="249">        <span class="k">return</span> <span class="n">_Route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">position</span><span class="p">))</span>
+</span><span data-line="250">
+</span><span data-line="251">
+</span><span data-line="252"><span class="nd">@dataclass</span>
+</span><span data-line="253"><span class="k">class</span><span class="w"> </span><span class="nc">_PathStore</span><span class="p">:</span>
+</span><span data-line="254"><span class="w">    </span><span class="sd">"""Snapshot of search trees and the mapping to public result cells."""</span>
+</span><span data-line="255">
+</span><span data-line="256">    <span class="c1"># The store explicitly records both search orientation and public layout.</span>
+</span><span data-line="257">    <span class="c1"># pylint: disable=too-many-instance-attributes</span>
+</span><span data-line="258">
+</span><span data-line="259">    <span class="n">trees</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_PathTree</span> <span class="o">|</span> <span class="n">_ExplicitPaths</span><span class="p">]</span> <span class="o">|</span> <span class="n">_RouteList</span>
+</span><span data-line="260">    <span class="n">node_ids</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="261">    <span class="n">tree_indices</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="262">    <span class="n">origins</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="263">    <span class="n">targets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="264">    <span class="n">index</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span>
+</span><span data-line="265">    <span class="n">columns</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span data-line="266">    <span class="n">layout</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"series"</span><span class="p">,</span> <span class="s2">"matrix"</span><span class="p">,</span> <span class="s2">"pairwise"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"matrix"</span>
+</span><span data-line="267">    <span class="n">transposed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="268">    <span class="n">reverse</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="269">    <span class="n">attrs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="270">
+</span><span data-line="271">    <span class="k">def</span><span class="w"> </span><span class="nf">path_at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">column</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="272">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="o">==</span> <span class="s2">"series"</span><span class="p">:</span>
+</span><span data-line="273">            <span class="n">tree_index</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">targets</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
+</span><span data-line="274">        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="o">==</span> <span class="s2">"pairwise"</span><span class="p">:</span>
+</span><span data-line="275">            <span class="n">tree_index</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tree_indices</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">targets</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
+</span><span data-line="276">        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">transposed</span><span class="p">:</span>
+</span><span data-line="277">            <span class="n">tree_index</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tree_indices</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">origins</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
+</span><span data-line="278">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="279">            <span class="n">tree_index</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tree_indices</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">targets</span><span class="p">[</span><span class="n">column</span><span class="p">]</span>
+</span><span data-line="280">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">trees</span><span class="p">[</span><span class="n">tree_index</span><span class="p">]</span><span class="o">.</span><span class="n">reconstruct</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">node_ids</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">reverse</span><span class="p">)</span>
+</span><span data-line="281">
+</span><span data-line="282">    <span class="k">def</span><span class="w"> </span><span class="nf">_matrix_paths</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="283">        <span class="c1"># Reconstruct only cells whose target settled in the tree; rows that</span>
+</span><span data-line="284">        <span class="c1"># share a tree (repeated sources) reuse the route as separate lists.</span>
+</span><span data-line="285">        <span class="n">owners</span><span class="p">,</span> <span class="n">targets</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tree_indices</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">origins</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">transposed</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">targets</span>
+</span><span data-line="286">        <span class="n">order</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="n">_groups</span><span class="p">(</span><span class="n">owners</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trees</span><span class="p">))</span>
+</span><span data-line="287">        <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
+</span><span data-line="288">        <span class="k">for</span> <span class="n">tree_index</span><span class="p">,</span> <span class="n">tree</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trees</span><span class="p">):</span>
+</span><span data-line="289">            <span class="n">members</span> <span class="o">=</span> <span class="n">order</span><span class="p">[</span><span class="n">offsets</span><span class="p">[</span><span class="n">tree_index</span><span class="p">]</span> <span class="p">:</span> <span class="n">offsets</span><span class="p">[</span><span class="n">tree_index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]]</span>
+</span><span data-line="290">            <span class="k">if</span> <span class="n">members</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">tree</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="291">                <span class="k">continue</span>
+</span><span data-line="292">            <span class="n">found</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">targets</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">max</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="293">            <span class="n">found</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">found</span><span class="p">]</span> <span class="o">==</span> <span class="n">targets</span><span class="p">)</span>
+</span><span data-line="294">            <span class="n">routes</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">reconstruct_many</span><span class="p">(</span><span class="n">targets</span><span class="p">[</span><span class="n">found</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">node_ids</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">reverse</span><span class="p">)</span>
+</span><span data-line="295">            <span class="k">for</span> <span class="n">owner</span> <span class="ow">in</span> <span class="n">members</span><span class="p">:</span>
+</span><span data-line="296">                <span class="n">owner_axis</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">),</span> <span class="n">owner</span><span class="p">)</span>
+</span><span data-line="297">                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">found</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">transposed</span> <span class="k">else</span> <span class="n">owner_axis</span><span class="p">)</span>
+</span><span data-line="298">                <span class="n">cols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">owner_axis</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">transposed</span> <span class="k">else</span> <span class="n">found</span><span class="p">)</span>
+</span><span data-line="299">                <span class="n">values</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">route</span><span class="p">)</span> <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="n">routes</span><span class="p">)</span>
+</span><span data-line="300">        <span class="n">stacked</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">axis</span><span class="p">)</span> <span class="k">if</span> <span class="n">axis</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">))</span>
+</span><span data-line="301">        <span class="k">return</span> <span class="n">_sparse_frame</span><span class="p">(</span><span class="o">*</span><span class="n">stacked</span><span class="p">,</span> <span class="n">_object_array</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="nb">object</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="302">
+</span><span data-line="303">    <span class="k">def</span><span class="w"> </span><span class="nf">materialize</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="304">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="o">==</span> <span class="s2">"series"</span><span class="p">:</span>
+</span><span data-line="305">            <span class="n">result</span> <span class="o">=</span> <span class="n">_path_series</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">path_at</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="p">))],</span> <span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"path"</span><span class="p">)</span>
+</span><span data-line="306">        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="o">==</span> <span class="s2">"pairwise"</span><span class="p">:</span>
+</span><span data-line="307">            <span class="n">result</span> <span class="o">=</span> <span class="n">_path_series</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">path_at</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="p">))],</span> <span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"path"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+</span><span data-line="308">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="309">            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_matrix_paths</span><span class="p">()</span>
+</span><span data-line="310">        <span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">attrs</span> <span class="ow">or</span> <span class="p">{})</span>
+</span><span data-line="311">        <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="312">
+</span><span data-line="313">
+<div class="viewcode-block" id="ShortestPathResult">
+<a class="viewcode-back" href="../../../api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult">[документация]</a>
+</span><span data-line="314"><span class="k">class</span><span class="w"> </span><span class="nc">ShortestPathResult</span><span class="p">:</span>
+</span><span data-line="315"><span class="w">    </span><span class="sd">"""Distances and paths from the same Dijkstra searches.</span>
+</span><span data-line="316">
+</span><span data-line="317"><span class="sd">    ``distances`` is a sparse pandas Series or DataFrame, a NumPy array, or a</span>
+</span><span data-line="318"><span class="sd">    SciPy CSR array, depending on ``distance_format``. Array positions match</span>
+</span><span data-line="319"><span class="sd">    the pandas path table, with one distance per row for one-dimensional</span>
+</span><span data-line="320"><span class="sd">    arrays. Accessing ``paths`` creates and caches the path table. With</span>
+</span><span data-line="321"><span class="sd">    ``path_storage="lazy"``, use ``get_path`` to reconstruct individual routes without materializing that</span>
+</span><span data-line="322"><span class="sd">    table or rerunning Dijkstra. Results retain a snapshot of node ids and</span>
+</span><span data-line="323"><span class="sd">    predecessors or explicit timetable routes, so later graph edits do not change the saved routes.</span>
+</span><span data-line="324">
+</span><span data-line="325"><span class="sd">    For single-source and nearest-source results, call ``get_path(target)``.</span>
+</span><span data-line="326"><span class="sd">    For matrices and pairwise results, call ``get_path(origin, destination)``</span>
+</span><span data-line="327"><span class="sd">    using the result labels (object labels when object tables were supplied).</span>
+</span><span data-line="328"><span class="sd">    Duplicate labels require positional access through ``get_path_at``.</span>
+</span><span data-line="329">
+</span><span data-line="330"><span class="sd">    Attributes:</span>
+</span><span data-line="331"><span class="sd">        distances: Shortest costs in the selected weight units.</span>
+</span><span data-line="332"><span class="sd">        nearest_sources: A pandas Series of winning graph node ids for a</span>
+</span><span data-line="333"><span class="sd">            nearest-source search, in distance order for every format.</span>
+</span><span data-line="334"><span class="sd">            Unreachable targets have a None owner. Other searches set this to None.</span>
+</span><span data-line="335">
+</span><span data-line="336"><span class="sd">    Examples:</span>
+</span><span data-line="337"><span class="sd">        &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="338"><span class="sd">        &gt;&gt;&gt; walk = iduedu.load_example("walk")</span>
+</span><span data-line="339"><span class="sd">        &gt;&gt;&gt; homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(3, "resident_number"))</span>
+</span><span data-line="340"><span class="sd">        &gt;&gt;&gt; start, *others = homes</span>
+</span><span data-line="341"><span class="sd">        &gt;&gt;&gt; result = iduedu.single_source_dijkstra(walk, start, target_nodes=others, path_storage="lazy")</span>
+</span><span data-line="342"><span class="sd">        &gt;&gt;&gt; [round(float(minutes), 1) for minutes in result.distances]</span>
+</span><span data-line="343"><span class="sd">        [12.6, 11.7]</span>
+</span><span data-line="344"><span class="sd">        &gt;&gt;&gt; len(result.get_path(others[0]))  # nodes on the way to the second house</span>
+</span><span data-line="345"><span class="sd">        23</span>
+</span><span data-line="346"><span class="sd">    """</span>
+</span><span data-line="347">
+</span><span data-line="348">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">distances</span><span class="p">,</span> <span class="n">path_store</span><span class="p">:</span> <span class="n">_PathStore</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">path_storage</span><span class="o">=</span><span class="s2">"eager"</span><span class="p">,</span> <span class="n">nearest_sources</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span data-line="349">        <span class="bp">self</span><span class="o">.</span><span class="n">distances</span> <span class="o">=</span> <span class="n">distances</span>
+</span><span data-line="350">        <span class="bp">self</span><span class="o">.</span><span class="n">nearest_sources</span> <span class="o">=</span> <span class="n">nearest_sources</span>
+</span><span data-line="351">        <span class="bp">self</span><span class="o">.</span><span class="n">_store</span> <span class="o">=</span> <span class="n">path_store</span>
+</span><span data-line="352">        <span class="bp">self</span><span class="o">.</span><span class="n">_index</span> <span class="o">=</span> <span class="n">path_store</span><span class="o">.</span><span class="n">index</span>
+</span><span data-line="353">        <span class="bp">self</span><span class="o">.</span><span class="n">_columns</span> <span class="o">=</span> <span class="n">path_store</span><span class="o">.</span><span class="n">columns</span>
+</span><span data-line="354">        <span class="bp">self</span><span class="o">.</span><span class="n">_layout</span> <span class="o">=</span> <span class="n">path_store</span><span class="o">.</span><span class="n">layout</span>
+</span><span data-line="355">        <span class="bp">self</span><span class="o">.</span><span class="n">_paths</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="356">        <span class="k">if</span> <span class="n">path_storage</span> <span class="o">==</span> <span class="s2">"eager"</span><span class="p">:</span>
+</span><span data-line="357">            <span class="bp">self</span><span class="o">.</span><span class="n">_materialize</span><span class="p">()</span>
+</span><span data-line="358">
+</span><span data-line="359">    <span class="k">def</span><span class="w"> </span><span class="nf">_materialize</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="360">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paths</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="361">            <span class="bp">self</span><span class="o">.</span><span class="n">_paths</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_store</span><span class="o">.</span><span class="n">materialize</span><span class="p">()</span>
+</span><span data-line="362">            <span class="bp">self</span><span class="o">.</span><span class="n">_store</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="363">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paths</span>
+</span><span data-line="364">
+</span><span data-line="365">    <span class="nd">@property</span>
+</span><span data-line="366">    <span class="k">def</span><span class="w"> </span><span class="nf">paths</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</span><span data-line="367"><span class="w">        </span><span class="sd">"""Materialize and cache the sparse path table, without another search.</span>
+</span><span data-line="368">
+</span><span data-line="369"><span class="sd">        Examples:</span>
+</span><span data-line="370"><span class="sd">            &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="371"><span class="sd">            &gt;&gt;&gt; walk = iduedu.load_example("walk")</span>
+</span><span data-line="372"><span class="sd">            &gt;&gt;&gt; result = iduedu.single_source_dijkstra(walk, 0, target_nodes=[1], path_storage="lazy")</span>
+</span><span data-line="373"><span class="sd">            &gt;&gt;&gt; result.paths.loc[1]</span>
+</span><span data-line="374"><span class="sd">            [0, 19477, 1]</span>
+</span><span data-line="375"><span class="sd">        """</span>
+</span><span data-line="376">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_materialize</span><span class="p">()</span>
+</span><span data-line="377">
+</span><span data-line="378">    <span class="nd">@property</span>
+</span><span data-line="379">    <span class="k">def</span><span class="w"> </span><span class="nf">paths_materialized</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="380"><span class="w">        </span><span class="sd">"""Whether the complete path table has been created.</span>
+</span><span data-line="381">
+</span><span data-line="382"><span class="sd">        Examples:</span>
+</span><span data-line="383"><span class="sd">            &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="384"><span class="sd">            &gt;&gt;&gt; walk = iduedu.load_example("walk")</span>
+</span><span data-line="385"><span class="sd">            &gt;&gt;&gt; result = iduedu.single_source_dijkstra(walk, 0, target_nodes=[1], path_storage="lazy")</span>
+</span><span data-line="386"><span class="sd">            &gt;&gt;&gt; result.paths_materialized</span>
+</span><span data-line="387"><span class="sd">            False</span>
+</span><span data-line="388"><span class="sd">        """</span>
+</span><span data-line="389">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paths</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span data-line="390">
+</span><span data-line="391">    <span class="nd">@staticmethod</span>
+</span><span data-line="392">    <span class="k">def</span><span class="w"> </span><span class="nf">_position</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">label</span><span class="p">):</span>
+</span><span data-line="393">        <span class="n">position</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">get_loc</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+</span><span data-line="394">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">position</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">)):</span>
+</span><span data-line="395">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Path labels are ambiguous; use get_path_at() for duplicate labels"</span><span class="p">)</span>
+</span><span data-line="396">        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
+</span><span data-line="397">
+<div class="viewcode-block" id="ShortestPathResult.get_path">
+<a class="viewcode-back" href="../../../api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult.get_path">[документация]</a>
+</span><span data-line="398">    <span class="k">def</span><span class="w"> </span><span class="nf">get_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">origin</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="399"><span class="w">        </span><span class="sd">"""Return one route by labels, or None if it is unreachable or beyond cutoff.</span>
+</span><span data-line="400">
+</span><span data-line="401"><span class="sd">        Examples:</span>
+</span><span data-line="402"><span class="sd">            &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="403"><span class="sd">            &gt;&gt;&gt; walk = iduedu.load_example("walk")</span>
+</span><span data-line="404"><span class="sd">            &gt;&gt;&gt; homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(3, "resident_number"))</span>
+</span><span data-line="405"><span class="sd">            &gt;&gt;&gt; start, *others = homes</span>
+</span><span data-line="406"><span class="sd">            &gt;&gt;&gt; result = iduedu.single_source_dijkstra(walk, start, target_nodes=others, path_storage="lazy")</span>
+</span><span data-line="407"><span class="sd">            &gt;&gt;&gt; path = result.get_path(others[0])</span>
+</span><span data-line="408"><span class="sd">            &gt;&gt;&gt; round(float(walk.path_to_edges(path)["length_meter"].sum()))  # metres to the second house</span>
+</span><span data-line="409"><span class="sd">            1053</span>
+</span><span data-line="410"><span class="sd">        """</span>
+</span><span data-line="411">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_layout</span> <span class="o">==</span> <span class="s2">"series"</span><span class="p">:</span>
+</span><span data-line="412">            <span class="k">if</span> <span class="n">destination</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="413">                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Series results use get_path(target)"</span><span class="p">)</span>
+</span><span data-line="414">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_path_at</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_position</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_index</span><span class="p">,</span> <span class="n">origin</span><span class="p">))</span>
+</span><span data-line="415">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_layout</span> <span class="o">==</span> <span class="s2">"pairwise"</span><span class="p">:</span>
+</span><span data-line="416">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_path_at</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_position</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_index</span><span class="p">,</span> <span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">destination</span><span class="p">)))</span>
+</span><span data-line="417">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_path_at</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_position</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_index</span><span class="p">,</span> <span class="n">origin</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_position</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_columns</span><span class="p">,</span> <span class="n">destination</span><span class="p">))</span></div>
+
+</span><span data-line="418">
+<div class="viewcode-block" id="ShortestPathResult.get_path_at">
+<a class="viewcode-back" href="../../../api/generated/iduedu.ShortestPathResult.html#iduedu.ShortestPathResult.get_path_at">[документация]</a>
+</span><span data-line="419">    <span class="k">def</span><span class="w"> </span><span class="nf">get_path_at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">column</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="420"><span class="w">        </span><span class="sd">"""Return a route by zero-based table positions (also supports duplicate labels).</span>
+</span><span data-line="421">
+</span><span data-line="422"><span class="sd">        Examples:</span>
+</span><span data-line="423"><span class="sd">            &gt;&gt;&gt; import iduedu</span>
+</span><span data-line="424"><span class="sd">            &gt;&gt;&gt; walk = iduedu.load_example("walk")</span>
+</span><span data-line="425"><span class="sd">            &gt;&gt;&gt; homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(3, "resident_number"))</span>
+</span><span data-line="426"><span class="sd">            &gt;&gt;&gt; start, *others = homes</span>
+</span><span data-line="427"><span class="sd">            &gt;&gt;&gt; result = iduedu.single_source_dijkstra(walk, start, target_nodes=others, path_storage="lazy")</span>
+</span><span data-line="428"><span class="sd">            &gt;&gt;&gt; result.get_path_at(1) == result.get_path(others[1])  # positions start at zero</span>
+</span><span data-line="429"><span class="sd">            True</span>
+</span><span data-line="430"><span class="sd">        """</span>
+</span><span data-line="431">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">))</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">column</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">)):</span>
+</span><span data-line="432">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"row and column must be integers"</span><span class="p">)</span>
+</span><span data-line="433">        <span class="n">width</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_columns</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_layout</span> <span class="o">==</span> <span class="s2">"matrix"</span> <span class="k">else</span> <span class="mi">1</span>
+</span><span data-line="434">        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">row</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_index</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">column</span> <span class="o">&lt;</span> <span class="n">width</span><span class="p">:</span>
+</span><span data-line="435">            <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="s2">"Path position is outside the result"</span><span class="p">)</span>
+</span><span data-line="436">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="437">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_store</span><span class="o">.</span><span class="n">path_at</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">column</span><span class="p">)</span>
+</span><span data-line="438">        <span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paths</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_layout</span> <span class="o">==</span> <span class="s2">"series"</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paths</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span>
+</span><span data-line="439">        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span></div>
+</div>
+
+</span><span data-line="440">
+</span><span data-line="441">
+</span><span data-line="442"><span class="k">def</span><span class="w"> </span><span class="nf">_store</span><span class="p">(</span>
+</span><span data-line="443">    <span class="n">searches</span><span class="p">,</span>
+</span><span data-line="444">    <span class="n">node_ids</span><span class="p">,</span>
+</span><span data-line="445">    <span class="n">tree_indices</span><span class="p">,</span>
+</span><span data-line="446">    <span class="n">origins</span><span class="p">,</span>
+</span><span data-line="447">    <span class="n">targets</span><span class="p">,</span>
+</span><span data-line="448">    <span class="n">index</span><span class="p">,</span>
+</span><span data-line="449">    <span class="n">columns</span><span class="p">,</span>
+</span><span data-line="450">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="451">    <span class="n">layout</span><span class="o">=</span><span class="s2">"matrix"</span><span class="p">,</span>
+</span><span data-line="452">    <span class="n">reverse</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="453">    <span class="n">transposed</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="454">    <span class="n">attrs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="455"><span class="p">):</span>
+</span><span data-line="456">    <span class="k">return</span> <span class="n">_PathStore</span><span class="p">(</span>
+</span><span data-line="457">        <span class="p">[</span>
+</span><span data-line="458">            <span class="n">_ExplicitPaths</span><span class="p">(</span><span class="n">search</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">*</span><span class="n">search</span><span class="p">[</span><span class="mi">4</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">search</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span> <span class="k">else</span> <span class="n">_PathTree</span><span class="p">(</span><span class="n">search</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">search</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+</span><span data-line="459">            <span class="k">for</span> <span class="n">search</span> <span class="ow">in</span> <span class="n">searches</span>
+</span><span data-line="460">        <span class="p">],</span>
+</span><span data-line="461">        <span class="n">node_ids</span><span class="p">,</span>
+</span><span data-line="462">        <span class="n">tree_indices</span><span class="p">,</span>
+</span><span data-line="463">        <span class="n">origins</span><span class="p">,</span>
+</span><span data-line="464">        <span class="n">targets</span><span class="p">,</span>
+</span><span data-line="465">        <span class="n">index</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
+</span><span data-line="466">        <span class="kc">None</span> <span class="k">if</span> <span class="n">columns</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">columns</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
+</span><span data-line="467">        <span class="n">layout</span><span class="o">=</span><span class="n">layout</span><span class="p">,</span>
+</span><span data-line="468">        <span class="n">reverse</span><span class="o">=</span><span class="n">reverse</span><span class="p">,</span>
+</span><span data-line="469">        <span class="n">transposed</span><span class="o">=</span><span class="n">transposed</span><span class="p">,</span>
+</span><span data-line="470">        <span class="n">attrs</span><span class="o">=</span><span class="n">attrs</span><span class="p">,</span>
+</span><span data-line="471">    <span class="p">)</span>
+</span><span data-line="472">
+</span><span data-line="473">
+</span><span data-line="474"><span class="k">def</span><span class="w"> </span><span class="nf">_finish</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">distances</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">path_storage</span><span class="p">,</span> <span class="n">nearest_sources</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span data-line="475">    <span class="k">if</span> <span class="n">output</span> <span class="o">==</span> <span class="s2">"distances"</span><span class="p">:</span>
+</span><span data-line="476">        <span class="k">return</span> <span class="n">distances</span>
+</span><span data-line="477">    <span class="k">if</span> <span class="n">output</span> <span class="o">==</span> <span class="s2">"paths"</span><span class="p">:</span>
+</span><span data-line="478">        <span class="k">return</span> <span class="n">store</span><span class="o">.</span><span class="n">materialize</span><span class="p">()</span>
+</span><span data-line="479">    <span class="k">return</span> <span class="n">ShortestPathResult</span><span class="p">(</span><span class="n">distances</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">path_storage</span><span class="o">=</span><span class="n">path_storage</span><span class="p">,</span> <span class="n">nearest_sources</span><span class="o">=</span><span class="n">nearest_sources</span><span class="p">)</span>
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../_static/documentation_options.js?v=757c28d1"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/translations.js?v=cd1d70c9"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

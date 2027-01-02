@@ -1,0 +1,6 @@
+﻿iduedu.load\_example
+====================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: load_example

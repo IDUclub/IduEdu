@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>IduEdu: библиотека Python для уличных, транспортных и мультимодальных сетей города</title>
+<link rel="shortcut icon" href="_static/iduedufavicon.svg"/><link rel="index" title="Алфавитный указатель" href="genindex.html" /><link rel="search" title="Поиск" href="search.html" /><link rel="next" title="Первые шаги" href="start.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/ru/" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+<style>
+  .yue {
+    padding-bottom: 2rem;
+  }
+  .yue section:first-of-type h1 {
+    font-size: 4.2rem;
+    margin-top: 3.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .injected,
+  .yue a.headerlink {
+    display: none;
+  }
+  
+</style>
+
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="IduEdu: библиотека Python для уличных, транспортных и мультимодальных сетей города" name="title" translated="True" />
+<meta content="IduEdu строит на Python пешеходные, автомобильные, велосипедные, транспортные и интермодальные графы города по OpenStreetMap и GTFS и считает кратчайшие пути, матрицы времени в пути, маршруты по расписанию, доступность и центральность на Rust." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IduEdu">
+<meta property="og:title" content="IduEdu: библиотека Python для уличных, транспортных и мультимодальных сетей города">
+<meta property="og:description" content="IduEdu строит на Python пешеходные, автомобильные, велосипедные, транспортные и интермодальные графы города по OpenStreetMap и GTFS и считает кратчайшие пути, матрицы времени в пути, маршруты по расписанию, доступность и центральность на Rust.">
+<meta property="og:url" content="https://iduclub.github.io/IduEdu/ru/">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_streets.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/IduEdu/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "IduEdu", "description": "IduEdu строит на Python пешеходные, автомобильные, велосипедные, транспортные и интермодальные графы города по OpenStreetMap и GTFS и считает кратчайшие пути, матрицы времени в пути, маршруты по расписанию, доступность и центральность на Rust.", "url": "https://iduclub.github.io/IduEdu/", "codeRepository": "https://github.com/IDUclub/IduEdu", "programmingLanguage": "Python", "license": "https://opensource.org/licenses/BSD-3-Clause", "version": "3.12.0", "sameAs": ["https://pypi.org/project/iduedu/"]}</script>
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="#">
+      <img class="light-logo" src="_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="start.html">Первые шаги</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Построение графов</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="building/sources.html">Источники данных</a></li><li><a href="building/features.html">Объекты OSM</a></li><li><a href="building/streets.html">Улицы: автомобильные, пешеходные и велосипедные</a></li><li><a href="building/public_transport.html">Общественный транспорт по OpenStreetMap</a></li><li><a href="building/gtfs.html">Общественный транспорт из GTFS</a></li><li><a href="building/intermodal.html">Интермодальные графы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Модель графа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="graph/urban_graph.html">Модель UrbanGraph</a></li><li><a href="graph/operations.html">Операции с графами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Маршруты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="routing/shortest_paths.html">Кратчайшие пути и матрицы</a></li><li><a href="routing/point_to_point.html">Маршруты между двумя точками</a></li><li><a href="routing/timetable.html">Маршрутизация по расписанию</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Анализ сети</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="analysis/statistics.html">Статистика сети</a></li><li><a href="analysis/objects.html">Объекты вокруг точек отправления</a></li><li><a href="analysis/centrality.html">Центральность</a></li><li><a href="analysis/flows.html">Распределение потоков</a></li><li><a href="analysis/realistic_walks.html">Реалистичные прогулки</a></li><li><a href="analysis/trips.html">Поездки по часам</a></li><li><a href="analysis/steiner.html">Дерево Штейнера для групп узлов</a></li><li><a href="analysis/elevation.html">Рельеф</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Справочник</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="api.html">Указатель функций</a></li><li><a href="configuration.html">Настройки</a></li><li><a href="performance.html">Производительность</a></li><li><a href="upgrading.html">Переход на 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../">English</a></li><li><a href="index.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div><div class="sy-container mx-auto body">
+    <main class="sy-content mx-auto pt-12 px-6 xl:px-12 break-words">
+      <article class="yue" role="main">
+        <div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<section class="home" id="streets-and-transit-of-a-city-in-one-graph">
+<h1>Улицы и транспорт города в одном графе<a class="headerlink" href="#streets-and-transit-of-a-city-in-one-graph" title="Ссылка на этот заголовок">#</a></h1>
+<div class="home-intro docutils container">
+<p>IduEdu — библиотека Python для тех, кто работает с GeoPandas. Она строит городские сети по данным OpenStreetMap и GTFS, находит по ним маршруты и измеряет, до чего можно добраться.</p>
+<p class="home-links"><a class="reference internal" href="start.html"><span class="doc">Начать работу</span></a> <a class="reference internal" href="examples/index.html"><span class="doc">Примеры в блокнотах</span></a></p>
+</div>
+<div class="sd-tab-set home-questions docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-0">
+Куда можно доехать за 45 минут?</label><div class="sd-tab-content docutils">
+<img alt="Улицы окрашены по времени пути от одной точки пешком и на общественном транспорте" src="_images/travel.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-travel">От 0 до 45 минут от чёрной точки пешком и на общественном транспорте</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">graph</span> <span class="o">=</span> <span class="n">get_intermodal_graph</span><span class="p">(</span><span class="n">territory</span><span class="o">=</span><span class="n">city</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">start</span> <span class="o">=</span> <span class="n">nearest_nodes</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">home</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="3"><span class="n">minutes</span> <span class="o">=</span> <span class="n">single_source_dijkstra</span><span class="p">(</span>
+</span><span data-line="4">    <span class="n">graph</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"distances"</span><span class="p">,</span>
+</span><span data-line="5"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="routing/shortest_paths.html"><span class="doc">Как считается время в пути</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-1">
+Что изменит новый пешеходный мост?</label><div class="sd-tab-content docutils">
+<img alt="Улицы в 20 минутах пешком до и после появления нового моста через реку" src="_images/bridge.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-bridge">Синим показано, куда можно дойти от чёрной точки за 20 минут, оранжевым — что добавит мост</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">changes</span><span class="p">,</span> <span class="n">report</span> <span class="o">=</span> <span class="n">resolve_graph_edits</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">walk</span><span class="p">,</span> <span class="n">GraphEdits</span><span class="p">(</span><span class="n">add</span><span class="o">=</span><span class="n">bridge</span><span class="p">),</span> <span class="n">speed_kmh</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+</span><span data-line="3"><span class="p">)</span>
+</span><span data-line="4"><span class="n">after</span> <span class="o">=</span> <span class="n">apply_urban_graph_changes</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="n">changes</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="graph/operations.html"><span class="doc">Как линии привязываются к сети</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-2">
+Где ходят автобусы, трамваи и метро?</label><div class="sd-tab-content docutils">
+<img alt="Маршруты автобусов, троллейбусов, трамваев и метро поверх улиц" src="_images/routes.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-routes">Автобус, троллейбус, трамвай и метро</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">transit</span> <span class="o">=</span> <span class="n">get_public_transport_graph</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">territory</span><span class="o">=</span><span class="n">city</span><span class="p">,</span>
+</span><span data-line="3"><span class="p">)</span>
+</span><span data-line="4"><span class="n">transit</span><span class="o">.</span><span class="n">edges_gdf</span><span class="o">.</span><span class="n">explore</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="building/public_transport.html"><span class="doc">Как маршруты читаются из OpenStreetMap</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-3" name="sd-tab-set-0" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-3">
+По каким улицам ходят чаще всего?</label><div class="sd-tab-content docutils">
+<img alt="Чем шире и темнее улица, тем больше по ней проходит прогулок от домов к магазинам и остановкам" src="_images/flows.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-flows">От редких до частых прогулок от домов к магазинам и остановкам; люди избегают поворотов и дворов</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">walks</span> <span class="o">=</span> <span class="n">assign_flows</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">felt</span><span class="p">,</span> <span class="n">source_nodes</span><span class="o">=</span><span class="n">homes</span><span class="p">,</span> <span class="n">source_flows</span><span class="o">=</span><span class="n">people</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">node_weights</span><span class="o">=</span><span class="n">shops_and_stops</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">400</span><span class="p">,</span>
+</span><span data-line="4">    <span class="n">decay</span><span class="o">=</span><span class="s2">"exp"</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mi">1500</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"felt_cost"</span><span class="p">,</span>
+</span><span data-line="5">    <span class="n">turn_cost</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">route_spread</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="6"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="analysis/realistic_walks.html"><span class="doc">Как прогулки сделаны реалистичными</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-4" name="sd-tab-set-0" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-4">
+Сколько магазинов в десяти минутах?</label><div class="sd-tab-content docutils">
+<img alt="Улицы окрашены по числу магазинов в десяти минутах пешком" src="_images/shops.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-shops">От 0 до 400 магазинов в 10 минутах пешком</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">shops</span> <span class="o">=</span> <span class="n">get_osm_features</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">territory</span><span class="o">=</span><span class="n">city</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">{</span><span class="s2">"shop"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+</span><span data-line="3"><span class="p">)</span>
+</span><span data-line="4"><span class="n">nearby</span> <span class="o">=</span> <span class="n">aggregate_objects</span><span class="p">(</span>
+</span><span data-line="5">    <span class="n">walk</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">gdf_origins</span><span class="o">=</span><span class="n">homes</span><span class="p">,</span> <span class="n">gdf_objects</span><span class="o">=</span><span class="n">shops</span><span class="p">,</span>
+</span><span data-line="6"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="analysis/objects.html"><span class="doc">Как считаются объекты</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-5" name="sd-tab-set-0" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-5">
+Где спокойно ехать на велосипеде?</label><div class="sd-tab-content docutils">
+<img alt="Улицы окрашены по уровню транспортного стресса для велосипедиста" src="_images/cycling.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-cycling">От спокойных улиц до плотного движения, четыре уровня стресса</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">bike</span> <span class="o">=</span> <span class="n">get_bike_graph</span><span class="p">(</span><span class="n">territory</span><span class="o">=</span><span class="n">city</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">calm</span> <span class="o">=</span> <span class="n">bike</span><span class="o">.</span><span class="n">edges_gdf</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"lts &lt;= 2"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="building/streets.html"><span class="doc">Как оценивается транспортный стресс</span></a></p>
+</div>
+</div>
+</div>
+<div class="home-groups docutils container">
+<div class="home-group docutils container">
+<h2 class="rubric">Построить</h2>
+<p>Сети из OpenStreetMap и GTFS</p>
+<dl class="simple">
+<dt><a class="reference internal" href="building/sources.html"><span class="doc">Источники данных</span></a></dt><dd><p>Overpass или файл Geofabrik, обрезанный по вашей территории</p>
+</dd>
+<dt><a class="reference internal" href="building/features.html"><span class="doc">Объекты OSM</span></a></dt><dd><p>Магазины, школы, здания и землепользование по тегам</p>
+</dd>
+<dt><a class="reference internal" href="building/streets.html"><span class="doc">Графы улиц</span></a></dt><dd><p>Пешком, на машине, на велосипеде, на машине с парковкой</p>
+</dd>
+<dt><a class="reference internal" href="building/public_transport.html"><span class="doc">Общественный транспорт</span></a></dt><dd><p>Маршруты из OSM, время по модели скорости каждого вида транспорта</p>
+</dd>
+<dt><a class="reference internal" href="building/gtfs.html"><span class="doc">GTFS</span></a></dt><dd><p>Наборы данных, ожидание по расписанию, объединение нескольких наборов</p>
+</dd>
+<dt><a class="reference internal" href="building/intermodal.html"><span class="doc">Интермодальные графы</span></a></dt><dd><p>Пешком и на общественном транспорте от двери до двери</p>
+</dd>
+</dl>
+</div>
+<div class="home-group docutils container">
+<h2 class="rubric">Изменить</h2>
+<p>Граф — это таблицы, которые можно править</p>
+<dl class="simple">
+<dt><a class="reference internal" href="graph/urban_graph.html"><span class="doc">Модель UrbanGraph</span></a></dt><dd><p>Узлы и рёбра в GeoDataFrame, проверки и файлы</p>
+</dd>
+<dt><a class="reference internal" href="graph/operations.html"><span class="doc">Операции с графом</span></a></dt><dd><p>Новые улицы и мосты, обрезка, объединение, разрывы пешеходных дорожек</p>
+</dd>
+</dl>
+</div>
+<div class="home-group docutils container">
+<h2 class="rubric">Проложить</h2>
+<p>Время и пути между местами</p>
+<dl class="simple">
+<dt><a class="reference internal" href="routing/shortest_paths.html"><span class="doc">Кратчайшие пути</span></a></dt><dd><p>Время в пути и матрицы для многих точек отправления</p>
+</dd>
+<dt><a class="reference internal" href="routing/point_to_point.html"><span class="doc">От точки до точки</span></a></dt><dd><p>Один быстрый маршрут, варианты, k кратчайших маршрутов</p>
+</dd>
+<dt><a class="reference internal" href="routing/timetable.html"><span class="doc">Маршруты по расписанию</span></a></dt><dd><p>Выехать или приехать к заданному времени, ограничить пересадки</p>
+</dd>
+</dl>
+</div>
+<div class="home-group docutils container">
+<h2 class="rubric">Измерить</h2>
+<p>Что сеть даёт разным местам</p>
+<dl class="simple">
+<dt><a class="reference internal" href="analysis/statistics.html"><span class="doc">Статистика</span></a></dt><dd><p>Длина, плотность и прямолинейность по зонам</p>
+</dd>
+<dt><a class="reference internal" href="analysis/objects.html"><span class="doc">Объекты рядом</span></a></dt><dd><p>Ближайшие объекты, их число и разнообразие</p>
+</dd>
+<dt><a class="reference internal" href="analysis/centrality.html"><span class="doc">Центральность</span></a></dt><dd><p>Охват, близость и посредничество</p>
+</dd>
+<dt><a class="reference internal" href="analysis/flows.html"><span class="doc">Потоки</span></a></dt><dd><p>Поездки, просуммированные по улицам</p>
+</dd>
+<dt><a class="reference internal" href="analysis/realistic_walks.html"><span class="doc">Реалистичные прогулки</span></a></dt><dd><p>Меньше поворотов и дворов, несколько маршрутов</p>
+</dd>
+<dt><a class="reference internal" href="analysis/trips.html"><span class="doc">Поездки по часам</span></a></dt><dd><p>Заторы и полные автобусы по часам</p>
+</dd>
+<dt><a class="reference internal" href="analysis/steiner.html"><span class="doc">Деревья Штейнера</span></a></dt><dd><p>Дешёвые связи между группами мест</p>
+</dd>
+<dt><a class="reference internal" href="analysis/elevation.html"><span class="doc">Рельеф</span></a></dt><dd><p>Высоты, уклоны и медленный путь в гору</p>
+</dd>
+</dl>
+</div>
+</div>
+<div class="home-start docutils container">
+<div class="home-try docutils container">
+<h2 class="rubric">Попробуйте на готовом районе</h2>
+<p>Данные для примера охватывают Васильевский остров в Санкт-Петербурге. Файл занимает меньше 1 МБ, а граф строится на вашем компьютере за несколько секунд.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="go">pip install "iduedu[examples]"</span>
+</span></pre></div>
+</div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">iduedu</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">graph</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"graph"</span><span class="p">)</span>  <span class="c1"># walking and public transport</span>
+</span><span data-line="4"><span class="n">nodes</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">index</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">minutes</span><span class="p">,</span> <span class="n">route</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">shortest_path</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">nodes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</span><span data-line="7"><span class="n">graph</span><span class="o">.</span><span class="n">path_to_edges</span><span class="p">(</span><span class="n">route</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="home-numbers docutils container">
+<h2 class="rubric">Хватает скорости на целый город</h2>
+<p>Графы улиц строятся в 5–16 раз быстрее, чем в OSMnx, а матрицы времени в пути считаются в 3–25 раз быстрее, чем в NetworKit. <a class="reference internal" href="performance.html"><span class="doc">Как это измеряли</span></a></p>
+</div>
+<div class="home-about docutils container">
+<div class="home-column docutils container">
+<h2 class="rubric">Контакты</h2>
+<p>Сообщения об ошибках и pull request принимаются на <a class="reference external" href="https://github.com/IDUclub/IduEdu">GitHub</a>, порядок работы описан в <code class="docutils literal notranslate"><span class="pre">CONTRIBUTING.md</span></code>. <a class="reference external" href="https://iduclub.github.io/ObjectNat/ru/">ObjectNat</a> рассчитывает на этих графах изохроны, обеспеченность сервисами, видимость, шум и инсоляцию.</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://actcognitive.org/">NCCR</a>, Национальный центр когнитивных разработок</p></li>
+<li><p><a class="reference external" href="https://idu.itmo.ru/">ИДУ</a>, Институт дизайна и урбанистики</p></li>
+<li><p><a class="reference external" href="https://t.me/nancy_nat">Наталья Чичкова</a>, руководитель проекта</p></li>
+<li><p><a class="reference external" href="https://t.me/ddonny_dd">Данила Олейников (Donny)</a>, ведущий инженер-разработчик</p></li>
+</ul>
+</div>
+<div class="home-column docutils container">
+<h2 class="rubric">Лицензия и цитирование</h2>
+<p>IduEdu распространяется по лицензии BSD 3-Clause (<code class="docutils literal notranslate"><span class="pre">LICENSE.txt</span></code>). Для цитирования используйте метаданные из <a class="reference external" href="https://github.com/IDUclub/IduEdu/blob/main/CITATION.cff">CITATION.cff</a> (на GitHub кнопка <strong>Cite this repository</strong> выгружает их в формате APA или BibTeX). Публикации об IduEdu будут перечислены здесь.</p>
+<p>Реализовано при финансовой поддержке Фонда поддержки проектов Национальной технологической инициативы в рамках реализации «дорожной карты» развития высокотехнологичного направления «Искусственный интеллект» на период до 2030 года (Договор № 70-2021-00187).</p>
+<p>Данные карт: © участники OpenStreetMap.</p>
+</div>
+</div>
+</section>
+
+      </article>
+      
+
+
+    </main>
+  </div><footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=757c28d1"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+      <script src="_static/design-tabs.js?v=f930bc37"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script>
+      <script src="_static/lightbox.js?v=31747db2"></script></body>
+</html>

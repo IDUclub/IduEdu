@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Simulate pedestrian, car and public transport flows by hour from an origin-destination table - IduEdu</title>
+<link rel="shortcut icon" href="../_static/iduedufavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="iduedu.assign_trips" href="../api/generated/iduedu.assign_trips.html" /><link rel="prev" title="iduedu.add_felt_cost" href="../api/generated/iduedu.add_felt_cost.html" />
+      <link rel="canonical" href="https://iduclub.github.io/IduEdu/analysis/trips.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/iduedu.css?v=f2735212" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=5d6850cd" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Simulate pedestrian, car and public transport flows by hour from an origin-destination table" name="title" />
+<meta content="Put an origin-destination table with departure times on a city network: people on streets, congested car traffic at user equilibrium and passengers in every bus, tram and train by hour, with full vehicles." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IduEdu">
+<meta property="og:title" content="Simulate pedestrian, car and public transport flows by hour from an origin-destination table">
+<meta property="og:description" content="Put an origin-destination table with departure times on a city network: people on streets, congested car traffic at user equilibrium and passengers in every bus, tram and train by hour, with full vehicles.">
+<meta property="og:url" content="https://iduclub.github.io/IduEdu/analysis/trips.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/IduEdu/assets/building_streets.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/IduEdu/analysis/trips.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/IduEdu/ru/analysis/trips.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/IduEdu/analysis/trips.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/iduedulogo.svg" alt="IduEdu" height="28" loading="lazy" />
+      <strong>IduEdu</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Building graphs</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="../building/sources.html">Data sources</a></li><li><a href="../building/features.html">OSM features</a></li><li><a href="../building/streets.html">Streets: drive, walk and bike</a></li><li><a href="../building/public_transport.html">Public transport from OpenStreetMap</a></li><li><a href="../building/gtfs.html">Public transport from GTFS</a></li><li><a href="../building/intermodal.html">Intermodal graphs</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Graph model</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../graph/urban_graph.html">The UrbanGraph model</a></li><li><a href="../graph/operations.html">Graph operations</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Routing</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../routing/shortest_paths.html">Shortest paths and matrices</a></li><li><a href="../routing/point_to_point.html">Routes between two points</a></li><li><a href="../routing/timetable.html">Routing by timetable</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Network analysis</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="statistics.html">Network statistics</a></li><li><a href="objects.html">Objects around origins</a></li><li><a href="centrality.html">Centrality</a></li><li><a href="flows.html">Flow assignment</a></li><li><a href="realistic_walks.html">Realistic walks</a></li><li><a href="#">Trips by time of day</a></li><li><a href="steiner.html">Group Steiner tree</a></li><li><a href="elevation.html">Elevation</a></li></ul>
+      </li><li class="link"><a href="../examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-7" aria-controls="nav-children-7">
+            <span>Reference</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-7" aria-labelledby="nav-trigger-7"><li><a href="../api.html">Function index</a></li><li><a href="../configuration.html">Configuration</a></li><li><a href="../performance.html">Performance</a></li><li><a href="../upgrading.html">Upgrading to 3.0</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../analysis/trips.html">English</a></li><li><a href="../ru/analysis/trips.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Building graphs</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/sources.html">Data sources</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_4326_boundary.html">iduedu.get_4326_boundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.load_example.html">iduedu.load_example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.use_pbf.html">iduedu.use_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.download_osm_pbf.html">iduedu.download_osm_pbf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.download_geofabrik_region.html">iduedu.download_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_geofabrik_region.html">iduedu.find_geofabrik_region</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.geofabrik_regions.html">iduedu.geofabrik_regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.PbfSource.html">iduedu.PbfSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.split_by_polygons.html">iduedu.split_by_polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.snapshot_time.html">iduedu.snapshot_time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.parse_way_filter.html">iduedu.osm_pbf.parse_way_filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.WayFilter.html">iduedu.osm_pbf.WayFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.osm_pbf.UnsupportedFilterError.html">iduedu.osm_pbf.UnsupportedFilterError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/features.html">OSM features</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_osm_features.html">iduedu.get_osm_features</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/streets.html">Streets: drive, walk and bike</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_drive_graph.html">iduedu.get_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_walk_graph.html">iduedu.get_walk_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_bike_graph.html">iduedu.get_bike_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_street_graph.html">iduedu.get_street_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.mode_graph.html">iduedu.mode_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_walk_drive_graph.html">iduedu.get_walk_drive_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_walk_drive_graph.html">iduedu.join_walk_drive_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/public_transport.html">Public transport from OpenStreetMap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_public_transport_graph.html">iduedu.get_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_edges.html">iduedu.route_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_stops.html">iduedu.route_stops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.routes_in_area.html">iduedu.routes_in_area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TransportSpec.html">iduedu.TransportSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TransportRegistry.html">iduedu.TransportRegistry</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/gtfs.html">Public transport from GTFS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_gtfs_public_transport_graph.html">iduedu.get_gtfs_public_transport_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.merge_gtfs_feeds.html">iduedu.merge_gtfs_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.deduplicate_across_feeds.html">iduedu.deduplicate_across_feeds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.read_gtfs_feed.html">iduedu.gtfs.read_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.validate_gtfs_feed.html">iduedu.gtfs.validate_gtfs_feed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.GTFSFeed.html">iduedu.gtfs.GTFSFeed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gtfs.GTFSValidationError.html">iduedu.gtfs.GTFSValidationError</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../building/intermodal.html">Intermodal graphs</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.get_intermodal_graph.html">iduedu.get_intermodal_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_pt_walk_graph.html">iduedu.join_pt_walk_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Graph model</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../graph/urban_graph.html">The UrbanGraph model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.UrbanGraph.html">iduedu.UrbanGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../graph/operations.html">Graph operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.connected_components.html">iduedu.connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.weakly_connected_components.html">iduedu.weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.strongly_connected_components.html">iduedu.strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_connected_components.html">iduedu.number_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_weakly_connected_components.html">iduedu.number_weakly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.number_strongly_connected_components.html">iduedu.number_strongly_connected_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_connected_component.html">iduedu.largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_weakly_connected_component.html">iduedu.largest_weakly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_strongly_connected_component.html">iduedu.largest_strongly_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.largest_component.html">iduedu.largest_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.keep_largest_connected_component.html">iduedu.keep_largest_connected_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.subgraph_by_nodes.html">iduedu.subgraph_by_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.clip_urban_graph.html">iduedu.clip_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.join_urban_graphs.html">iduedu.join_urban_graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.relabel_urban_graph.html">iduedu.relabel_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.coordinate_node_ids.html">iduedu.coordinate_node_ids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.to_directed.html">iduedu.to_directed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.to_undirected.html">iduedu.to_undirected</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.simplify_multiedges.html">iduedu.simplify_multiedges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.simplify_graph.html">iduedu.simplify_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.consolidate_intersections.html">iduedu.consolidate_intersections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.unique_segments.html">iduedu.unique_segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_nodes.html">iduedu.nearest_nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_edges.html">iduedu.nearest_edges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.project_objects2urban_graph.html">iduedu.project_objects2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.apply_urban_graph_changes.html">iduedu.apply_urban_graph_changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.UrbanGraphChanges.html">iduedu.UrbanGraphChanges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.GraphEdits.html">iduedu.GraphEdits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.resolve_graph_edits.html">iduedu.resolve_graph_edits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_network_gaps.html">iduedu.find_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.close_network_gaps.html">iduedu.close_network_gaps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_urban_graph.html">iduedu.read_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_urban_graph.html">iduedu.write_urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.validate_graph.html">iduedu.validate_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.urban_graph2nx_graph.html">iduedu.urban_graph2nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nx_graph2urban_graph.html">iduedu.nx_graph2urban_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.graph2gdf.html">iduedu.graph2gdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.gdf2graph.html">iduedu.gdf2graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.keep_largest_nx_component.html">iduedu.keep_largest_nx_component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.clip_nx_graph.html">iduedu.clip_nx_graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.read_gml.html">iduedu.read_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.write_gml.html">iduedu.write_gml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.reproject_graph.html">iduedu.reproject_graph</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Routing</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/shortest_paths.html">Shortest paths and matrices</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.single_source_dijkstra.html">iduedu.single_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.multi_source_dijkstra.html">iduedu.multi_source_dijkstra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.multi_source_dijkstra_nearest_source.html">iduedu.multi_source_dijkstra_nearest_source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.dijkstra_parallel.html">iduedu.dijkstra_parallel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.od_matrix.html">iduedu.od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.iter_od_matrix.html">iduedu.iter_od_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.ShortestPathResult.html">iduedu.ShortestPathResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.single_source_dijkstra_path.html">iduedu.single_source_dijkstra_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.path_to_edges.html">iduedu.path_to_edges</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/point_to_point.html">Routes between two points</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.shortest_path.html">iduedu.shortest_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.alternative_paths.html">iduedu.alternative_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.k_shortest_paths.html">iduedu.k_shortest_paths</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../routing/timetable.html">Routing by timetable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.generate_timetable.html">iduedu.generate_timetable</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Network analysis</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="statistics.html">Network statistics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.graph_stats.html">iduedu.graph_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.local_stats.html">iduedu.local_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_stats.html">iduedu.edge_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.transport_stats.html">iduedu.transport_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.streets_per_node.html">iduedu.streets_per_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.route_directness.html">iduedu.route_directness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="objects.html">Objects around origins</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.nearest_objects.html">iduedu.nearest_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.aggregate_objects.html">iduedu.aggregate_objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.diversity.html">iduedu.diversity</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="centrality.html">Centrality</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.centrality.html">iduedu.centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="flows.html">Flow assignment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="realistic_walks.html">Realistic walks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.find_courtyards.html">iduedu.find_courtyards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_felt_cost.html">iduedu.add_felt_cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_flows.html">iduedu.assign_flows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.edge_betweenness.html">iduedu.edge_betweenness</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Trips by time of day</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_trips.html">iduedu.assign_trips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.assign_traffic.html">iduedu.assign_traffic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_road_capacity.html">iduedu.add_road_capacity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.TripFlows.html">iduedu.TripFlows</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="steiner.html">Group Steiner tree</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.SteinerTree.html">iduedu.SteinerTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.steiner_tree.html">iduedu.steiner_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.steiner_tree_csr.html">iduedu.steiner_tree_csr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.group_distances_csr.html">iduedu.group_distances_csr</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="elevation.html">Elevation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.add_elevation.html">iduedu.add_elevation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/generated/iduedu.apply_grade_speed.html">iduedu.apply_grade_speed</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../examples/get_any_graph.html">Build transport graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/street_networks.html">Cycling, all modes in one network, and park and walk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/osm_features.html">Schools, parks, and shops from OpenStreetMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/transit_routes.html">Public transport routes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/urban_graph_basics.html">UrbanGraph basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/graph_operations.html">Graph operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/new_footbridge.html">A new footbridge: before and after</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/network_cleanup.html">Clean up a street network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/connectivity.html">Connectivity diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/objects_and_nearest_nodes.html">Objects, nearest nodes, and graph projection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/shortest_paths.html">Shortest paths and OD matrices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/routing_methods.html">Routes between two points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/timetable_routing.html">Routing by timetable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/network_analysis.html">Network analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/pedestrian_flows.html">Pedestrian flows on streets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/trips_by_hour.html">Trips by hour: walks, cars, and public transport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/steiner_tree.html">Connect places at a low cost: the group Steiner tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/elevation.html">Elevation and cycling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/transport_registry.html">Transport registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/gtfs_public_transport.html">GTFS public transport</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../api.html">Function index</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../configuration.html">Configuration</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../performance.html">Performance</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading to 3.0</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#inputs">Inputs</a></li>
+<li><a class="reference internal" href="#method">Method</a></li>
+<li><a class="reference internal" href="#outputs">Outputs</a></li>
+<li><a class="reference internal" href="#how-well-it-matches">How well it matches</a></li>
+<li><a class="reference internal" href="#functions">Functions</a></li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+<li><a class="reference internal" href="#example-notebook">Example notebook</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/IduEdu"
+  data-type="github" data-user="IDUclub" data-repo="IduEdu">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/IduEdu</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/IduEdu/blob/main/docs/analysis/trips.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">IduEdu</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Trips by time of day</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/IduEdu/_sources/analysis/trips.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/IduEdu/_sources/analysis/trips.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/IduEdu/_sources/analysis/trips.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/IduEdu/_sources/analysis/trips.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/IduEdu/_sources/analysis/trips.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="trips-by-time-of-day">
+<h1>Trips by time of day<a class="headerlink" href="#trips-by-time-of-day" title="Link to this heading">#</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<p>When it is known who goes where and when, these functions put the trips on the network and sum them by the hour:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 30.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Trips</p></th>
+<th class="head"><p>Function</p></th>
+<th class="head"><p>Result for every hour</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>On foot</p></td>
+<td><p><a class="reference internal" href="../api/generated/iduedu.assign_trips.html#iduedu.assign_trips" title="iduedu.assign_trips"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_trips()</span></code></a> on a walk graph</p></td>
+<td><p>People on every street</p></td>
+</tr>
+<tr class="row-odd"><td><p>By car</p></td>
+<td><p><a class="reference internal" href="../api/generated/iduedu.assign_traffic.html#iduedu.assign_traffic" title="iduedu.assign_traffic"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_traffic()</span></code></a> on a drive graph</p></td>
+<td><p>Vehicles, travel times and the share of the capacity taken on every road, with traffic jams</p></td>
+</tr>
+<tr class="row-even"><td><p>By public transport</p></td>
+<td><p><a class="reference internal" href="../api/generated/iduedu.assign_trips.html#iduedu.assign_trips" title="iduedu.assign_trips"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_trips()</span></code></a> on an intermodal graph with a timetable</p></td>
+<td><p>Passengers in every vehicle between every two stops, how full every route is, people walking to the stops</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">people</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">assign_trips</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="n">walk_trips</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"length_meter"</span><span class="p">,</span> <span class="n">turn_cost</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">people</span><span class="o">.</span><span class="n">flow</span><span class="p">[</span><span class="s2">"08:00"</span><span class="p">]</span>                      <span class="c1"># people on every edge between 8 and 9</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">roads</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">assign_traffic</span><span class="p">(</span><span class="n">iduedu</span><span class="o">.</span><span class="n">add_road_capacity</span><span class="p">(</span><span class="n">drive</span><span class="p">),</span> <span class="n">car_trips</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">roads</span><span class="o">.</span><span class="n">saturation</span><span class="p">[</span><span class="s2">"08:00"</span><span class="p">]</span>                 <span class="c1"># flow divided by capacity</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">city</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">generate_timetable</span><span class="p">(</span><span class="n">intermodal</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">places</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"bus"</span><span class="p">:</span> <span class="mi">90</span><span class="p">,</span> <span class="s2">"trolleybus"</span><span class="p">:</span> <span class="mi">90</span><span class="p">,</span> <span class="s2">"tram"</span><span class="p">:</span> <span class="mi">170</span><span class="p">,</span> <span class="s2">"subway"</span><span class="p">:</span> <span class="mi">1200</span><span class="p">}</span>
+</span><span data-line="9"><span class="n">feel</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"transfer_penalty"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"wait_weight"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"walk_weight"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"route_tolerance"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}</span>
+</span><span data-line="10"><span class="n">riders</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">assign_trips</span><span class="p">(</span><span class="n">city</span><span class="p">,</span> <span class="n">transit_trips</span><span class="p">,</span> <span class="o">**</span><span class="n">feel</span><span class="p">,</span> <span class="n">vehicle_capacity</span><span class="o">=</span><span class="n">places</span><span class="p">,</span> <span class="n">crowding</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+</span><span data-line="11"><span class="n">riders</span><span class="o">.</span><span class="n">route_loads</span><span class="p">()[</span><span class="s2">"load"</span><span class="p">]</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span>    <span class="c1"># routes by hours: share of the places taken</span>
+</span></pre></div>
+</div>
+<figure class="align-default" id="id1">
+<img alt="Table of fourteen bus routes by hour, green when vehicles are empty and red when they are full" src="../_images/riders_day.webp" />
+<figcaption>
+<p><span class="caption-text">Share of the places taken on the busiest section of the fourteen fullest routes, by hour. Central Saint Petersburg
+with made-up trips.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p><a class="reference internal" href="../api/generated/iduedu.assign_trips.html#iduedu.assign_trips" title="iduedu.assign_trips"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_trips()</span></code></a> and <a class="reference internal" href="../api/generated/iduedu.assign_traffic.html#iduedu.assign_traffic" title="iduedu.assign_traffic"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_traffic()</span></code></a> are experimental: their parameters and defaults can still change. They
+were compared with published loads and counts of two cities (see below).</p>
+</section>
+<section id="inputs">
+<h2>Inputs<a class="headerlink" href="#inputs" title="Link to this heading">#</a></h2>
+<p>The trips are one table with a row for every pair of places and departure time:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">origin</span></code>, <code class="docutils literal notranslate"><span class="pre">destination</span></code></p></td>
+<td><p>Ids of graph nodes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">departure</span></code></p></td>
+<td><p>Start of the interval in which the trips leave: <code class="docutils literal notranslate"><span class="pre">&quot;08:00&quot;</span></code>, a time or minutes after midnight. Without this
+column the trips are not split by time.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trips</span></code></p></td>
+<td><p>People, or vehicles for <a class="reference internal" href="../api/generated/iduedu.assign_traffic.html#iduedu.assign_traffic" title="iduedu.assign_traffic"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_traffic()</span></code></a>; fractions are fine</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The trips of a row leave evenly during <code class="docutils literal notranslate"><span class="pre">interval_min</span></code> minutes. The default is <code class="docutils literal notranslate"><span class="pre">period_min</span></code>, the length of the
+periods of the result (60 minutes); a table by half-hours takes <code class="docutils literal notranslate"><span class="pre">interval_min=30</span></code>. Other columns, such as the purpose
+of the trip, stay in the result. Walks, car trips, and public transport trips go into separate tables, because each of
+them uses its own graph.</p>
+<p>A square matrix of daily trips and the share of every hour become such a table as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">nodes</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">nearest_nodes</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="n">zones</span><span class="p">)</span>               <span class="c1"># zones: a GeoDataFrame of points</span>
+</span><span data-line="2"><span class="n">pairs</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"origin"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"destination"</span><span class="p">)</span>    <span class="c1"># zones by zones, trips per day</span>
+</span><span data-line="3"><span class="n">pairs</span> <span class="o">=</span> <span class="n">pairs</span><span class="o">.</span><span class="n">stack</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"trips"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+</span><span data-line="4"><span class="n">pairs</span><span class="p">[</span><span class="s2">"origin"</span><span class="p">],</span> <span class="n">pairs</span><span class="p">[</span><span class="s2">"destination"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[</span><span class="s2">"origin"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">nodes</span><span class="p">),</span> <span class="n">pairs</span><span class="p">[</span><span class="s2">"destination"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"departure"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"07:00"</span><span class="p">,</span> <span class="s2">"08:00"</span><span class="p">,</span> <span class="s2">"09:00"</span><span class="p">],</span> <span class="s2">"share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]})</span>
+</span><span data-line="7"><span class="n">trips</span> <span class="o">=</span> <span class="n">pairs</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"cross"</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">trips</span><span class="p">[</span><span class="s2">"trips"</span><span class="p">]</span> <span class="o">*=</span> <span class="n">trips</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"share"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>IduEdu does not estimate the trips. They come from a survey, from mobile phone data, or from a model based on
+residents, jobs, and shops. <a class="reference external" href="https://github.com/IDUclub/IduEdu/blob/main/docs/city_day.py">docs/city_day.py</a> makes up
+such a day from the buildings of Saint Petersburg with a gravity model; the maps and the table of routes on this page
+show its result.</p>
+<p>Cars need <code class="docutils literal notranslate"><span class="pre">capacity</span></code>, the number of vehicles per hour that a road lets through in one direction.
+<a class="reference internal" href="../api/generated/iduedu.add_road_capacity.html#iduedu.add_road_capacity" title="iduedu.add_road_capacity"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_road_capacity()</span></code></a> takes it from the class of the road and the number of lanes. Public transport needs a
+timetable, from GTFS or from <a class="reference internal" href="../api/generated/iduedu.generate_timetable.html#iduedu.generate_timetable" title="iduedu.generate_timetable"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate_timetable()</span></code></a>, and the places in one vehicle by mode or by route.</p>
+</section>
+<section id="method">
+<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<p><strong>On foot.</strong> Every trip takes the cheapest path. <code class="docutils literal notranslate"><span class="pre">turn_cost</span></code> and <code class="docutils literal notranslate"><span class="pre">route_spread</span></code> work as in
+<a class="reference internal" href="realistic_walks.html"><span class="doc">Realistic walks</span></a>. A trip counts in the period in which it leaves.</p>
+<p><strong>By car.</strong> The time on a road grows with the number of vehicles on it:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[t = t_0 \left(1 + \alpha \left(\frac{x}{c}\right)^\beta\right)\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(t_0\)</span> is the time on the empty road, <span class="math notranslate nohighlight">\(x\)</span> the flow and <span class="math notranslate nohighlight">\(c\)</span> the capacity in vehicles per hour,
+<span class="math notranslate nohighlight">\(\alpha = 0.15\)</span> and <span class="math notranslate nohighlight">\(\beta = 4\)</span> (Bureau of Public Roads, 1964); <code class="docutils literal notranslate"><span class="pre">alpha</span></code> and <code class="docutils literal notranslate"><span class="pre">beta</span></code> can also differ from
+road to road. Drivers change routes until nobody can save time, which is the user equilibrium (Sheffi, 1985). The
+bi-conjugate Frank–Wolfe method (Mitradjieva and Lindberg, 2013) approaches it step by step and stops at the relative
+distance <code class="docutils literal notranslate"><span class="pre">gap</span></code>. With 0.0001 all drivers together could still save 0.01 % of their time.</p>
+<p><strong>By public transport.</strong> People leave every <code class="docutils literal notranslate"><span class="pre">step_min</span></code> minutes of the interval, walk to a stop, wait, and ride in the
+vehicles of the timetable, so the load is known for every vehicle. A passenger counts in the hour when they pass an
+edge, which can be later than the hour of departure.</p>
+<p>By default everybody takes the route that arrives first. In practice a minute of waiting or walking feels longer than a
+minute on board, and a transfer is unwelcome in itself. The following parameters set how long a trip feels, and people
+then take the route that feels shortest:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 56.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Try first</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">transfer_penalty</span></code></p></td>
+<td><p>Minutes that one transfer adds to the trip</p></td>
+<td><p>5</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">wait_weight</span></code></p></td>
+<td><p>Minutes on board that feel as long as a minute of waiting</p></td>
+<td><p>1.5</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">walk_weight</span></code></p></td>
+<td><p>Minutes on board that feel as long as a minute on foot</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">route_tolerance</span></code></p></td>
+<td><p>Routes that feel up to this many minutes longer than the best one are also taken; the closer to it, the more
+often</p></td>
+<td><p>5</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">crowding</span></code></p></td>
+<td><p>Minutes in an empty vehicle that feel as long as a minute in a full one</p></td>
+<td><p>1.8</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The first four values were chosen on the published loads of London and carry over to Zurich in part (see below). For
+comparison, a review of 606 studies puts a minute of walking or waiting at 1.5 to 1.75 minutes on board (Wardman et al.,
+2026). The value of <code class="docutils literal notranslate"><span class="pre">crowding</span></code> follows measurements in a metro: standing adds 26.5 % to the felt time and every
+passenger per square metre another 11.9 % (Hörcher et al., 2017), which makes about 1.8 in a full vehicle. The
+parameters affect only the choice of the route; <code class="docutils literal notranslate"><span class="pre">cost</span></code> in the result stays the real time.</p>
+<p>Without <code class="docutils literal notranslate"><span class="pre">vehicle_capacity</span></code> vehicles take everybody, and the result shows the demand: a load of 1.5 means that half as
+many places again are needed. With <code class="docutils literal notranslate"><span class="pre">vehicle_capacity</span></code> a vehicle takes only as many people as it has places, and the
+others wait for the next one or choose another route. The choice then depends on the loads, and the loads depend on the
+choice, so the trips are loaded repeatedly. Each time people take into account which vehicles were full before, until
+fewer than one in a thousand changes the vehicle.</p>
+<p>For one destination a single pass over the timetable, from the last vehicle to the first, finds the best continuation
+from every stop at every moment. A second pass, forwards in time, moves the people of all origins along these routes and
+splits them over the routes within <code class="docutils literal notranslate"><span class="pre">route_tolerance</span></code> (after Briem et al., 2017). The computing time therefore grows
+mostly with the number of destinations.</p>
+<figure class="align-default" id="id2">
+<img alt="Map of central Saint Petersburg with transport lines from green to red at eight in the morning" src="../_images/riders_08.webp" />
+<figcaption>
+<p><span class="caption-text">Public transport between 8 and 9: green lines are empty, red ones are full.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id3">
+<img alt="The same map at one in the afternoon, mostly green and yellow" src="../_images/riders_13.webp" />
+<figcaption>
+<p><span class="caption-text">The same lines between 13 and 14.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id4">
+<img alt="Map of central Saint Petersburg with roads from green to red at eight in the morning" src="../_images/cars.webp" />
+<figcaption>
+<p><span class="caption-text">Roads between 8 and 9: from free (green) to at capacity (red).</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h2>
+<p>Both functions return <a class="reference internal" href="../api/generated/iduedu.TripFlows.html#iduedu.TripFlows" title="iduedu.TripFlows"><code class="xref py py-class docutils literal notranslate"><span class="pre">TripFlows</span></code></a>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">flow</span></code>, <code class="docutils literal notranslate"><span class="pre">flow_uv</span></code> and <code class="docutils literal notranslate"><span class="pre">flow_vu</span></code>: tables of edges by periods, in both directions together and in each.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trips</span></code>: the input with <code class="docutils literal notranslate"><span class="pre">cost</span></code> (minutes with waiting and traffic), <code class="docutils literal notranslate"><span class="pre">served</span></code> (the share that arrives) and
+<code class="docutils literal notranslate"><span class="pre">boardings</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vehicles</span></code>: every vehicle between every two stops with its times, <code class="docutils literal notranslate"><span class="pre">passengers</span></code> and <code class="docutils literal notranslate"><span class="pre">boarded</span></code>.</p></li>
+<li><p><a class="reference internal" href="../api/generated/iduedu.TripFlows.html#iduedu.TripFlows.route_loads" title="iduedu.TripFlows.route_loads"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TripFlows.route_loads()</span></code></a>: every route in every period, with the passengers, vehicles and places on its busiest
+section and <code class="docutils literal notranslate"><span class="pre">load</span></code>, the share of places taken.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">time_uv</span></code>, <code class="docutils literal notranslate"><span class="pre">time_vu</span></code>, <code class="docutils literal notranslate"><span class="pre">saturation</span></code> and <code class="docutils literal notranslate"><span class="pre">convergence</span></code> of car traffic.</p></li>
+</ul>
+<p>On 16 threads the day of the pictures (18 hours, about 1.5 million rows in each of the two larger tables) takes 3 s on
+foot (91 000 nodes), 7 s by car (4 300 nodes) and 10 s by public transport (101 000 nodes, 21 700 vehicle trips). With
+the places in the vehicles, crowding and <code class="docutils literal notranslate"><span class="pre">route_tolerance</span></code> the trips are loaded twelve times, which takes 110 s.</p>
+</section>
+<section id="how-well-it-matches">
+<h2>How well it matches<a class="headerlink" href="#how-well-it-matches" title="Link to this heading">#</a></h2>
+<p>The checks below answer two separate questions. The test networks show whether the equilibrium of the cars is computed
+correctly. London and Zurich show how close the calculated loads come to real ones.</p>
+<p><strong>Test networks for cars.</strong> Traffic assignment is usually checked on networks with published equilibrium flows
+(Transportation Networks for Research). With the parameters given for every road, <code class="docutils literal notranslate"><span class="pre">gap=1e-5</span></code> gives:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Network</p></th>
+<th class="head"><p>Roads</p></th>
+<th class="head"><p>Time, s</p></th>
+<th class="head"><p>Difference of flows</p></th>
+<th class="head"><p>Excess of the objective</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Sioux Falls</p></td>
+<td><p>76</p></td>
+<td><p>0.1</p></td>
+<td><p>0.06 %</p></td>
+<td><p>0.00005 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>Anaheim</p></td>
+<td><p>914</p></td>
+<td><p>0.02</p></td>
+<td><p>0.33 %</p></td>
+<td><p>0.0002 %</p></td>
+</tr>
+<tr class="row-even"><td><p>Barcelona</p></td>
+<td><p>2522</p></td>
+<td><p>0.3</p></td>
+<td><p>0.22 %</p></td>
+<td><p>0.0001 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>Winnipeg</p></td>
+<td><p>2836</p></td>
+<td><p>0.4</p></td>
+<td><p>0.58 %</p></td>
+<td><p>0.00005 %</p></td>
+</tr>
+<tr class="row-even"><td><p>Chicago Sketch</p></td>
+<td><p>2950</p></td>
+<td><p>0.6</p></td>
+<td><p>0.04 %</p></td>
+<td><p>0.00005 %</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The difference is the sum of absolute differences divided by the sum of all flows. In Winnipeg most of it comes from two
+equally long ways around a block. Their time does not depend on the flow, so any split between them is an equilibrium.
+On the roads with delays the difference is 0.08 %.</p>
+<p><strong>London: rail.</strong> Transport for London publishes an ordinary weekday, Saturday, and Sunday of 2019 in its rail network,
+with the trips between all stations by quarter of an hour, the trains, and the passengers on every link (NUMBAT). We
+rebuilt the trains from their frequencies and the running times from the published journey times, put the trips on them
+(5.2 million on the weekday), and compared the passengers on 1070 links. The parameters of the section Method were
+chosen on the weekday, and Saturday and Sunday check them:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>Weekday</p></th>
+<th class="head"><p>Saturday</p></th>
+<th class="head"><p>Sunday</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Difference of loads over the day, first arrival</p></td>
+<td><p>18 %</p></td>
+<td><p>19 %</p></td>
+<td><p>17 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>Difference of loads over the day, with the parameters</p></td>
+<td><p>10 %</p></td>
+<td><p>13 %</p></td>
+<td><p>12 %</p></td>
+</tr>
+<tr class="row-even"><td><p>Difference of loads hour by hour, first arrival</p></td>
+<td><p>22 %</p></td>
+<td><p>21 %</p></td>
+<td><p>21 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>Difference of loads hour by hour, with the parameters</p></td>
+<td><p>15 %</p></td>
+<td><p>16 %</p></td>
+<td><p>16 %</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(R^2\)</span> of the links over the day, with the parameters</p></td>
+<td><p>0.98</p></td>
+<td><p>0.96</p></td>
+<td><p>0.96</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="align-default" id="id5">
+<img alt="Calculated against published passengers on the links of the London rail network, and the busiest link by hour" src="../_images/london.webp" />
+<figcaption>
+<p><span class="caption-text">London rail, an ordinary weekday of 2019: calculated and published passengers.</span><a class="headerlink" href="#id5" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>With the parameters people board 1.62 trains per trip on the weekday; the published number is 1.53, and the first
+arrival gives 2.02. In the morning peak direct trips take a median of 1.6 minutes longer than published, and trips with
+one change 2.5 minutes longer. Most of the improvement comes from the price of a transfer and the weights of waiting and
+walking. <code class="docutils literal notranslate"><span class="pre">route_tolerance</span></code> hardly changes the difference, because people of many stations and minutes are spread over
+the lines anyway. It matters where few trips choose between almost equal routes.</p>
+<p>This comparison has four limits. The length of the changes on foot was chosen on the same weekday. The published loads
+are themselves an estimate from ticket data. One trip in six was left out because it uses National Rail stations outside
+the data, and trams were left out because their frequencies are not published. The data contain no information on
+crowding and full trains, so these parameters were not checked. The largest error is on the Overground to Watford, which
+gets 2.5 times its published passengers, because the fast trains parallel to it are missing from the data. Without the
+3 % of trips that are published to be over 12 minutes faster than any route in our network, it gets 1.4 times.</p>
+<p><strong>Zurich: trams, buses, cars, and walks.</strong> The city has passenger, traffic, and pedestrian counts for 2017, and
+Switzerland publishes the trips of an average working day between 7978 zones by public transport, by car, by goods
+vehicle, and on foot. We put these trips on the timetable of 19 September 2017 and on the streets of OpenStreetMap, with
+the parameters found in London and nothing fitted to Zurich.</p>
+<figure class="align-default" id="id6">
+<img alt="Calculated against counted passengers of trams and buses and calculated against counted cars in Zurich" src="../_images/zurich.webp" />
+<figcaption>
+<p><span class="caption-text">Zurich, 2017: every point is a section between two stops (left) or a street (right).</span><a class="headerlink" href="#id6" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Trams and buses were compared on 1552 sections between neighbouring stops, each in one direction, with 882 000 trips a
+day:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 52.0%" />
+<col style="width: 24.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>First arrival</p></th>
+<th class="head"><p>With the parameters</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Boardings, calculated to counted</p></td>
+<td><p>1.67</p></td>
+<td><p>1.01</p></td>
+</tr>
+<tr class="row-odd"><td><p>Passengers on the sections, calculated to counted</p></td>
+<td><p>0.92</p></td>
+<td><p>1.29</p></td>
+</tr>
+<tr class="row-even"><td><p>Difference of loads</p></td>
+<td><p>42 %</p></td>
+<td><p>41 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>Difference of loads with the totals made equal</p></td>
+<td><p>43 %</p></td>
+<td><p>29 %</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(R^2\)</span> of the sections</p></td>
+<td><p>0.58</p></td>
+<td><p>0.87</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The parameters of London give the right number of boardings and distribute the passengers over the network much closer
+to the counts, but the calculated rides are too long, most of all on the buses of the suburbs. With <code class="docutils literal notranslate"><span class="pre">walk_weight=1.5</span></code>
+the passengers on the sections fall to 1.11 times the counts and the boardings to 0.85. <span class="math notranslate nohighlight">\(R^2\)</span> stays between 0.84
+and 0.87 with all the weights we tried except <code class="docutils literal notranslate"><span class="pre">walk_weight=1</span></code>.</p>
+<p>Cars were compared on 69 streets, with all vehicles in both directions:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>7 to 8</p></th>
+<th class="head"><p>12 to 13</p></th>
+<th class="head"><p>17 to 18</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Vehicles, calculated to counted</p></td>
+<td><p>0.94</p></td>
+<td><p>0.97</p></td>
+<td><p>0.96</p></td>
+</tr>
+<tr class="row-odd"><td><p>Difference</p></td>
+<td><p>35 %</p></td>
+<td><p>32 %</p></td>
+<td><p>35 %</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(R^2\)</span> of the streets</p></td>
+<td><p>0.48</p></td>
+<td><p>0.57</p></td>
+<td><p>0.52</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The total traffic is within 6 % of the counts, while the differences on single streets add up to a third of it. If
+drivers ignored the delays, the difference between 17 and 18 would be 39 %. The official Swiss model, which was
+calibrated on traffic counts, differs by 21 % on the same streets and at the same hour. Our calculation has no traffic
+lights, no delays at turns, and only rough capacities by road class.</p>
+<p>Pedestrians were compared at 22 places with counters. The rank correlation with the counts is 0.5 (95 % interval 0.2 to
+0.7), and the total is 0.8 of the counts; two thirds of the calculated pedestrians at these places are on the way to a
+stop. The places are too few to choose parameters, and <a class="reference internal" href="realistic_walks.html"><span class="doc">Realistic walks</span></a> compares more cities.</p>
+<p>The Swiss trips are themselves an estimate, partly fitted to counts. They are given for the whole day, and we
+distributed them over the hours in proportion to the counts. The streets are those of 2026. The flows are therefore
+suited to comparing variants and finding the busiest places; numbers for a single street or route need a check against
+local counts.</p>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.assign_trips.html#iduedu.assign_trips" title="iduedu.assign_trips"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_trips</span></code></a></p></td>
+<td><p>Load a network with given trips and return the flows by time of day.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.assign_traffic.html#iduedu.assign_traffic" title="iduedu.assign_traffic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_traffic</span></code></a></p></td>
+<td><p>Load roads with car trips when travel times grow with the traffic, for every period of the day.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/generated/iduedu.add_road_capacity.html#iduedu.add_road_capacity" title="iduedu.add_road_capacity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_road_capacity</span></code></a></p></td>
+<td><p>Add the capacity of roads, in vehicles per hour and direction, to the edges of a drive graph.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/generated/iduedu.TripFlows.html#iduedu.TripFlows" title="iduedu.TripFlows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TripFlows</span></code></a></p></td>
+<td><p>Loads of a network by trips: the result of <a class="reference internal" href="../api/generated/iduedu.assign_trips.html#iduedu.assign_trips" title="iduedu.assign_trips"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_trips()</span></code></a> and <a class="reference internal" href="../api/generated/iduedu.assign_traffic.html#iduedu.assign_traffic" title="iduedu.assign_traffic"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_traffic()</span></code></a>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The way of travelling is fixed by the input tables: a jam does not move people from cars to the metro, and a full bus
+does not move people to cars.</p></li>
+<li><p>People know the timetable and how full the vehicles usually are; delays are not modelled. Waiting at a stop is not
+limited.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">vehicle_capacity</span></code> single vehicles can end up slightly above their places; a warning appears when the excess is
+more than 0.5 % of the passengers. With <code class="docutils literal notranslate"><span class="pre">crowding</span></code> and <code class="docutils literal notranslate"><span class="pre">route_tolerance</span></code> the loads settle in about half as many
+loadings.</p></li>
+<li><p>Every period of car traffic is solved separately, so a queue from 8 to 9 does not pass on to the next hour. Traffic
+lights and delays at turns are not modelled, and traffic jams do not slow down buses.</p></li>
+<li><p>Trips are given by departure; arrival deadlines are not supported.</p></li>
+<li><p>Capacities by road class are rough and should be replaced with measured ones where these exist.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Briem, L., Buck, S., Ebhart, H., Mallig, N., Strasser, B., Vortisch, P., Wagner, D. and Zündorf, T. (2017). <a class="reference external" href="https://drops.dagstuhl.de/opus/volltexte/2017/7610">Efficient
+traffic assignment for public transit networks</a>. <em>16th
+International Symposium on Experimental Algorithms (SEA 2017)</em>.</p></li>
+<li><p>Hörcher, D., Graham, D. J. and Anderson, R. J. (2017). <a class="reference external" href="https://ideas.repec.org/a/eee/transb/v95y2017icp105-125.html">Crowding cost estimation with large scale smart card and
+vehicle location data</a>. <em>Transportation Research
+Part B</em>, 95, 105–125.</p></li>
+<li><p>Wardman, M., Murphy, P., Ojeda-Cabral, M., Mitrani, A., Neki, K. and Humphreys, R. M. (2026). <a class="reference external" href="https://eprints.whiterose.ac.uk/id/eprint/239301/">Value of time
+multipliers for walk time, wait time, service headway, displacement time, reliability and congested travel time</a>. <em>Transportation Research Part A</em>, 207.</p></li>
+<li><p>Swiss Federal Office for Spatial Development ARE (2020). <a class="reference external" href="https://doi.org/10.5281/zenodo.3834830">Verkehrsmodellierung im UVEK, data of 2017</a>. CC BY 4.0.</p></li>
+<li><p>City of Zurich. <a class="reference external" href="https://data.stadt-zuerich.ch/dataset/vbz_fahrgastzahlen_ogd">Passengers of the VBZ</a>, <a class="reference external" href="https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031">traffic
+counts by hour</a> and <a class="reference external" href="https://data.stadt-zuerich.ch/dataset/ted_taz_verkehrszaehlungen_werte_fussgaenger_velo">counts of
+pedestrians and cyclists</a>.</p></li>
+<li><p>Transport for London. <a class="reference external" href="https://crowding.data.tfl.gov.uk/">NUMBAT: rail demand of a typical day</a>.
+Powered by TfL Open Data.</p></li>
+<li><p>Transportation Networks for Research Core Team. <a class="reference external" href="https://github.com/bstabler/TransportationNetworks">Transportation Networks for Research</a>.</p></li>
+<li><p>Bureau of Public Roads (1964). <em>Traffic Assignment Manual</em>. U.S. Department of Commerce.</p></li>
+<li><p>MATSim. <a class="reference external" href="https://github.com/matsim-org/matsim-libs/blob/main/contribs/osm/src/main/java/org/matsim/contrib/osm/networkReader/LinkProperties.java">Capacities by OpenStreetMap road class</a>.</p></li>
+<li><p>Mitradjieva, M. and Lindberg, P. O. (2013). The stiff is moving: conjugate direction Frank–Wolfe methods with
+applications to traffic assignment. <em>Transportation Science</em>, 47(2), 280–293.</p></li>
+<li><p>Sheffi, Y. (1985). <em>Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods</em>.
+Prentice-Hall.</p></li>
+</ul>
+</section>
+<section id="example-notebook">
+<h2>Example notebook<a class="headerlink" href="#example-notebook" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../examples/trips_by_hour.html"><span class="doc">Trips by hour: walks, cars, and public transport</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="../api/generated/iduedu.add_felt_cost.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">iduedu.add_felt_cost</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="../api/generated/iduedu.assign_trips.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">iduedu.assign_trips</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2027, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/IduEdu" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

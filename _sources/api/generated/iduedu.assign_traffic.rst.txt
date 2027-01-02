@@ -1,0 +1,6 @@
+﻿iduedu.assign\_traffic
+======================
+
+.. currentmodule:: iduedu
+
+.. autofunction:: assign_traffic
