@@ -57,3 +57,6 @@ msgstr "Результат"
 msgid "A new graph with the column."
 msgstr "Новый граф с этим столбцом."
 
+msgid "Examples"
+msgstr "Примеры"
+

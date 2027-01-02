@@ -47,3 +47,6 @@ msgstr "Исключения"
 msgid "If the graph has no routes table."
 msgstr "Если у графа нет таблицы маршрутов."
 
+msgid "Examples"
+msgstr "Примеры"
+

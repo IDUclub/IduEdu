@@ -81,6 +81,12 @@ def snapshot_time(path: str | os.PathLike) -> dt.datetime | None:
     Raises:
         FileNotFoundError: When ``path`` does not exist.
         ValueError: When the file is not an OSM ``.pbf`` file.
+
+    Examples:
+        >>> import iduedu
+        >>> osm = iduedu.load_example("osm")
+        >>> iduedu.snapshot_time(osm).isoformat()
+        '2026-11-05T21:23:02+00:00'
     """
     return _utc(open_pbf(path).header()["osmosis_replication_timestamp"])
 
@@ -262,6 +268,12 @@ class PbfSource:
     Raises:
         FileNotFoundError: When ``path`` does not exist.
         ValueError: When the file is not an OSM ``.pbf`` file.
+
+    Examples:
+        >>> import iduedu
+        >>> source = iduedu.PbfSource(iduedu.load_example("osm"))
+        >>> source.snapshot_time().date().isoformat()
+        '2026-11-05'
     """
 
     def __init__(self, path: str | os.PathLike):

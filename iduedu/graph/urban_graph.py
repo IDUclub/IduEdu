@@ -63,6 +63,20 @@ class UrbanGraph:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html
+
+    Examples:
+        >>> import iduedu
+        >>> import geopandas as gpd
+        >>> from shapely.geometry import LineString, Point
+        >>> points = [Point(0, 0), Point(400, 0), Point(400, 300)]
+        >>> nodes = gpd.GeoDataFrame(geometry=points, index=[1, 2, 3], crs=32636)
+        >>> lines = [LineString(points[:2]), LineString(points[1:])]
+        >>> edges = gpd.GeoDataFrame({"u": [1, 2], "v": [2, 3]}, geometry=lines, crs=32636)
+        >>> edges["length_meter"] = edges.length
+        >>> edges["time_min"] = edges["length_meter"] / 80
+        >>> graph = iduedu.UrbanGraph(nodes, edges, is_multigraph=False, is_directed=False)
+        >>> graph.shortest_path(1, 3, weight="length_meter")
+        (700.0, [1, 2, 3])
     """
 
     __slots__ = (
@@ -214,7 +228,15 @@ class UrbanGraph:
         routes: pd.DataFrame | None = None,
         timetable: pd.DataFrame | None = None,
     ) -> "UrbanGraph":
-        """Create an empty graph with the requested topology metadata."""
+        """Create an empty graph with the requested topology metadata.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> draft = iduedu.UrbanGraph.empty(crs=walk.crs)
+            >>> len(draft.nodes_gdf), draft.crs.to_epsg()
+            (0, 32636)
+        """
         nodes_gdf = gpd.GeoDataFrame(geometry=gpd.GeoSeries([], crs=crs), crs=crs)
         edge_columns = ["u", "v", "geometry", "length_meter", "time_min"]
         if is_multigraph:
@@ -246,13 +268,28 @@ class UrbanGraph:
         Raises:
             TypeError: If graph tables use unsupported types.
             ValueError: If graph table contracts are violated.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> walk.validate()
+            >>> len(walk.edges_gdf)
+            28855
         """
 
         validate_graph(self)
         normalize_timetable(self.timetable)
 
     def copy(self) -> "UrbanGraph":
-        """Return an independent copy of the graph and cached adjacency state."""
+        """Return an independent copy of the graph and cached adjacency state.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> scenario = walk.copy()
+            >>> len(scenario.edges_gdf)
+            28855
+        """
 
         graph = UrbanGraph(
             nodes_gdf=self.nodes_gdf.copy(),
@@ -286,6 +323,13 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> path = walk.write("walk.urbangraph")
+            >>> path.name
+            'walk.urbangraph'
         """
 
         from iduedu.graph.io import write_urban_graph
@@ -305,6 +349,14 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> path = walk.write("walk.urbangraph")
+            >>> restored = iduedu.UrbanGraph.read(path)
+            >>> len(restored.nodes_gdf)
+            21995
         """
 
         from iduedu.graph.io import read_urban_graph
@@ -356,6 +408,13 @@ class UrbanGraph:
         Raises:
             KeyError: If ``weight`` is not present in ``edges_gdf``.
             ValueError: If edge weights are invalid.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> matrix = walk.update_adjacency_matrix(weight="length_meter")
+            >>> matrix.shape
+            (21995, 21995)
         """
 
         if nodelist is None:
@@ -393,6 +452,13 @@ class UrbanGraph:
 
         Returns:
             Built SciPy CSR adjacency matrix.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> matrix = walk.to_csr(weight="length_meter")
+            >>> matrix.shape
+            (21995, 21995)
         """
 
         if nodelist is None:
@@ -410,6 +476,14 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> local = walk.clip(iduedu.load_example("buildings").head(1).to_crs(walk.crs).buffer(400))
+            >>> parts = local.connected_components()
+            >>> [len(part) for part in parts][:4]
+            [159, 3, 3, 1]
         """
 
         from iduedu.graph.components import connected_components
@@ -421,6 +495,12 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+        Examples:
+            >>> import iduedu
+            >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+            >>> [len(part) for part in drive.weakly_connected_components()]
+            [955]
         """
 
         from iduedu.graph.components import weakly_connected_components
@@ -432,6 +512,13 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+        Examples:
+            >>> import iduedu
+            >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+            >>> parts = drive.strongly_connected_components()
+            >>> [len(part) for part in parts][:4]  # one-way streets at the border cut off single nodes
+            [895, 1, 1, 1]
         """
 
         from iduedu.graph.components import strongly_connected_components
@@ -443,6 +530,12 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+        Examples:
+            >>> import iduedu
+            >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+            >>> [len(drive.largest_component(mode=mode)) for mode in ("weak", "strong")]
+            [955, 895]
         """
 
         from iduedu.graph.components import largest_component
@@ -454,6 +547,14 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> nodes = walk.edges_gdf[["u", "v"]].head(3).to_numpy().ravel()
+            >>> local = walk.subgraph_by_nodes(nodes)
+            >>> len(local.nodes_gdf), len(local.edges_gdf)
+            (5, 3)
         """
 
         from iduedu.graph.editors import subgraph_by_nodes
@@ -461,21 +562,55 @@ class UrbanGraph:
         return subgraph_by_nodes(self, nodes)
 
     def route_edges(self, route_key: str) -> gpd.GeoDataFrame:
-        """Travel edges of one route in the order of travel. See :func:`iduedu.route_edges`."""
+        """Travel edges of one route in the order of travel. See :func:`iduedu.route_edges`.
+
+        Examples:
+            >>> import iduedu
+            >>> graph = iduedu.load_example("graph")
+            >>> key = graph.routes.index[graph.routes["mode"] == "tram"][0]
+            >>> edges = graph.route_edges(key)
+            >>> print(f"{edges['length_meter'].sum() / 1000:.1f} km, {edges['time_min'].sum():.0f} min on board")
+            6.3 km, 25 min on board
+        """
 
         from iduedu.graph.routes import route_edges
 
         return route_edges(self, route_key)
 
     def route_stops(self, route_key: str) -> gpd.GeoDataFrame:
-        """Stop nodes of one route in calling order. See :func:`iduedu.route_stops`."""
+        """Stop nodes of one route in calling order. See :func:`iduedu.route_stops`.
+
+        Examples:
+            >>> import iduedu
+            >>> graph = iduedu.load_example("graph")
+            >>> key = graph.routes.index[graph.routes["mode"] == "tram"][0]
+            >>> stops = graph.route_stops(key)
+            >>> stops[["route", "position"]].head(3)
+                  route  position
+            23740     6         0
+            23605     6         1
+            23659     6         2
+        """
 
         from iduedu.graph.routes import route_stops
 
         return route_stops(self, route_key)
 
     def routes_in_area(self, area) -> pd.DataFrame:
-        """Routes with an edge or a stop in an area. See :func:`iduedu.routes_in_area`."""
+        """Routes with an edge or a stop in an area. See :func:`iduedu.routes_in_area`.
+
+        Examples:
+            >>> import iduedu
+            >>> graph = iduedu.load_example("graph")
+            >>> house = iduedu.load_example("buildings").nlargest(1, "resident_number").to_crs(graph.crs)
+            >>> routes = graph.routes_in_area(house.buffer(300))
+            >>> routes.groupby("mode")["ref"].nunique()
+            mode
+            bus           6
+            tram          2
+            trolleybus    2
+            Name: ref, dtype: int64
+        """
 
         from iduedu.graph.routes import routes_in_area
 
@@ -491,6 +626,13 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+        Examples:
+            >>> import iduedu
+            >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+            >>> main = drive.keep_largest_connected_component()
+            >>> print(len(drive.nodes_gdf), "nodes before,", len(main.nodes_gdf), "after")
+            955 nodes before, 895 after
         """
 
         from iduedu.graph.transformers import keep_largest_connected_component
@@ -524,6 +666,15 @@ class UrbanGraph:
         """Search once for distances and/or routes. See :func:`iduedu.single_source_dijkstra`.
 
         Time windows and stat follow :func:`iduedu.single_source_dijkstra`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = iduedu.load_example("buildings").nlargest(1, "resident_number")
+            >>> start = walk.nearest_nodes(homes).iloc[0]
+            >>> minutes = walk.single_source_dijkstra(start, output="distances", cutoff=10)
+            >>> print(f"{len(minutes)} nodes within {minutes.max():.0f} minutes of the house")
+            1018 nodes within 10 minutes of the house
         """
         from iduedu.graph.routing import single_source_dijkstra
 
@@ -568,6 +719,14 @@ class UrbanGraph:
         """Search from the nearest source. See :func:`iduedu.multi_source_dijkstra`.
 
         Time windows and stat follow :func:`iduedu.single_source_dijkstra`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> stops = walk.nodes_gdf.sample(20, random_state=1).index  # nodes of twenty places
+            >>> minutes = walk.multi_source_dijkstra(source_nodes=stops, output="distances", cutoff=5)
+            >>> print(f"{len(minutes) / len(walk.nodes_gdf):.0%} of the nodes are within 5 minutes of the nearest place")
+            27% of the nodes are within 5 minutes of the nearest place
         """
         from iduedu.graph.routing import multi_source_dijkstra
 
@@ -616,6 +775,15 @@ class UrbanGraph:
         """Run independent source searches. See :func:`iduedu.dijkstra_parallel`.
 
         Time windows and stat follow :func:`iduedu.single_source_dijkstra`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> buildings = iduedu.load_example("buildings")
+            >>> homes = walk.nearest_nodes(buildings.nlargest(3, "resident_number"))
+            >>> minutes = walk.dijkstra_parallel(source_nodes=homes, output="distances", cutoff=10)
+            >>> (minutes.sparse.to_dense() <= 10).sum(axis=1).tolist()  # nodes within 10 minutes of every house
+            [1018, 211, 1527]
         """
         from iduedu.graph.routing import dijkstra_parallel
 
@@ -650,7 +818,17 @@ class UrbanGraph:
         cutoff: float | None = None,
         reverse: bool = False,
     ) -> list[Any]:
-        """Return one shortest path as an ordered list of graph node ids."""
+        """Return one shortest path as an ordered list of graph node ids.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+            >>> start, end = walk.nearest_nodes(homes)
+            >>> path = walk.single_source_dijkstra_path(start, end)
+            >>> print(f"{len(path)} nodes from {path[0]} to {path[-1]}")
+            23 nodes from 325 to 25
+        """
 
         from iduedu.graph.shortest_paths import single_source_dijkstra_path
 
@@ -676,8 +854,31 @@ class UrbanGraph:
         max_transfers: int | None = None,
         min_transfer_min: float | None = None,
         stat: WindowStat | None = None,
+        turn_cost: float | None = None,
+        turn_angle: float = 45.0,
     ) -> tuple[float, list[Any]]:
-        """Return the cost and node route of one shortest path. See :func:`iduedu.shortest_path`."""
+        """Return the cost and node route of one shortest path. See :func:`iduedu.shortest_path`.
+
+        Examples:
+            >>> import iduedu
+            >>> import geopandas as gpd
+            >>> graph = iduedu.load_example("graph")
+            >>> stations = gpd.GeoSeries(gpd.points_from_xy([30.2345, 30.2783], [59.9486, 59.9427]), crs=4326)
+            >>> start, end = graph.nearest_nodes(stations.to_frame("geometry"))
+            >>> minutes, path = graph.shortest_path(start, end)
+            >>> round(minutes, 1)
+            15.2
+            >>> graph.path_to_edges(path).groupby("type")["time_min"].sum().round(1)
+            type
+            alighting          0.0
+            boarding           3.3
+            subway             3.1
+            subway_entrance    4.6
+            subway_exit        3.9
+            subway_station     0.0
+            walk               0.4
+            Name: time_min, dtype: float64
+        """
 
         from iduedu.graph.shortest_paths import shortest_path
 
@@ -693,6 +894,8 @@ class UrbanGraph:
             max_transfers=max_transfers,
             min_transfer_min=min_transfer_min,
             stat=stat,
+            turn_cost=turn_cost,
+            turn_angle=turn_angle,
         )
 
     def k_shortest_paths(
@@ -710,7 +913,17 @@ class UrbanGraph:
         min_transfer_min: float | None = None,
         stat: WindowStat | None = None,
     ) -> pd.DataFrame:
-        """Return up to k shortest loopless paths. See :func:`iduedu.k_shortest_paths`."""
+        """Return up to k shortest loopless paths. See :func:`iduedu.k_shortest_paths`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+            >>> start, end = walk.nearest_nodes(homes)
+            >>> routes = walk.k_shortest_paths(start, end, k=3, weight="length_meter")
+            >>> routes["dist"].round(1).tolist()
+            [1053.2, 1053.7, 1067.9]
+        """
 
         from iduedu.graph.shortest_paths import k_shortest_paths
 
@@ -745,8 +958,20 @@ class UrbanGraph:
         max_transfers: int | None = None,
         min_transfer_min: float | None = None,
         stat: WindowStat | None = None,
+        turn_cost: float | None = None,
+        turn_angle: float = 45.0,
     ) -> pd.DataFrame:
-        """Return up to k distinct routes by the penalty method. See :func:`iduedu.alternative_paths`."""
+        """Return up to k distinct routes by the penalty method. See :func:`iduedu.alternative_paths`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+            >>> start, end = walk.nearest_nodes(homes)
+            >>> routes = walk.alternative_paths(start, end, k=3, weight="length_meter")
+            >>> routes["dist"].round(0).astype(int).tolist()
+            [1053, 1236, 1368]
+        """
 
         from iduedu.graph.shortest_paths import alternative_paths
 
@@ -765,6 +990,8 @@ class UrbanGraph:
             max_transfers=max_transfers,
             min_transfer_min=min_transfer_min,
             stat=stat,
+            turn_cost=turn_cost,
+            turn_angle=turn_angle,
         )
 
     def multi_source_dijkstra_nearest_source(
@@ -789,6 +1016,18 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/shortest_paths.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> stops = walk.nodes_gdf.sample(3, random_state=1).index  # nodes of three places
+            >>> nearest = walk.multi_source_dijkstra_nearest_source(source_nodes=stops, cutoff=15)
+            >>> nearest["source_node"].value_counts()  # how many nodes are nearest to every place
+            source_node
+            14673    3179
+            2264     2950
+            570      2435
+            Name: count, dtype: int64
         """
 
         from iduedu.graph.shortest_paths import multi_source_dijkstra_nearest_source
@@ -834,13 +1073,27 @@ class UrbanGraph:
         min_transfer_min: float | None = None,
         arrival_time: Any = None,
         stat: WindowStat | None = None,
+        turn_cost: float | None = None,
+        turn_angle: float = 45.0,
     ) -> pd.DataFrame | ShortestPathResult | np.ndarray | sparse.csr_array:
         """Calculate an OD matrix of shortest paths on this graph.
 
-        Time windows and stat follow :func:`iduedu.od_matrix`.
+        Time windows, ``stat``, and ``turn_cost`` follow :func:`iduedu.od_matrix`.
 
         See also:
             https://iduclub.github.io/IduEdu/examples/shortest_paths.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> buildings = iduedu.load_example("buildings")
+            >>> homes = buildings.nlargest(2, "resident_number")
+            >>> offices = buildings[buildings["resident_number"] == 0].head(3)
+            >>> minutes = walk.od_matrix(gdf_origins=homes, gdf_destinations=offices)
+            >>> minutes.sparse.to_dense().astype(float).round(1)  # rows are homes, columns are offices
+                   0     1     14
+            676  17.2  20.3  31.5
+            156  21.8  26.8  38.0
         """
 
         from iduedu.graph.shortest_paths import od_matrix
@@ -868,6 +1121,8 @@ class UrbanGraph:
             min_transfer_min=min_transfer_min,
             arrival_time=arrival_time,
             stat=stat,
+            turn_cost=turn_cost,
+            turn_angle=turn_angle,
         )
 
     @renamed_parameters(origins_nodes="origin_nodes")
@@ -899,6 +1154,17 @@ class UrbanGraph:
         """Yield OD origin-row blocks. See :func:`iduedu.iter_od_matrix`.
 
         Time windows and stat follow :func:`iduedu.iter_od_matrix`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(100, "resident_number"))
+            >>> blocks = walk.iter_od_matrix(origin_nodes=homes, destination_nodes=homes, batch_size=40)
+            >>> for block in blocks:
+            ...     print(f"{len(block)} origins, mean time {block.sparse.to_dense().to_numpy().mean():.1f} min")
+            40 origins, mean time 14.2 min
+            40 origins, mean time 13.5 min
+            20 origins, mean time 13.2 min
         """
         from iduedu.graph.routing import iter_od_matrix
 
@@ -933,7 +1199,21 @@ class UrbanGraph:
         *,
         weight: Literal["length_meter", "time_min"] = "time_min",
     ) -> gpd.GeoDataFrame:
-        """Convert an ordered node path to ordered graph edges."""
+        """Convert an ordered node path to ordered graph edges.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+            >>> start, end = walk.nearest_nodes(homes)
+            >>> _, path = walk.shortest_path(start, end, weight="length_meter")
+            >>> edges = walk.path_to_edges(path, weight="length_meter")
+            >>> edges.groupby("highway")["length_meter"].sum().round(0)
+            highway
+            footway    810.0
+            service    243.0
+            Name: length_meter, dtype: float64
+        """
 
         from iduedu.graph.shortest_paths import path_to_edges
 
@@ -965,6 +1245,13 @@ class UrbanGraph:
 
         Returns:
             Converted ``UrbanGraph`` instance.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> restored = iduedu.UrbanGraph.from_nx_graph(walk.to_nx_graph())
+            >>> len(restored.nodes_gdf)
+            21995
         """
 
         from .adapters import nx_graph2urban_graph
@@ -984,6 +1271,13 @@ class UrbanGraph:
 
         Returns:
             NetworkX graph type matching this graph topology.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> network = walk.to_nx_graph()
+            >>> network.number_of_nodes()
+            21995
         """
 
         from .adapters import urban_graph2nx_graph
@@ -1009,6 +1303,13 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> simplified = walk.simplify_multiedges(weight="time_min", rule="min")
+            >>> len(walk.edges_gdf) - len(simplified.edges_gdf)
+            181
         """
 
         from iduedu.graph.transformers import simplify_multiedges
@@ -1035,6 +1336,14 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> local = walk.clip(walk.nodes_gdf.geometry.head(1).buffer(500))
+            >>> relabelled = local.relabel()
+            >>> relabelled.nodes_gdf.index[:3].tolist()
+            [0, 1, 2]
         """
 
         from .editors import relabel_urban_graph
@@ -1064,6 +1373,14 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> area = walk.nodes_gdf.geometry.head(1).buffer(500)
+            >>> local = walk.clip(area)
+            >>> len(local.edges_gdf)
+            116
         """
 
         from .editors import clip_urban_graph
@@ -1102,6 +1419,15 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> areas = walk.nodes_gdf.sample(2, random_state=1).geometry.buffer(200)
+            >>> first, second = (walk.clip(areas.iloc[[i]]) for i in range(2))
+            >>> joined = first.join(second)
+            >>> len(joined.nodes_gdf)
+            397
         """
 
         from iduedu.graph.editors import join_urban_graphs
@@ -1136,6 +1462,13 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> directed = walk.to_directed()
+            >>> directed.is_directed
+            True
         """
 
         from iduedu.graph.transformers import to_directed
@@ -1165,6 +1498,13 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+        Examples:
+            >>> import iduedu
+            >>> graph = iduedu.load_example("graph")
+            >>> undirected = graph.to_undirected()
+            >>> undirected.is_directed
+            False
         """
 
         from .transformers import to_undirected
@@ -1197,6 +1537,14 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> buildings = iduedu.load_example("buildings").head(3)
+            >>> matches = walk.nearest_nodes(buildings)
+            >>> matches.tolist()
+            [19639, 2000, 20224]
         """
 
         from iduedu.graph.graph_inputs import nearest_nodes
@@ -1208,6 +1556,16 @@ class UrbanGraph:
         """Return the nearest graph edge for each object, with the distance and the position along it.
 
         Functional equivalent: :func:`iduedu.nearest_edges`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = iduedu.load_example("buildings").head(3)
+            >>> walk.nearest_edges(homes).round(1)
+               edge     u      v  k  dist  along
+            0  1175   830  19639  0  12.8   12.1
+            1  2996  2023   2000  0  39.5  133.4
+            2  6177  4201  20224  0   9.5   20.7
         """
 
         from iduedu.graph.graph_inputs import nearest_edges
@@ -1218,6 +1576,13 @@ class UrbanGraph:
         """Return the straight segments of the edge geometries, each physical segment once.
 
         Functional equivalent: :func:`iduedu.unique_segments`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> segments = walk.unique_segments()
+            >>> round(float(segments.geometry.length.sum()) / 1000, 1)
+            725.9
         """
 
         from iduedu.graph.segments import unique_segments
@@ -1230,6 +1595,13 @@ class UrbanGraph:
         """Merge groups of nearby nodes, such as the nodes of one junction, into one node.
 
         Functional equivalent: :func:`iduedu.consolidate_intersections`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> merged = walk.consolidate_intersections(tolerance=15)
+            >>> [int((graph.streets_per_node() >= 3).sum()) for graph in (walk, merged)]  # junctions before and after
+            [14244, 7751]
         """
 
         from iduedu.graph.transformers import consolidate_intersections
@@ -1250,6 +1622,17 @@ class UrbanGraph:
         """Find places where the network stops short of a nearby street that is far away along the network.
 
         Functional equivalent: :func:`iduedu.find_network_gaps`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> buildings = iduedu.load_example("buildings")
+            >>> gaps = walk.find_gaps(max_gap=10, barriers=buildings)
+            >>> gaps.nlargest(3, "network_meter")[["node", "gap_meter", "network_meter"]].round(1)
+                  node  gap_meter  network_meter
+            617  22023        9.9         2624.3
+            17   21293        1.7         2400.6
+            322  19442        7.0         1377.5
         """
 
         from iduedu.graph.gaps import find_network_gaps
@@ -1269,6 +1652,14 @@ class UrbanGraph:
         """Return a graph with the gaps of :meth:`find_gaps` added as edges that can be travelled both ways.
 
         Functional equivalent: :func:`iduedu.close_network_gaps`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> gaps = walk.find_gaps(max_gap=10)
+            >>> joined = walk.close_gaps(gaps)
+            >>> [int((graph.streets_per_node() == 1).sum()) for graph in (walk, joined)]  # dead ends before and after
+            [4878, 4096]
         """
 
         from iduedu.graph.gaps import close_network_gaps
@@ -1310,6 +1701,14 @@ class UrbanGraph:
 
         See also:
             https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> offices = iduedu.load_example("buildings").head(3)
+            >>> after, nodes = walk.project_objects(offices, speed_m_per_min=80)
+            >>> print(len(after.nodes_gdf) - len(walk.nodes_gdf), "more nodes")
+            4 more nodes
         """
 
         from iduedu.graph.editors import apply_urban_graph_changes, project_objects2urban_graph
@@ -1344,6 +1743,17 @@ class UrbanGraph:
         """Measures of size, density, shape and connectivity of the street network.
 
         Functional equivalent: :func:`iduedu.graph_stats`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> stats = walk.graph_stats()
+            >>> stats[["street_length_total", "intersection_count", "dead_end_count", "circuity_mean"]].round(2)
+            street_length_total    725863.90
+            intersection_count      14244.00
+            dead_end_count           4878.00
+            circuity_mean               1.05
+            Name: value, dtype: float64
         """
 
         from iduedu.graph.stats import graph_stats
@@ -1362,6 +1772,16 @@ class UrbanGraph:
         """Edge counts, lengths and speeds for every value of an edge column.
 
         Functional equivalent: :func:`iduedu.edge_stats`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> walk.edge_stats(by="highway")[["length_km"]].head(3).round(1)
+                         length_km
+            highway
+            footway          413.1
+            service          246.7
+            residential       26.5
         """
 
         from iduedu.graph.stats import edge_stats
@@ -1376,6 +1796,18 @@ class UrbanGraph:
         """Stops, routes and stop spacing of every public-transport mode.
 
         Functional equivalent: :func:`iduedu.transport_stats`.
+
+        Examples:
+            >>> import iduedu
+            >>> graph = iduedu.load_example("graph")
+            >>> stats = graph.transport_stats()
+            >>> stats[["stop_count", "route_count", "stop_spacing_mean"]].round(0).astype(int)
+                        stop_count  route_count  stop_spacing_mean
+            mode
+            bus                616           18                446
+            trolleybus         213            6                447
+            tram                86            4                425
+            subway               6            1               2192
         """
 
         from iduedu.graph.stats import transport_stats
@@ -1394,6 +1826,18 @@ class UrbanGraph:
         """Network measures around every node, within a travel cost along the network.
 
         Functional equivalent: :func:`iduedu.local_stats`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(3, "resident_number"))
+            >>> stats = walk.local_stats(radius=500, nodes=homes)
+            >>> stats[["street_length_500", "intersection_count_500"]].round(0).astype(int)
+                  street_length_500  intersection_count_500
+            node
+            325                9955                     213
+            25                 4711                      49
+            1180              19743                     337
         """
 
         from iduedu.graph.stats import local_stats
@@ -1408,6 +1852,20 @@ class UrbanGraph:
         """Number of streets that meet at every node.
 
         Functional equivalent: :func:`iduedu.streets_per_node`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> walk.streets_per_node().value_counts().sort_index()  # nodes by the number of streets
+            streets
+            1     4878
+            2     2873
+            3    10015
+            4     4127
+            5       94
+            6        7
+            7        1
+            Name: count, dtype: int64
         """
 
         from iduedu.graph.stats import streets_per_node
@@ -1430,6 +1888,16 @@ class UrbanGraph:
         """Ratio of network to straight distance between origins and destinations.
 
         Functional equivalent: :func:`iduedu.route_directness`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = iduedu.load_example("buildings").nlargest(3, "resident_number")
+            >>> walk.route_directness(gdf_origins=homes, gdf_destinations=homes).round(2)
+                  676   156   743
+            676   NaN  1.36  1.27
+            156  1.36   NaN  1.09
+            743  1.27  1.09   NaN
         """
 
         from iduedu.graph.stats import route_directness
@@ -1468,6 +1936,20 @@ class UrbanGraph:
         """Find the ``k`` nearest objects of every origin along the network.
 
         Functional equivalent: :func:`iduedu.nearest_objects`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> buildings = iduedu.load_example("buildings")
+            >>> homes = buildings.nlargest(2, "resident_number")
+            >>> offices = buildings[buildings["resident_number"] == 0]
+            >>> walk.nearest_objects(gdf_origins=homes, gdf_objects=offices, k=2)["dist"].round(1)
+            origin  rank
+            676     1       0.8
+                    2       0.8
+            156     1       0.2
+                    2       0.2
+            Name: dist, dtype: float32
         """
 
         from iduedu.graph.aggregations import nearest_objects
@@ -1517,6 +1999,20 @@ class UrbanGraph:
         Time windows and stat follow :func:`iduedu.aggregate_objects`.
 
         Functional equivalent: :func:`iduedu.aggregate_objects`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = iduedu.load_example("buildings").query("resident_number > 0")
+            >>> places = homes.head(3)
+            >>> people = walk.aggregate_objects(
+            ...     [5, 10], gdf_origins=places, gdf_objects=homes, columns=["resident_number"]
+            ... )
+            >>> people[["resident_number_sum_5", "resident_number_sum_10"]].astype(int)
+                resident_number_sum_5  resident_number_sum_10
+            15                   2278                    9814
+            16                   4211                   10275
+            18                   4132                   12469
         """
 
         from iduedu.graph.aggregations import aggregate_objects
@@ -1570,6 +2066,17 @@ class UrbanGraph:
         Time windows and stat follow :func:`iduedu.diversity`.
 
         Functional equivalent: :func:`iduedu.diversity`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> buildings = iduedu.load_example("buildings").dropna(subset=["storeys_count"])
+            >>> mix = walk.diversity(5, "storeys_count", gdf_origins=buildings.head(3), gdf_objects=buildings)
+            >>> mix[["richness_5", "hill_5"]].round(1)  # different heights around, and equally common ones
+               richness_5  hill_5
+            2           7     5.7
+            3           7     5.9
+            5           7     5.0
         """
 
         from iduedu.graph.aggregations import diversity
@@ -1599,7 +2106,16 @@ class UrbanGraph:
     def steiner_tree(
         self, groups: "Groups", *, weight: str = "time_min", max_workers: int | None = None
     ) -> "SteinerTree":
-        """Connect terminal groups with :func:`iduedu.steiner_tree`."""
+        """Connect terminal groups with :func:`iduedu.steiner_tree`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(4, "resident_number"))
+            >>> tree = walk.steiner_tree([[node] for node in homes], weight="length_meter")
+            >>> print(f"{tree.cost:.0f} m of streets connect the houses")
+            2523 m of streets connect the houses
+        """
         from iduedu.graph.steiner import steiner_tree  # pylint: disable=import-outside-toplevel
 
         return steiner_tree(self, groups, weight=weight, max_workers=max_workers)
@@ -1628,6 +2144,16 @@ class UrbanGraph:
         Time windows and stat follow :func:`iduedu.centrality`.
 
         Functional equivalent: :func:`iduedu.centrality`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> area = iduedu.load_example("buildings").head(20)
+            >>> scores = walk.centrality(["reach", "harmonic"], cutoffs=400, area=area)
+            >>> scores.max().round(1)
+            reach_400       593.0
+            harmonic_400      4.4
+            dtype: float64
         """
 
         from iduedu.graph.centrality import centrality
@@ -1664,10 +2190,22 @@ class UrbanGraph:
         max_transfers: int | None = None,
         min_transfer_min: float | None = None,
         stat: WindowStat | None = None,
+        turn_cost: float | None = None,
+        turn_angle: float = 45.0,
+        route_spread: float | None = None,
+        route_samples: int = 20,
     ) -> pd.DataFrame:
         """Betweenness of the edges within travel-cost thresholds.
 
         Functional equivalent: :func:`iduedu.edge_betweenness`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> scores = walk.edge_betweenness(cutoffs=500)
+            >>> busiest = scores["betweenness_500"].idxmax()
+            >>> print(walk.edges_gdf.loc[busiest, "highway"], round(float(scores["betweenness_500"].max())))
+            footway 62036
         """
 
         from iduedu.graph.centrality import edge_betweenness
@@ -1684,6 +2222,10 @@ class UrbanGraph:
             max_transfers=max_transfers,
             min_transfer_min=min_transfer_min,
             stat=stat,
+            turn_cost=turn_cost,
+            turn_angle=turn_angle,
+            route_spread=route_spread,
+            route_samples=route_samples,
         )
 
     def add_elevation(
@@ -1699,6 +2241,19 @@ class UrbanGraph:
         """Return a copy of the graph with node heights and edge grades.
 
         Functional equivalent: :func:`iduedu.add_elevation`.
+
+        Examples:
+            >>> import iduedu
+            >>> import geopandas as gpd
+            >>> walk = iduedu.load_example("walk")
+            >>> left, bottom, right, top = walk.nodes_gdf.total_bounds
+            >>> corners = gpd.points_from_xy([left, right, right, left], [bottom, bottom, top, top])
+            >>> heights = gpd.GeoDataFrame({"elevation": [2, 2, 40, 40]}, geometry=corners, crs=walk.crs)
+            >>> hilly = walk.add_elevation(heights)
+            >>> hilly.edges_gdf["ascent"].describe()[["mean", "max"]].round(2)
+            mean    0.07
+            max     3.32
+            Name: ascent, dtype: float64
         """
 
         from iduedu.graph.elevation import add_elevation
@@ -1722,6 +2277,15 @@ class UrbanGraph:
         """Return a copy of the graph with travel times that depend on the grade.
 
         Functional equivalent: :func:`iduedu.apply_grade_speed`.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> hilly = walk.add_elevation(lambda x, y: 0.1 * (y - y.min()))  # a slope of 10 % to the north
+            >>> slower = hilly.apply_grade_speed("tobler")
+            >>> south, north = walk.nodes_gdf.geometry.y.idxmin(), walk.nodes_gdf.geometry.y.idxmax()
+            >>> [round(graph.shortest_path(south, north)[0]) for graph in (walk, slower)]  # minutes, flat and hilly
+            [70, 79]
         """
 
         from iduedu.graph.elevation import apply_grade_speed

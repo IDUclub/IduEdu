@@ -47,3 +47,6 @@ msgstr "Примечания"
 msgid "Edges are preserved only if both endpoints remain in the subgraph."
 msgstr "Ребро сохраняется, только если оба его конца остаются в подграфе."
 
+msgid "Examples"
+msgstr "Примеры"
+

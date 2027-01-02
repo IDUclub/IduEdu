@@ -266,9 +266,15 @@ def get_osm_features(
         per tag key and ``geometry``.
 
     Examples:
-        >>> schools = get_osm_features(osm_id=1114252, tags={"amenity": ["school", "kindergarten"]})
-        >>> buildings = get_osm_features(territory=poly, tags={"building": True})
-        >>> shops = get_osm_features(territory=poly, filters='["shop"]["name"]')
+        >>> import iduedu
+        >>> schools = iduedu.get_osm_features(  # doctest: +SKIP
+        ...     osm_id=1114252, tags={"amenity": ["school", "kindergarten"]}
+        ... )
+        >>> shops = iduedu.get_osm_features(osm_id=1114252, filters='["shop"]["name"]')  # doctest: +SKIP
+        >>> cycleways = iduedu.get_osm_features(osm_id=1114252, tags={"highway": "cycleway"})
+        >>> cycleways.geom_type.value_counts()
+        LineString    10
+        Name: count, dtype: int64
     """
     any_of = tags_to_any_of(tags, filters)
     if not any_of:

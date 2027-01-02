@@ -56,3 +56,6 @@ msgstr "Исключения"
 msgid "If ``keys`` or ``sum_columns`` name columns the edges do not have."
 msgstr "Если ``keys`` или ``sum_columns`` называют столбцы, которых нет у рёбер."
 
+msgid "Examples"
+msgstr "Примеры"
+

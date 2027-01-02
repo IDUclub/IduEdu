@@ -61,9 +61,9 @@ def load_example(name: ExampleName = "graph") -> UrbanGraph | gpd.GeoDataFrame |
 
     Examples:
         >>> import iduedu
-        >>> graph = iduedu.load_example("graph")
-        >>> with iduedu.use_pbf(iduedu.load_example("osm")):
-        ...     drive = iduedu.get_drive_graph(osm_id=1114252)
+        >>> buildings = iduedu.load_example("buildings")
+        >>> len(buildings)
+        1258
     """
     if name not in NAMES:
         raise ValueError(f"unknown example {name!r}; available: {', '.join(NAMES)}")

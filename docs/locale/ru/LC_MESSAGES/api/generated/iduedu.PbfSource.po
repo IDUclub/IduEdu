@@ -38,6 +38,9 @@ msgstr "Если ``path`` не существует."
 msgid "When the file is not an OSM ``.pbf`` file."
 msgstr "Если файл не является файлом OSM ``.pbf``."
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Methods"
 msgstr "Методы"
 

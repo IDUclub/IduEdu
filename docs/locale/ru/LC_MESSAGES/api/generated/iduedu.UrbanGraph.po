@@ -68,6 +68,9 @@ msgstr "Если нарушены требования к таблицам гр�
 msgid "https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html"
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Methods"
 msgstr "Методы"
 
@@ -530,8 +533,9 @@ msgstr "Окна времени и stat действуют так же, как �
 msgid "https://iduclub.github.io/IduEdu/examples/shortest_paths.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/shortest_paths.html"
 
-msgid "Time windows and stat follow :func:`iduedu.od_matrix`."
-msgstr "Окна времени и stat действуют так же, как в :func:`iduedu.od_matrix`."
+#| msgid "Time windows and stat follow :func:`iduedu.od_matrix`."
+msgid "Time windows, ``stat``, and ``turn_cost`` follow :func:`iduedu.od_matrix`."
+msgstr "Окна времени, ``stat`` и ``turn_cost`` действуют так же, как в :func:`iduedu.od_matrix`."
 
 msgid "Yield OD origin-row blocks. See :func:`iduedu.iter_od_matrix`."
 msgstr "Выдаёт блоки строк OD-матрицы по точкам отправления. См. :func:`iduedu.iter_od_matrix`."

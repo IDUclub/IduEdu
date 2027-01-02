@@ -26,6 +26,9 @@ msgstr "Общие индексы узлов допускаются и объе�
 msgid "https://iduclub.github.io/IduEdu/examples/graph_operations.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/graph_operations.html"
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Return type"
 msgstr "Тип результата"
 

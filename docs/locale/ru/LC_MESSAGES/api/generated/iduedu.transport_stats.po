@@ -50,3 +50,6 @@ msgstr "Исключения"
 msgid "If nodes or edges have no ``type`` column."
 msgstr "Если у узлов или рёбер нет столбца ``type``."
 
+msgid "Examples"
+msgstr "Примеры"
+

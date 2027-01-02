@@ -57,9 +57,9 @@ msgstr "Для `MultiPolygon` возвращается **выпуклая обо
 msgid "For `GeoDataFrame`, the geometry is first reprojected to 4326 and dissolved via `.union_all()`; the result is then normalized to a `Polygon` (convex hull if needed)."
 msgstr "Для `GeoDataFrame` геометрия сначала перепроецируется в 4326 и объединяется через `.union_all()`; затем результат приводится к `Polygon` (при необходимости выпуклой оболочкой)."
 
-msgid "Examples"
-msgstr "Примеры"
-
 msgid "https://iduclub.github.io/IduEdu/examples/get_any_graph.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/get_any_graph.html"
+
+msgid "Examples"
+msgstr "Примеры"
 

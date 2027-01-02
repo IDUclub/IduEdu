@@ -108,6 +108,16 @@ def nearest_edges(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").head(3)
+        >>> iduedu.nearest_edges(walk, homes).round(1)
+           edge     u      v  k  dist  along
+        0  1175   830  19639  0  12.8   12.1
+        1  2996  2023   2000  0  39.5  133.4
+        2  6177  4201  20224  0   9.5   20.7
     """
     edges_gdf = urban_graph.edges_gdf
     if not isinstance(edges_gdf, gpd.GeoDataFrame) or edges_gdf.empty:
@@ -164,6 +174,14 @@ def nearest_nodes(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> buildings = iduedu.load_example("buildings").head(3)
+        >>> matches = iduedu.nearest_nodes(walk, buildings)
+        >>> matches.tolist()
+        [19639, 2000, 20224]
     """
 
     nodes_gdf = urban_graph.nodes_gdf

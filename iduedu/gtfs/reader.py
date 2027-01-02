@@ -19,7 +19,14 @@ OPTIONAL_GTFS_TABLES = (
 
 @dataclass(frozen=True, slots=True)
 class GTFSFeed:
-    """In-memory GTFS Schedule tables loaded from a directory or ZIP archive."""
+    """In-memory GTFS Schedule tables loaded from a directory or ZIP archive.
+
+    Examples:
+        >>> import iduedu
+        >>> feed = iduedu.gtfs.read_gtfs_feed("gtfs.zip")
+        >>> isinstance(feed, iduedu.gtfs.GTFSFeed), len(feed["stops"])
+        (True, 3)
+    """
 
     source: Path
     tables: dict[str, pd.DataFrame]
@@ -31,6 +38,14 @@ class GTFSFeed:
         return self.tables[table]
 
     def get(self, table: str) -> pd.DataFrame | None:
+        """Return a GTFS table by name, or None if it is absent.
+
+        Examples:
+            >>> import iduedu
+            >>> feed = iduedu.gtfs.read_gtfs_feed("gtfs.zip")
+            >>> len(feed.get("stops"))
+            3
+        """
         return self.tables.get(table)
 
 
@@ -89,6 +104,12 @@ def read_gtfs_feed(
 
     All fields are retained as strings. Numeric, date, time and geometry
     conversion belongs to the validation and graph-building layers.
+
+    Examples:
+        >>> import iduedu
+        >>> feed = iduedu.gtfs.read_gtfs_feed("gtfs.zip", table_names=["stops"])
+        >>> len(feed["stops"])
+        3
     """
 
     source = Path(source).expanduser()

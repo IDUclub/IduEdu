@@ -42,3 +42,6 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.Series\\` \
 msgid "Parameters"
 msgstr "Параметры"
 
+msgid "Examples"
+msgstr "Примеры"
+

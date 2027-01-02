@@ -103,6 +103,25 @@ def assign_flows(  # pylint: disable=too-many-locals
         with ``flow_uv`` (along the edge from ``u`` to ``v``), ``flow_vu`` (against it, for edges travelled both
         ways) and their sum ``flow``. Among parallel edges, flow is assigned only to the cheapest edge or split among
         ties.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").query("resident_number > 0")
+        >>> stops = walk.nodes_gdf.sample(50, random_state=1).index  # nodes of fifty stops
+        >>> attraction = walk.nodes_gdf.index.isin(stops).astype(float)
+        >>> flows = iduedu.assign_flows(
+        ...     walk,
+        ...     source_nodes=walk.nearest_nodes(homes),
+        ...     source_flows=homes["resident_number"],
+        ...     node_weights=attraction,
+        ...     decay="exp",
+        ...     beta=1 / 400,
+        ...     cutoff=1500,
+        ...     weight="length_meter",
+        ... )
+        >>> round(float(flows["flow"].max()))  # people on the busiest street
+        3016
     """
     if per not in ("edges", "arcs"):
         raise ValueError(f"per must be 'edges' or 'arcs', got {per!r}")

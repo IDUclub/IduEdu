@@ -1,0 +1,64 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-29 16:37+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Trips by hour: walks, cars, and public transport"
+msgstr "Поездки по часам: пешком, на автомобиле и на общественном транспорте"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/trips_by_hour.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/trips_by_hour.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "Put a table of trips on three networks of Vasilyevsky Island and see which streets, roads, and routes are the busiest between 8 and 9. The trips are made up from the residents and buildings of the example data. For real work, replace them with a survey, mobile phone data, or the output of a demand model."
+msgstr "Распределим таблицу поездок по трём сетям Васильевского острова и посмотрим, какие улицы, дороги и маршруты больше всего загружены с 8 до 9. Поездки придуманы по жителям и зданиям из примера. Для настоящей работы замените их опросом, данными мобильных операторов или результатом модели спроса."
+
+msgid "Make a table of trips"
+msgstr "Таблица поездок"
+
+msgid "The example buildings cover the south-east of the island. They are summed in squares of 250 m: residents from the data, and jobs in proportion to the floor area of the buildings where nobody lives."
+msgstr "Здания из примера занимают юго-восток острова. Они просуммированы по квадратам со стороной 250 м: жители взяты из данных, а рабочие места пропорциональны площади этажей в зданиях, где никто не живёт."
+
+msgid "Residents of every square choose a square with jobs, and nearer jobs attract more people. The share of every hour splits the trips by departure time. Each network has its own nodes, so the function builds one table per network."
+msgstr "Жители каждого квадрата выбирают квадрат с рабочими местами, и ближние места привлекают больше людей. Доля каждого часа делит поездки по времени отправления. У каждой сети свои узлы, поэтому функция строит для каждой сети отдельную таблицу."
+
+msgid "On foot"
+msgstr "Пешком"
+
+msgid "`assign_trips` sends every trip along its cheapest path and sums the people on every street by the hour of departure. With `turn_cost=10`, a turn is as unwelcome as 10 more metres."
+msgstr "`assign_trips` направляет каждую поездку по самому дешёвому пути и суммирует людей на каждой улице по часу отправления. При `turn_cost=10` поворот так же нежелателен, как 10 лишних метров."
+
+msgid "By car"
+msgstr "На автомобиле"
+
+msgid "Cars slow each other down, so `assign_traffic` needs the capacity of the roads. `add_road_capacity` estimates it from the class of the road and the number of lanes. Drivers change routes until nobody can save time, and `saturation` shows the flow divided by the capacity. The number of cars is exaggerated here to show jams on a small network."
+msgstr "Машины замедляют друг друга, поэтому `assign_traffic` нужна пропускная способность дорог. `add_road_capacity` оценивает её по классу дороги и числу полос. Водители меняют маршруты, пока кто-то ещё может сэкономить время, а `saturation` показывает поток, делённый на пропускную способность. Число машин здесь завышено, чтобы показать заторы на небольшой сети."
+
+msgid "By public transport"
+msgstr "На общественном транспорте"
+
+msgid "Passengers ride in the vehicles of a timetable. OpenStreetMap has none, so `generate_timetable` makes regular trips from the routes; a graph built from GTFS brings its own. `transfer_penalty`, `wait_weight`, and `walk_weight` describe how long a transfer, waiting, and walking feel in minutes on board. `vehicle_capacity` holds the places in one vehicle, and people who do not fit take the next one or another route."
+msgstr "Пассажиры едут в транспорте по расписанию. В OpenStreetMap расписания нет, поэтому `generate_timetable` создаёт регулярные рейсы по маршрутам; у графа из GTFS расписание своё. `transfer_penalty`, `wait_weight` и `walk_weight` описывают, скольким минутам в пути равны по ощущению пересадка, ожидание и ходьба. `vehicle_capacity` задаёт число мест в одной машине, и те, кто не поместился, ждут следующую или выбирают другой маршрут."
+
+msgid "`boardings` below 1 means that some people walk all the way, because the vehicle would not save them time. `route_loads` shows how full every route is on its busiest section in every hour. The two directions of a line are two routes, so a line can appear twice."
+msgstr "`boardings` меньше 1 означает, что часть людей идёт весь путь пешком, потому что транспорт не сэкономил бы им время. `route_loads` показывает, насколько каждый маршрут заполнен на самом загруженном участке в каждый час. Два направления одной линии — это два маршрута, поэтому линия может встретиться дважды."
+
+msgid "Your own trips"
+msgstr "Свои поездки"
+
+msgid "Any table with the columns `origin`, `destination`, `departure`, and `trips` works; `nearest_nodes` turns places into graph nodes. The parameters, the comparison with published loads and counts, and the limits of the method are described in [Trips by time of day](../analysis/trips.rst)."
+msgstr "Подойдёт любая таблица со столбцами `origin`, `destination`, `departure` и `trips`; `nearest_nodes` превращает места в узлы графа. Параметры, сравнение с опубликованными нагрузками и подсчётами и ограничения метода описаны на странице [Поездки по часам](../analysis/trips.rst)."
+

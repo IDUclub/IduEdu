@@ -59,3 +59,6 @@ msgstr "Исключения"
 msgid "If the CRSs differ, ``walk_g`` is directed, ``drive_g`` has no ``oneway`` direction column, or     a time is negative or not finite."
 msgstr "Если системы координат различаются, ``walk_g`` ориентирован, у ``drive_g`` нет столбца направления ``oneway`` либо время отрицательно или не является конечным числом."
 
+msgid "Examples"
+msgstr "Примеры"
+

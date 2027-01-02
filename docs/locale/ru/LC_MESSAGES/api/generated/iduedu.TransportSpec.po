@@ -78,6 +78,9 @@ msgstr "Среднее время ожидания пассажира в мин�
 msgid "https://iduclub.github.io/IduEdu/examples/transport_registry.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/transport_registry.html"
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Methods"
 msgstr "Методы"
 

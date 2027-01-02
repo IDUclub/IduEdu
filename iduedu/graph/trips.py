@@ -47,6 +47,22 @@ class TripFlows:  # pylint: disable=too-many-instance-attributes
         time_vu: The same from ``v`` to ``u`` (missing where the edge is one-way).
         saturation: After :func:`assign_traffic`, flow divided by the capacity in the busier direction.
         convergence: After :func:`assign_traffic`, ``iterations`` and the relative ``gap`` of every period.
+
+    Examples:
+        >>> import iduedu
+        >>> import pandas as pd
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+        >>> start, end = walk.nearest_nodes(homes)
+        >>> hours = {"departure": ["08:00", "09:00"], "trips": [120, 40]}
+        >>> trips = pd.DataFrame({"origin": start, "destination": end, **hours})
+        >>> flows = iduedu.assign_trips(walk, trips, weight="length_meter")
+        >>> flows.flow.max().to_dict()
+        {'08:00': 120.0, '09:00': 40.0}
+        >>> flows.trips[["departure", "trips", "cost", "served"]].round(0)
+          departure  trips    cost  served
+        0     08:00    120  1053.0     1.0
+        1     09:00     40  1053.0     1.0
     """
 
     flow: pd.DataFrame
@@ -76,6 +92,23 @@ class TripFlows:  # pylint: disable=too-many-instance-attributes
             in the period), ``vehicles`` (passing the busiest section), ``passengers`` on that section, its
             ``edge``, ``fullest_vehicle`` (most passengers in one vehicle on any section) and, with ``capacity``,
             ``places`` offered on the section and ``load`` = ``passengers / places`` (above 1: not everyone fits).
+
+        Examples:
+            >>> import iduedu
+            >>> import pandas as pd
+            >>> graph = iduedu.load_example("graph")
+            >>> graph = iduedu.generate_timetable(graph, start_time="07:00", end_time="12:00", seed=1)
+            >>> homes = graph.nearest_nodes(iduedu.load_example("buildings").nlargest(200, "resident_number"))
+            >>> station = graph.nodes_gdf.index[graph.nodes_gdf["type"] == "subway_platform"][0]
+            >>> trips = pd.DataFrame({"origin": homes, "destination": station, "departure": "08:00", "trips": 20})
+            >>> riders = iduedu.assign_trips(graph, trips)
+            >>> loads = riders.route_loads(capacity={"bus": 90, "trolleybus": 90, "tram": 170, "subway": 1200})
+            >>> loads.nlargest(3, "load")[["mode", "vehicles", "places", "load"]].round(1)
+                                       mode  vehicles  places  load
+            route_key    period
+            osm:r969277  08:00   trolleybus         3   270.0   1.5
+            osm:r946405  08:00          bus         3   270.0   1.1
+            osm:r6207340 08:00          bus         3   270.0   1.1
         """
         if self.vehicles is None:
             raise ValueError("route_loads needs trips assigned to a graph with a timetable")
@@ -388,11 +421,19 @@ def assign_trips(  # pylint: disable=too-many-arguments
         ``served`` of :attr:`TripFlows.trips`.
 
     Examples:
-        >>> flows = iduedu.assign_trips(walk, trips, weight="length_meter", turn_cost=10)
-        >>> flows.flow["08:00"]                       # people on every street between 8 and 9
-        >>> places = {"bus": 90, "tram": 170, "subway": 1200}
-        >>> flows = iduedu.assign_trips(iduedu.generate_timetable(intermodal), trips, vehicle_capacity=places)
-        >>> flows.route_loads()["load"].unstack()     # how full every route is, hour by hour
+        >>> import iduedu
+        >>> import pandas as pd
+        >>> graph = iduedu.load_example("graph")
+        >>> graph = iduedu.generate_timetable(graph, start_time="07:00", end_time="12:00", seed=1)
+        >>> homes = graph.nearest_nodes(iduedu.load_example("buildings").nlargest(200, "resident_number"))
+        >>> station = graph.nodes_gdf.index[graph.nodes_gdf["type"] == "subway_platform"][0]
+        >>> trips = pd.DataFrame({"origin": homes, "destination": station, "departure": "08:00", "trips": 20})
+        >>> places = {"bus": 90, "trolleybus": 90, "tram": 170, "subway": 1200}
+        >>> riders = iduedu.assign_trips(graph, trips, transfer_penalty=5, vehicle_capacity=places)
+        >>> round(riders.trips["cost"].mean())  # minutes per trip, with the penalties
+        17
+        >>> round(float(riders.flow["08:00"].max()))  # people on the busiest section between 8 and 9
+        2720
     """
     _prepare_graph(urban_graph, weight=weight, cutoff=cutoff, reverse=False)
     table = TripTable(urban_graph, trips, period_min, interval_min)

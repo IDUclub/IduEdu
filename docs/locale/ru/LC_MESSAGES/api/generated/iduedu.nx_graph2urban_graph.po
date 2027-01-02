@@ -60,3 +60,6 @@ msgstr "Если ``nx_graph`` — не граф NetworkX."
 msgid "If required CRS, node or edge data is missing or invalid."
 msgstr "Если обязательные данные о системе координат, узлах или рёбрах отсутствуют или некорректны."
 
+msgid "Examples"
+msgstr "Примеры"
+

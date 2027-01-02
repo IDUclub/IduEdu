@@ -114,3 +114,9 @@ msgstr "В режиме pbf файл должен содержать объек�
 msgid "A multipolygon whose rings do not close gives no geometry and is left out."
 msgstr "Мультиполигон с незамкнутыми кольцами не даёт геометрии и пропускается."
 
+msgid "Example notebook"
+msgstr "Пример в блокноте"
+
+msgid ":doc:`../examples/osm_features`"
+msgstr ":doc:`../examples/osm_features`"
+

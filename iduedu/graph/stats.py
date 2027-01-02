@@ -85,6 +85,20 @@ def streets_per_node(urban_graph: UrbanGraph, *, edge_types: Iterable[str] | Non
 
     Returns:
         Series indexed like ``nodes_gdf``, named ``streets``.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> iduedu.streets_per_node(walk).value_counts().sort_index()  # nodes by the number of streets
+        streets
+        1     4878
+        2     2873
+        3    10015
+        4     4127
+        5       94
+        6        7
+        7        1
+        Name: count, dtype: int64
     """
     if not isinstance(urban_graph, UrbanGraph):
         raise TypeError(f"graph must be UrbanGraph, got {type(urban_graph).__name__}")
@@ -161,6 +175,17 @@ def graph_stats(  # pylint: disable=too-many-locals, too-many-statements
     Raises:
         TypeError: If ``urban_graph`` is not an ``UrbanGraph`` or ``area`` / ``zones`` have a wrong type.
         ValueError: If the CRS is geographic, or both ``area`` and ``zones`` are passed.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> stats = iduedu.graph_stats(walk)
+        >>> stats[["street_length_total", "intersection_count", "dead_end_count", "circuity_mean"]].round(2)
+        street_length_total    725863.90
+        intersection_count      14244.00
+        dead_end_count           4878.00
+        circuity_mean               1.05
+        Name: value, dtype: float64
     """
     crs = projected_crs(urban_graph, "graph_stats")
     if area is not None and zones is not None:
@@ -348,6 +373,16 @@ def edge_stats(
     Raises:
         KeyError: If ``edges_gdf`` has no column ``by``.
         ValueError: If the CRS is geographic.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> iduedu.edge_stats(walk, by="highway")[["length_km"]].head(3).round(1)
+                     length_km
+        highway
+        footway          413.1
+        service          246.7
+        residential       26.5
     """
     crs = projected_crs(urban_graph, "edge_stats")
     edges = urban_graph.edges_gdf
@@ -412,6 +447,18 @@ def transport_stats(urban_graph: UrbanGraph, *, modes: Iterable[str] | None = No
 
     Raises:
         KeyError: If nodes or edges have no ``type`` column.
+
+    Examples:
+        >>> import iduedu
+        >>> graph = iduedu.load_example("graph")
+        >>> stats = iduedu.transport_stats(graph)
+        >>> stats[["stop_count", "route_count", "stop_spacing_mean"]].round(0).astype(int)
+                    stop_count  route_count  stop_spacing_mean
+        mode
+        bus                616           18                446
+        trolleybus         213            6                447
+        tram                86            4                425
+        subway               6            1               2192
     """
     if not isinstance(urban_graph, UrbanGraph):
         raise TypeError(f"graph must be UrbanGraph, got {type(urban_graph).__name__}")
@@ -475,6 +522,18 @@ def local_stats(
 
     Raises:
         ValueError: If the CRS is geographic, ``radius`` is invalid or a node is absent from the graph.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(3, "resident_number"))
+        >>> stats = iduedu.local_stats(walk, radius=500, nodes=homes)
+        >>> stats[["street_length_500", "intersection_count_500"]].round(0).astype(int)
+              street_length_500  intersection_count_500
+        node
+        325                9955                     213
+        25                 4711                      49
+        1180              19743                     337
     """
     projected_crs(urban_graph, "local_stats")
     bands = cost_bands(radius, "radius")
@@ -548,6 +607,16 @@ def route_directness(
     Returns:
         DataFrame of ratios, origins in rows and destinations in columns; ``NaN`` for unreachable pairs and
         for pairs at the same place. ``result.stack().mean()`` is the mean directness.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").nlargest(3, "resident_number")
+        >>> iduedu.route_directness(walk, gdf_origins=homes, gdf_destinations=homes).round(2)
+              676   156   743
+        676   NaN  1.36  1.27
+        156  1.36   NaN  1.09
+        743  1.27  1.09   NaN
     """
     projected_crs(urban_graph, "route_directness")
 

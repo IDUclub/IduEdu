@@ -56,3 +56,6 @@ msgstr "Если ``gaps`` не GeoDataFrame."
 msgid "If ``speed_kmh`` is not positive, or a gap does not fit the graph (changed after the search)."
 msgstr "Если ``speed_kmh`` не положительна или разрыв не подходит к графу (он изменился после поиска)."
 
+msgid "Examples"
+msgstr "Примеры"
+

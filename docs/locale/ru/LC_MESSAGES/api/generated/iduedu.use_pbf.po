@@ -23,8 +23,8 @@ msgstr "Временно читает данные OSM из локального
 msgid "Shortcut for :meth:`config.use_pbf <Config.use_pbf>` on the global ``config``; the arguments are the same."
 msgstr "Сокращение для :meth:`config.use_pbf <Config.use_pbf>` на глобальном ``config``; аргументы те же."
 
-msgid "Example"
-msgstr "Пример"
+msgid "Examples"
+msgstr "Примеры"
 
 msgid "Parameters"
 msgstr "Параметры"

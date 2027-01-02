@@ -56,3 +56,6 @@ msgstr "Если в ``edges_gdf`` нет столбца ``by``."
 msgid "If the CRS is geographic."
 msgstr "Если система координат географическая."
 
+msgid "Examples"
+msgstr "Примеры"
+

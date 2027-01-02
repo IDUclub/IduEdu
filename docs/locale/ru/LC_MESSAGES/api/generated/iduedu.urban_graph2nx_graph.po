@@ -50,3 +50,6 @@ msgstr "Исключения"
 msgid "If a graph without parallel edges would become an undirected ``networkx.Graph`` while two of     its edges join the same nodes (``u`` to ``v`` and ``v`` to ``u``): the undirected graph can store only one     edge per pair."
 msgstr "Если граф без параллельных рёбер должен стать неориентированным ``networkx.Graph``, но два его ребра соединяют одни и те же узлы (от ``u`` к ``v`` и от ``v`` к ``u``), такой граф может хранить только одно ребро на пару узлов."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -163,6 +163,14 @@ def route_edges(graph, route_key: str) -> gpd.GeoDataFrame:
     Raises:
         ValueError: If the graph has no routes table or its edges no ``route_key`` column.
         KeyError: If the route is not in the table.
+
+    Examples:
+        >>> import iduedu
+        >>> graph = iduedu.load_example("graph")
+        >>> key = graph.routes.index[graph.routes["mode"] == "tram"][0]
+        >>> edges = iduedu.route_edges(graph, key)
+        >>> print(f"{edges['length_meter'].sum() / 1000:.1f} km, {edges['time_min'].sum():.0f} min on board")
+        6.3 km, 25 min on board
     """
     travel = _travel_edges(graph, route_key)
     order, parts = _ordered(travel)
@@ -186,6 +194,17 @@ def route_stops(graph, route_key: str) -> gpd.GeoDataFrame:
     Raises:
         ValueError: If the graph has no routes table or its edges no ``route_key`` column.
         KeyError: If the route is not in the table.
+
+    Examples:
+        >>> import iduedu
+        >>> graph = iduedu.load_example("graph")
+        >>> key = graph.routes.index[graph.routes["mode"] == "tram"][0]
+        >>> stops = iduedu.route_stops(graph, key)
+        >>> stops[["route", "position"]].head(3)
+              route  position
+        23740     6         0
+        23605     6         1
+        23659     6         2
     """
     edges = route_edges(graph, route_key)
     nodes: list = []
@@ -221,6 +240,18 @@ def routes_in_area(graph, area: BaseGeometry | gpd.GeoSeries | gpd.GeoDataFrame)
 
     Raises:
         ValueError: If the graph has no routes table.
+
+    Examples:
+        >>> import iduedu
+        >>> graph = iduedu.load_example("graph")
+        >>> house = iduedu.load_example("buildings").nlargest(1, "resident_number").to_crs(graph.crs)
+        >>> routes = iduedu.routes_in_area(graph, house.buffer(300))
+        >>> routes.groupby("mode")["ref"].nunique()
+        mode
+        bus           6
+        tram          2
+        trolleybus    2
+        Name: ref, dtype: int64
     """
     # Imported here: graph_inputs imports the graph package at import time.
     from iduedu.graph.graph_inputs import area_in_crs  # pylint: disable=import-outside-toplevel

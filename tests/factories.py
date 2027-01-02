@@ -1,3 +1,4 @@
+import zipfile
 from pathlib import Path
 
 import geopandas as gpd
@@ -15,6 +16,41 @@ def write_gtfs_feed(directory: Path, tables: dict[str, str]) -> Path:
     for name, contents in tables.items():
         (directory / name).write_text(contents, encoding="utf-8")
     return directory
+
+
+EXAMPLE_STOPS = {  # Vasilyevsky Island, the district of iduedu.load_example
+    "P": ("Primorskaya", 59.9486, 30.2345),
+    "S": ("Sredny Prospekt", 59.9445, 30.2620),
+    "V": ("Vasileostrovskaya", 59.9427, 30.2783),
+}
+
+
+def write_example_feed(path: Path, *, route: str = "10", mode: int = 3, headway_min: int = 10) -> Path:
+    """A GTFS archive with one line over three stops, there and back, from 7:00 to 21:00 on working days of 2026."""
+    stops = [f"{stop},{name},{lat},{lon}" for stop, (name, lat, lon) in EXAMPLE_STOPS.items()]
+    trips, times = [], []
+    for direction, order in enumerate(("PSV", "VSP")):
+        for start in range(7 * 60, 21 * 60, headway_min):
+            trip = f"{direction}-{start}"
+            trips.append(f"{route},weekday,{trip},{direction}")
+            for position, stop in enumerate(order):
+                clock = f"{(start + 6 * position) // 60:02d}:{(start + 6 * position) % 60:02d}:00"
+                times.append(f"{trip},{clock},{clock},{stop},{position}")
+    tables = {
+        "agency": ["agency_id,agency_name,agency_url,agency_timezone", "A,Example,https://example.org,Europe/Moscow"],
+        "stops": ["stop_id,stop_name,stop_lat,stop_lon", *stops],
+        "routes": ["route_id,agency_id,route_short_name,route_long_name,route_type", f"{route},A,{route},,{mode}"],
+        "calendar": [
+            "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date",
+            "weekday,1,1,1,1,1,0,0,20260101,20261231",
+        ],
+        "trips": ["route_id,service_id,trip_id,direction_id", *trips],
+        "stop_times": ["trip_id,arrival_time,departure_time,stop_id,stop_sequence", *times],
+    }
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, lines in tables.items():
+            archive.writestr(f"{name}.txt", "\n".join(lines) + "\n")
+    return path
 
 
 def _nodes(coords: dict[int, tuple[float, float]]) -> gpd.GeoDataFrame:

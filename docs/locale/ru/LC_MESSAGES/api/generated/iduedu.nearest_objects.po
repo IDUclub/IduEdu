@@ -89,3 +89,6 @@ msgstr "Исключения"
 msgid "If ``k`` is not a positive integer, or inputs cannot be resolved to graph nodes."
 msgstr "Если ``k`` не положительное целое число или входные данные нельзя сопоставить с узлами графа."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -1,0 +1,58 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-29 16:37+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Connect places at a low cost: the group Steiner tree"
+msgstr "Соединить места с малыми затратами: дерево Штейнера для групп узлов"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/steiner_tree.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/steiner_tree.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "Which streets should be cleared of snow first, so that the largest residential buildings are connected with each other and with the metro? The group Steiner tree answers such questions: it joins given places by a set of streets with a small total length. A place can be a group of nodes, such as all entrances of a building, and any of them may be used."
+msgstr "Какие улицы очистить от снега первыми, чтобы самые большие жилые дома были связаны друг с другом и с метро? На такие вопросы отвечает дерево Штейнера для групп узлов: оно соединяет заданные места набором улиц с небольшой общей длиной. Место может быть группой узлов, например всеми входами в здание, и подойдёт любой из них."
+
+msgid "Groups of nodes"
+msgstr "Группы узлов"
+
+msgid "Every house becomes a group with all graph nodes within 30 m of its walls, so the streets may reach it from any side. The metro station Vasileostrovskaya is a group of one node. The groups are a dictionary from a name to the ids of the nodes."
+msgstr "Каждый дом становится группой из всех узлов графа не дальше 30 м от его стен, поэтому улицы могут подойти к нему с любой стороны. Станция метро «Василеостровская» — группа из одного узла. Группы заданы словарём от имени к номерам узлов."
+
+msgid "The tree"
+msgstr "Дерево"
+
+msgid "`edges` holds the chosen streets with all their columns, `cost` their total length, and `links` the connections between the groups in the order in which they were chosen."
+msgstr "`edges` содержит выбранные улицы со всеми столбцами, `cost` — их общую длину, а `links` — связи между группами в том порядке, в котором они были выбраны."
+
+msgid "For comparison, the shortest way from the metro to every house is found separately. Everybody then walks the shortest possible distance, but more streets have to be cleared."
+msgstr "Для сравнения найдём кратчайший путь от метро до каждого дома по отдельности. Тогда каждый идёт по самому короткому пути, но очищать приходится больше улиц."
+
+msgid "Weights of your own"
+msgstr "Свои веса"
+
+msgid "The weight can be any edge column with non-negative values. Suppose that a metre of a driveway (`service`) takes three times as long to clear as a metre of a footpath. The tree then runs along the driveways only where the way around would take longer."
+msgstr "Весом может быть любой столбец рёбер с неотрицательными значениями. Пусть метр проезда (`service`) очищают втрое дольше, чем метр пешеходной дорожки. Тогда дерево идёт по проездам только там, где обход занял бы больше времени."
+
+msgid "Your own area"
+msgstr "Своя территория"
+
+msgid "If some places cannot reach one another, the result is a set of separate trees, and `tree.components` shows which places belong together."
+msgstr "Если некоторые места не могут добраться друг до друга, результат состоит из отдельных деревьев, и `tree.components` показывает, какие места связаны между собой."
+
+msgid "Replace `load_example(\"walk\")` with `iduedu.get_walk_graph(territory=...)` and list the nodes of your places in the groups. For a sparse matrix that is not an `UrbanGraph`, use `steiner_tree_csr`. The method and the bound on its error are described in [Group Steiner tree](../analysis/steiner.rst)."
+msgstr "Замените `load_example(\"walk\")` на `iduedu.get_walk_graph(territory=...)` и перечислите в группах узлы своих мест. Для разреженной матрицы, которая не является `UrbanGraph`, используйте `steiner_tree_csr`. Метод и граница его ошибки описаны на странице [Дерево Штейнера для групп узлов](../analysis/steiner.rst)."
+

@@ -20,3 +20,6 @@ msgstr "iduedu.gtfs.GTFSValidationError"
 msgid "Raised when a GTFS feed cannot be converted into an UrbanGraph."
 msgstr "Возникает, когда фид GTFS нельзя преобразовать в UrbanGraph."
 
+msgid "Examples"
+msgstr "Примеры"
+

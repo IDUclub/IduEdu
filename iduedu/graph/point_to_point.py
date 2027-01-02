@@ -115,6 +115,26 @@ def shortest_path(
         ``(cost, path)``: the cost in the units of ``weight`` and the node ids from
         source_node to target_node, or ``(inf, [])`` when the end is not reached
         within cutoff.
+
+    Examples:
+        >>> import iduedu
+        >>> import geopandas as gpd
+        >>> graph = iduedu.load_example("graph")
+        >>> stations = gpd.GeoSeries(gpd.points_from_xy([30.2345, 30.2783], [59.9486, 59.9427]), crs=4326)
+        >>> start, end = graph.nearest_nodes(stations.to_frame("geometry"))
+        >>> minutes, path = iduedu.shortest_path(graph, start, end)
+        >>> round(minutes, 1)
+        15.2
+        >>> graph.path_to_edges(path).groupby("type")["time_min"].sum().round(1)
+        type
+        alighting          0.0
+        boarding           3.3
+        subway             3.1
+        subway_entrance    4.6
+        subway_exit        3.9
+        subway_station     0.0
+        walk               0.4
+        Name: time_min, dtype: float64
     """
     if method != "auto":
         _check_pair_method(method)
@@ -193,6 +213,15 @@ def k_shortest_paths(
         source_node to target_node), cheapest first. It has fewer than k rows when
         there are fewer loopless paths within cutoff, and none when the end is
         not reached.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+        >>> start, end = walk.nearest_nodes(homes)
+        >>> routes = iduedu.k_shortest_paths(walk, start, end, k=3, weight="length_meter")
+        >>> routes["dist"].round(1).tolist()
+        [1053.2, 1053.7, 1067.9]
     """
     if isinstance(k, bool) or not isinstance(k, (int, np.integer)):
         raise TypeError(f"k must be int, got {type(k).__name__}")
@@ -284,6 +313,15 @@ def alternative_paths(
         and ``path`` (node ids from source_node to target_node). It has fewer
         than k rows when no more routes meet the limits, and none when the end
         is not reached.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+        >>> start, end = walk.nearest_nodes(homes)
+        >>> routes = iduedu.alternative_paths(walk, start, end, k=3, weight="length_meter")
+        >>> routes["dist"].round(0).astype(int).tolist()
+        [1053, 1236, 1368]
     """
     if isinstance(k, bool) or not isinstance(k, (int, np.integer)):
         raise TypeError(f"k must be int, got {type(k).__name__}")

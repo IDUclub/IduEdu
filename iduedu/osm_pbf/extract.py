@@ -130,6 +130,14 @@ def split_by_polygons(
         FileNotFoundError: When ``region_pbf`` does not exist.
         ValueError: When ``region_pbf`` is not an OSM ``.pbf`` file, or for an invalid name.
         FileExistsError: When an output exists and ``overwrite`` is False.
+
+    Examples:
+        >>> import iduedu
+        >>> osm = iduedu.load_example("osm")
+        >>> district = iduedu.load_example("boundary").geometry.iloc[0]
+        >>> extracts = iduedu.split_by_polygons(osm, {"vasilyevsky": district}, "extracts")
+        >>> extracts["vasilyevsky"].name
+        'vasilyevsky.osm.pbf'
     """
     region_pbf = Path(region_pbf)
     file = open_pbf(region_pbf)

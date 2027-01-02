@@ -90,3 +90,6 @@ msgstr "Исключения"
 msgid "If ``modes`` is empty or names an unknown mode."
 msgstr "Если ``modes`` пуст или содержит неизвестный режим."
 
+msgid "Examples"
+msgstr "Примеры"
+

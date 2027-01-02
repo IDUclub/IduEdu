@@ -287,7 +287,7 @@ Limitations
   area, without its streets, are cut out of a regional extract with ``split_by_polygons(..., way_keys=())`` or
   ``download_osm_pbf(..., way_keys=())``.
 
-Example notebook
-----------------
+Example notebooks
+-----------------
 
-:doc:`../examples/transport_registry`
+:doc:`../examples/transit_routes`, :doc:`../examples/transport_registry`

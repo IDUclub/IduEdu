@@ -113,3 +113,9 @@ msgstr "Mehlhorn, K. (1988). A faster approximation algorithm for the Steiner pr
 msgid "Kou, L., Markowsky, G., and Berman, L. (1981). A fast algorithm for Steiner trees. *Acta Informatica*, 15(2), 141–145. https://doi.org/10.1007/BF00288961"
 msgstr "Kou, L., Markowsky, G., and Berman, L. (1981). A fast algorithm for Steiner trees. *Acta Informatica*, 15(2), 141–145. https://doi.org/10.1007/BF00288961"
 
+msgid "Example notebook"
+msgstr "Пример в блокноте"
+
+msgid ":doc:`../examples/steiner_tree`"
+msgstr ":doc:`../examples/steiner_tree`"
+

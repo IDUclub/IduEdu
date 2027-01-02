@@ -72,6 +72,17 @@ def find_network_gaps(
 
     See also:
         :func:`close_network_gaps` adds the found lines to the graph.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> buildings = iduedu.load_example("buildings")
+        >>> gaps = iduedu.find_network_gaps(walk, max_gap=10, barriers=buildings)
+        >>> gaps.nlargest(3, "network_meter")[["node", "gap_meter", "network_meter"]].round(1)
+              node  gap_meter  network_meter
+        617  22023        9.9         2624.3
+        17   21293        1.7         2400.6
+        322  19442        7.0         1377.5
     """
     crs = projected_crs(graph, "find_network_gaps", required=True)
     for name, value, least in (("max_gap", max_gap, 0), ("min_ratio", min_ratio, 1), ("min_saving", min_saving, 0)):
@@ -144,6 +155,14 @@ def close_network_gaps(
     Raises:
         TypeError: If ``gaps`` is not a GeoDataFrame.
         ValueError: If ``speed_kmh`` is not positive, or a gap does not fit the graph (changed after the search).
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> gaps = iduedu.find_network_gaps(walk, max_gap=10)
+        >>> joined = iduedu.close_network_gaps(walk, gaps)
+        >>> [int((iduedu.streets_per_node(graph) == 1).sum()) for graph in (walk, joined)]  # dead ends before and after
+        [4878, 4096]
     """
     if not isinstance(gaps, gpd.GeoDataFrame):
         raise TypeError(f"gaps must be GeoDataFrame, got {type(gaps).__name__}")

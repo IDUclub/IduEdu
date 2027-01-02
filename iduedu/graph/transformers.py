@@ -53,6 +53,13 @@ def keep_largest_connected_component(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> main = iduedu.keep_largest_connected_component(drive)
+        >>> print(len(drive.nodes_gdf), "nodes before,", len(main.nodes_gdf), "after")
+        955 nodes before, 895 after
     """
 
     if not isinstance(graph, UrbanGraph):
@@ -104,6 +111,13 @@ def to_directed(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> directed = iduedu.to_directed(walk)
+        >>> directed.is_directed
+        True
     """
 
     if not isinstance(graph, UrbanGraph):
@@ -145,6 +159,13 @@ def to_undirected(graph: UrbanGraph) -> UrbanGraph:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+    Examples:
+        >>> import iduedu
+        >>> graph = iduedu.load_example("graph")
+        >>> undirected = iduedu.to_undirected(graph)
+        >>> undirected.is_directed
+        False
     """
 
     if not isinstance(graph, UrbanGraph):
@@ -187,6 +208,13 @@ def simplify_multiedges(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> simplified = iduedu.simplify_multiedges(walk, weight="time_min", rule="min")
+        >>> len(walk.edges_gdf) - len(simplified.edges_gdf)
+        181
     """
 
     if not isinstance(graph, UrbanGraph):
@@ -284,6 +312,13 @@ def consolidate_intersections(
     Raises:
         TypeError: If ``graph`` is not an ``UrbanGraph``.
         ValueError: If ``tolerance`` is negative, the CRS is geographic or an edge is not a LineString.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> merged = iduedu.consolidate_intersections(walk, tolerance=15)
+        >>> [int((iduedu.streets_per_node(graph) >= 3).sum()) for graph in (walk, merged)]  # junctions before and after
+        [14244, 7751]
     """
     projected_crs(graph, "consolidate_intersections")
     if not np.isfinite(tolerance) or tolerance < 0:

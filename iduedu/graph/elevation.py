@@ -238,6 +238,19 @@ def add_elevation(  # pylint: disable=too-many-locals
     Raises:
         ImportError: If ``elevation`` is a raster path and rasterio is not installed.
         ValueError: If the graph CRS is missing or geographic, or the source does not cover the graph.
+
+    Examples:
+        >>> import iduedu
+        >>> import geopandas as gpd
+        >>> walk = iduedu.load_example("walk")
+        >>> left, bottom, right, top = walk.nodes_gdf.total_bounds
+        >>> corners = gpd.points_from_xy([left, right, right, left], [bottom, bottom, top, top])
+        >>> heights = gpd.GeoDataFrame({"elevation": [2, 2, 40, 40]}, geometry=corners, crs=walk.crs)
+        >>> hilly = iduedu.add_elevation(walk, heights)
+        >>> hilly.edges_gdf["ascent"].describe()[["mean", "max"]].round(2)
+        mean    0.07
+        max     3.32
+        Name: ascent, dtype: float64
     """
     crs = projected_crs(urban_graph, "add_elevation", required=True)
     if not np.isfinite(sample_distance) or sample_distance <= 0:
@@ -344,6 +357,15 @@ def apply_grade_speed(
     Raises:
         KeyError: If the edges have no ``ascent`` and ``descent``.
         ValueError: If the model is unknown or returns speeds that are not positive.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> hilly = iduedu.add_elevation(walk, lambda x, y: 0.1 * (y - y.min()))  # a slope of 10 % to the north
+        >>> slower = iduedu.apply_grade_speed(hilly, "tobler")
+        >>> south, north = walk.nodes_gdf.geometry.y.idxmin(), walk.nodes_gdf.geometry.y.idxmax()
+        >>> [round(graph.shortest_path(south, north)[0]) for graph in (walk, slower)]  # minutes, flat and hilly
+        [70, 79]
     """
     if not isinstance(urban_graph, UrbanGraph):
         raise TypeError(f"graph must be UrbanGraph, got {type(urban_graph).__name__}")

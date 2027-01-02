@@ -56,6 +56,15 @@ def find_courtyards(
 
     Returns:
         Boolean Series indexed like ``edges_gdf``.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> buildings = iduedu.load_example("buildings")
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252)
+        >>> courtyards = iduedu.find_courtyards(walk, buildings, streets=drive)
+        >>> round(float(walk.edges_gdf.loc[courtyards, "length_meter"].sum()) / 1000, 1)  # km in courtyards
+        42.1
     """
     if street_distance <= 0 or building_distance <= 0:
         raise ValueError("street_distance and building_distance must be positive")
@@ -116,6 +125,16 @@ def add_felt_cost(
 
     Returns:
         A new graph with the column.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> felt = iduedu.add_felt_cost(walk, {"steps": 2, "service": 1.2})
+        >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+        >>> start, end = walk.nearest_nodes(homes)
+        >>> _, path = iduedu.shortest_path(felt, start, end, weight="felt_cost")
+        >>> round(float(felt.path_to_edges(path)["length_meter"].sum()))  # real metres of the walk
+        1053
     """
     factors = dict(factors or {})
     for name, value in {**factors, "courtyard_factor": courtyard_factor}.items():

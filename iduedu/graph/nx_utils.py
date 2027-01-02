@@ -16,6 +16,14 @@ def keep_largest_nx_component(graph: nx.Graph, copy: bool = True) -> nx.Graph:
 
     For directed graphs, weak connectivity is used. For undirected graphs,
     ordinary connectivity is used.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> local = walk.clip(walk.nodes_gdf.geometry.head(1).buffer(500))
+        >>> main = iduedu.keep_largest_nx_component(local.to_nx_graph())
+        >>> main.number_of_nodes()
+        100
     """
 
     if graph.number_of_nodes() == 0:
@@ -76,6 +84,13 @@ def graph2gdf(
 ) -> gpd.GeoDataFrame | None:
     """
     Convert a NetworkX graph to GeoDataFrames for nodes and/or edges.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> nodes = iduedu.graph2gdf(walk.to_nx_graph(), edges=False)
+        >>> len(nodes)
+        21995
     """
 
     try:
@@ -114,6 +129,14 @@ def nx_graph2gml(graph: nx.Graph, gml_path: str) -> nx.Graph:
 
     Returns:
         (nx.Graph): The sanitized copy of the graph that was written to disk.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> local = walk.clip(iduedu.load_example("buildings").head(1).to_crs(walk.crs).buffer(400))
+        >>> network = iduedu.write_gml(local.to_nx_graph(), "walk.gml")
+        >>> network.number_of_edges()
+        186
     """
     graph = graph.copy()
 
@@ -147,6 +170,14 @@ def gml2nx_graph(gml_path: str, **nx_kwargs) -> nx.Graph:
 
     Returns:
         (nx.Graph): The graph with edge `geometry` parsed to shapely objects where possible.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> local = walk.clip(iduedu.load_example("buildings").head(1).to_crs(walk.crs).buffer(400))
+        >>> saved = iduedu.write_gml(local.to_nx_graph(), "walk.gml")
+        >>> iduedu.read_gml("walk.gml").number_of_edges()
+        186
     """
     graph = nx.read_gml(gml_path, **nx_kwargs)
 
@@ -192,6 +223,12 @@ def reproject_nx_graph(graph: nx.Graph, target_crs) -> nx.Graph:
         - Only nodes with both `x` and `y` are updated.
         - Edges without shapely geometry are left unchanged.
         - If an edge `geometry` is stored as a WKT string, it is not reprojected; parse it first.
+
+    Examples:
+        >>> import iduedu
+        >>> network = iduedu.load_example("walk").to_nx_graph()
+        >>> iduedu.reproject_graph(network, "EPSG:4326").graph["crs"].to_epsg()
+        4326
     """
     try:
         current_crs = graph.graph["crs"]
@@ -271,6 +308,14 @@ def gdf2graph(
     Notes:
         - Attribute projection aggregates multi-matches via a uniqueness reducer (`unique_list`).
         - `speed` is internally converted to metres/minute.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> paths = walk.edges_gdf[["geometry"]].head(2)
+        >>> network = iduedu.gdf2graph(paths, project_gdf_attr=False, speed=5)
+        >>> network.number_of_edges()
+        2
     """
 
     def unique_list(agg_vals):
@@ -365,6 +410,15 @@ def clip_nx_graph(graph: nx.Graph, polygon: Polygon) -> nx.Graph:
 
     Notes:
         Edges are preserved only if both endpoints remain in the subgraph.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> area = walk.nodes_gdf.geometry.head(1).buffer(500)
+        >>> network = walk.to_nx_graph()
+        >>> local = iduedu.clip_nx_graph(network, area)
+        >>> local.number_of_nodes()
+        100
     """
     # Imported here: graph_inputs pulls in UrbanGraph, which this optional module does not otherwise need.
     from iduedu.graph.graph_inputs import area_in_crs  # pylint: disable=import-outside-toplevel

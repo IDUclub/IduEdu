@@ -53,6 +53,13 @@ def unique_segments(urban_graph: UrbanGraph, *, precision: float = 0.01) -> gpd.
 
     Raises:
         ValueError: If ``precision`` is not positive or the graph CRS is geographic.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> segments = iduedu.unique_segments(walk)
+        >>> round(float(segments.geometry.length.sum()) / 1000, 1)
+        725.9
     """
     if not np.isfinite(precision) or precision <= 0:
         raise ValueError("precision must be a positive number")

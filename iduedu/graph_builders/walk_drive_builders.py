@@ -83,6 +83,14 @@ def join_walk_drive_graph(
     Raises:
         ValueError: If the CRSs differ, ``walk_g`` is directed, ``drive_g`` has no ``oneway`` direction column, or
             a time is negative or not finite.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252)
+        >>> graph = iduedu.join_walk_drive_graph(walk, drive, parking_time_min=3)
+        >>> graph.edges_gdf.loc[graph.edges_gdf["type"] == "parking", "time_min"].unique().tolist()
+        [3.0]
     """
     if walk_g.crs != drive_g.crs:
         raise ValueError(f"CRS mismatch: walk_g.crs={walk_g.crs}, drive_g.crs={drive_g.crs}")
@@ -179,6 +187,12 @@ def get_walk_drive_graph(
 
     Returns:
         UrbanGraph: Directed multigraph of type ``"walk_drive"``, see :func:`join_walk_drive_graph`.
+
+    Examples:
+        >>> import iduedu
+        >>> graph = iduedu.get_walk_drive_graph(osm_id=1114252, parking_time_min=3)
+        >>> sorted(graph.edges_gdf["type"].unique().tolist())
+        ['car_access', 'drive', 'parking', 'walk']
     """
     street = get_street_graph(
         osm_id=osm_id,

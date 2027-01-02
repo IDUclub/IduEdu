@@ -109,3 +109,6 @@ msgstr "Исключения"
 msgid "If a measure is unknown, or ``cutoffs``, ``beta`` or ``node_weights`` are invalid."
 msgstr "Если показатель неизвестен либо ``cutoffs``, ``beta`` или ``node_weights`` недопустимы."
 
+msgid "Examples"
+msgstr "Примеры"
+

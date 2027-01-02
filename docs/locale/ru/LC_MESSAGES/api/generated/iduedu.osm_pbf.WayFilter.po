@@ -20,6 +20,9 @@ msgstr "iduedu.osm\\_pbf.WayFilter"
 msgid "A parsed Overpass tag filter; calling it with a tag mapping tells whether the tags match."
 msgstr "Разобранный фильтр тегов Overpass; вызов со словарём тегов говорит, подходят ли теги."
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Parameters"
 msgstr "Параметры"
 

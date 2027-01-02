@@ -80,3 +80,6 @@ msgstr "Если задан ``edge_types``, а у рёбер нет столбц
 msgid ":func:`close_network_gaps` adds the found lines to the graph."
 msgstr ":func:`close_network_gaps` добавляет найденные линии в граф."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -311,7 +311,7 @@ References
 - Mekuria, M. C., Furth, P. G. and Nixon, H. (2012). *Low-stress bicycling and network connectivity*. Report
   11-19, Mineta Transportation Institute, San José.
 
-Example notebook
-----------------
+Example notebooks
+-----------------
 
-:doc:`../examples/get_any_graph`
+:doc:`../examples/get_any_graph`, :doc:`../examples/street_networks`

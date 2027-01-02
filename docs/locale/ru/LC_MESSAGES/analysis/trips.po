@@ -107,8 +107,8 @@ msgstr "Число людей, а для :func:`assign_traffic` — автомо
 msgid "The trips of a row leave evenly during ``interval_min`` minutes. The default is ``period_min``, the length of the periods of the result (60 minutes); a table by half-hours takes ``interval_min=30``. Other columns, such as the purpose of the trip, stay in the result. Walks, car trips, and public transport trips go into separate tables, because each of them uses its own graph."
 msgstr "Поездки одной строки отправляются равномерно в течение ``interval_min`` минут. По умолчанию это ``period_min``, длина периодов результата (60 минут); для таблицы по получасам задайте ``interval_min=30``. Остальные столбцы, например цель поездки, сохраняются в результате. Пешие, автомобильные поездки и поездки на общественном транспорте передаются отдельными таблицами, потому что для каждого способа нужен свой граф."
 
-msgid "A square matrix of daily trips and the share of every hour become such a table in three lines:"
-msgstr "Квадратная матрица поездок за сутки и доли часов превращаются в такую таблицу тремя строками:"
+msgid "A square matrix of daily trips and the share of every hour become such a table as follows:"
+msgstr "Квадратная матрица поездок за день и доли каждого часа превращаются в такую таблицу так:"
 
 msgid "IduEdu does not estimate the trips. They come from a survey, from mobile phone data, or from a model based on residents, jobs, and shops. `docs/city_day.py <https://github.com/IDUclub/IduEdu/blob/main/docs/city_day.py>`__ makes up such a day from the buildings of Saint Petersburg with a gravity model; the maps and the table of routes on this page show its result."
 msgstr "IduEdu не оценивает сами поездки. Их берут из опроса, из данных мобильных операторов или из модели по жителям, рабочим местам и магазинам. `docs/city_day.py <https://github.com/IDUclub/IduEdu/blob/main/docs/city_day.py>`__ составляет условный день по зданиям Санкт-Петербурга с помощью гравитационной модели; карты и таблица маршрутов на этой странице показывают его результат."
@@ -613,4 +613,10 @@ msgstr "Mitradjieva, M. and Lindberg, P. O. (2013). The stiff is moving: conjuga
 
 msgid "Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*. Prentice-Hall."
 msgstr "Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*. Prentice-Hall."
+
+msgid "Example notebook"
+msgstr "Пример в блокноте"
+
+msgid ":doc:`../examples/trips_by_hour`"
+msgstr ":doc:`../examples/trips_by_hour`"
 

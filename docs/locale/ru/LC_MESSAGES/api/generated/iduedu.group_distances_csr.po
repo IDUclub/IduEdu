@@ -53,3 +53,6 @@ msgstr "Возвращает"
 msgid "DataFrame of reachable ordered pairs of distinct groups, in input group order, with columns ``group_a``, ``group_b``, and ``cost``, plus ``path`` when requested."
 msgstr "Таблица достижимых упорядоченных пар различных групп в порядке задания групп. Столбцы — ``group_a``, ``group_b`` и ``cost``. По запросу добавляется столбец ``path``."
 
+msgid "Examples"
+msgstr "Примеры"
+

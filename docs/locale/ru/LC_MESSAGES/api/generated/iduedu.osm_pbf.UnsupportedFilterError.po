@@ -20,3 +20,6 @@ msgstr "iduedu.osm\\_pbf.UnsupportedFilterError"
 msgid "Raised for Overpass filter syntax the ``.pbf`` reader cannot evaluate."
 msgstr "Возникает для синтаксиса фильтров Overpass, который читатель ``.pbf`` не может вычислить."
 
+msgid "Examples"
+msgstr "Примеры"
+

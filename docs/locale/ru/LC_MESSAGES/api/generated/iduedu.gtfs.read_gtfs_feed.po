@@ -32,3 +32,6 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.gtfs.reader
 msgid "Parameters"
 msgstr "Параметры"
 
+msgid "Examples"
+msgstr "Примеры"
+

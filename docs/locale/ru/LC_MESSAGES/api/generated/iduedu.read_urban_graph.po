@@ -53,3 +53,6 @@ msgstr "Если поддержка parquet не установлена."
 msgid "https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html"
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -84,3 +84,6 @@ msgstr "Результат"
 msgid "DataFrame indexed like ``edges_gdf`` with one column ``betweenness_<cutoff>`` per threshold."
 msgstr "DataFrame с тем же индексом, что у ``edges_gdf``, и одним столбцом ``betweenness_<cutoff>`` на каждый порог."
 
+msgid "Examples"
+msgstr "Примеры"
+

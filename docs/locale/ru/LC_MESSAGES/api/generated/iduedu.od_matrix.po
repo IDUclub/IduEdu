@@ -110,3 +110,6 @@ msgstr "Результат"
 msgid "A sparse DataFrame, ShortestPathResult or distance array. Array axes follow input order and preserve duplicate inputs. Pairwise dense output has one dimension with one value per input pair. With ``output=\"both\"``, the paths remain a pandas table with the same labels and positions. Searches use the smaller unique input side when possible, stop once requested targets settle, and restore original directed route order."
 msgstr "Разреженный DataFrame, ShortestPathResult или массив расстояний. Оси массива следуют порядку входных данных и сохраняют повторы. Попарный плотный результат одномерен и содержит одно значение на входную пару. При ``output=\"both\"`` пути по-прежнему хранятся в таблице pandas с теми же метками и позициями. По возможности поиск ведётся с той стороны, где меньше уникальных узлов. Он останавливается, когда достигнуты запрошенные цели, и восстанавливает исходное направление маршрутов."
 
+msgid "Examples"
+msgstr "Примеры"
+

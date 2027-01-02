@@ -53,3 +53,6 @@ msgstr "Исключения"
 msgid "If the street graph has no columns for ``mode``."
 msgstr "Если в уличном графе нет столбцов для ``mode``."
 
+msgid "Examples"
+msgstr "Примеры"
+

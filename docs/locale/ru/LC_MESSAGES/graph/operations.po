@@ -469,10 +469,9 @@ msgstr "Уровни в :func:`resolve_graph_edits` верны настольк�
 msgid "The links returned by :func:`find_network_gaps` need checking. Without ``barriers``, proposed links can cross walls. A large ``max_gap`` can link opposite sides of a street where a driveway ends at the kerb. Streets cut at the border of the territory are dead ends as well."
 msgstr "Соединения, которые возвращает :func:`find_network_gaps`, нужно проверить. Без ``barriers`` предложенные соединения могут проходить сквозь стены. При большом значении ``max_gap`` могут соединиться противоположные стороны улицы там, где подъезд заканчивается у бордюра. Улицы, обрезанные по границе территории, также образуют тупики."
 
-msgid "Example notebook"
-msgstr "Пример в блокноте"
+msgid "Example notebooks"
+msgstr "Примеры в блокнотах"
 
-# :doc:`../examples/connectivity`,
-msgid ":doc:`../examples/new_footbridge`, :doc:`../examples/graph_operations`, :doc:`../examples/connectivity`, :doc:`../examples/objects_and_nearest_nodes`"
-msgstr ":doc:`../examples/new_footbridge`, :doc:`../examples/graph_operations`, :doc:`../examples/connectivity`, :doc:`../examples/objects_and_nearest_nodes`"
+msgid ":doc:`../examples/new_footbridge`, :doc:`../examples/network_cleanup`, :doc:`../examples/graph_operations`, :doc:`../examples/connectivity`, :doc:`../examples/objects_and_nearest_nodes`"
+msgstr ":doc:`../examples/new_footbridge`, :doc:`../examples/network_cleanup`, :doc:`../examples/graph_operations`, :doc:`../examples/connectivity`, :doc:`../examples/objects_and_nearest_nodes`"
 

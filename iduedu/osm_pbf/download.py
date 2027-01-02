@@ -69,6 +69,12 @@ def geofabrik_regions(*, refresh: bool = False, out_dir: str | os.PathLike | Non
     Returns:
         GeoDataFrame indexed by region id (e.g. ``"northwestern-fed-district"``) with columns ``name``,
         ``parent`` and ``pbf_url`` and the region outline as geometry.
+
+    Examples:
+        >>> import iduedu
+        >>> regions = iduedu.geofabrik_regions()  # doctest: +SKIP
+        >>> regions.loc["northwestern-fed-district", "pbf_url"].endswith(".osm.pbf")  # doctest: +SKIP
+        True
     """
     path = _cache_root(out_dir) / "index-v1.json"
     fresh = path.exists() and time.time() - path.stat().st_mtime < INDEX_MAX_AGE_DAYS * 86400
@@ -103,6 +109,12 @@ def find_geofabrik_region(
 
     Raises:
         ValueError: If no extract covers the territory.
+
+    Examples:
+        >>> import iduedu
+        >>> district = iduedu.load_example("boundary")
+        >>> iduedu.find_geofabrik_region(district)  # doctest: +SKIP
+        'northwestern-fed-district'
     """
     polygon = get_4326_boundary(territory=territory)
     regions = geofabrik_regions(out_dir=out_dir)
@@ -198,6 +210,11 @@ def download_geofabrik_region(region: str, *, out_dir: str | os.PathLike | None 
 
     Returns:
         Path of the ``<region>-latest.osm.pbf`` file.
+
+    Examples:
+        >>> import iduedu
+        >>> osm = iduedu.download_geofabrik_region("northwestern-fed-district")  # doctest: +SKIP
+        >>> iduedu.config.set_osm_source("pbf", path=osm)  # doctest: +SKIP
     """
     regions = geofabrik_regions(out_dir=out_dir)
     if region not in regions.index:
@@ -258,6 +275,12 @@ def download_osm_pbf(
 
     Raises:
         ValueError: If neither ``osm_id`` nor ``territory`` is given, or no extract covers the territory.
+
+    Examples:
+        >>> import iduedu
+        >>> osm = iduedu.download_osm_pbf(osm_id=1114252, region="northwestern-fed-district")  # doctest: +SKIP
+        >>> with iduedu.use_pbf(osm):  # doctest: +SKIP
+        ...     walk = iduedu.get_walk_graph(osm_id=1114252)
     """
     if osm_id is None and territory is None:
         raise ValueError("Either osm_id or territory must be specified")

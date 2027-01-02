@@ -65,3 +65,6 @@ msgstr "Если ``graph`` не ``UrbanGraph``."
 msgid "If ``tolerance`` is negative, the CRS is geographic or an edge is not a LineString."
 msgstr "Если ``tolerance`` отрицательно, система координат географическая или ребро не LineString."
 
+msgid "Examples"
+msgstr "Примеры"
+

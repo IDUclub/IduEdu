@@ -80,3 +80,6 @@ msgstr "Результат"
 msgid "A sparse Series, a one-dimensional distance array, or a ShortestPathResult. Missing costs and paths are inf and None, respectively."
 msgstr "Разреженная Series, одномерный массив расстояний или ShortestPathResult. Отсутствующие стоимости и пути обозначаются соответственно inf и None."
 
+msgid "Examples"
+msgstr "Примеры"
+

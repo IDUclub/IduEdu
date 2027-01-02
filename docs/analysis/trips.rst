@@ -76,13 +76,14 @@ periods of the result (60 minutes); a table by half-hours takes ``interval_min=3
 of the trip, stay in the result. Walks, car trips, and public transport trips go into separate tables, because each of
 them uses its own graph.
 
-A square matrix of daily trips and the share of every hour become such a table in three lines:
+A square matrix of daily trips and the share of every hour become such a table as follows:
 
 .. code-block:: python
 
    nodes = iduedu.nearest_nodes(walk, zones)               # zones: a GeoDataFrame of points
-   daily = matrix.rename(index=nodes, columns=nodes)       # matrix: zones by zones, trips per day
-   pairs = daily.rename_axis(index="origin", columns="destination").stack().rename("trips").reset_index()
+   pairs = matrix.rename_axis(index="origin", columns="destination")    # zones by zones, trips per day
+   pairs = pairs.stack().rename("trips").reset_index()
+   pairs["origin"], pairs["destination"] = pairs["origin"].map(nodes), pairs["destination"].map(nodes)
 
    hours = pd.DataFrame({"departure": ["07:00", "08:00", "09:00"], "share": [0.2, 0.5, 0.3]})
    trips = pairs.merge(hours, how="cross")
@@ -430,3 +431,8 @@ References
   applications to traffic assignment. *Transportation Science*, 47(2), 280–293.
 - Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*.
   Prentice-Hall.
+
+Example notebook
+----------------
+
+:doc:`../examples/trips_by_hour`

@@ -44,3 +44,6 @@ msgstr "Если таблица — не GeoDataFrame."
 msgid "If a table has no CRS, a duplicated index, geometries other than non-empty LineStrings,     reserved edge columns, an unknown ``direction``, or invalid points in ``nodes``."
 msgstr "Если у таблицы нет CRS, индекс повторяется, геометрии — не непустые LineString, есть зарезервированные столбцы рёбер, неизвестное значение ``direction`` или неверные точки в ``nodes``."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -173,6 +173,15 @@ def generate_timetable(
 
     Raises:
         ValueError: If a time or a headway is invalid, or ``end_time`` is before ``start_time``.
+
+    Examples:
+        >>> import iduedu
+        >>> trams = iduedu.get_public_transport_graph(osm_id=1114252, transport_types="tram")
+        >>> scheduled = iduedu.generate_timetable(
+        ...     trams, start_time="07:00", end_time="09:00", headway_min=10, seed=1
+        ... )
+        >>> scheduled.routes["headway_min"].dropna().unique().tolist()
+        [10.0]
     """
     start = parse_clock(start_time, name="start_time")
     end = parse_clock(end_time, name="end_time")

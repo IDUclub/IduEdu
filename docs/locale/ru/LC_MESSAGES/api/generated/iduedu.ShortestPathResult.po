@@ -45,6 +45,9 @@ msgstr "Кратчайшие стоимости в единицах выбран
 msgid "A pandas Series of winning graph node ids for a nearest-source search, in distance order for every format. Unreachable targets have a None owner. Other searches set this to None."
 msgstr "При поиске ближайшего источника содержит pandas Series с идентификаторами узлов-победителей в порядке расстояний для всех форматов. Для недостижимых целей указан None. Для других видов поиска атрибут имеет значение None."
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Methods"
 msgstr "Методы"
 

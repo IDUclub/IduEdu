@@ -75,3 +75,6 @@ msgstr "Результат"
 msgid "DataFrame indexed by ``rank`` (0 is the shortest route, then by cost) with columns ``dist`` (real cost in the units of ``weight``), ``overlap`` (the largest share of it on the streets of another route of the table) and ``path`` (node ids from source_node to target_node). It has fewer than k rows when no more routes meet the limits, and none when the end is not reached."
 msgstr "DataFrame с индексом ``rank`` (0 — кратчайший маршрут, дальше по стоимости) и столбцами ``dist`` (настоящая стоимость в единицах ``weight``), ``overlap`` (наибольшая её доля на улицах другого маршрута таблицы) и ``path`` (идентификаторы узлов от source_node до target_node). Строк меньше k, если больше нет маршрутов в заданных пределах, и нет совсем, если конечный узел недостижим."
 
+msgid "Examples"
+msgstr "Примеры"
+

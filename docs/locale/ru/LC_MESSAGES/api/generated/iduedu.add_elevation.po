@@ -80,3 +80,6 @@ msgstr "Если ``elevation`` — путь к растру, а rasterio не у
 msgid "If the graph CRS is missing or geographic, or the source does not cover the graph."
 msgstr "Если у графа нет системы координат или она географическая либо источник не покрывает граф."
 
+msgid "Examples"
+msgstr "Примеры"
+

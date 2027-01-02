@@ -29,3 +29,6 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:obj\\:\\`None\\``"
 msgid "Parameters"
 msgstr "Параметры"
 
+msgid "Examples"
+msgstr "Примеры"
+

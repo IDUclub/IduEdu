@@ -47,3 +47,6 @@ msgstr "Возвращает"
 msgid "The links, distinct weighted arcs, total cost, and component ids."
 msgstr "Соединения групп, взвешенные рёбра без повторов, суммарная стоимость и номера компонент."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -112,3 +112,8 @@ References
 - Ortúzar, J. de D. and Willumsen, L. G. (2011). *Modelling Transport*, 4th edition. Wiley.
 - Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*.
   Prentice-Hall.
+
+Example notebook
+----------------
+
+:doc:`../examples/pedestrian_flows`

@@ -85,3 +85,8 @@ Limitations
   by :func:`download_osm_pbf` or :func:`split_by_polygons` keep only street ways and transport routes; reading
   features from them logs a warning.
 - A multipolygon whose rings do not close gives no geometry and is left out.
+
+Example notebook
+----------------
+
+:doc:`../examples/osm_features`

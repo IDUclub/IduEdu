@@ -171,6 +171,12 @@ def get_street_graph(  # pylint: disable=too-many-locals
 
     Raises:
         ValueError: If ``modes`` is empty or names an unknown mode.
+
+    Examples:
+        >>> import iduedu
+        >>> streets = iduedu.get_street_graph(osm_id=1114252, modes=("walk", "bike"))
+        >>> streets.edges_gdf[["walk", "bike_forward"]].sum().tolist()
+        [30796, 16470]
     """
     modes = tuple(dict.fromkeys(modes))
     if not modes or set(modes) - set(STREET_MODES):
@@ -259,6 +265,13 @@ def mode_graph(
 
     Raises:
         ValueError: If the street graph has no columns for ``mode``.
+
+    Examples:
+        >>> import iduedu
+        >>> streets = iduedu.get_street_graph(osm_id=1114252, modes=("walk", "bike"))
+        >>> bike = iduedu.mode_graph(streets, "bike")
+        >>> len(bike.edges_gdf)
+        11057
     """
     if mode not in MODE_FLAGS:
         raise ValueError(f"mode must be one of {tuple(MODE_FLAGS)}, got {mode!r}")

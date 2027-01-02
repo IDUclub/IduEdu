@@ -519,10 +519,11 @@ def use_pbf(
 
     Shortcut for :meth:`config.use_pbf <Config.use_pbf>` on the global ``config``; the arguments are the same.
 
-    Example:
-        >>> with use_pbf(osm_id=1114252, region="northwestern-fed-district"):
-        ...     graph = get_intermodal_graph(osm_id=1114252)
-        >>> with use_pbf("berlin.osm.pbf"):
-        ...     walk = get_walk_graph(territory=polygon)
+    Examples:
+        >>> import iduedu
+        >>> with iduedu.use_pbf(iduedu.load_example("osm")):  # your own file: use_pbf("berlin.osm.pbf")
+        ...     walk = iduedu.get_walk_graph(osm_id=1114252)
+        >>> len(walk.edges_gdf)
+        28855
     """
     return config.use_pbf(path, osm_id=osm_id, territory=territory, region=region, **download_kwargs)

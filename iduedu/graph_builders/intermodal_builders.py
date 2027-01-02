@@ -98,6 +98,14 @@ def join_pt_walk_graph(
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html
         https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> trams = iduedu.get_public_transport_graph(osm_id=1114252, transport_types="tram")
+        >>> graph = iduedu.join_pt_walk_graph(trams, walk, max_dist=30, keep_largest_subgraph=False)
+        >>> len(graph.routes)
+        7
     """
 
     if public_transport_g.crs != walk_g.crs:
@@ -298,6 +306,12 @@ def get_intermodal_graph(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html
+
+    Examples:
+        >>> import iduedu
+        >>> graph = iduedu.get_intermodal_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> sorted(graph.routes["mode"].unique().tolist())
+        ['bus', 'subway', 'tram', 'trolleybus']
     """
     boundary = get_4326_boundary(osm_id=osm_id, territory=territory)
 

@@ -74,3 +74,6 @@ msgstr "Если ``region_pbf`` не является файлом OSM ``.pbf`` 
 msgid "When an output exists and ``overwrite`` is False."
 msgstr "Если выходной файл существует, а ``overwrite`` равен False."
 
+msgid "Examples"
+msgstr "Примеры"
+

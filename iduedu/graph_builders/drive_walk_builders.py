@@ -292,6 +292,11 @@ def get_drive_graph(
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html
 
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252)
+        >>> drive.crs.to_epsg(), len(drive.edges_gdf)
+        (32636, 1376)
     """
     polygon4326 = get_4326_boundary(osm_id=osm_id, territory=territory)
 
@@ -442,6 +447,12 @@ def get_walk_graph(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.get_walk_graph(osm_id=1114252)
+        >>> len(walk.nodes_gdf)
+        21995
     """
     polygon4326 = get_4326_boundary(osm_id=osm_id, territory=territory)
 

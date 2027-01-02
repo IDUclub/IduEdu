@@ -88,3 +88,6 @@ msgstr "Исключения"
 msgid "If a time or a headway is invalid, or ``end_time`` is before ``start_time``."
 msgstr "Если время или интервал движения заданы неверно либо ``end_time`` раньше ``start_time``."
 
+msgid "Examples"
+msgstr "Примеры"
+

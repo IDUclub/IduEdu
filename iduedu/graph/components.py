@@ -41,6 +41,14 @@ def connected_components(graph: UrbanGraph) -> list[set[Any]]:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> local = walk.clip(iduedu.load_example("buildings").head(1).to_crs(walk.crs).buffer(400))
+        >>> parts = iduedu.connected_components(local)
+        >>> [len(part) for part in parts][:4]
+        [159, 3, 3, 1]
     """
 
     _validate_graph(graph)
@@ -61,6 +69,12 @@ def weakly_connected_components(graph: UrbanGraph) -> list[set[Any]]:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> [len(part) for part in iduedu.weakly_connected_components(drive)]
+        [955]
     """
 
     _validate_graph(graph)
@@ -78,6 +92,13 @@ def strongly_connected_components(graph: UrbanGraph) -> list[set[Any]]:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> parts = iduedu.strongly_connected_components(drive)
+        >>> [len(part) for part in parts][:4]  # one-way streets at the border cut off single nodes
+        [895, 1, 1, 1]
     """
 
     _validate_graph(graph)
@@ -125,6 +146,13 @@ def number_connected_components(graph: UrbanGraph) -> int:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> local = walk.clip(iduedu.load_example("buildings").head(1).to_crs(walk.crs).buffer(400))
+        >>> iduedu.number_connected_components(local)
+        7
     """
     return len(connected_components(graph))
 
@@ -134,6 +162,12 @@ def number_weakly_connected_components(graph: UrbanGraph) -> int:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> iduedu.number_weakly_connected_components(drive)
+        1
     """
     return len(weakly_connected_components(graph))
 
@@ -143,6 +177,12 @@ def number_strongly_connected_components(graph: UrbanGraph) -> int:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> iduedu.number_strongly_connected_components(drive)
+        61
     """
     return len(strongly_connected_components(graph))
 
@@ -152,6 +192,14 @@ def largest_connected_component(graph: UrbanGraph) -> set[Any]:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> local = walk.clip(iduedu.load_example("buildings").head(1).to_crs(walk.crs).buffer(400))
+        >>> main = iduedu.largest_connected_component(local)
+        >>> print(len(main), "of", len(local.nodes_gdf), "nodes")
+        159 of 169 nodes
     """
     components = connected_components(graph)
     return components[0] if components else set()
@@ -162,6 +210,13 @@ def largest_weakly_connected_component(graph: UrbanGraph) -> set[Any]:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> main = iduedu.largest_weakly_connected_component(drive)
+        >>> print(len(main), "of", len(drive.nodes_gdf), "nodes")
+        955 of 955 nodes
     """
     components = weakly_connected_components(graph)
     return components[0] if components else set()
@@ -172,6 +227,13 @@ def largest_strongly_connected_component(graph: UrbanGraph) -> set[Any]:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> main = iduedu.largest_strongly_connected_component(drive)
+        >>> print(len(main), "of", len(drive.nodes_gdf), "nodes")
+        895 of 955 nodes
     """
     components = strongly_connected_components(graph)
     return components[0] if components else set()
@@ -194,6 +256,12 @@ def largest_component(graph: UrbanGraph, mode: ComponentMode = "auto") -> set[An
 
     See also:
         https://iduclub.github.io/IduEdu/examples/connectivity.html
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.get_drive_graph(osm_id=1114252, keep_largest_subgraph=False)
+        >>> [len(iduedu.largest_component(drive, mode=mode)) for mode in ("weak", "strong")]
+        [955, 895]
     """
     _validate_graph(graph)
     if mode == "auto":

@@ -57,3 +57,6 @@ msgstr "Результат"
 msgid "``{\"platforms_fused\": n, \"trips_dropped\": m}``."
 msgstr "``{\"platforms_fused\": n, \"trips_dropped\": m}``."
 
+msgid "Examples"
+msgstr "Примеры"
+
