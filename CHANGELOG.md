@@ -2,6 +2,35 @@
 
 <!-- version list -->
 
+## v3.12.0 (2027-01-02)
+
+### Features
+
+- Turn costs in graph methods, examples for every function, independent object projection
+  ([#58](https://github.com/IDUclub/IduEdu/pull/58),
+  [`ffb6f50`](https://github.com/IDUclub/IduEdu/commit/ffb6f5099aefc0dcc8a51873ba110ddbb9e63378))
+
+Runnable examples for every public function, a fix of object projection, and turn costs in the
+  methods of `UrbanGraph`.
+
+**Fix: an added object no longer moves its neighbours.** When objects are projected onto a graph,
+  those on one street edge shared a node if they were within a 10 m step of each other, so the route
+  of a building could change after another building was added (61.0 m alone, 73.4 m with a neighbour
+  in the reported case). Objects now share a node only when their projections coincide to 1 mm.
+  Distances and times from objects change slightly. For the 168,886 buildings of Saint Petersburg,
+  the graph gets 1.8% more nodes, and the projection takes as long as before.
+
+**Turn costs in graph methods.** `UrbanGraph.shortest_path`, `alternative_paths`, and `od_matrix`
+  accept `turn_cost` and `turn_angle`. `UrbanGraph.edge_betweenness` also accepts `route_spread` and
+  `route_samples`. Until now only the functions of the same names had them. A test compares the
+  options of every method with its function.
+
+**Examples.** Every public function and every method of the main classes has an example in its
+  description, and a test runs them all. Seven new notebooks cover trips by hour, pedestrian flows,
+  Steiner trees, transit routes, OSM features, street networks, and network clean-up. The Russian
+  translation is complete.
+
+
 ## v3.11.0 (2026-12-28)
 
 ### Features
