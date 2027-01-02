@@ -275,6 +275,11 @@ same run keep their mocked Overpass), `bounds`, `intermodal_graph` (session-scop
 
 Object factories for unit tests: `tests/factories.py`.
 
+Every public function and every public method of the main classes has a section `Examples:` in its docstring.
+`tests/test_docstring_examples_unit.py` fails when one is missing, runs them all and compares the printed output. The
+examples start with `iduedu.load_example(...)`; the test reads OSM from the repository file and puts `gtfs.zip` and
+`tram.zip` into the working folder. Mark lines that download from the internet with `# doctest: +SKIP`.
+
 ### Documentation in two languages
 
 English is the source; Russian lives in gettext catalogues `docs/locale/ru/LC_MESSAGES/<page>.po` (pages, notebook

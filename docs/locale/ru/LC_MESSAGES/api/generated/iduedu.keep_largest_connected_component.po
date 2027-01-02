@@ -26,6 +26,9 @@ msgstr "При ``mode=\"auto\"`` для ориентированных граф�
 msgid "https://iduclub.github.io/IduEdu/examples/connectivity.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/connectivity.html"
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Return type"
 msgstr "Тип результата"
 

@@ -26,6 +26,9 @@ msgstr "Узлы общественного транспорта, похожие
 msgid "https://iduclub.github.io/IduEdu/examples/get_any_graph.html https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/get_any_graph.html https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Return type"
 msgstr "Тип результата"
 

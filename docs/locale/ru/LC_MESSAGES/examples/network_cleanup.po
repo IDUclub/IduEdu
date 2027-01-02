@@ -1,0 +1,64 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-29 16:37+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Clean up a street network"
+msgstr "Очистка сети улиц"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/network_cleanup.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/network_cleanup.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "Find the places where footpaths stop just short of a street, join them, merge the nodes of one junction, and see how the statistics of the network change."
+msgstr "Найдём места, где пешеходные дорожки немного не доходят до улицы, соединим их, объединим узлы одного перекрёстка и посмотрим, как изменятся показатели сети."
+
+msgid "Paths that stop short"
+msgstr "Дорожки, которые не доходят до улицы"
+
+msgid "A path in OpenStreetMap can end a few metres before the next street, and a route then makes a long detour. `find_network_gaps` looks for dead ends with a street nearby that is far away along the network. Buildings are passed as barriers, so a gap through a wall is not reported."
+msgstr "Дорожка в OpenStreetMap может закончиться за несколько метров до следующей улицы, и тогда маршрут делает большой крюк. `find_network_gaps` ищет тупики, рядом с которыми есть улица, далёкая по сети. Здания переданы как препятствия, поэтому разрыв, который проходит сквозь стену, не попадает в результат."
+
+msgid "Fences and level differences are not always mapped, so look at the gaps before closing them. The map shows one of them."
+msgstr "Заборы и перепады высоты есть на карте не всегда, поэтому посмотрите на разрывы, прежде чем закрывать их. На карте показан один из них."
+
+msgid "`close_network_gaps` adds the rows you pass as edges that can be walked both ways. Drop the rows that should stay open."
+msgstr "`close_network_gaps` добавляет переданные строки как рёбра, по которым можно идти в обе стороны. Удалите строки разрывов, которые должны остаться."
+
+msgid "One node per junction"
+msgstr "Один узел на перекрёсток"
+
+msgid "Where pavements and crossings are drawn separately, one junction consists of many nodes, and counts of junctions become too high. `consolidate_intersections` merges the connected nodes that lie within `tolerance` of each other."
+msgstr "Там, где тротуары и переходы нарисованы отдельно, один перекрёсток состоит из многих узлов, и число перекрёстков получается завышенным. `consolidate_intersections` объединяет связанные узлы, которые лежат не дальше `tolerance` друг от друга."
+
+msgid "Merged junctions suit statistics and centralities. For routes, keep the detailed graph, because turns inside a junction disappear."
+msgstr "Объединённые перекрёстки подходят для показателей сети и центральностей. Для маршрутов оставьте подробный граф, потому что повороты внутри перекрёстка пропадают."
+
+msgid "Nodes that are not junctions"
+msgstr "Узлы, которые не являются перекрёстками"
+
+msgid "After edits, some nodes join only two edges. `simplify_graph` merges the edges through such nodes. By default all their columns must be equal; `keys` lists the ones that matter to you."
+msgstr "После правок некоторые узлы соединяют только два ребра. `simplify_graph` объединяет рёбра, которые сходятся в таких узлах. По умолчанию у них должны совпадать все столбцы; в `keys` перечисляют те, которые важны вам."
+
+msgid "Statistics before and after"
+msgstr "Показатели до и после"
+
+msgid "Your own area"
+msgstr "Своя территория"
+
+msgid "Replace `load_example(\"walk\")` with `iduedu.get_walk_graph(territory=...)`. All the operations and their limits are described in [Graph operations](../graph/operations.rst), and the measures in [Network statistics](../analysis/statistics.rst). To add a street or a bridge of your own, see [A new footbridge](new_footbridge.ipynb)."
+msgstr "Замените `load_example(\"walk\")` на `iduedu.get_walk_graph(territory=...)`. Все операции и их ограничения описаны на странице [Операции с графами](../graph/operations.rst), а показатели — на странице [Статистика сети](../analysis/statistics.rst). Как добавить свою улицу или мост, показано в блокноте [Новый пешеходный мост](new_footbridge.ipynb)."
+

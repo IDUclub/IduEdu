@@ -104,3 +104,6 @@ msgstr "Если ``category`` или ``values`` нет в ``gdf_objects``."
 msgid "If ``hill_order`` is negative or other arguments are invalid."
 msgstr "Если ``hill_order`` отрицателен или другие аргументы недопустимы."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -54,3 +54,6 @@ msgstr "Результат"
 msgid "Boolean Series indexed like ``edges_gdf``."
 msgstr "Логический Series с индексом ``edges_gdf``."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -546,3 +546,27 @@ def test_relabel_by_coordinates_hashes_nodes_that_share_a_point():
     assert set(first.edges_gdf["u"]) == set(ids[:3])
     with pytest.raises(ValueError, match="on_duplicate"):
         relabel_urban_graph(graph, by="coordinates", on_duplicate="skip")
+
+
+def test_another_object_does_not_move_the_projections():
+    nodes = gpd.GeoDataFrame(geometry=[Point(500_000, 6_000_000), Point(500_100, 6_000_000)], crs=32636)
+    edges = gpd.GeoDataFrame(
+        {"u": [0], "v": [1], "length_meter": [100.0], "time_min": [1.25]},
+        geometry=[LineString(nodes.geometry.tolist())],
+        crs=32636,
+    )
+    graph = UrbanGraph(nodes, edges, is_multigraph=False, is_directed=False)
+
+    def metres_to_the_end(*positions):
+        houses = gpd.GeoDataFrame(geometry=[Point(500_000 + x, 6_000_005) for x in positions], crs=32636)
+        after, house_nodes = graph.project_objects(houses, speed_m_per_min=80)
+        return after, after.shortest_path(house_nodes.iloc[-1], 1, weight="length_meter")[0]
+
+    _, alone = metres_to_the_end(44)
+    _, with_a_neighbour = metres_to_the_end(36, 44)
+    shared, with_the_house_opposite = metres_to_the_end(44, 44)
+
+    assert alone == pytest.approx(61.0)
+    assert with_a_neighbour == pytest.approx(alone)
+    assert with_the_house_opposite == pytest.approx(alone)
+    assert len(shared.nodes_gdf) == 2 + 1 + 2  # equal projections still share one node of the street

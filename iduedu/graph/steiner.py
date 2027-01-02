@@ -27,6 +27,18 @@ class SteinerTree:
         edges: Original edge rows for an urban graph, or a DataFrame of ``u``, ``v``, and ``cost`` for a sparse matrix.
         cost: Total weight of the distinct edges.
         components: Series indexed by group label with consecutive component ids, starting at zero.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(4, "resident_number"))
+        >>> groups = {f"house {number}": [node] for number, node in enumerate(homes)}
+        >>> tree = iduedu.steiner_tree(walk, groups, weight="length_meter")
+        >>> tree.links[["group_a", "group_b", "cost"]].round(0)
+           group_a  group_b    cost
+        0  house 2  house 3   494.0
+        1  house 0  house 2   977.0
+        2  house 0  house 1  1053.0
     """
 
     links: pd.DataFrame
@@ -160,6 +172,16 @@ def steiner_tree(
 
     Returns:
         The links, edge rows, total cost, and component ids.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> houses = iduedu.load_example("buildings").nlargest(4, "resident_number").to_crs(walk.crs)
+        >>> nodes = walk.nodes_gdf
+        >>> groups = {name: nodes.index[nodes.distance(house) < 30] for name, house in zip("ABCD", houses.geometry)}
+        >>> tree = iduedu.steiner_tree(walk, groups, weight="length_meter")
+        >>> print(f"{tree.cost:.0f} m of streets connect the houses")
+        1866 m of streets connect the houses
     """
     if not isinstance(urban_graph, UrbanGraph):
         raise TypeError(f"graph must be UrbanGraph, got {type(urban_graph).__name__}")
@@ -186,6 +208,17 @@ def steiner_tree_csr(
 
     Returns:
         The links, distinct weighted arcs, total cost, and component ids.
+
+    Examples:
+        >>> import iduedu
+        >>> from scipy import sparse
+        >>> weights = [[0, 2, 9, 0], [2, 0, 3, 0], [9, 3, 0, 1], [0, 0, 1, 0]]  # costs between four nodes
+        >>> tree = iduedu.steiner_tree_csr(sparse.csr_matrix(weights), {"a": [0], "b": [2], "c": [3]})
+        >>> tree.edges
+           u  v  cost
+        0  2  3   1.0
+        1  1  2   3.0
+        2  0  1   2.0
     """
     index = _matrix_index(matrix)
     packed = _group_positions(groups, index, positions=True)
@@ -219,6 +252,16 @@ def group_distances_csr(
     Returns:
         DataFrame of reachable ordered pairs of distinct groups, in input group order, with columns
         ``group_a``, ``group_b``, and ``cost``, plus ``path`` when requested.
+
+    Examples:
+        >>> import iduedu
+        >>> from scipy import sparse
+        >>> weights = [[0, 2, 9, 0], [2, 0, 3, 0], [9, 3, 0, 1], [0, 0, 1, 0]]  # costs between four nodes
+        >>> groups = {"a": [0, 1], "b": [3]}
+        >>> iduedu.group_distances_csr(sparse.csr_matrix(weights), groups, paths=True)
+          group_a group_b  cost       path
+        0       a       b   4.0  [1, 2, 3]
+        1       b       a   4.0  [3, 2, 1]
     """
     index = _matrix_index(matrix)
     labels, nodes, offsets = _group_positions(groups, index, positions=True)

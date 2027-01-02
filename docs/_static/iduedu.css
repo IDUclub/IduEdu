@@ -123,6 +123,11 @@ article table.docutils td:first-child {
   white-space: nowrap;
 }
 
+/* Titles of pages may wrap. */
+article table.docutils td:first-child:has(.doc) {
+  white-space: normal;
+}
+
 /* Long function names in the side menu wrap instead of being cut */
 .globaltoc a {
   overflow-wrap: anywhere;

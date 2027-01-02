@@ -1134,6 +1134,12 @@ def get_gtfs_public_transport_graph(
         departures at its first stop, twice its boarding wait). Route nodes and edges carry
         the ``route_key`` of their pattern; a platform lists the keys of the patterns
         calling there.
+
+    Examples:
+        >>> import iduedu
+        >>> bus = iduedu.get_gtfs_public_transport_graph("gtfs.zip", service_date="2026-06-15")
+        >>> bus.routes[["ref", "stops"]].drop_duplicates().values.tolist()
+        [['10', 3]]
     """
 
     if single_departure_wait_min is not None and single_departure_wait_min < 0:

@@ -47,3 +47,6 @@ msgstr "Результат"
 msgid "GeoDataFrame of traversed edges with ``path_order``, ``path_u`` and ``path_v`` columns."
 msgstr "GeoDataFrame пройденных рёбер со столбцами ``path_order``, ``path_u`` и ``path_v``."
 
+msgid "Examples"
+msgstr "Примеры"
+

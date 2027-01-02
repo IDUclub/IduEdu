@@ -54,3 +54,6 @@ msgstr "Если флаги топологии графа и изменений 
 msgid "https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"
 
+msgid "Examples"
+msgstr "Примеры"
+

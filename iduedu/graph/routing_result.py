@@ -332,6 +332,17 @@ class ShortestPathResult:
         nearest_sources: A pandas Series of winning graph node ids for a
             nearest-source search, in distance order for every format.
             Unreachable targets have a None owner. Other searches set this to None.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(3, "resident_number"))
+        >>> start, *others = homes
+        >>> result = iduedu.single_source_dijkstra(walk, start, target_nodes=others, path_storage="lazy")
+        >>> [round(float(minutes), 1) for minutes in result.distances]
+        [12.6, 11.7]
+        >>> len(result.get_path(others[0]))  # nodes on the way to the second house
+        23
     """
 
     def __init__(self, distances, path_store: _PathStore, *, path_storage="eager", nearest_sources=None):
@@ -353,12 +364,28 @@ class ShortestPathResult:
 
     @property
     def paths(self) -> pd.Series | pd.DataFrame:
-        """Materialize and cache the sparse path table, without another search."""
+        """Materialize and cache the sparse path table, without another search.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> result = iduedu.single_source_dijkstra(walk, 0, target_nodes=[1], path_storage="lazy")
+            >>> result.paths.loc[1]
+            [0, 19477, 1]
+        """
         return self._materialize()
 
     @property
     def paths_materialized(self) -> bool:
-        """Whether the complete path table has been created."""
+        """Whether the complete path table has been created.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> result = iduedu.single_source_dijkstra(walk, 0, target_nodes=[1], path_storage="lazy")
+            >>> result.paths_materialized
+            False
+        """
         return self._paths is not None
 
     @staticmethod
@@ -369,7 +396,18 @@ class ShortestPathResult:
         return int(position)
 
     def get_path(self, origin: Any, destination: Any = None) -> list[Any] | None:
-        """Return one route by labels, or None if it is unreachable or beyond cutoff."""
+        """Return one route by labels, or None if it is unreachable or beyond cutoff.
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(3, "resident_number"))
+            >>> start, *others = homes
+            >>> result = iduedu.single_source_dijkstra(walk, start, target_nodes=others, path_storage="lazy")
+            >>> path = result.get_path(others[0])
+            >>> round(float(walk.path_to_edges(path)["length_meter"].sum()))  # metres to the second house
+            1053
+        """
         if self._layout == "series":
             if destination is not None:
                 raise TypeError("Series results use get_path(target)")
@@ -379,7 +417,17 @@ class ShortestPathResult:
         return self.get_path_at(self._position(self._index, origin), self._position(self._columns, destination))
 
     def get_path_at(self, row: int, column: int = 0) -> list[Any] | None:
-        """Return a route by zero-based table positions (also supports duplicate labels)."""
+        """Return a route by zero-based table positions (also supports duplicate labels).
+
+        Examples:
+            >>> import iduedu
+            >>> walk = iduedu.load_example("walk")
+            >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(3, "resident_number"))
+            >>> start, *others = homes
+            >>> result = iduedu.single_source_dijkstra(walk, start, target_nodes=others, path_storage="lazy")
+            >>> result.get_path_at(1) == result.get_path(others[1])  # positions start at zero
+            True
+        """
         if not isinstance(row, (int, np.integer)) or not isinstance(column, (int, np.integer)):
             raise TypeError("row and column must be integers")
         width = len(self._columns) if self._layout == "matrix" else 1

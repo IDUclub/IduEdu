@@ -80,6 +80,13 @@ def write_urban_graph(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> path = iduedu.write_urban_graph(walk, "walk.urbangraph")
+        >>> path.name
+        'walk.urbangraph'
     """
 
     if not isinstance(graph, UrbanGraph):
@@ -159,6 +166,14 @@ def read_urban_graph(path: str | Path, *, validate: bool = True) -> UrbanGraph:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/urban_graph_basics.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> path = walk.write("walk.urbangraph")
+        >>> restored = iduedu.read_urban_graph(path)
+        >>> len(restored.nodes_gdf)
+        21995
     """
 
     archive_path = _normalize_urbangraph_path(path)

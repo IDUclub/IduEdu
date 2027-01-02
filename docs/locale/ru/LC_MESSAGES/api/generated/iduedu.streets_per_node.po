@@ -44,3 +44,6 @@ msgstr "Результат"
 msgid "Series indexed like ``nodes_gdf``, named ``streets``."
 msgstr "Series с тем же индексом, что у ``nodes_gdf``, и именем ``streets``."
 
+msgid "Examples"
+msgstr "Примеры"
+

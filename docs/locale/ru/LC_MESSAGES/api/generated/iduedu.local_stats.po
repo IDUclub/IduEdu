@@ -62,3 +62,6 @@ msgstr "Исключения"
 msgid "If the CRS is geographic, ``radius`` is invalid or a node is absent from the graph."
 msgstr "Если система координат географическая, ``radius`` недопустим или узла нет в графе."
 
+msgid "Examples"
+msgstr "Примеры"
+

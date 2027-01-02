@@ -103,6 +103,13 @@ def simplify_graph(
 
     Raises:
         KeyError: If ``keys`` or ``sum_columns`` name columns the edges do not have.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.get_walk_graph(osm_id=1114252, simplify=False)
+        >>> simple = iduedu.simplify_graph(walk, keys=["highway"])
+        >>> print(len(walk.edges_gdf), "edges before,", len(simple.edges_gdf), "after")
+        45609 edges before, 26965 after
     """
     edges = graph.edges_gdf
     nodes = graph.nodes_gdf

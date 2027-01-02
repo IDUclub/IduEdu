@@ -329,9 +329,9 @@ msgstr "Модели метро нужны нанесённые зоны ост�
 msgid "The graph has one projected CRS, by default the UTM zone of the centre of the territory. Over a country it stretches lengths far from that zone; pass a ``crs`` that fits the whole area or build it in parts. The routes alone of a large area, without its streets, are cut out of a regional extract with ``split_by_polygons(..., way_keys=())`` or ``download_osm_pbf(..., way_keys=())``."
 msgstr "Граф использует одну проекционную систему координат, по умолчанию зону UTM центра территории. На территории размером со страну такая проекция завышает длины вдали от этой зоны. Задайте ``crs``, подходящую для всей территории, или постройте граф по частям. Чтобы вырезать из региональной выгрузки только маршруты большой территории, без её улиц, используйте ``split_by_polygons(..., way_keys=())`` или ``download_osm_pbf(..., way_keys=())``."
 
-msgid "Example notebook"
-msgstr "Пример в блокноте"
+msgid "Example notebooks"
+msgstr "Примеры в блокнотах"
 
-msgid ":doc:`../examples/transport_registry`"
-msgstr ":doc:`../examples/transport_registry`"
+msgid ":doc:`../examples/transit_routes`, :doc:`../examples/transport_registry`"
+msgstr ":doc:`../examples/transit_routes`, :doc:`../examples/transport_registry`"
 

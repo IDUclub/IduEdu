@@ -41,3 +41,6 @@ msgstr "Очищенная копия графа, записанная на ди
 msgid "Return type"
 msgstr "Тип результата"
 
+msgid "Examples"
+msgstr "Примеры"
+

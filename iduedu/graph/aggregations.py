@@ -116,6 +116,20 @@ def nearest_objects(
 
     Raises:
         ValueError: If ``k`` is not a positive integer, or inputs cannot be resolved to graph nodes.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> buildings = iduedu.load_example("buildings")
+        >>> homes = buildings.nlargest(2, "resident_number")
+        >>> offices = buildings[buildings["resident_number"] == 0]
+        >>> iduedu.nearest_objects(walk, gdf_origins=homes, gdf_objects=offices, k=2)["dist"].round(1)
+        origin  rank
+        676     1       0.8
+                2       0.8
+        156     1       0.2
+                2       0.2
+        Name: dist, dtype: float32
     """
     if clock_window(departure_time, arrival_time, None) is not None:
         raise ValueError("nearest_objects does not support time windows")
@@ -289,6 +303,20 @@ def aggregate_objects(  # pylint: disable=too-many-locals
         ValueError: If ``cutoff``, ``decay`` or ``direction`` is invalid, or ``columns`` is passed without
             ``gdf_objects``.
         KeyError: If a column is absent from ``gdf_objects``.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").query("resident_number > 0")
+        >>> places = homes.head(3)
+        >>> people = iduedu.aggregate_objects(
+        ...     walk, [5, 10], gdf_origins=places, gdf_objects=homes, columns=["resident_number"]
+        ... )
+        >>> people[["resident_number_sum_5", "resident_number_sum_10"]].astype(int)
+            resident_number_sum_5  resident_number_sum_10
+        15                   2278                    9814
+        16                   4211                   10275
+        18                   4132                   12469
     """
     window = clock_window(departure_time, arrival_time, stat)
     bands = cost_bands(cutoff, "cutoff")
@@ -397,6 +425,17 @@ def diversity(  # pylint: disable=too-many-locals
     Raises:
         KeyError: If ``category`` or ``values`` is absent from ``gdf_objects``.
         ValueError: If ``hill_order`` is negative or other arguments are invalid.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> buildings = iduedu.load_example("buildings").dropna(subset=["storeys_count"])
+        >>> mix = iduedu.diversity(walk, 5, "storeys_count", gdf_origins=buildings.head(3), gdf_objects=buildings)
+        >>> mix[["richness_5", "hill_5"]].round(1)  # different heights around, and equally common ones
+           richness_5  hill_5
+        2           7     5.7
+        3           7     5.9
+        5           7     5.0
     """
     window = clock_window(departure_time, arrival_time, stat)
     if not isinstance(gdf_objects, pd.DataFrame):

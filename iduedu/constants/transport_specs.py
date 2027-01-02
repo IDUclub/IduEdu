@@ -59,6 +59,14 @@ class TransportSpec:  # pylint: disable=too-many-instance-attributes
 
     See also:
         https://iduclub.github.io/IduEdu/examples/transport_registry.html
+
+    Examples:
+        >>> import iduedu
+        >>> bus = iduedu.TransportSpec(
+        ...     "bus", vmax_tech_kmh=70, accel_dist_m=60, brake_dist_m=40, base_speed_kmh=25
+        ... )
+        >>> round(bus.travel_time_min(500), 2)
+        1.44
     """
 
     name: str
@@ -77,6 +85,13 @@ class TransportSpec:  # pylint: disable=too-many-instance-attributes
         Raises:
             ValueError: If a required field is missing or outside the supported
             range.
+
+        Examples:
+            >>> import iduedu
+            >>> bus = iduedu.DEFAULT_REGISTRY.get("bus")
+            >>> bus.validate()
+            >>> bus.name
+            'bus'
         """
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("TransportSpec.name must be a non-empty string")
@@ -118,7 +133,14 @@ class TransportSpec:  # pylint: disable=too-many-instance-attributes
 
     def free_speed_kmh(self, segment_len_m: float) -> float:
         """Free speed on a segment of this length: ``base_speed_kmh``, or growing with
-        the length towards ``long_speed_kmh`` when that is set."""
+        the length towards ``long_speed_kmh`` when that is set.
+
+        Examples:
+            >>> import iduedu
+            >>> tram = iduedu.DEFAULT_REGISTRY.get("tram")
+            >>> [round(tram.free_speed_kmh(metres), 1) for metres in (500, 1500)]
+            [19.3, 30.3]
+        """
         base = float(self.base_speed_kmh)
         if self.long_speed_kmh is None or segment_len_m <= 0:
             return base
@@ -161,6 +183,12 @@ class TransportSpec:  # pylint: disable=too-many-instance-attributes
         Returns:
             float:
                 Estimated travel time for the segment in minutes.
+
+        Examples:
+            >>> import iduedu
+            >>> bus = iduedu.DEFAULT_REGISTRY.get("bus")
+            >>> round(bus.travel_time_min(500, speed_limit_mpm=400), 2)
+            1.76
         """
         segment_len_m = float(segment_len_m)
         if segment_len_m <= 0:
@@ -206,6 +234,13 @@ class TransportRegistry:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/transport_registry.html
+
+    Examples:
+        >>> import iduedu
+        >>> bus = iduedu.DEFAULT_REGISTRY.get("bus")
+        >>> registry = iduedu.TransportRegistry({"bus": bus})
+        >>> registry.list_modes()
+        ['bus']
     """
 
     def __init__(self, specs: dict[str, TransportSpec] | None = None):
@@ -228,6 +263,12 @@ class TransportRegistry:
 
         Raises:
             KeyError: If the transport type is unknown.
+
+        Examples:
+            >>> import iduedu
+            >>> registry = iduedu.DEFAULT_REGISTRY
+            >>> registry.get("bus").avg_wait_time_min
+            12.24
         """
         key = self._norm_key(name)
         try:
@@ -236,7 +277,14 @@ class TransportRegistry:
             raise KeyError(f"Unknown transport type: {name!r}") from e
 
     def try_get(self, name: str) -> TransportSpec | None:
-        """Return a transport specification, or ``None`` if it is unknown."""
+        """Return a transport specification, or ``None`` if it is unknown.
+
+        Examples:
+            >>> import iduedu
+            >>> registry = iduedu.DEFAULT_REGISTRY
+            >>> print(registry.try_get("ferry"))
+            None
+        """
         return self._specs.get(self._norm_key(name))
 
     def add(self, spec: TransportSpec, *, overwrite: bool = False) -> None:
@@ -249,6 +297,14 @@ class TransportRegistry:
 
         Raises:
             ValueError: If ``spec`` is invalid or already exists.
+
+        Examples:
+            >>> import iduedu
+            >>> bus = iduedu.DEFAULT_REGISTRY.get("bus")
+            >>> registry = iduedu.TransportRegistry()
+            >>> registry.add(bus)
+            >>> registry.list_modes()
+            ['bus']
         """
         spec = replace(spec, name=self._norm_key(spec.name))
         spec.validate()
@@ -269,6 +325,13 @@ class TransportRegistry:
         Raises:
             KeyError: If ``transport_type`` is unknown.
             ValueError: If updated fields are invalid or rename conflicts.
+
+        Examples:
+            >>> import iduedu
+            >>> registry = iduedu.TransportRegistry({"bus": iduedu.DEFAULT_REGISTRY.get("bus")})
+            >>> bus = registry.update("bus", avg_wait_time_min=4.0)
+            >>> bus.avg_wait_time_min
+            4.0
         """
         key = self._norm_key(transport_type)
         cur = self.get(key)
@@ -285,7 +348,15 @@ class TransportRegistry:
         return nxt
 
     def remove(self, name: str) -> None:
-        """Remove a transport specification by name."""
+        """Remove a transport specification by name.
+
+        Examples:
+            >>> import iduedu
+            >>> registry = iduedu.TransportRegistry({"bus": iduedu.DEFAULT_REGISTRY.get("bus")})
+            >>> registry.remove("bus")
+            >>> registry.list_modes()
+            []
+        """
         key = self._norm_key(name)
         del self._specs[key]
 
@@ -298,6 +369,13 @@ class TransportRegistry:
 
         Returns:
             Existing or newly registered transport specification.
+
+        Examples:
+            >>> import iduedu
+            >>> registry = iduedu.TransportRegistry()
+            >>> express = registry.ensure("bus:express")
+            >>> express.name
+            'bus:express'
         """
         key = self._norm_key(name)
         spec = self._specs.get(key)
@@ -316,11 +394,26 @@ class TransportRegistry:
         return self._specs[key]
 
     def list_types(self) -> list[str]:
-        """Return registered mode and service variant keys."""
+        """Return registered mode and service variant keys.
+
+        Examples:
+            >>> import iduedu
+            >>> registry = iduedu.TransportRegistry({"bus": iduedu.DEFAULT_REGISTRY.get("bus")})
+            >>> express = registry.ensure("bus:express")
+            >>> registry.list_types()
+            ['bus', 'bus:express']
+        """
         return list(self._specs.keys())
 
     def list_modes(self) -> list[str]:
-        """Return registered mode names that can be requested as OSM route types."""
+        """Return registered mode names that can be requested as OSM route types.
+
+        Examples:
+            >>> import iduedu
+            >>> registry = iduedu.DEFAULT_REGISTRY_W_TRAIN
+            >>> sorted(registry.list_modes())
+            ['bus', 'monorail', 'subway', 'taxi', 'train', 'tram', 'trolleybus']
+        """
         return [name for name in self._specs if ":" not in name]
 
 

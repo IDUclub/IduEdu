@@ -53,6 +53,13 @@ def nx_graph2urban_graph(
     Raises:
         TypeError: If ``nx_graph`` is not a NetworkX graph.
         ValueError: If required CRS, node or edge data is missing or invalid.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> restored = iduedu.nx_graph2urban_graph(walk.to_nx_graph())
+        >>> len(restored.nodes_gdf)
+        21995
     """
 
     nx = _require_networkx()
@@ -198,6 +205,13 @@ def urban_graph2nx_graph(urban_graph: UrbanGraph) -> Any:
         ValueError: If a graph without parallel edges would become an undirected ``networkx.Graph`` while two of
             its edges join the same nodes (``u`` to ``v`` and ``v`` to ``u``): the undirected graph can store only one
             edge per pair.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> network = iduedu.urban_graph2nx_graph(walk)
+        >>> network.number_of_nodes()
+        21995
     """
 
     nx = _require_networkx()

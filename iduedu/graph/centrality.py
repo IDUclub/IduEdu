@@ -133,6 +133,16 @@ def centrality(  # pylint: disable=too-many-locals
 
     Raises:
         ValueError: If a measure is unknown, or ``cutoffs``, ``beta`` or ``node_weights`` are invalid.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> area = iduedu.load_example("buildings").head(20)
+        >>> scores = iduedu.centrality(walk, ["reach", "harmonic"], cutoffs=400, area=area)
+        >>> scores.max().round(1)
+        reach_400       593.0
+        harmonic_400      4.4
+        dtype: float64
     """
     window = clock_window(departure_time, arrival_time, stat)
     measures = list(dict.fromkeys(measures))
@@ -333,6 +343,14 @@ def edge_betweenness(  # pylint: disable=too-many-locals
 
     Returns:
         DataFrame indexed like ``edges_gdf`` with one column ``betweenness_<cutoff>`` per threshold.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> scores = iduedu.edge_betweenness(walk, cutoffs=500)
+        >>> busiest = scores["betweenness_500"].idxmax()
+        >>> print(walk.edges_gdf.loc[busiest, "highway"], round(float(scores["betweenness_500"].max())))
+        footway 62036
     """
     clock, window = _forward_clock(departure_time, None, max_transfers, min_transfer_min, stat, "betweenness")
     turns = check_turns(turn_cost, turn_angle, clock is not None)

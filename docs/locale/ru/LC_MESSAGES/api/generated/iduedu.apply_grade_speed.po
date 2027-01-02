@@ -56,3 +56,6 @@ msgstr "Если у рёбер нет ``ascent`` и ``descent``."
 msgid "If the model is unknown or returns speeds that are not positive."
 msgstr "Если модель неизвестна или возвращает неположительные скорости."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -62,3 +62,6 @@ msgstr "Результат"
 msgid "DataFrame indexed by ``rank`` (0 is the shortest path) with columns ``dist`` (cost in the units of ``weight``) and ``path`` (node ids from source_node to target_node), cheapest first. It has fewer than k rows when there are fewer loopless paths within cutoff, and none when the end is not reached."
 msgstr "DataFrame с индексом ``rank`` (0 — кратчайший путь) и столбцами ``dist`` (стоимость в единицах ``weight``) и ``path`` (идентификаторы узлов от source_node до target_node), от самого дешёвого пути. Строк меньше k, если путей без циклов в пределах cutoff меньше, и нет совсем, если конечный узел недостижим."
 
+msgid "Examples"
+msgstr "Примеры"
+

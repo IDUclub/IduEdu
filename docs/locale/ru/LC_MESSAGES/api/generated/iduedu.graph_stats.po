@@ -104,3 +104,6 @@ msgstr "Если ``urban_graph`` не ``UrbanGraph`` или у ``area`` / ``zone
 msgid "If the CRS is geographic, or both ``area`` and ``zones`` are passed."
 msgstr "Если система координат географическая либо переданы и ``area``, и ``zones``."
 
+msgid "Examples"
+msgstr "Примеры"
+

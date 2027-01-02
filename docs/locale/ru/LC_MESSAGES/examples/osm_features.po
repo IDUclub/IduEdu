@@ -1,0 +1,58 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-29 16:37+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Schools, parks, and shops from OpenStreetMap"
+msgstr "Школы, парки и магазины из OpenStreetMap"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/osm_features.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/osm_features.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "Download any tagged objects of OpenStreetMap as a GeoDataFrame, draw them, and find how far the nearest school is from every home. This notebook asks the Overpass API, because the small file of the other notebooks holds only streets and transport routes."
+msgstr "Загрузим объекты OpenStreetMap с нужными тегами в GeoDataFrame, нарисуем их и узнаем, как далеко от каждого дома ближайшая школа. Этот блокнот обращается к Overpass API, потому что в небольшом файле остальных блокнотов есть только улицы и маршруты транспорта."
+
+msgid "Choose objects by tags"
+msgstr "Выбор объектов по тегам"
+
+msgid "`tags` is a dictionary: `True` takes any value of a key, and a list takes the values in it. An object is returned when at least one key matches. The [OpenStreetMap wiki](https://wiki.openstreetmap.org/wiki/Map_features) lists the tags."
+msgstr "`tags` — это словарь: `True` означает любое значение ключа, а список — перечисленные в нём значения. Объект попадает в результат, если подходит хотя бы один ключ. Теги перечислены в [вики OpenStreetMap](https://wiki.openstreetmap.org/wiki/Map_features)."
+
+msgid "Every tag key has its own column, so ordinary pandas filters split the table. Points stay points, and closed outlines become polygons."
+msgstr "У каждого ключа свой столбец, поэтому таблицу можно разделить обычными фильтрами pandas. Точки остаются точками, а замкнутые контуры становятся полигонами."
+
+msgid "Filters of the Overpass language"
+msgstr "Фильтры языка Overpass"
+
+msgid "`filters` takes conditions that must all hold. This one returns the supermarkets that have opening hours."
+msgstr "`filters` принимает условия, которые должны выполняться все сразу. Этот фильтр возвращает супермаркеты, у которых указаны часы работы."
+
+msgid "Draw them on the streets"
+msgstr "Объекты на карте улиц"
+
+msgid "Use them with the network"
+msgstr "Объекты вместе с сетью"
+
+msgid "`nearest_objects` finds the nearest school from every residential building along the streets. The buildings of the example data cover the south-east of the island."
+msgstr "`nearest_objects` находит ближайшую по улицам школу для каждого жилого здания. Здания из примера занимают юго-восток острова."
+
+msgid "Your own area"
+msgstr "Своя территория"
+
+msgid "Replace `OSM_ID` with the id of an OSM boundary relation or pass `territory=...`. For many queries of one region, read a local file with `iduedu.use_pbf(...)`; `iduedu.download_geofabrik_region` downloads a regional extract with all objects. The rules for geometries are described in [OSM features](../building/features.rst)."
+msgstr "Замените `OSM_ID` на номер отношения OSM с границей или передайте `territory=...`. Если запросов по одному региону много, читайте локальный файл через `iduedu.use_pbf(...)`; `iduedu.download_geofabrik_region` загружает региональную выгрузку со всеми объектами. Правила построения геометрии описаны на странице [Объекты OSM](../building/features.rst)."
+

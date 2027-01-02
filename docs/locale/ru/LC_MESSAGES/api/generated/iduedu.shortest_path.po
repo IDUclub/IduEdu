@@ -79,3 +79,6 @@ msgstr "Тип результата"
 msgid "``(cost, path)``"
 msgstr "``(cost, path)``"
 
+msgid "Examples"
+msgstr "Примеры"
+

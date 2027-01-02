@@ -76,6 +76,17 @@ class GraphEdits:
         TypeError: If a table is not a GeoDataFrame.
         ValueError: If a table has no CRS, a duplicated index, geometries other than non-empty LineStrings,
             reserved edge columns, an unknown ``direction``, or invalid points in ``nodes``.
+
+    Examples:
+        >>> import iduedu
+        >>> import geopandas as gpd
+        >>> from shapely.geometry import LineString
+        >>> walk = iduedu.load_example("walk")
+        >>> ends = [(345009, 6647144), (344970, 6647131)]  # metres, across the water
+        >>> bridge = gpd.GeoDataFrame({"bridge": ["yes"]}, geometry=[LineString(ends)], crs=walk.crs)
+        >>> edits = iduedu.GraphEdits(add=bridge)
+        >>> round(edits.add.length.sum())
+        41
     """
 
     add: gpd.GeoDataFrame | None = None
@@ -231,6 +242,18 @@ def resolve_graph_edits(
         ValueError: If the graph CRS is missing or geographic, the parameters are out of range, or a new node id
             is already in the graph.
         KeyError: If ``edge_types`` is given and the edges have no ``type`` column.
+
+    Examples:
+        >>> import iduedu
+        >>> import geopandas as gpd
+        >>> from shapely.geometry import LineString
+        >>> walk = iduedu.load_example("walk")
+        >>> ends = [(345009, 6647144), (344970, 6647131)]  # metres, across the water
+        >>> bridge = gpd.GeoDataFrame({"bridge": ["yes"]}, geometry=[LineString(ends)], crs=walk.crs)
+        >>> changes, report = iduedu.resolve_graph_edits(walk, iduedu.GraphEdits(add=bridge), speed_kmh=5)
+        >>> after = iduedu.apply_urban_graph_changes(walk, changes)
+        >>> print(len(after.edges_gdf) - len(walk.edges_gdf), "more edges,", len(report), "places to check")
+        1 more edges, 0 places to check
     """
     crs = projected_crs(graph, "resolve_graph_edits", required=True)
     if tolerance <= 0:

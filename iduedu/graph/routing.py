@@ -688,6 +688,15 @@ def single_source_dijkstra(
     Returns:
         A sparse Series, a one-dimensional distance array, or a ShortestPathResult.
         Missing costs and paths are inf and None, respectively.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").nlargest(1, "resident_number")
+        >>> start = walk.nearest_nodes(homes).iloc[0]
+        >>> minutes = iduedu.single_source_dijkstra(walk, start, output="distances", cutoff=10)
+        >>> print(f"{len(minutes)} nodes within {minutes.max():.0f} minutes of the house")
+        1018 nodes within 10 minutes of the house
     """
     window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage)
@@ -748,6 +757,14 @@ def multi_source_dijkstra(
     ``"frame"`` returns a Series. ``"sparse"`` is available only for matrix results.
     Timetable options, including time windows and ``stat``, follow :func:`single_source_dijkstra`.
     All sources leave at the same departure time.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> stops = walk.nodes_gdf.sample(20, random_state=1).index  # nodes of twenty places
+        >>> minutes = iduedu.multi_source_dijkstra(walk, source_nodes=stops, output="distances", cutoff=5)
+        >>> print(f"{len(minutes) / len(walk.nodes_gdf):.0%} of the nodes are within 5 minutes of the nearest place")
+        27% of the nodes are within 5 minutes of the nearest place
     """
     window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage)
@@ -815,6 +832,15 @@ def dijkstra_parallel(
     allocate one row per source across all nodes. The eager path table also
     spans all nodes, so prefer ``path_storage="lazy"`` for individual route lookups.
     Timetable options, including time windows and ``stat``, follow :func:`single_source_dijkstra`.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> buildings = iduedu.load_example("buildings")
+        >>> homes = walk.nearest_nodes(buildings.nlargest(3, "resident_number"))
+        >>> minutes = iduedu.dijkstra_parallel(walk, source_nodes=homes, output="distances", cutoff=10)
+        >>> (minutes.sparse.to_dense() <= 10).sum(axis=1).tolist()  # nodes within 10 minutes of every house
+        [1018, 211, 1527]
     """
     window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage, max_workers, batch_size)
@@ -1302,6 +1328,18 @@ def od_matrix(
         remain a pandas table with the same labels and positions.
         Searches use the smaller unique input side when possible, stop once
         requested targets settle, and restore original directed route order.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> buildings = iduedu.load_example("buildings")
+        >>> homes = buildings.nlargest(2, "resident_number")
+        >>> offices = buildings[buildings["resident_number"] == 0].head(3)
+        >>> minutes = iduedu.od_matrix(walk, gdf_origins=homes, gdf_destinations=offices)
+        >>> minutes.sparse.to_dense().astype(float).round(1)  # rows are homes, columns are offices
+               0     1     14
+        676  17.2  20.3  31.5
+        156  21.8  26.8  38.0
     """
     window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage, max_workers, batch_size)
@@ -1373,6 +1411,17 @@ def iter_od_matrix(
     are ShortestPathResult objects with distances in that format and pandas paths.
     Pairwise mode supports ``"frame"`` and ``"dense"``.
     Time windows and ``stat`` follow :func:`single_source_dijkstra` and apply to every block.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = walk.nearest_nodes(iduedu.load_example("buildings").nlargest(100, "resident_number"))
+        >>> blocks = iduedu.iter_od_matrix(walk, origin_nodes=homes, destination_nodes=homes, batch_size=40)
+        >>> for block in blocks:
+        ...     print(f"{len(block)} origins, mean time {block.sparse.to_dense().to_numpy().mean():.1f} min")
+        40 origins, mean time 14.2 min
+        40 origins, mean time 13.5 min
+        20 origins, mean time 13.2 min
     """
     window = clock_window(departure_time, arrival_time, stat, output=output)
     _validate_options(output, path_storage, max_workers, batch_size)
@@ -1463,6 +1512,15 @@ def single_source_dijkstra_path(
 
     With reverse on a directed graph the route runs from target_node to source_node
     along the edge directions. The search is bidirectional (see :func:`shortest_path`).
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+        >>> start, end = walk.nearest_nodes(homes)
+        >>> path = iduedu.single_source_dijkstra_path(walk, start, end)
+        >>> print(f"{len(path)} nodes from {path[0]} to {path[-1]}")
+        23 nodes from 325 to 25
     """
     if reverse and urban_graph.is_directed:
         source_node, target_node = target_node, source_node
@@ -1492,6 +1550,18 @@ def multi_source_dijkstra_nearest_source(
     ``distance_format="dense"`` for an array of nearest-source costs.
     Time windows and ``stat`` follow :func:`single_source_dijkstra`. In a window, ``source_node`` is
     the most frequent nearest source across reachable samples, with ties broken in graph node order.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> stops = walk.nodes_gdf.sample(3, random_state=1).index  # nodes of three places
+        >>> nearest = iduedu.multi_source_dijkstra_nearest_source(walk, source_nodes=stops, cutoff=15)
+        >>> nearest["source_node"].value_counts()  # how many nodes are nearest to every place
+        source_node
+        14673    3179
+        2264     2950
+        570      2435
+        Name: count, dtype: int64
     """
     window = clock_window(departure_time, arrival_time, stat)
     sources = _sources(urban_graph, source_nodes, gdf_sources, graph_node_column)

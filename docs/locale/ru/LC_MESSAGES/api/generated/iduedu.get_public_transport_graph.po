@@ -80,3 +80,6 @@ msgstr "Ориентированный ``UrbanGraph`` общественного
 msgid "https://iduclub.github.io/IduEdu/examples/get_any_graph.html https://iduclub.github.io/IduEdu/examples/transport_registry.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/get_any_graph.html https://iduclub.github.io/IduEdu/examples/transport_registry.html"
 
+msgid "Examples"
+msgstr "Примеры"
+

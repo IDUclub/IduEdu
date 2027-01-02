@@ -35,3 +35,6 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`str\\``"
 msgid "Parameters"
 msgstr "Параметры"
 
+msgid "Examples"
+msgstr "Примеры"
+

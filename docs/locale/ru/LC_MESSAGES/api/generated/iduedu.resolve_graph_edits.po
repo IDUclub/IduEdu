@@ -87,3 +87,6 @@ msgstr "Если у графа нет CRS или она географическ
 msgid "If ``edge_types`` is given and the edges have no ``type`` column."
 msgstr "Если задан ``edge_types``, а у рёбер нет столбца ``type``."
 
+msgid "Examples"
+msgstr "Примеры"
+

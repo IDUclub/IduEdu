@@ -50,3 +50,6 @@ msgstr "Если ``mode`` не поддерживается."
 msgid "https://iduclub.github.io/IduEdu/examples/connectivity.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/connectivity.html"
 
+msgid "Examples"
+msgstr "Примеры"
+

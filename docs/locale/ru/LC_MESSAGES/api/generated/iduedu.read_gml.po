@@ -41,3 +41,6 @@ msgstr "Граф, в котором `geometry` рёбер по возможно�
 msgid "Return type"
 msgstr "Тип результата"
 
+msgid "Examples"
+msgstr "Примеры"
+

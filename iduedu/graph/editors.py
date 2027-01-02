@@ -47,6 +47,14 @@ class UrbanGraphChanges:
     Raises:
         TypeError: If change tables use unsupported types.
         ValueError: If change keys or geometries are invalid.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> closed = walk.edges_gdf[["u", "v", "k"]].head(1)
+        >>> changes = iduedu.UrbanGraphChanges(edges_to_delete=closed, is_multigraph=True)
+        >>> len(changes.edges_to_delete)
+        1
     """
 
     edges_gdf: gpd.GeoDataFrame | None = None
@@ -159,6 +167,14 @@ def coordinate_node_ids(points: gpd.GeoSeries | gpd.GeoDataFrame) -> np.ndarray:
 
     Raises:
         ValueError: If the points have no CRS.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> points = walk.nodes_gdf.geometry.head(3)
+        >>> ids = iduedu.coordinate_node_ids(points)
+        >>> int(ids[0])
+        5397169557601724231
     """
     if isinstance(points, gpd.GeoDataFrame):
         points = points.geometry
@@ -219,6 +235,14 @@ def relabel_urban_graph(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> local = walk.clip(walk.nodes_gdf.geometry.head(1).buffer(500))
+        >>> relabelled = iduedu.relabel_urban_graph(local, by="range")
+        >>> relabelled.nodes_gdf.index[:3].tolist()
+        [0, 1, 2]
     """
     nodes = graph.nodes_gdf
     edges = graph.edges_gdf
@@ -300,6 +324,14 @@ def subgraph_by_nodes(graph: UrbanGraph, nodes) -> UrbanGraph:
 
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> nodes = walk.edges_gdf[["u", "v"]].head(3).to_numpy().ravel()
+        >>> local = iduedu.subgraph_by_nodes(walk, nodes)
+        >>> len(local.nodes_gdf), len(local.edges_gdf)
+        (5, 3)
     """
     if not isinstance(graph, UrbanGraph):
         raise TypeError(f"graph must be UrbanGraph, got {type(graph).__name__}")
@@ -338,6 +370,14 @@ def clip_urban_graph(graph: UrbanGraph, polygon: BaseGeometry | gpd.GeoSeries | 
 
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> area = walk.nodes_gdf.geometry.head(1).buffer(500)
+        >>> local = iduedu.clip_urban_graph(walk, area)
+        >>> len(local.edges_gdf)
+        116
     """
     # Imported here: graph_inputs imports this module's package at import time.
     from iduedu.graph.graph_inputs import area_in_crs  # pylint: disable=import-outside-toplevel
@@ -386,6 +426,15 @@ def join_urban_graphs(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/graph_operations.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> areas = walk.nodes_gdf.sample(2, random_state=1).geometry.buffer(200)
+        >>> first, second = (walk.clip(areas.iloc[[i]]) for i in range(2))
+        >>> joined = iduedu.join_urban_graphs(first, second)
+        >>> len(joined.nodes_gdf)
+        397
     """
     if not isinstance(left, UrbanGraph):
         raise TypeError(f"left must be UrbanGraph, got {type(left).__name__}")
@@ -728,6 +777,16 @@ def project_objects2urban_graph(
 
     See also:
         https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> offices = iduedu.load_example("buildings").head(3)
+        >>> changes, nodes = iduedu.project_objects2urban_graph(walk, offices, speed_m_per_min=80)
+        >>> after = iduedu.apply_urban_graph_changes(walk, changes)
+        >>> minutes = after.od_matrix(origin_nodes=nodes, destination_nodes=nodes)
+        >>> minutes.sparse.to_dense().astype(float).round(1).to_numpy().tolist()  # from door to door
+        [[0.0, 28.3, 8.9], [28.3, 0.0, 20.4], [8.9, 20.4, 0.0]]
     """
     return _project_objects(
         graph.nodes_gdf,
@@ -815,8 +874,9 @@ def _project_objects(
 
     interior = projection_join.loc[~projection_join["object_index"].isin(endpoint_rows["object_index"])].copy()
     interior["project_point"] = interior["edge_geometry"].interpolate(interior["project_dist"])
-    interior["groupby_point"] = interior["project_point"].set_precision(10)
-    interior["projection_group"] = interior.groupby(["groupby_point", "edge_index"], sort=False).ngroup()
+    # Objects share a node only when their projections coincide: otherwise one object would move the others.
+    interior["rounded_dist"] = interior["project_dist"].round(3)
+    interior["projection_group"] = interior.groupby(["rounded_dist", "edge_index"], sort=False).ngroup()
     projections = interior.drop_duplicates("projection_group").copy()
     next_id = (
         int(gdf_nodes.index.max())
@@ -915,6 +975,15 @@ def apply_urban_graph_changes(graph: UrbanGraph, changes: UrbanGraphChanges) -> 
 
     See also:
         https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> offices = iduedu.load_example("buildings").head(3)
+        >>> changes, nodes = iduedu.project_objects2urban_graph(walk, offices, speed_m_per_min=80)
+        >>> after = iduedu.apply_urban_graph_changes(walk, changes)
+        >>> print(len(after.nodes_gdf) - len(walk.nodes_gdf), "more nodes")
+        4 more nodes
     """
     if graph.is_multigraph != changes.is_multigraph:
         raise ValueError("graph.is_multigraph and changes.is_multigraph mismatch")

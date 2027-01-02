@@ -191,6 +191,12 @@ def get_bike_graph(  # pylint: disable=too-many-locals
 
     Raises:
         ValueError: If ``max_lts`` is not between 1 and 4, or the network type is unknown.
+
+    Examples:
+        >>> import iduedu
+        >>> bike = iduedu.get_bike_graph(osm_id=1114252, max_lts=2)
+        >>> int(bike.edges_gdf["lts"].max())
+        2
     """
     if max_lts is not None and max_lts not in (1, 2, 3, 4):
         raise ValueError("max_lts must be 1, 2, 3, 4 or None")

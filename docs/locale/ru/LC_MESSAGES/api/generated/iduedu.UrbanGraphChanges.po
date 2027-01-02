@@ -56,3 +56,6 @@ msgstr "Если таблицы изменений имеют неподдерж
 msgid "If change keys or geometries are invalid."
 msgstr "Если ключи или геометрии изменений некорректны."
 
+msgid "Examples"
+msgstr "Примеры"
+

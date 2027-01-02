@@ -372,9 +372,9 @@ msgstr "Литература"
 msgid "Mekuria, M. C., Furth, P. G. and Nixon, H. (2012). *Low-stress bicycling and network connectivity*. Report 11-19, Mineta Transportation Institute, San José."
 msgstr "Mekuria, M. C., Furth, P. G. and Nixon, H. (2012). *Low-stress bicycling and network connectivity*. Report 11-19, Mineta Transportation Institute, San José."
 
-msgid "Example notebook"
-msgstr "Пример в блокноте"
+msgid "Example notebooks"
+msgstr "Примеры в блокнотах"
 
-msgid ":doc:`../examples/get_any_graph`"
-msgstr ":doc:`../examples/get_any_graph`"
+msgid ":doc:`../examples/get_any_graph`, :doc:`../examples/street_networks`"
+msgstr ":doc:`../examples/get_any_graph`, :doc:`../examples/street_networks`"
 

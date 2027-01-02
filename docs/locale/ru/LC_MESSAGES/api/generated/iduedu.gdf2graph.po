@@ -77,3 +77,6 @@ msgstr "При переносе атрибутов несколько совпа
 msgid "`speed` is internally converted to metres/minute."
 msgstr "Внутри функции `speed` переводится в метры в минуту."
 
+msgid "Examples"
+msgstr "Примеры"
+

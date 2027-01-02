@@ -303,8 +303,8 @@ Limitations
   large ``max_gap`` can link opposite sides of a street where a driveway ends at the kerb. Streets cut at the border of
   the territory are dead ends as well.
 
-Example notebook
-----------------
+Example notebooks
+-----------------
 
-:doc:`../examples/new_footbridge`, :doc:`../examples/graph_operations`, :doc:`../examples/connectivity`,
-:doc:`../examples/objects_and_nearest_nodes`
+:doc:`../examples/new_footbridge`, :doc:`../examples/network_cleanup`, :doc:`../examples/graph_operations`,
+:doc:`../examples/connectivity`, :doc:`../examples/objects_and_nearest_nodes`

@@ -1,6 +1,7 @@
 """Turn costs and trips spread over near-shortest routes."""
 
 import heapq
+import inspect
 from functools import lru_cache
 from math import atan2, degrees
 
@@ -263,3 +264,35 @@ def test_wrong_options_are_refused():
         iduedu.edge_betweenness(graph, route_spread=-1)
     with pytest.raises(ValueError, match="route_samples"):
         iduedu.edge_betweenness(graph, route_spread=1, route_samples=0)
+
+
+def test_graph_methods_take_the_options_of_the_functions():
+    graph = grid(5, seed=3)
+    turns = {"weight": "length_meter", "turn_cost": 200.0, "turn_angle": 30.0}
+    nodes = {"origin_nodes": [0, 7], "destination_nodes": [18, 24]}
+    spread = {"route_spread": 10.0, "route_samples": 3}
+
+    cost, path = graph.shortest_path(0, 24, **turns)
+    assert (cost, path) == iduedu.shortest_path(graph, 0, 24, **turns)
+    assert cost > graph.shortest_path(0, 24, weight="length_meter")[0]
+    pd.testing.assert_frame_equal(
+        graph.alternative_paths(0, 24, **turns), iduedu.alternative_paths(graph, 0, 24, **turns)
+    )
+    pd.testing.assert_frame_equal(graph.od_matrix(**nodes, **turns), iduedu.od_matrix(graph, **nodes, **turns))
+    pd.testing.assert_frame_equal(
+        graph.edge_betweenness(**turns, **spread), iduedu.edge_betweenness(graph, **turns, **spread)
+    )
+
+
+def test_no_graph_method_lacks_an_option_of_its_function():
+    missing = {}
+    for name, method in inspect.getmembers(UrbanGraph, callable):
+        function = getattr(iduedu, name, None)
+        if name.startswith("_") or not inspect.isfunction(function):
+            continue
+        options = list(inspect.signature(function).parameters.values())[1:]  # the first one is the graph
+        own = inspect.signature(method).parameters
+        lacking = [o.name for o in options if o.name not in own or own[o.name].default != o.default]
+        if lacking:
+            missing[name] = lacking
+    assert not missing

@@ -14,6 +14,16 @@ A group Steiner tree connects groups of network nodes at low total cost. For exa
 entrances to a park. Any entrance can connect the park to the network, and travel between its entrances is free
 in the model. The result is a forest if some groups cannot reach one another.
 
+.. code-block:: python
+
+   # houses: a GeoDataFrame of buildings in the CRS of the graph
+   nodes = walk.nodes_gdf
+   groups = {name: nodes.index[nodes.distance(house) < 30] for name, house in houses.geometry.items()}
+
+   tree = iduedu.steiner_tree(walk, groups, weight="length_meter")
+   tree.cost          # metres of streets that connect the houses
+   tree.edges         # these streets, for a map
+
 Inputs
 ------
 
@@ -85,3 +95,8 @@ References
   *Information Processing Letters*, 27(3), 125–128. https://doi.org/10.1016/0020-0190(88)90066-X
 - Kou, L., Markowsky, G., and Berman, L. (1981). A fast algorithm for Steiner trees.
   *Acta Informatica*, 15(2), 141–145. https://doi.org/10.1007/BF00288961
+
+Example notebook
+----------------
+
+:doc:`../examples/steiner_tree`

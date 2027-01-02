@@ -50,3 +50,6 @@ msgstr "Возвращает"
 msgid "The links, edge rows, total cost, and component ids."
 msgstr "Соединения групп, исходные строки рёбер, суммарная стоимость и номера компонент."
 
+msgid "Examples"
+msgstr "Примеры"
+

@@ -101,3 +101,6 @@ msgstr "Если ``cutoff``, ``decay`` или ``direction`` недопустим
 msgid "If a column is absent from ``gdf_objects``."
 msgstr "Если столбца нет в ``gdf_objects``."
 
+msgid "Examples"
+msgstr "Примеры"
+

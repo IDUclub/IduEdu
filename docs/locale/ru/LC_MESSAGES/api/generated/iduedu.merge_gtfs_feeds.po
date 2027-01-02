@@ -68,3 +68,6 @@ msgstr "Если источники не переданы или число пр
 msgid "If the merged feed breaks a GTFS contract."
 msgstr "Если объединённый фид нарушает требования GTFS."
 
+msgid "Examples"
+msgstr "Примеры"
+

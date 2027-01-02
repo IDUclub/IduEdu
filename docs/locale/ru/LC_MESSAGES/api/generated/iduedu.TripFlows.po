@@ -56,6 +56,9 @@ msgstr "После :func:`assign_traffic`: поток, делённый на п�
 msgid "After :func:`assign_traffic`, ``iterations`` and the relative ``gap`` of every period."
 msgstr "После :func:`assign_traffic`: число итераций ``iterations`` и относительный зазор ``gap`` каждого периода."
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Methods"
 msgstr "Методы"
 

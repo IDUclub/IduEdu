@@ -62,3 +62,6 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~iduedu.graph.urban
 msgid "https://iduclub.github.io/IduEdu/examples/graph_operations.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/graph_operations.html"
 
+msgid "Examples"
+msgstr "Примеры"
+

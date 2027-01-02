@@ -225,6 +225,13 @@ def validate_graph(graph) -> None:
     Raises:
         TypeError: If graph tables use unsupported types.
         ValueError: If graph table contracts are violated.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> iduedu.validate_graph(walk)
+        >>> len(walk.edges_gdf)
+        28855
     """
 
     validate_nodes(graph)

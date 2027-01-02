@@ -65,3 +65,6 @@ msgstr "Если в графе нет рёбер или геометрии не�
 msgid "https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/objects_and_nearest_nodes.html"
 
+msgid "Examples"
+msgstr "Примеры"
+

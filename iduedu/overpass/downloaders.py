@@ -325,14 +325,15 @@ def get_4326_boundary(
         - For `GeoDataFrame`, the geometry is first reprojected to 4326 and dissolved via
           `.union_all()`; the result is then normalized to a `Polygon` (convex hull if needed).
 
-    Examples:
-        >>> get_4326_boundary(osm_id=1114252)             # fetch by OSM id
-        >>> get_4326_boundary(territory=poly4326)         # keep polygon
-        >>> get_4326_boundary(territory=multi_poly_4326)  # convex hull of multipart
-        >>> get_4326_boundary(territory=territory_gdf)    # GDF -> to_crs(4326) -> union_all -> Polygon
-
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html
+
+    Examples:
+        >>> import iduedu
+        >>> district = iduedu.load_example("boundary")
+        >>> boundary = iduedu.get_4326_boundary(territory=district)
+        >>> boundary.geom_type
+        'Polygon'
     """
     territory = _territory_4326(osm_id=osm_id, territory=territory)
     if isinstance(territory, MultiPolygon):

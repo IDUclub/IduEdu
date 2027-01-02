@@ -50,3 +50,6 @@ msgstr "Если у графа нет таблицы маршрутов или �
 msgid "If the route is not in the table."
 msgstr "Если маршрута нет в таблице."
 
+msgid "Examples"
+msgstr "Примеры"
+

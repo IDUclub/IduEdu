@@ -47,3 +47,6 @@ msgstr "Результат"
 msgid "A copy of the graph with the column. Edges of other classes have no capacity (NaN), which :func:`assign_traffic` reads as never congested."
 msgstr "Копия графа с новым столбцом. У рёбер других классов пропускной способности нет (NaN); :func:`assign_traffic` считает, что на них не бывает заторов."
 
+msgid "Examples"
+msgstr "Примеры"
+

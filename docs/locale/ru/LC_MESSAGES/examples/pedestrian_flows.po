@@ -1,0 +1,67 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-29 16:37+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pedestrian flows on streets"
+msgstr "Пешеходные потоки на улицах"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/pedestrian_flows.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/pedestrian_flows.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "Estimate how many people walk along every street between their homes and the stops of public transport. The first map uses shortest paths. The next steps bring the walks closer to real ones: people avoid turns and courtyards, and take different ways between the same places."
+msgstr "Оценим, сколько людей проходит по каждой улице между домом и остановками общественного транспорта. Первая карта построена по кратчайшим путям. Следующие шаги приближают пути к настоящим: люди избегают поворотов и дворов и ходят между одними и теми же местами по-разному."
+
+msgid "Homes and stops"
+msgstr "Дома и остановки"
+
+msgid "Every walk starts at the graph node nearest to a building and ends at a node with a stop. The buildings of the example data cover the south-east of the island. The more routes call at a stop, the more people it attracts."
+msgstr "Каждый путь начинается в узле графа, ближайшем к зданию, и заканчивается в узле с остановкой. Здания из примера занимают юго-восток острова. Чем больше маршрутов проходит через остановку, тем больше людей она привлекает."
+
+msgid "Shortest paths"
+msgstr "Кратчайшие пути"
+
+msgid "`assign_flows` splits the people of every home between the stops within 1500 m. A stop gets more of them the more routes it has and the nearer it is: with `beta=1 / 400` its weight falls by a factor of 2.7 every 400 m."
+msgstr "`assign_flows` распределяет жителей каждого дома между остановками в пределах 1500 м. Остановка получает тем больше людей, чем больше на ней маршрутов и чем она ближе: при `beta=1 / 400` её вес уменьшается в 2,7 раза каждые 400 м."
+
+msgid "Courtyards"
+msgstr "Дворы"
+
+msgid "Shortest paths cut through courtyards, which people often avoid. `find_courtyards` finds the paths that run behind buildings and out of sight of any street. The drive graph shows where the streets are, because pavements are often drawn apart from them."
+msgstr "Кратчайшие пути проходят через дворы, которых люди часто избегают. `find_courtyards` находит дорожки, которые идут за зданиями и с которых не видно ни одной улицы. Где проходят улицы, показывает автомобильный граф, потому что тротуары часто нарисованы отдельно от них."
+
+msgid "`add_felt_cost` writes a new column with the length as people feel it. Here a metre in a courtyard feels like 1.5 metres, and a metre of steps like 2. The real length stays in `length_meter`."
+msgstr "`add_felt_cost` записывает в новый столбец длину такой, какой её ощущают люди. Здесь метр во дворе ощущается как 1,5 метра, а метр лестницы — как 2. Настоящая длина остаётся в `length_meter`."
+
+msgid "One walk"
+msgstr "Один путь"
+
+msgid "With `turn_cost`, every turn costs as much as some extra metres. One walk shows the difference: the shortest path is compared with a path by the felt cost where a turn costs 30 metres."
+msgstr "С `turn_cost` каждый поворот стоит как несколько лишних метров. Разницу видно на одном пути: кратчайший путь сравнивается с путём по ощущаемой длине, где поворот стоит 30 метров."
+
+msgid "All walks again"
+msgstr "Снова все пути"
+
+msgid "`route_spread` spreads the people over several nearly equal ways. The values below are those that matched the pedestrian counts of several cities about as well as shortest paths or slightly better. The factor of courtyards could not be confirmed on these counts."
+msgstr "`route_spread` распределяет людей по нескольким почти равным путям. Значения ниже совпадали с подсчётами пешеходов в нескольких городах примерно так же, как кратчайшие пути, или немного лучше. Множитель для дворов эти подсчёты подтвердить не смогли."
+
+msgid "Your own area"
+msgstr "Своя территория"
+
+msgid "Build the graphs with `territory=...` and take the buildings and shops from OpenStreetMap with `get_osm_features` (see [OSM features](osm_features.ipynb)). The method and the comparison with counts are described in [Realistic walks](../analysis/realistic_walks.rst), and the options of the assignment in [Flow assignment](../analysis/flows.rst). When a table of trips between places is known, use `assign_trips` ([Trips by hour](trips_by_hour.ipynb))."
+msgstr "Постройте графы с `territory=...`, а здания и магазины возьмите из OpenStreetMap с помощью `get_osm_features` (см. [Школы, парки и магазины](osm_features.ipynb)). Метод и сравнение с подсчётами описаны на странице [Реалистичные прогулки](../analysis/realistic_walks.rst), а параметры распределения — на странице [Распределение потоков](../analysis/flows.rst). Если известна таблица поездок между местами, используйте `assign_trips` ([Поездки по часам](trips_by_hour.ipynb))."
+

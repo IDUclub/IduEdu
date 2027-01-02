@@ -65,3 +65,6 @@ msgstr "Тип результата"
 msgid "https://iduclub.github.io/IduEdu/examples/get_any_graph.html"
 msgstr "https://iduclub.github.io/IduEdu/examples/get_any_graph.html"
 
+msgid "Examples"
+msgstr "Примеры"
+

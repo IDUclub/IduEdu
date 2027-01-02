@@ -29,7 +29,16 @@ _ESCAPES = {'"': '"', "'": "'", "\\": "\\", "n": "\n", "t": "\t"}
 
 
 class UnsupportedFilterError(ValueError):
-    """Raised for Overpass filter syntax the ``.pbf`` reader cannot evaluate."""
+    """Raised for Overpass filter syntax the ``.pbf`` reader cannot evaluate.
+
+    Examples:
+        >>> import iduedu
+        >>> try:
+        ...     iduedu.osm_pbf.parse_way_filter('["highway"="cycleway"')
+        ... except iduedu.osm_pbf.UnsupportedFilterError as error:
+        ...     print(error)
+        Expected ']' at position 21 in Overpass filter '["highway"="cycleway"'
+    """
 
 
 @dataclass(frozen=True)
@@ -68,7 +77,14 @@ class TagClause:
 
 
 class WayFilter:
-    """A parsed Overpass tag filter; calling it with a tag mapping tells whether the tags match."""
+    """A parsed Overpass tag filter; calling it with a tag mapping tells whether the tags match.
+
+    Examples:
+        >>> import iduedu
+        >>> cycleways = iduedu.osm_pbf.parse_way_filter('["highway"="cycleway"]')
+        >>> isinstance(cycleways, iduedu.osm_pbf.WayFilter), cycleways({"highway": "footway"})
+        (True, False)
+    """
 
     def __init__(self, text: str, clauses: tuple[TagClause, ...]):
         self.text = text
@@ -190,6 +206,12 @@ def parse_way_filter(text: str) -> WayFilter:
 
     Raises:
         UnsupportedFilterError: For syntax outside the supported subset, or an invalid regex.
+
+    Examples:
+        >>> import iduedu
+        >>> cycleways = iduedu.osm_pbf.parse_way_filter('["highway"="cycleway"]["access"!="private"]')
+        >>> cycleways({"highway": "cycleway", "access": "yes"})
+        True
     """
     if not isinstance(text, str):
         raise UnsupportedFilterError(f"Overpass filter must be a string, got {type(text).__name__}")

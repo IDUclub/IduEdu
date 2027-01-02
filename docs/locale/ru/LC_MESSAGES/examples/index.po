@@ -23,8 +23,8 @@ msgstr "Ноутбуки Jupyter с IduEdu: графы города из OpenStr
 msgid "Examples"
 msgstr "Примеры"
 
-msgid "Every notebook runs on Vasilyevsky Island in Saint Petersburg (OSM relation 1114252) and ends with the changes needed for your own area. The notebooks are stored with their outputs. The button at the top of each one opens it in Google Colab, where it runs without installation. :func:`~iduedu.load_example` reads the data from a small file in the repository, so no Overpass request is needed."
-msgstr "Каждый блокнот работает на Васильевском острове в Санкт-Петербурге (отношение OSM 1114252) и заканчивается изменениями, которые нужны для вашей территории. Блокноты хранятся с результатами. Кнопка в начале каждого открывает его в Google Colab, где он работает без установки. :func:`~iduedu.load_example` читает данные из небольшого файла репозитория, поэтому запросы к Overpass не нужны."
+msgid "Every notebook runs on Vasilyevsky Island in Saint Petersburg (OSM relation 1114252) and ends with the changes needed for your own area. The notebooks are stored with their outputs. The button at the top of each one opens it in Google Colab, where it runs without installation. :func:`~iduedu.load_example` reads the data from a small file in the repository, so no Overpass request is needed; only :doc:`osm_features` asks Overpass. The reference page of every function has a short example of its own."
+msgstr "Все блокноты работают с Васильевским островом в Санкт-Петербурге (отношение OSM 1114252) и заканчиваются тем, что нужно изменить для своей территории. Блокноты хранятся вместе с результатами. Кнопка в начале каждого открывает его в Google Colab, где он запускается без установки. :func:`~iduedu.load_example` читает данные из небольшого файла в репозитории, поэтому запросы к Overpass не нужны; к Overpass обращается только :doc:`osm_features`. На странице каждой функции в справочнике есть свой короткий пример."
 
 msgid "Notebook"
 msgstr "Блокнот"
@@ -37,6 +37,24 @@ msgstr ":doc:`get_any_graph`"
 
 msgid "Drive, walk, public-transport and intermodal graphs; ``simplify`` and clipping"
 msgstr "Автомобильный, пешеходный, транспортный и интермодальный графы; ``simplify`` и обрезка"
+
+msgid ":doc:`street_networks`"
+msgstr ":doc:`street_networks`"
+
+msgid "Cycling with the level of traffic stress, one network for all modes, trips by car with parking"
+msgstr "Велосипедная сеть с уровнем транспортного стресса, одна сеть для всех режимов, поездки на автомобиле с парковкой"
+
+msgid ":doc:`osm_features`"
+msgstr ":doc:`osm_features`"
+
+msgid "Schools, parks, and shops by their tags, the walk to the nearest school"
+msgstr "Школы, парки и магазины по их тегам, путь до ближайшей школы"
+
+msgid ":doc:`transit_routes`"
+msgstr ":doc:`transit_routes`"
+
+msgid "The table of routes, the stops of one route, routes near a place, modes compared"
+msgstr "Таблица маршрутов, остановки одного маршрута, маршруты рядом с местом, сравнение видов транспорта"
 
 msgid ":doc:`urban_graph_basics`"
 msgstr ":doc:`urban_graph_basics`"
@@ -55,6 +73,12 @@ msgstr ":doc:`new_footbridge`"
 
 msgid "A bridge drawn as a line: which streets become closer, places the graph editor asks to check"
 msgstr "Мост, нарисованный линией: какие улицы станут ближе и какие места редактор графа просит проверить"
+
+msgid ":doc:`network_cleanup`"
+msgstr ":doc:`network_cleanup`"
+
+msgid "Paths that stop short of a street, junctions of many nodes, simplification"
+msgstr "Дорожки, которые не доходят до улицы, перекрёстки из многих узлов, упрощение"
 
 msgid ":doc:`connectivity`"
 msgstr ":doc:`connectivity`"
@@ -91,6 +115,24 @@ msgstr ":doc:`network_analysis`"
 
 msgid "Network statistics by zone and around nodes, residents within a walking time, nearest objects, diversity, centralities"
 msgstr "Статистика сети по зонам и вокруг узлов, жители в пределах времени ходьбы, ближайшие объекты, разнообразие, центральности"
+
+msgid ":doc:`pedestrian_flows`"
+msgstr ":doc:`pedestrian_flows`"
+
+msgid "Walks from homes to stops, courtyards, turns, and several ways between the same places"
+msgstr "Пути от домов до остановок, дворы, повороты и несколько путей между одними и теми же местами"
+
+msgid ":doc:`trips_by_hour`"
+msgstr ":doc:`trips_by_hour`"
+
+msgid "A table of trips on foot, by car with traffic jams, and by public transport with full vehicles"
+msgstr "Таблица поездок пешком, на автомобиле с заторами и на общественном транспорте с заполненными машинами"
+
+msgid ":doc:`steiner_tree`"
+msgstr ":doc:`steiner_tree`"
+
+msgid "Streets of a small total length that connect given buildings"
+msgstr "Улицы небольшой общей длины, которые соединяют заданные здания"
 
 msgid ":doc:`elevation`"
 msgstr ":doc:`elevation`"

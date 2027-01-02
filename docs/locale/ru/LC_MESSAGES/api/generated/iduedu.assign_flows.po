@@ -120,3 +120,6 @@ msgstr "Результат"
 msgid "With ``per=\"arcs\"``, a float64 array of the arc flows. Otherwise a DataFrame indexed like ``edges_gdf`` with ``flow_uv`` (along the edge from ``u`` to ``v``), ``flow_vu`` (against it, for edges travelled both ways) and their sum ``flow``. Among parallel edges, flow is assigned only to the cheapest edge or split among ties."
 msgstr "При ``per=\"arcs\"`` функция возвращает массив float64 с потоками на дугах. В остальных случаях она возвращает DataFrame с таким же индексом, как у ``edges_gdf``, и столбцами ``flow_uv`` (вдоль ребра от ``u`` к ``v``), ``flow_vu`` (в обратном направлении для двусторонних рёбер) и ``flow`` (сумма потоков). Из параллельных рёбер поток получает только ребро с наименьшей стоимостью. При равной минимальной стоимости поток делится между такими рёбрами."
 
+msgid "Examples"
+msgstr "Примеры"
+

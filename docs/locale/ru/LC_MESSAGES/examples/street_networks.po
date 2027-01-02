@@ -1,0 +1,58 @@
+# ru translation of the IduEdu documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: IduEdu VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/IduEdu/issues\n"
+"POT-Creation-Date: 2026-12-29 16:37+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Cycling, all modes in one network, and park and walk"
+msgstr "Велосипеды, все режимы в одной сети и поездка с парковкой"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/street_networks.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/IduEdu/blob/main/docs/examples/street_networks.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "Build a cycling network with its level of traffic stress, keep the streets of all modes in one graph, and compute door to door trips by car that include the walk to the car and the search for parking."
+msgstr "Построим велосипедную сеть с уровнем транспортного стресса, соберём улицы для всех режимов в одном графе и рассчитаем поездки на автомобиле от двери до двери с дорогой до машины и поиском парковки."
+
+msgid "Cycling"
+msgstr "Велосипеды"
+
+msgid "`get_bike_graph` keeps every way that a bicycle may use. The column `lts` is the level of traffic stress: 1 suits children, 2 most adults, and 3 and 4 only those who are confident among cars."
+msgstr "`get_bike_graph` оставляет все пути, по которым можно ехать на велосипеде. Столбец `lts` — уровень транспортного стресса: 1 подходит детям, 2 — большинству взрослых, а 3 и 4 — только тем, кто уверенно чувствует себя среди машин."
+
+msgid "With `max_lts=2` the graph holds only the calm streets. Busy streets cut them into separate parts, and `keep_largest_subgraph=False` keeps all of them, so their size can be compared."
+msgstr "С `max_lts=2` в графе остаются только спокойные улицы. Оживлённые улицы разрезают их на отдельные части, и `keep_largest_subgraph=False` сохраняет их все, чтобы сравнить размеры."
+
+msgid "One network for all modes"
+msgstr "Одна сеть для всех режимов"
+
+msgid "`get_street_graph` reads the streets once for walking, driving, and cycling. Every edge says who may use it and how long it takes. `mode_graph` then takes out the graph of one mode."
+msgstr "`get_street_graph` один раз читает улицы для пешеходов, автомобилей и велосипедов. Каждое ребро хранит, кто может по нему двигаться и сколько времени это занимает. Затем `mode_graph` достаёт граф одного режима."
+
+msgid "Edits made in the street graph reach every mode. Here one street is closed to cars, and people and bicycles still pass."
+msgstr "Правка в графе улиц действует на все режимы. Здесь одна улица закрыта для машин, а люди и велосипеды по ней по-прежнему проходят."
+
+msgid "Walk to the car, drive, park, and walk on"
+msgstr "Дойти до машины, доехать, припарковаться и дойти до места"
+
+msgid "`get_walk_drive_graph` joins the walking and the driving network. Getting into the car and parking take time, so short trips stay on foot."
+msgstr "`get_walk_drive_graph` соединяет пешеходную и автомобильную сети. Посадка в машину и парковка занимают время, поэтому короткие поездки остаются пешими."
+
+msgid "Your own area"
+msgstr "Своя территория"
+
+msgid "Remove the line with `set_osm_source` and replace `OSM_ID` with the id of an OSM boundary relation, or pass `territory=...`. The columns of these graphs and the rules of access are described in [Street networks](../building/streets.rst). Heights and slopes for walking and cycling are in the notebook [Elevation](elevation.ipynb)."
+msgstr "Удалите строку с `set_osm_source` и замените `OSM_ID` на номер отношения OSM с границей или передайте `territory=...`. Столбцы этих графов и правила доступа описаны на странице [Улицы](../building/streets.rst). Высоты и уклоны для ходьбы и велосипеда — в блокноте [Рельеф и велосипед](elevation.ipynb)."
+

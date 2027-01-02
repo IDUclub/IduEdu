@@ -65,3 +65,6 @@ msgstr "Ориентированный мультиграф типа ``\"walk_dr
 msgid "Return type"
 msgstr "Тип результата"
 
+msgid "Examples"
+msgstr "Примеры"
+

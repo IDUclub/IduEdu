@@ -724,6 +724,12 @@ def get_public_transport_graph(
     See also:
         https://iduclub.github.io/IduEdu/examples/get_any_graph.html
         https://iduclub.github.io/IduEdu/examples/transport_registry.html
+
+    Examples:
+        >>> import iduedu
+        >>> trams = iduedu.get_public_transport_graph(osm_id=1114252, transport_types="tram")
+        >>> len(trams.routes)
+        7
     """
     registry = transport_registry or DEFAULT_REGISTRY
     registry_modes = set(registry.list_modes())

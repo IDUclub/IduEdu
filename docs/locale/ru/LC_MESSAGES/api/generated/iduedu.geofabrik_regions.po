@@ -44,3 +44,6 @@ msgstr "Результат"
 msgid "GeoDataFrame indexed by region id (e.g. ``\"northwestern-fed-district\"``) with columns ``name``, ``parent`` and ``pbf_url`` and the region outline as geometry."
 msgstr "GeoDataFrame с индексом по идентификатору региона (например, ``\"northwestern-fed-district\"``), столбцами ``name``, ``parent`` и ``pbf_url`` и контуром региона в качестве геометрии."
 
+msgid "Examples"
+msgstr "Примеры"
+

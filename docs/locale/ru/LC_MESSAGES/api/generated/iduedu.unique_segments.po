@@ -50,3 +50,6 @@ msgstr "Исключения"
 msgid "If ``precision`` is not positive or the graph CRS is geographic."
 msgstr "Если ``precision`` не положительно или система координат графа географическая."
 
+msgid "Examples"
+msgstr "Примеры"
+

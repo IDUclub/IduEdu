@@ -68,3 +68,6 @@ msgstr "Исключения"
 msgid "If neither ``osm_id`` nor ``territory`` is given, or no extract covers the territory."
 msgstr "Если не задан ни ``osm_id``, ни ``territory`` или ни одна выгрузка не покрывает территорию."
 
+msgid "Examples"
+msgstr "Примеры"
+

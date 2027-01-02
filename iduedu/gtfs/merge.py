@@ -315,6 +315,12 @@ def deduplicate_across_feeds(
 
     Returns:
         ``{"platforms_fused": n, "trips_dropped": m}``.
+
+    Examples:
+        >>> import iduedu
+        >>> feed = iduedu.merge_gtfs_feeds(["gtfs.zip", "tram.zip"], prefixes=["bus", "tram"])
+        >>> iduedu.deduplicate_across_feeds(feed.tables, ["bus", "tram"])
+        {'platforms_fused': 3, 'trips_dropped': 0}
     """
     if len(set(prefixes)) < 2 or "stops" not in tables:
         return {"platforms_fused": 0, "trips_dropped": 0}
@@ -407,6 +413,12 @@ def merge_gtfs_feeds(
         ValueError: If no sources are given, or the number of prefixes does not
             match the number of sources.
         GTFSValidationError: If the merged feed breaks a GTFS contract.
+
+    Examples:
+        >>> import iduedu
+        >>> feed = iduedu.merge_gtfs_feeds(["gtfs.zip", "tram.zip"], prefixes=["bus", "tram"])
+        >>> feed["routes"]["route_short_name"].tolist()
+        ['10', '40']
     """
 
     sources = list(sources)

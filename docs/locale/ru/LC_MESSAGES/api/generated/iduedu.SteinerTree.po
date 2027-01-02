@@ -35,3 +35,6 @@ msgstr "Суммарный вес рёбер без повторов."
 msgid "Series indexed by group label with consecutive component ids, starting at zero."
 msgstr "Series с метками групп в индексе и последовательными номерами компонент, начиная с нуля."
 
+msgid "Examples"
+msgstr "Примеры"
+

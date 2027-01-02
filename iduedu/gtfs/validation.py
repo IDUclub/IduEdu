@@ -9,7 +9,17 @@ logger = config.logger
 
 
 class GTFSValidationError(ValueError):
-    """Raised when a GTFS feed cannot be converted into an UrbanGraph."""
+    """Raised when a GTFS feed cannot be converted into an UrbanGraph.
+
+    Examples:
+        >>> import iduedu
+        >>> feed = iduedu.gtfs.read_gtfs_feed("gtfs.zip", table_names=["stops"])
+        >>> try:
+        ...     iduedu.gtfs.validate_gtfs_feed(feed)
+        ... except iduedu.gtfs.GTFSValidationError as error:
+        ...     print(error)
+        GTFS feed is missing required tables: ['agency', 'routes', 'stop_times', 'trips']
+    """
 
 
 REQUIRED_COLUMNS = {
@@ -50,7 +60,15 @@ def _require_references(values: pd.Series, targets: pd.Series, field: str) -> No
 
 
 def validate_gtfs_feed(feed: GTFSFeed) -> None:
-    """Validate the structural GTFS contracts required by the graph builder."""
+    """Validate the structural GTFS contracts required by the graph builder.
+
+    Examples:
+        >>> import iduedu
+        >>> feed = iduedu.gtfs.read_gtfs_feed("gtfs.zip")
+        >>> iduedu.gtfs.validate_gtfs_feed(feed)
+        >>> len(feed["routes"])
+        1
+    """
 
     missing_tables = set(REQUIRED_GTFS_TABLES) - set(feed.tables)
     if missing_tables:

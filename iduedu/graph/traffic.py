@@ -53,6 +53,16 @@ def add_road_capacity(
     Returns:
         A copy of the graph with the column. Edges of other classes have no capacity (NaN), which
         :func:`assign_traffic` reads as never congested.
+
+    Examples:
+        >>> import iduedu
+        >>> drive = iduedu.add_road_capacity(iduedu.get_drive_graph(osm_id=1114252), {"residential": 400})
+        >>> drive.edges_gdf.groupby("highway")["capacity"].median().head(3)
+        highway
+        living_street     300.0
+        motorway         8000.0
+        primary          4500.0
+        Name: capacity, dtype: float64
     """
     edges = urban_graph.edges_gdf
     if "highway" not in edges:
@@ -275,9 +285,18 @@ def assign_traffic(  # pylint: disable=too-many-locals
         divided by capacity) of every edge in every period; ``cost`` of the trips is their time with the traffic.
 
     Examples:
-        >>> drive = iduedu.add_road_capacity(drive)
-        >>> traffic = iduedu.assign_traffic(drive, car_trips)
-        >>> traffic.saturation["08:00"]
+        >>> import iduedu
+        >>> import pandas as pd
+        >>> drive = iduedu.add_road_capacity(iduedu.get_drive_graph(osm_id=1114252))
+        >>> homes = drive.nearest_nodes(iduedu.load_example("buildings").nlargest(200, "resident_number"))
+        >>> east = drive.nodes_gdf.geometry.x.idxmax()  # a node at the eastern end of the island
+        >>> trips = pd.DataFrame({"origin": homes, "destination": east, "departure": "08:00", "trips": 3})
+        >>> trips = trips[trips["origin"] != trips["destination"]]
+        >>> traffic = iduedu.assign_traffic(drive, trips)
+        >>> round(float(traffic.saturation["08:00"].max()), 2)  # flow divided by capacity on the busiest road
+        1.0
+        >>> round(float(traffic.trips["cost"].mean()), 1)  # minutes of a trip with the traffic
+        2.3
     """
     _prepare_graph(urban_graph, weight="time_min", cutoff=None, reverse=False)
     edges = urban_graph.edges_gdf

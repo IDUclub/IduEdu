@@ -46,6 +46,19 @@ def path_to_edges(
     Returns:
         GeoDataFrame of traversed edges with ``path_order``, ``path_u`` and
         ``path_v`` columns.
+
+    Examples:
+        >>> import iduedu
+        >>> walk = iduedu.load_example("walk")
+        >>> homes = iduedu.load_example("buildings").nlargest(2, "resident_number")
+        >>> start, end = walk.nearest_nodes(homes)
+        >>> _, path = iduedu.shortest_path(walk, start, end, weight="length_meter")
+        >>> edges = iduedu.path_to_edges(walk, path, weight="length_meter")
+        >>> edges.groupby("highway")["length_meter"].sum().round(0)
+        highway
+        footway    810.0
+        service    243.0
+        Name: length_meter, dtype: float64
     """
 
     if not isinstance(urban_graph, UrbanGraph):

@@ -80,3 +80,6 @@ msgstr "Исключения"
 msgid "If ``max_lts`` is not between 1 and 4, or the network type is unknown."
 msgstr "Если ``max_lts`` не лежит между 1 и 4 или тип сети неизвестен."
 
+msgid "Examples"
+msgstr "Примеры"
+

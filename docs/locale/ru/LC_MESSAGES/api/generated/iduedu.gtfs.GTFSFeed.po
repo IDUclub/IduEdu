@@ -20,12 +20,24 @@ msgstr "iduedu.gtfs.GTFSFeed"
 msgid "In-memory GTFS Schedule tables loaded from a directory or ZIP archive."
 msgstr "Таблицы GTFS Schedule в памяти, загруженные из папки или ZIP-архива."
 
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Methods"
 msgstr "Методы"
 
 msgid ":py:obj:`get <iduedu.gtfs.GTFSFeed.get>`"
 msgstr ":py:obj:`get <iduedu.gtfs.GTFSFeed.get>`"
 
+msgid "Return a GTFS table by name, or None if it is absent."
+msgstr "Возвращает таблицу GTFS по имени или ``None``, если её нет."
+
 msgid "Parameters"
 msgstr "Параметры"
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\` \\| \\:py\\:obj\\:\\`None\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~pandas.DataFrame\\` \\| \\:py\\:obj\\:\\`None\\``"
 

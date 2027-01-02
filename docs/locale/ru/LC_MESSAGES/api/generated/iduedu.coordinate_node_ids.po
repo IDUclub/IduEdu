@@ -47,3 +47,6 @@ msgstr "Исключения"
 msgid "If the points have no CRS."
 msgstr "Если у точек нет CRS."
 
+msgid "Examples"
+msgstr "Примеры"
+

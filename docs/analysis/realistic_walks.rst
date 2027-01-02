@@ -192,3 +192,8 @@ References
   <https://data.gov.ie/dataset/dublin-city-centre-footfall-counters>`__.
 - Sheffi, Y. (1985). *Urban Transportation Networks: Equilibrium Analysis with Mathematical Programming Methods*.
   Prentice-Hall.
+
+Example notebook
+----------------
+
+:doc:`../examples/pedestrian_flows`

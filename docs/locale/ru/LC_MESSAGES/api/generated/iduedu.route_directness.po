@@ -65,3 +65,6 @@ msgstr "Результат"
 msgid "DataFrame of ratios, origins in rows and destinations in columns; ``NaN`` for unreachable pairs and for pairs at the same place. ``result.stack().mean()`` is the mean directness."
 msgstr "DataFrame с отношениями: исходные точки в строках, точки назначения в столбцах; ``NaN`` для недостижимых пар и для пар в одном и том же месте. ``result.stack().mean()`` — средняя прямолинейность."
 
+msgid "Examples"
+msgstr "Примеры"
+
