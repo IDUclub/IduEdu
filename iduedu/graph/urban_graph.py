@@ -585,11 +585,11 @@ class UrbanGraph:
             >>> graph = iduedu.load_example("graph")
             >>> key = graph.routes.index[graph.routes["mode"] == "tram"][0]
             >>> stops = graph.route_stops(key)
-            >>> stops[["route", "position"]].head(3)
-                  route  position
-            23740     6         0
-            23605     6         1
-            23659     6         2
+            >>> stops[["route", "position"]].head(3).reset_index(drop=True)
+              route  position
+            0     6         0
+            1     6         1
+            2     6         2
         """
 
         from iduedu.graph.routes import route_stops
